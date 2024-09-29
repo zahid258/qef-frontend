@@ -1,13 +1,16 @@
+import { auth } from '@/auth';
 import Providers from '@/components/layout/providers';
 import { Toaster } from '@/components/ui/toaster';
 import '@uploadthing/react/styles.css';
 import type { Metadata } from 'next';
+import { Poppins } from 'next/font/google';
 import NextTopLoader from 'nextjs-toploader';
-import { Inter } from 'next/font/google';
 import './globals.css';
-import { auth } from '@/auth';
 
-const inter = Inter({ subsets: ['latin'] });
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['100', '200', '300', '400', '500', '600']
+});
 
 export const metadata: Metadata = {
   title: 'Next Shadcn',
@@ -23,7 +26,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${inter.className} overflow-hidden `}
+        className={`${poppins.className} overflow-hidden `}
         suppressHydrationWarning={true}
       >
         <NextTopLoader showSpinner={false} />
