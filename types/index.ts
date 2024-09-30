@@ -1,4 +1,5 @@
 import { Icons } from '@/components/icons';
+import { StaticImageData } from 'next/image';
 
 export interface NavItem {
   title: string;
@@ -26,6 +27,14 @@ export interface FooterItem {
     external?: boolean;
   }[];
 }
+
+export type AuthFormProps = {
+  onNext: () => void;
+};
+
+export type BannerProps = {
+  image?: string | StaticImageData;
+};
 
 export type MainNavItem = NavItemWithOptionalChildren;
 
