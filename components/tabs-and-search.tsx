@@ -1,17 +1,27 @@
 'use client';
-import { useState } from 'react';
-import { Search, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Search, X } from 'lucide-react';
+import { useState } from 'react';
+import CreateTournamentModal from './modal/create-tournament-modal';
 import TournamentTable from './tables/tournament-tables';
 
 const TabsAndSearch = () => {
   const [activeTab, setActiveTab] = useState('current');
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const toggleSearch = () => {
     setSearchActive(!searchActive);
     setSearchText('');
+  };
+
+  const openModal = () => {
+    setIsModalOpen(true);
+  };
+
+  const closeModal = () => {
+    setIsModalOpen(false);
   };
 
   return (
@@ -55,11 +65,17 @@ const TabsAndSearch = () => {
           >
             {searchActive ? <X /> : <Search />}
           </button>
-          <Button className="bg-red-600 text-white">
+          <Button onClick={openModal} className="bg-red-600 text-white">
             Create new tournament
           </Button>
         </div>
       </div>
+
+      {/* Modal */}
+      <CreateTournamentModal
+        isModalOpen={isModalOpen}
+        closeModal={closeModal}
+      />
 
       {/* Pass activeTab to the TournamentTable component */}
       <TournamentTable activeTab={activeTab} />
