@@ -1,6 +1,6 @@
-import React from 'react';
-import { DialogHeader, Dialog, DialogContent, DialogTitle } from '../ui/dialog';
+import Link from 'next/link';
 import { Button } from '../ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
 type CreateTournamentModalProps = {
   isModalOpen: boolean;
@@ -24,9 +24,11 @@ const CreateTournamentModal = ({
           create one, or duplicate an existing tournament?
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Button className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300">
-            Create tournament manually
-          </Button>
+          <Link href={'/create'}>
+            <Button className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300">
+              Create tournament manually
+            </Button>
+          </Link>
           <Button className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300">
             Duplicate an existing tournament
           </Button>
