@@ -5,6 +5,8 @@ import { AuthFormProps } from '@/types';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { verifyOtp } from '@/apiService/verifyOtp';
 
 export default function OTPForm({ onNext }: AuthFormProps) {
   const [loading, setLoading] = useState(false);
@@ -31,17 +33,41 @@ export default function OTPForm({ onNext }: AuthFormProps) {
     }
   };
 
+  const otpCode = otp.join('');
+
+  const mutation = useMutation({
+    mutationFn: async (data: { token: string; otpCode: string }) => {
+      return await verifyOtp(data.token, data.otpCode);
+    },
+    onSuccess: (result) => {
+      localStorage.setItem('reset-token', result.token);
+      onNext();
+    },
+    onError: (error: any) => {
+      console.error('Error verifying OTP:', error.message);
+      alert('Failed to verify OTP, please try again.');
+    }
+  });
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const otpCode = otp.join('');
+
     if (otpCode.length < 6) {
       alert('Please enter the 6-digit code');
       return;
     }
-    setLoading(true);
 
-    onNext();
-    setLoading(false);
+    const token = localStorage.getItem('reset-token');
+    if (!token) {
+      alert('No token found. Please request a new OTP.');
+      return;
+    }
+
+    try {
+      await mutation.mutateAsync({ token, otpCode });
+    } catch (error) {
+      console.error('Error during mutation:', error);
+    }
   };
 
   return (
@@ -50,7 +76,7 @@ export default function OTPForm({ onNext }: AuthFormProps) {
         <Image src={Logo} alt="Logo" className="h-24 w-24" />
         <h1 className="text-2xl text-black">Enter verification code</h1>
         <p className="pt-3 text-center text-sm text-black">
-          Please enter the 6-digit code we sent to j***********e@gmail.com
+          Please enter the 6-digit code we sent to your email
         </p>
       </div>
 
@@ -78,8 +104,16 @@ export default function OTPForm({ onNext }: AuthFormProps) {
           Resend OTP
         </Link>
 
+        {mutation.isError && (
+          <p className="text-sm text-red-500">
+            {mutation.error instanceof Error
+              ? mutation.error.message
+              : 'Error verifying OTP'}
+          </p>
+        )}
+
         <Button
-          disabled={loading}
+          disabled={false}
           className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
           type="submit"
         >
