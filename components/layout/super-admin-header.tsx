@@ -1,9 +1,8 @@
 'use client';
 import Logo from '@/public/logo.svg';
-import { Key, LogOut, Menu, Search, User, X } from 'lucide-react';
+import { Key, LogOut, Menu, User } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
-import { Button } from '../ui/button';
 
 const SuperAdminHeader = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);

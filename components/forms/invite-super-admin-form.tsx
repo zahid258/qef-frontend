@@ -2,7 +2,11 @@
 import { X } from 'lucide-react';
 import React, { useState } from 'react';
 
-const InviteSuperAdminForm = () => {
+interface InviteSuperAdminFormProps {
+  onClose: () => void;
+}
+
+const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
 
@@ -16,8 +20,8 @@ const InviteSuperAdminForm = () => {
         <h2 className="text-lg font-normal text-black">
           Invite New Super Admin
         </h2>
-        <button className="focus:outline-none">
-          <X />
+        <button className="focus:outline-none" onClick={onClose}>
+          <X className="text-black" />
         </button>
       </div>
 
@@ -57,6 +61,7 @@ const InviteSuperAdminForm = () => {
           <button
             type="button"
             className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
+            onClick={onClose}
           >
             Discard
           </button>

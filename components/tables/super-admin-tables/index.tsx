@@ -13,7 +13,11 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
-const SuperAdminTable = () => {
+interface SuperAdminTableProps {
+  onInviteClick: () => void;
+}
+
+const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -75,7 +79,9 @@ const SuperAdminTable = () => {
           >
             {searchActive ? <X /> : <Search />}
           </button>
-          <Button className="bg-red-600 text-white">Invite New</Button>
+          <Button onClick={onInviteClick} className="bg-red-600 text-white">
+            Invite New
+          </Button>
         </div>
       </div>
       <div className="rounded-xl bg-white p-5">

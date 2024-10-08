@@ -1,23 +1,33 @@
+'use client';
 import Banner from '@/components/banner';
 import InviteSuperAdminForm from '@/components/forms/invite-super-admin-form';
 import SuperAdminHeader from '@/components/layout/super-admin-header';
 import SuperAdminTable from '@/components/tables/super-admin-tables';
-import { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: 'Super Admin Management',
-  description: 'Super Admin Management Portal'
-};
+import { useState } from 'react';
 
 const SuperAdmin = () => {
+  const [showInviteForm, setShowInviteForm] = useState(false);
+
+  const handleInviteClick = () => {
+    setShowInviteForm(true);
+  };
+
+  const handleCloseInviteForm = () => {
+    setShowInviteForm(false);
+  };
+
   return (
     <div className="h-screen p-8">
       <Banner />
       <div className="h-full rounded-xl bg-white/50 p-10 backdrop-blur-md">
         <SuperAdminHeader />
         <div className="flex">
-          <SuperAdminTable />
-          <InviteSuperAdminForm />
+          <div className="flex-grow">
+            <SuperAdminTable onInviteClick={handleInviteClick} />
+          </div>
+          {showInviteForm && (
+            <InviteSuperAdminForm onClose={handleCloseInviteForm} />
+          )}
         </div>
       </div>
     </div>
