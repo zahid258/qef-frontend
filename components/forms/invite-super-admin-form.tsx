@@ -1,6 +1,8 @@
 'use client';
 import { X } from 'lucide-react';
 import React, { useState } from 'react';
+import InviteSuperAdminModal from '../modal/invite-super-admin-modal';
+import DiscardInviteModal from '../modal/discard-invite-modal';
 
 interface InviteSuperAdminFormProps {
   onClose: () => void;
@@ -9,9 +11,16 @@ interface InviteSuperAdminFormProps {
 const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [isInviteModalOpen, setInviteModalOpen] = useState(false);
+  const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
+    setInviteModalOpen(true);
+  };
+
+  const handleDiscard = () => {
+    setDiscardModalOpen(true);
   };
 
   return (
@@ -61,7 +70,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
           <button
             type="button"
             className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={onClose}
+            onClick={handleDiscard}
           >
             Discard
           </button>
@@ -73,6 +82,18 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
           </button>
         </div>
       </form>
+
+      {/* Invite Super Admin Modal */}
+      <InviteSuperAdminModal
+        isModalOpen={isInviteModalOpen}
+        closeModal={() => setInviteModalOpen(false)}
+      />
+
+      {/* Discard Invite Modal */}
+      <DiscardInviteModal
+        isModalOpen={isDiscardModalOpen}
+        closeModal={() => setDiscardModalOpen(false)}
+      />
     </div>
   );
 };
