@@ -13,8 +13,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'Next Shadcn',
-  description: 'Basic dashboard with Next.js and Shadcn'
+  title: 'QEF - Qatar Equestrian Federation',
+  description: 'Qatar Equestrian Federation - 2024'
 };
 
 export default async function RootLayout({
