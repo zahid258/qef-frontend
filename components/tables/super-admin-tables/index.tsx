@@ -28,22 +28,20 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
     setSearchText('');
   };
 
-  const currentTournaments = [
+  const superAdmins = [
     {
       id: 1,
-      name: 'CHI AL SHAQAB Presented by Longines',
-      startDate: 'Sep 01, 2024',
-      endDate: 'Sep 14, 2024',
-      location: 'Doha, Qatar',
+      fullName: 'John Doe',
+      email: 'john.doe@example.com',
+      createdOn: 'Jan 15, 2024',
       status: 'Active'
     },
     {
       id: 2,
-      name: 'CHI AL SHAQAB Presented by Longines',
-      startDate: 'Oct 02, 2024',
-      endDate: 'Oct 04, 2024',
-      location: 'Doha, Qatar',
-      status: 'Scheduled'
+      fullName: 'Jane Smith',
+      email: 'jane.smith@example.com',
+      createdOn: 'Feb 20, 2024',
+      status: 'Invited'
     }
   ];
 
@@ -129,7 +127,7 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
               </button>
             </div>
           </div>
-          <p className="text-black">1-10 of 10</p>
+          <p className="text-black">1-2 of 2</p>
         </div>
 
         <div className="mt-6 overflow-hidden rounded-xl border border-gray-300 bg-white">
@@ -146,22 +144,22 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
               </tr>
             </thead>
             <tbody>
-              {currentTournaments.map((tournament, index) => (
-                <tr key={tournament.id} className="border-t border-gray-300">
+              {superAdmins.map((admin) => (
+                <tr key={admin.id} className="border-t border-gray-300">
                   <td className="p-4 text-gray-400">
                     <Checkbox />
                   </td>
-                  <td className="p-4 text-gray-800">{tournament.name}</td>
-                  <td className="p-4 text-gray-800">{tournament.startDate}</td>
-                  <td className="p-4 text-gray-800">{tournament.endDate}</td>
+                  <td className="p-4 text-gray-800">{admin.fullName}</td>
+                  <td className="p-4 text-gray-800">{admin.email}</td>
+                  <td className="p-4 text-gray-800">{admin.createdOn}</td>
                   <td className="p-3">
-                    {tournament.status === 'Active' ? (
-                      <Badge className="bg-teal-100 px-9 py-2 text-base font-normal text-teal-700">
+                    {admin.status === 'Active' ? (
+                      <Badge className="bg-teal-100 px-7 py-2 text-base font-normal text-teal-700">
                         Active
                       </Badge>
                     ) : (
                       <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700">
-                        Scheduled
+                        Inactive
                       </Badge>
                     )}
                   </td>

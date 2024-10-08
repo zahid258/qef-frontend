@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Logo from '@/public/logo.svg';
 import { Menu, User, Key, LogOut } from 'lucide-react'; // Importing relevant icons
+import Link from 'next/link';
 
 const TournamentPortalHeader = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -37,10 +38,12 @@ const TournamentPortalHeader = () => {
         {dropdownOpen && (
           <div className="absolute right-0 z-10 mt-2 w-80 rounded-lg border border-gray-200 bg-white shadow-lg">
             <ul className="py-1">
-              <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                <User className="mr-2 text-gray-600" />
-                <span className="text-black">Super Admin Management</span>
-              </li>
+              <Link href={'/super-admin'}>
+                <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                  <User className="mr-2 text-gray-600" />
+                  <span className="text-black">Super Admin Management</span>
+                </li>
+              </Link>
               <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
                 <Key className="mr-2 text-gray-600" />
                 <span className="text-black">Change Password</span>
