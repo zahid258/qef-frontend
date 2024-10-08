@@ -7,16 +7,9 @@ import { Button } from '../ui/button';
 
 const SuperAdminHeader = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [searchActive, setSearchActive] = useState(false);
-  const [searchText, setSearchText] = useState('');
 
   const toggleDropdown = () => {
     setDropdownOpen(!dropdownOpen);
-  };
-
-  const toggleSearch = () => {
-    setSearchActive(!searchActive);
-    setSearchText('');
   };
 
   return (
@@ -65,85 +58,8 @@ const SuperAdminHeader = () => {
           )}
         </div>
       </div>
-      <div className="my-6 flex items-center justify-between">
-        <p className="text-xl font-normal text-black">Super Admins</p>
-        <div className="flex items-center space-x-4">
-          {searchActive && (
-            <input
-              type="text"
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-black outline-none"
-              placeholder="Search"
-            />
-          )}
-          <button
-            onClick={toggleSearch}
-            className={`rounded-lg p-2 ${
-              searchActive
-                ? 'bg-red-600 text-white'
-                : 'bg-transparent text-gray-500'
-            }`}
-          >
-            {searchActive ? <X /> : <Search />}
-          </button>
-          <Button className="bg-red-600 text-white">Invite New</Button>
-        </div>
-      </div>
     </div>
   );
 };
 
 export default SuperAdminHeader;
-
-// 'use client';
-// import { Search, X } from 'lucide-react';
-// import { useState } from 'react';
-// import { Button } from '../ui/button';
-
-// const SuperAdminHeader = () => {
-//   const [searchActive, setSearchActive] = useState(false);
-//   const [searchText, setSearchText] = useState('');
-//   const [isModalOpen, setIsModalOpen] = useState(false);
-
-//   const toggleSearch = () => {
-//     setSearchActive(!searchActive);
-//     setSearchText('');
-//   };
-
-//   const openModal = () => {
-//     setIsModalOpen(true);
-//   };
-
-//   return (
-//     <div className="flex items-center justify-between">
-//       <p className="my-6 text-xl font-medium text-black">Super Admins</p>
-//       <div className="flex items-center space-x-4">
-//         {searchActive && (
-//           <input
-//             type="text"
-//             value={searchText}
-//             onChange={(e) => setSearchText(e.target.value)}
-//             className="rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-black outline-none"
-//             placeholder="Search"
-//           />
-//         )}
-//         <button
-//           onClick={toggleSearch}
-//           className={`rounded-lg p-2 ${
-//             searchActive
-//               ? 'bg-red-600 text-white'
-//               : 'bg-transparent text-gray-500'
-//           }`}
-//         >
-//           {searchActive ? <X /> : <Search />}
-//         </button>
-//         <Button onClick={openModal} className="bg-red-600 text-white">
-//           Invite New
-//         </Button>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default SuperAdminHeader;

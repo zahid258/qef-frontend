@@ -1,4 +1,5 @@
 import Banner from '@/components/banner';
+import InviteSuperAdminForm from '@/components/forms/invite-super-admin-form';
 import SuperAdminHeader from '@/components/layout/super-admin-header';
 import SuperAdminTable from '@/components/tables/super-admin-tables';
 import { Metadata } from 'next';
@@ -14,7 +15,10 @@ const SuperAdmin = () => {
       <Banner />
       <div className="h-full rounded-xl bg-white/50 p-10 backdrop-blur-md">
         <SuperAdminHeader />
-        <SuperAdminTable />
+        <div className="flex">
+          <SuperAdminTable />
+          <InviteSuperAdminForm />
+        </div>
       </div>
     </div>
   );
