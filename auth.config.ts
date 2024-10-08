@@ -1,7 +1,7 @@
 import { NextAuthConfig } from 'next-auth';
 import CredentialProvider from 'next-auth/providers/credentials';
 import GithubProvider from 'next-auth/providers/github';
-import { users } from '@/constants/users';
+import { users } from './constants/users';
 
 const authConfig = {
   providers: [
@@ -34,7 +34,7 @@ const authConfig = {
     })
   ],
   pages: {
-    signIn: '/' //sigin page
+    signIn: '/'
   }
 } satisfies NextAuthConfig;
 
