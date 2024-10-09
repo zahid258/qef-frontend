@@ -1,6 +1,6 @@
 import Banner from '@/components/banner';
 import CreateTournamentForm from '@/components/forms/create-tournament-form';
-import TournamentPortalHeader from '@/components/layout/tournament-portal-header';
+import Header from '@/components/layout/header';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ const CreateTournament = () => {
     <div className="h-screen overflow-scroll p-8">
       <Banner />
       <div className="flex flex-col rounded-xl bg-white/50 p-10 backdrop-blur-md">
-        <TournamentPortalHeader />
+        <Header pageTitle={'Tournament Management Portal'} />
         <CreateTournamentForm />
       </div>
     </div>

@@ -154,11 +154,11 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
                   <td className="p-4 text-gray-800">{admin.createdOn}</td>
                   <td className="p-3">
                     {admin.status === 'Active' ? (
-                      <Badge className="bg-teal-100 px-7 py-2 text-base font-normal text-teal-700">
+                      <Badge className="bg-teal-100 px-7 py-2 text-base font-normal text-teal-700 hover:bg-blue-900 hover:text-white">
                         Active
                       </Badge>
                     ) : (
-                      <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700">
+                      <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700 hover:bg-blue-900 hover:text-white">
                         Inactive
                       </Badge>
                     )}
