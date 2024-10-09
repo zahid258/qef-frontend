@@ -15,8 +15,8 @@ import { Lock } from 'lucide-react';
 import Image from 'next/image';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import { useMutation } from '@tanstack/react-query';
-import { resetPassword } from '@/apiService/updatePassword';
+import { useResetPassword } from '@/react-query/hooks/auth/updatePassword';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 const formSchema = z.object({
   newPassword: z
@@ -35,30 +35,11 @@ export default function NewPasswordForm({ onNext }: AuthFormProps) {
     confirmPassword: ''
   };
 
+  const mutation = useResetPassword(onNext);
+
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
     defaultValues
-  });
-
-  const mutation = useMutation({
-    mutationFn: async (data: {
-      token: string;
-      newPassword: string;
-      confirmPassword: string;
-    }) => {
-      return await resetPassword(
-        data.token,
-        data.newPassword,
-        data.confirmPassword
-      );
-    },
-    onSuccess: () => {
-      onNext();
-    },
-    onError: (error: any) => {
-      console.error('Error resetting password:', error);
-      alert('Failed to reset password, please try again.');
-    }
   });
 
   const onSubmit = async (data: UserFormValue) => {
@@ -140,7 +121,7 @@ export default function NewPasswordForm({ onNext }: AuthFormProps) {
             className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
             type="submit"
           >
-            Reset password
+            {mutation.isPending ? <ButtonLoader /> : 'Reset password'}
           </Button>
         </form>
       </Form>

@@ -13,11 +13,10 @@ import { AuthFormProps } from '@/types';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail } from 'lucide-react';
 import Image from 'next/image';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import { useMutation } from '@tanstack/react-query';
-import { forgotPassword } from '@/apiService/forgotPassword';
+import { useForgotPassword } from '@/react-query/hooks/auth/forgotPassword';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email address' })
@@ -26,30 +25,18 @@ const formSchema = z.object({
 type UserFormValue = z.infer<typeof formSchema>;
 
 export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
-  const [loading, setLoading] = useState(false);
-  const defaultValues = {
-    email: ''
-  };
+  const mutation = useForgotPassword(onNext);
 
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
-    defaultValues
-  });
-
-  const mutation = useMutation({
-    mutationFn: (email: string) => forgotPassword(email),
-    onSuccess: (result) => {
-      localStorage.setItem('reset-token', result.token);
-      onNext();
-    },
-    onError: (error: any) => {
-      console.error('Error in fetching:', error.message);
+    defaultValues: {
+      email: ''
     }
   });
 
   const onSubmit = async (data: UserFormValue) => {
     try {
-      await mutation.mutateAsync(data.email);
+      await mutation.mutateAsync({ email: data.email });
     } catch (error) {
       console.error('Error during mutation:', error);
     }
@@ -95,7 +82,7 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
             className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
             type="submit"
           >
-            Continue
+            {mutation.isPending ? <ButtonLoader /> : 'Continue'}
           </Button>
         </form>
       </Form>
