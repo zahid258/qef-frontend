@@ -1,8 +1,14 @@
-import { NextAuthConfig } from 'next-auth';
+import { NextAuthConfig, User } from 'next-auth';
 import CredentialProvider from 'next-auth/providers/credentials';
 import GithubProvider from 'next-auth/providers/github';
+import axios from 'axios';
 
-const authConfig = {
+interface CustomUser extends User {
+  token: string;
+  role: string;
+}
+
+const authConfig: NextAuthConfig = {
   providers: [
     GithubProvider({
       clientId: process.env.GITHUB_ID ?? '',
@@ -18,26 +24,37 @@ const authConfig = {
         }
       },
       async authorize(credentials, req) {
-        const user = {
-          id: '1',
-          name: 'John',
-          email: credentials?.email as string
-        };
-        if (user) {
-          // Any object returned will be saved in `user` property of the JWT
-          return user;
-        } else {
-          // If you return null then an error will be displayed advising the user to check their details.
-          return null;
+        try {
+          const response = await axios.post(
+            `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/login`,
+            {
+              email: credentials?.email,
+              password: credentials?.password,
+              role: 'super-admin'
+            }
+          );
 
-          // You can also Reject this callback with an Error thus the user will be sent to the error page with the error message as a query parameter
+          const user: CustomUser = response.data;
+
+          if (response.status === 200 && user?.token) {
+            return {
+              email: credentials?.email as string,
+              token: user.token,
+              role: 'super-admin'
+            } as CustomUser;
+          } else {
+            return null;
+          }
+        } catch (error) {
+          console.error('Login error:', error);
+          return null;
         }
       }
     })
   ],
   pages: {
-    signIn: '/' //sigin page
+    signIn: '/'
   }
-} satisfies NextAuthConfig;
+};
 
 export default authConfig;

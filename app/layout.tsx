@@ -5,6 +5,7 @@ import '@uploadthing/react/styles.css';
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import NextTopLoader from 'nextjs-toploader';
+import QueryProvider from '@/components/QueryProvider'; // Import the new provider
 import './globals.css';
 
 const poppins = Poppins({
@@ -31,8 +32,10 @@ export default async function RootLayout({
       >
         <NextTopLoader showSpinner={false} />
         <Providers session={session}>
-          <Toaster />
-          {children}
+          <QueryProvider>
+            <Toaster />
+            {children}
+          </QueryProvider>
         </Providers>
       </body>
     </html>

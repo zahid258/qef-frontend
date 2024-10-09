@@ -10,20 +10,25 @@ import {
 import { Input } from '@/components/ui/input';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock, Mail } from 'lucide-react';
-import { signIn } from 'next-auth/react';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import Link from 'next/link';
+import Image from 'next/image';
 import Logo from '@/public/logo.svg';
+import { signIn } from 'next-auth/react';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 const formSchema = z.object({
-  email: z.string().email({ message: 'Enter a valid email address' }),
+  email: z
+    .string()
+    .email({ message: 'Enter a valid email address' })
+    .optional(),
   password: z
     .string()
     .min(6, { message: 'Password must be at least 6 characters' })
+    .optional()
 });
 
 type UserFormValue = z.infer<typeof formSchema>;
@@ -32,10 +37,11 @@ export default function UserAuthForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl');
   const [loading, setLoading] = useState(false);
-  const defaultValues = {
+  const defaultValues: UserFormValue = {
     email: '',
     password: ''
   };
+
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
     defaultValues
@@ -43,88 +49,99 @@ export default function UserAuthForm() {
 
   const onSubmit = async (data: UserFormValue) => {
     setLoading(true);
-    signIn('credentials', {
-      email: data.email,
-      password: data.password,
-      callbackUrl: callbackUrl ?? '/dashboard'
-    }).finally(() => setLoading(false));
+    try {
+      const result = await signIn('credentials', {
+        redirect: false,
+        email: data.email,
+        password: data.password
+      });
+
+      if (result?.error) {
+        console.error('Login error:', result.error);
+      } else {
+        console.log('Login successful:', result);
+        window.location.href = callbackUrl || '/create';
+      }
+    } catch (error) {
+      console.error('Error during sign in:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <>
-      <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">
-        <div className="flex flex-col items-center space-y-1">
-          <Image src={Logo} alt="Logo" className="h-24 w-24" />
-          <h1 className="text-2xl text-black">Login</h1>
-        </div>
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="w-full space-y-4"
-          >
-            {/* Email Field */}
-            <FormField
-              control={form.control}
-              name="email"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <div className="relative flex items-center">
-                      <Mail className="absolute left-3 h-5 w-5 text-gray-400" />{' '}
-                      <Input
-                        className="bg-white py-5 pl-10 text-slate-700"
-                        type="email"
-                        placeholder="Email Address"
-                        disabled={loading}
-                        {...field}
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Password Field */}
-            <FormField
-              control={form.control}
-              name="password"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <div className="relative flex items-center">
-                      <Lock className="absolute left-3 h-5 w-5 text-gray-400" />{' '}
-                      <Input
-                        className="bg-white py-5 pl-10 text-slate-700"
-                        type="password"
-                        placeholder="Password"
-                        disabled={loading}
-                        {...field}
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <Link
-              href="/forgot-password"
-              className="flex justify-center text-sm text-maroon hover:underline"
-            >
-              Forgot password?
-            </Link>
-
-            <Button
-              disabled={loading}
-              className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
-              type="submit"
-            >
-              Login
-            </Button>
-          </form>
-        </Form>
+    <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">
+      <div className="flex flex-col items-center space-y-1">
+        <Image src={Logo} alt="Logo" className="h-24 w-24" />
+        <h1 className="text-2xl text-black">Login</h1>
       </div>
-    </>
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="w-full space-y-4"
+        >
+          {/* Email Field */}
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <div className="relative flex items-center">
+                    <Mail className="absolute left-3 h-5 w-5 text-gray-400" />
+                    <Input
+                      className="bg-white py-5 pl-10 text-slate-700"
+                      type="email"
+                      placeholder="Email Address"
+                      disabled={loading}
+                      {...field}
+                    />
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* Password Field */}
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <div className="relative flex items-center">
+                    <Lock className="absolute left-3 h-5 w-5 text-gray-400" />
+                    <Input
+                      className="bg-white py-5 pl-10 text-slate-700"
+                      type="password"
+                      placeholder="Password"
+                      disabled={loading}
+                      {...field}
+                    />
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <Link
+            href="/forgot-password"
+            className="flex justify-center text-sm text-maroon hover:underline"
+          >
+            Forgot password?
+          </Link>
+
+          <Button
+            disabled={loading}
+            className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
+            type="submit"
+          >
+            {loading ? <ButtonLoader /> : ' Login'}
+          </Button>
+        </form>
+      </Form>
+    </div>
   );
 }
