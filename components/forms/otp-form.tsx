@@ -5,13 +5,15 @@ import { AuthFormProps } from '@/types';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
-import { verifyOtp } from '@/apiService/verifyOtp';
+import { useVerifyOtp } from '@/react-query/hooks/auth/verifyOtp';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 export default function OTPForm({ onNext }: AuthFormProps) {
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const mutation = useVerifyOtp(onNext);
 
   const handleChange = (value: string, index: number) => {
     if (/^\d?$/.test(value)) {
@@ -34,20 +36,6 @@ export default function OTPForm({ onNext }: AuthFormProps) {
   };
 
   const otpCode = otp.join('');
-
-  const mutation = useMutation({
-    mutationFn: async (data: { token: string; otpCode: string }) => {
-      return await verifyOtp(data.token, data.otpCode);
-    },
-    onSuccess: (result) => {
-      localStorage.setItem('reset-token', result.token);
-      onNext();
-    },
-    onError: (error: any) => {
-      console.error('Error verifying OTP:', error.message);
-      alert('Failed to verify OTP, please try again.');
-    }
-  });
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,11 +93,7 @@ export default function OTPForm({ onNext }: AuthFormProps) {
         </Link>
 
         {mutation.isError && (
-          <p className="text-sm text-red-500">
-            {mutation.error instanceof Error
-              ? mutation.error.message
-              : 'Error verifying OTP'}
-          </p>
+          <p className="text-sm text-red-500">Error verifying OTP</p>
         )}
 
         <Button
@@ -117,7 +101,7 @@ export default function OTPForm({ onNext }: AuthFormProps) {
           className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
           type="submit"
         >
-          Continue
+          {mutation.isPending ? <ButtonLoader /> : 'Continue'}
         </Button>
       </form>
     </div>
