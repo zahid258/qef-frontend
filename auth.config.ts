@@ -40,7 +40,7 @@ const authConfig: NextAuthConfig = {
             return {
               email: credentials?.email as string,
               token: user.token,
-              role: 'super-admin'
+              role: user.role // Assuming role is also in the response
             } as CustomUser;
           } else {
             return null;
@@ -54,6 +54,20 @@ const authConfig: NextAuthConfig = {
   ],
   pages: {
     signIn: '/'
+  },
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.token = user.token;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      if (token) {
+        session.user.token = token.token;
+      }
+      return session;
+    }
   }
 };
 

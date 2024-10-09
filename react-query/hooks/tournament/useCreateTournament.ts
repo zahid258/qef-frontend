@@ -9,9 +9,7 @@ interface CreateTournamentVariables extends ICreateTournamentRequest {
   token: string;
 }
 
-export const useCreateTournament = (
-  onNext: () => void
-): UseMutationResult<
+export const useCreateTournament = (): UseMutationResult<
   ICreateTournamentResponse,
   Error,
   CreateTournamentVariables
@@ -20,11 +18,10 @@ export const useCreateTournament = (
     mutationFn: ({ token, ...requestBody }: CreateTournamentVariables) =>
       createTournament(token, requestBody),
     onSuccess: (result) => {
-      console.log('Tournament created successfully:', result.body.message);
-      onNext();
+      console.log('Tournament created successfully');
     },
     onError: (error: Error) => {
-      console.error('Error in creating tournament:', error.message);
+      console.error('Error in creating tournament');
     }
   });
 };
