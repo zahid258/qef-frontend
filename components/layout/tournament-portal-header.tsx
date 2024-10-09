@@ -2,13 +2,18 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Logo from '@/public/logo.svg';
-import { Menu, User, Key, LogOut } from 'lucide-react'; // Importing relevant icons
+import { Menu, User, Key, LogOut } from 'lucide-react';
+import { signOut } from 'next-auth/react';
 
 const TournamentPortalHeader = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const toggleDropdown = () => {
     setDropdownOpen(!dropdownOpen);
+  };
+
+  const handleLogout = async () => {
+    await signOut({ callbackUrl: '/' });
   };
 
   return (
@@ -45,7 +50,10 @@ const TournamentPortalHeader = () => {
                 <Key className="mr-2 text-gray-600" />
                 <span className="text-black">Change Password</span>
               </li>
-              <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+              <li
+                onClick={handleLogout}
+                className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+              >
                 <LogOut className="mr-2 text-gray-600" />
                 <span className="text-black">Logout</span>
               </li>
