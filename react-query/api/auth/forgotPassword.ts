@@ -1,0 +1,22 @@
+import fetcher from '@/lib/axios/axiosFetcher';
+
+interface ForgotPasswordResponse {
+  message: string;
+  success: boolean;
+  token: string;
+}
+
+export const forgotPassword = async (
+  email: string
+): Promise<ForgotPasswordResponse> => {
+  const response = await fetcher.post<ForgotPasswordResponse>(
+    '/api/v1/auth/forgot-password/request-email-otp',
+    { email }
+  );
+
+  if (response.status !== 200) {
+    throw new Error('Failed to send password recovery email');
+  }
+
+  return response.data;
+};
