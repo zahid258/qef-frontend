@@ -59,13 +59,13 @@ const TabsAndSearch = () => {
             onClick={toggleSearch}
             className={`rounded-lg p-2 ${
               searchActive
-                ? 'bg-red-600 text-white'
+                ? 'bg-maroon text-white'
                 : 'bg-transparent text-gray-500'
             }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
-          <Button onClick={openModal} className="bg-red-600 text-white">
+          <Button onClick={openModal} className="bg-maroon text-white">
             Create new tournament
           </Button>
         </div>
