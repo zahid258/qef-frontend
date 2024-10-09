@@ -16,12 +16,6 @@ export const useCreateTournament = (): UseMutationResult<
 > => {
   return useMutation({
     mutationFn: ({ token, ...requestBody }: CreateTournamentVariables) =>
-      createTournament(token, requestBody),
-    onSuccess: (result) => {
-      console.log('Tournament created successfully');
-    },
-    onError: (error: Error) => {
-      console.error('Error in creating tournament');
-    }
+      createTournament(token, requestBody)
   });
 };

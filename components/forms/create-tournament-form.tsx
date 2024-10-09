@@ -2,10 +2,11 @@
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
 import { useSession } from 'next-auth/react';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { useToast } from '@/components/ui/use-toast';
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -13,10 +14,10 @@ const CreateTournamentForm = () => {
   const [tournamentName, setTournamentName] = useState('');
   const [tournamentShortName, setTournamentShortName] = useState('');
   const [location, setLocation] = useState('');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const { data: session } = useSession();
   const token = session?.user?.token;
+  const { toast } = useToast();
 
   const resetForm = () => {
     setTournamentName('');
@@ -24,23 +25,33 @@ const CreateTournamentForm = () => {
     setLocation('');
     setStartDate(undefined);
     setEndDate(undefined);
-    setErrorMessage(null);
   };
 
-  const { mutate: createTournament, isPending } = useCreateTournament();
+  const {
+    mutate: createTournament,
+    isPending,
+    isError,
+    isSuccess
+  } = useCreateTournament();
 
   const handleCreateTournament = () => {
     if (!tournamentName || !startDate || !endDate) {
-      alert('Please fill out all required fields.');
+      toast({
+        title: 'Error',
+        description: 'Please fill out all required fields.',
+        variant: 'destructive'
+      });
       return;
     }
-
-    setErrorMessage(null);
 
     const userEmail = session?.user?.email;
 
     if (!userEmail) {
-      setErrorMessage('Email is required.');
+      toast({
+        title: 'Error',
+        description: 'Email is required.',
+        variant: 'destructive'
+      });
       return;
     }
 
@@ -54,15 +65,26 @@ const CreateTournamentForm = () => {
       status: 'active'
     };
 
-    createTournament(
-      { ...requestBody, token },
-      {
-        onSuccess: () => {
-          resetForm();
-        }
-      }
-    );
+    createTournament({ ...requestBody, token });
   };
+
+  useEffect(() => {
+    if (isSuccess) {
+      toast({
+        title: 'Success',
+        description: 'Tournament created successfully!'
+      });
+      resetForm();
+    }
+
+    if (isError) {
+      toast({
+        title: 'Error',
+        description: 'An error occurred while creating the tournament.',
+        variant: 'destructive'
+      });
+    }
+  }, [isSuccess, isError, toast]);
 
   return (
     <div className="max-w-2xl rounded-lg p-6">
