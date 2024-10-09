@@ -5,11 +5,15 @@ import { AuthFormProps } from '@/types';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
+import { useVerifyOtp } from '@/react-query/hooks/auth/verifyOtp';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 export default function OTPForm({ onNext }: AuthFormProps) {
   const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const mutation = useVerifyOtp(onNext);
 
   const handleChange = (value: string, index: number) => {
     if (/^\d?$/.test(value)) {
@@ -31,17 +35,27 @@ export default function OTPForm({ onNext }: AuthFormProps) {
     }
   };
 
+  const otpCode = otp.join('');
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const otpCode = otp.join('');
+
     if (otpCode.length < 6) {
       alert('Please enter the 6-digit code');
       return;
     }
-    setLoading(true);
 
-    onNext();
-    setLoading(false);
+    const token = localStorage.getItem('reset-token');
+    if (!token) {
+      alert('No token found. Please request a new OTP.');
+      return;
+    }
+
+    try {
+      await mutation.mutateAsync({ token, otpCode });
+    } catch (error) {
+      console.error('Error during mutation:', error);
+    }
   };
 
   return (
@@ -50,7 +64,7 @@ export default function OTPForm({ onNext }: AuthFormProps) {
         <Image src={Logo} alt="Logo" className="h-24 w-24" />
         <h1 className="text-2xl text-black">Enter verification code</h1>
         <p className="pt-3 text-center text-sm text-black">
-          Please enter the 6-digit code we sent to j***********e@gmail.com
+          Please enter the 6-digit code we sent to your email
         </p>
       </div>
 
@@ -78,12 +92,16 @@ export default function OTPForm({ onNext }: AuthFormProps) {
           Resend OTP
         </Link>
 
+        {mutation.isError && (
+          <p className="text-sm text-red-500">Error verifying OTP</p>
+        )}
+
         <Button
-          disabled={loading}
+          disabled={false}
           className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
           type="submit"
         >
-          Continue
+          {mutation.isPending ? <ButtonLoader /> : 'Continue'}
         </Button>
       </form>
     </div>
