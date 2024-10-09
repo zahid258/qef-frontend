@@ -1,9 +1,14 @@
-import { NextAuthConfig } from 'next-auth';
+import { NextAuthConfig, User } from 'next-auth';
 import CredentialProvider from 'next-auth/providers/credentials';
 import GithubProvider from 'next-auth/providers/github';
-import { users } from './constants/users';
+import axios from 'axios';
 
-const authConfig = {
+interface CustomUser extends User {
+  token: string;
+  role: string;
+}
+
+const authConfig: NextAuthConfig = {
   providers: [
     GithubProvider({
       clientId: process.env.GITHUB_ID ?? '',
@@ -19,15 +24,29 @@ const authConfig = {
         }
       },
       async authorize(credentials, req) {
-        const user = users.find(
-          (u) =>
-            u.email === credentials.email && u.password === credentials.password
-        );
-        if (user) {
-          // If the user exists and credentials match, return the user object
-          return { id: user.id, name: user.name, email: user.email };
-        } else {
-          // Return null to throw an error if the credentials don't match
+        try {
+          const response = await axios.post(
+            `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/login`,
+            {
+              email: credentials?.email,
+              password: credentials?.password,
+              role: 'super-admin'
+            }
+          );
+
+          const user: CustomUser = response.data;
+
+          if (response.status === 200 && user?.token) {
+            return {
+              email: credentials?.email as string,
+              token: user.token,
+              role: 'super-admin'
+            } as CustomUser;
+          } else {
+            return null;
+          }
+        } catch (error) {
+          console.error('Login error:', error);
           return null;
         }
       }
@@ -36,6 +55,6 @@ const authConfig = {
   pages: {
     signIn: '/'
   }
-} satisfies NextAuthConfig;
+};
 
 export default authConfig;

@@ -14,14 +14,13 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import Image from 'next/image';
 import Logo from '@/public/logo.svg';
-import { loginUser } from '@/apiService/login';
+import { signIn } from 'next-auth/react';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 const formSchema = z.object({
-  role: z.enum(['super-admin', 'user']),
   email: z
     .string()
     .email({ message: 'Enter a valid email address' })
@@ -29,8 +28,7 @@ const formSchema = z.object({
   password: z
     .string()
     .min(6, { message: 'Password must be at least 6 characters' })
-    .optional(),
-  reg_num: z.string().optional()
+    .optional()
 });
 
 type UserFormValue = z.infer<typeof formSchema>;
@@ -40,10 +38,8 @@ export default function UserAuthForm() {
   const callbackUrl = searchParams.get('callbackUrl');
   const [loading, setLoading] = useState(false);
   const defaultValues: UserFormValue = {
-    role: 'user',
     email: '',
-    password: '',
-    reg_num: ''
+    password: ''
   };
 
   const form = useForm<UserFormValue>({
@@ -51,24 +47,23 @@ export default function UserAuthForm() {
     defaultValues
   });
 
-  const mutation = useMutation({
-    mutationFn: (data: UserFormValue) => loginUser(data),
-    onSuccess: (result) => {
-      console.log('Login successful, token:', result.token);
-      localStorage.setItem('token', result.token);
-      window.location.href = callbackUrl ?? '/create';
-    },
-    onError: (error: any) => {
-      console.error('Error during login:', error.message);
-    }
-  });
-
   const onSubmit = async (data: UserFormValue) => {
     setLoading(true);
     try {
-      await mutation.mutateAsync(data);
+      const result = await signIn('credentials', {
+        redirect: false,
+        email: data.email,
+        password: data.password
+      });
+
+      if (result?.error) {
+        console.error('Login error:', result.error);
+      } else {
+        console.log('Login successful:', result);
+        window.location.href = callbackUrl || '/create';
+      }
     } catch (error) {
-      console.error('Error during mutation:', error);
+      console.error('Error during sign in:', error);
     } finally {
       setLoading(false);
     }
@@ -85,30 +80,6 @@ export default function UserAuthForm() {
           onSubmit={form.handleSubmit(onSubmit)}
           className="w-full space-y-4"
         >
-          {/* Role Selection */}
-          <FormField
-            control={form.control}
-            name="role"
-            render={({ field }) => (
-              <FormItem>
-                <FormControl>
-                  <select
-                    {...field}
-                    className="w-full rounded border p-2"
-                    disabled={loading}
-                  >
-                    <option value="" disabled>
-                      Select your role
-                    </option>
-                    <option value="super-admin">Super Admin</option>
-                    <option value="user">User</option>
-                  </select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
           {/* Email Field */}
           <FormField
             control={form.control}
@@ -155,30 +126,6 @@ export default function UserAuthForm() {
             )}
           />
 
-          {/* Registration Number Field - Only shown for 'user' role */}
-          {form.watch('role') === 'user' && (
-            <FormField
-              control={form.control}
-              name="reg_num"
-              render={({ field }) => (
-                <FormItem>
-                  <FormControl>
-                    <div className="relative flex items-center">
-                      <Input
-                        className="bg-white py-5 pl-10 text-slate-700"
-                        type="text"
-                        placeholder="Registration Number"
-                        disabled={loading}
-                        {...field}
-                      />
-                    </div>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          )}
-
           <Link
             href="/forgot-password"
             className="flex justify-center text-sm text-maroon hover:underline"
@@ -191,7 +138,7 @@ export default function UserAuthForm() {
             className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
             type="submit"
           >
-            Login
+            {loading ? <ButtonLoader /> : ' Login'}
           </Button>
         </form>
       </Form>
