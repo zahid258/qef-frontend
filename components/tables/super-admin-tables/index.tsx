@@ -1,7 +1,10 @@
 'use client';
+import Spinner from '@/components/spinner';
+import { useToast } from '@/components/ui/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import {
   ChevronFirst,
   ChevronLast,
@@ -11,7 +14,8 @@ import {
   Search,
   X
 } from 'lucide-react';
-import { useState } from 'react';
+import { useSession } from 'next-auth/react';
+import { useState, useEffect } from 'react';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
@@ -21,29 +25,40 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const totalPages = 10;
+  const usersPerPage = 10;
+
+  const { toast } = useToast();
+
+  const { data: session } = useSession();
+  const token = session?.user?.token;
+
+  const { data, error, isLoading } = useGetAdminUsers({ token });
+
+  const filteredUsers = data?.adminUsers.filter(
+    (admin) =>
+      `${admin.first_name} ${admin.last_name}`
+        .toLowerCase()
+        .includes(searchText.toLowerCase()) ||
+      admin.email.toLowerCase().includes(searchText.toLowerCase())
+  );
+
+  const totalPages = Math.ceil((filteredUsers?.length || 0) / usersPerPage);
 
   const toggleSearch = () => {
     setSearchActive(!searchActive);
     setSearchText('');
+    setCurrentPage(1);
   };
 
-  const superAdmins = [
-    {
-      id: 1,
-      fullName: 'John Doe',
-      email: 'john.doe@example.com',
-      createdOn: 'Jan 15, 2024',
-      status: 'Active'
-    },
-    {
-      id: 2,
-      fullName: 'Jane Smith',
-      email: 'jane.smith@example.com',
-      createdOn: 'Feb 20, 2024',
-      status: 'Invited'
+  useEffect(() => {
+    if (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to Fetch Admin Users',
+        variant: 'destructive'
+      });
     }
-  ];
+  }, [error]);
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
@@ -52,6 +67,12 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
   const handleNextPage = () => {
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
+
+  const startIndex = (currentPage - 1) * usersPerPage;
+  const currentUsers = filteredUsers?.slice(
+    startIndex,
+    startIndex + usersPerPage
+  );
 
   return (
     <div>
@@ -127,7 +148,9 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
               </button>
             </div>
           </div>
-          <p className="text-black">1-2 of 2</p>
+          <p className="text-black">
+            {currentPage}-{totalPages} of {totalPages}
+          </p>
         </div>
 
         <div className="mt-6 overflow-hidden rounded-xl border border-gray-300 bg-white">
@@ -144,32 +167,50 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
               </tr>
             </thead>
             <tbody>
-              {superAdmins.map((admin) => (
-                <tr key={admin.id} className="border-t border-gray-300">
-                  <td className="p-4 text-gray-400">
-                    <Checkbox />
-                  </td>
-                  <td className="p-4 text-gray-800">{admin.fullName}</td>
-                  <td className="p-4 text-gray-800">{admin.email}</td>
-                  <td className="p-4 text-gray-800">{admin.createdOn}</td>
-                  <td className="p-3">
-                    {admin.status === 'Active' ? (
-                      <Badge className="bg-teal-100 px-7 py-2 text-base font-normal text-teal-700 hover:bg-blue-900 hover:text-white">
-                        Active
-                      </Badge>
-                    ) : (
-                      <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700 hover:bg-blue-900 hover:text-white">
-                        Inactive
-                      </Badge>
-                    )}
-                  </td>
-                  <td className="p-4 text-right">
-                    <button className="text-gray-600">
-                      <MoreHorizontal className="size-5" />
-                    </button>
+              {isLoading ? (
+                <tr>
+                  <td colSpan={5} className="p-4 text-center text-gray-500">
+                    <Spinner />
                   </td>
                 </tr>
-              ))}
+              ) : currentUsers && currentUsers.length > 0 ? (
+                currentUsers.map((admin) => (
+                  <tr key={admin.user_id} className="border-t border-gray-300">
+                    <td className="p-4 text-gray-400">
+                      <Checkbox />
+                    </td>
+                    <td className="p-4 text-gray-800">
+                      {admin.first_name} {admin.last_name}
+                    </td>
+                    <td className="p-4 text-gray-800">{admin.email}</td>
+                    <td className="p-4 text-gray-800">
+                      {new Date(admin.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="p-3">
+                      {admin.status === 'approved' ? (
+                        <Badge className="bg-teal-100 px-7 py-2 text-base font-normal text-teal-700 hover:bg-blue-900 hover:text-white">
+                          Active
+                        </Badge>
+                      ) : (
+                        <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700 hover:bg-blue-900 hover:text-white">
+                          Inactive
+                        </Badge>
+                      )}
+                    </td>
+                    <td className="p-4 text-right">
+                      <button className="text-gray-600">
+                        <MoreHorizontal className="size-5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={5} className="p-4 text-center text-gray-500">
+                    No user available
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

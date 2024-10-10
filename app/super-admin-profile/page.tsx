@@ -3,8 +3,11 @@ import Banner from '@/components/banner';
 import Header from '@/components/layout/header';
 import LogoutModal from '@/components/modal/logout-modal';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { toast, Toaster } from 'react-hot-toast';
+import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
+import { useSession } from 'next-auth/react';
 
 const SuperAdminProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -14,12 +17,22 @@ const SuperAdminProfile = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
+  const { data: session } = useSession();
+  const email = session?.user?.email || '';
+
   const [validation, setValidation] = useState({
     hasUpperCase: false,
     hasLowerCase: false,
     hasNumberOrSpecialChar: false,
     isValidLength: false
   });
+
+  const {
+    mutate: updatePassword,
+    isPending,
+    isSuccess,
+    isError
+  } = useUpdatePassword();
 
   const handleChangePasswordClick = () => {
     setShowChangePassword(!showChangePassword);
@@ -35,6 +48,17 @@ const SuperAdminProfile = () => {
     });
   };
 
+  useEffect(() => {
+    if (isError) {
+      toast.error('Failed to change password');
+    }
+
+    if (isSuccess) {
+      toast.success('Password changed successfully');
+      setShowChangePassword(false);
+    }
+  }, [isSuccess, isError, toast]);
+
   const handleSavePassword = () => {
     if (
       newPassword === confirmPassword &&
@@ -43,8 +67,7 @@ const SuperAdminProfile = () => {
       validation.hasNumberOrSpecialChar &&
       validation.isValidLength
     ) {
-      toast.success('Changed password successfully');
-      setShowChangePassword(false);
+      updatePassword({ email, newPassword });
     } else {
       toast.error('Password does not meet all criteria or does not match');
     }
@@ -220,8 +243,8 @@ const SuperAdminProfile = () => {
                           : 'text-red-500'
                       }`}
                     >
-                      {validation.isValidLength ? '✔' : '✘'} Password should be
-                      at least 8 characters long
+                      {validation.isValidLength ? '✔' : '✘'} Must be at least 8
+                      characters long
                     </div>
                   </div>
                 </div>
@@ -237,25 +260,27 @@ const SuperAdminProfile = () => {
                     onChange={(e) => setConfirmPassword(e.target.value)}
                   />
                 </div>
+              </div>
 
+              {/* Save Password Button */}
+              <div className="mt-6 text-right">
                 <button
                   onClick={handleSavePassword}
-                  className="mt-4 w-full rounded-lg bg-maroon py-2 text-white transition duration-200 hover:bg-red-950"
+                  className="rounded-lg bg-maroon px-4 py-2 text-white transition duration-200 hover:bg-red-950"
+                  disabled={isPending}
                 >
-                  Save
+                  {isPending ? <ButtonLoader /> : 'Save Password'}
                 </button>
               </div>
             </div>
           )}
         </div>
-
-        {/* Logout Modal */}
-        <LogoutModal
-          isLogoutModalOpen={isLogoutModalOpen}
-          closeLogoutModal={() => setIsLogoutModalOpen(false)}
-          confirmLogout={handleLogout}
-        />
       </div>
+      <LogoutModal
+        isLogoutModalOpen={isLogoutModalOpen}
+        closeLogoutModal={() => setIsLogoutModalOpen(false)}
+        confirmLogout={handleLogout}
+      />
     </div>
   );
 };
