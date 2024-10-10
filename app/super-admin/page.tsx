@@ -3,27 +3,21 @@ import Banner from '@/components/banner';
 import EditSuperAdminForm from '@/components/forms/edit-super-admin-form';
 import InviteSuperAdminForm from '@/components/forms/invite-super-admin-form';
 import Header from '@/components/layout/header';
+import SuperAdminDetails from '@/components/super-admin-details';
 import SuperAdminTable from '@/components/tables/super-admin-tables';
 import { useState } from 'react';
 
 const SuperAdmin = () => {
-  const [showInviteForm, setShowInviteForm] = useState(false);
-  const [showEditSuperAdminForm, setShowEditSuperAdminForm] = useState(false);
+  const [activeModal, setActiveModal] = useState<
+    'invite' | 'edit' | 'details' | null
+  >(null);
 
-  const handleSuperAdminEditClick = () => {
-    setShowEditSuperAdminForm(true);
+  const handleModalOpen = (modalType: 'invite' | 'edit' | 'details') => {
+    setActiveModal(modalType);
   };
 
-  const handleSuperAdminCloseClick = () => {
-    setShowEditSuperAdminForm(false);
-  };
-
-  const handleInviteClick = () => {
-    setShowInviteForm(true);
-  };
-
-  const handleCloseInviteForm = () => {
-    setShowInviteForm(false);
+  const handleModalClose = () => {
+    setActiveModal(null);
   };
 
   return (
@@ -34,15 +28,19 @@ const SuperAdmin = () => {
         <div className="flex">
           <div className="flex-grow">
             <SuperAdminTable
-              onInviteClick={handleInviteClick}
-              onEditClick={handleSuperAdminEditClick}
+              onInviteClick={() => handleModalOpen('invite')}
+              onEditClick={() => handleModalOpen('edit')}
+              onSuperAdminClick={() => handleModalOpen('details')}
             />
           </div>
-          {showInviteForm && (
-            <InviteSuperAdminForm onClose={handleCloseInviteForm} />
+          {activeModal === 'invite' && (
+            <InviteSuperAdminForm onClose={handleModalClose} />
           )}
-          {showEditSuperAdminForm && (
-            <EditSuperAdminForm onClose={handleSuperAdminCloseClick} />
+          {activeModal === 'edit' && (
+            <EditSuperAdminForm onClose={handleModalClose} />
+          )}
+          {activeModal === 'details' && (
+            <SuperAdminDetails onClose={handleModalClose} />
           )}
         </div>
       </div>

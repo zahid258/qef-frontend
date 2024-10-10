@@ -1,15 +1,14 @@
 'use client';
+
+import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
+import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu';
-import {
+  BanIcon,
+  CheckCircle,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
@@ -21,22 +20,35 @@ import {
   Trash,
   X
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
   onEditClick: () => void;
+  onSuperAdminClick: () => void;
+}
+
+interface SuperAdmin {
+  id: number;
+  fullName: string;
+  email: string;
+  createdOn: string;
+  status: string;
 }
 
 const SuperAdminTable = ({
   onInviteClick,
-  onEditClick
+  onEditClick,
+  onSuperAdminClick
 }: SuperAdminTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
+  const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
+
   const totalPages = 10;
 
   const toggleSearch = () => {
@@ -44,7 +56,7 @@ const SuperAdminTable = ({
     setSearchText('');
   };
 
-  const superAdmins = [
+  const superAdmins: SuperAdmin[] = [
     {
       id: 1,
       fullName: 'John Doe',
@@ -69,6 +81,22 @@ const SuperAdminTable = ({
     setIsVerifyModalOpen(false);
   };
 
+  const openEnableModal = () => {
+    setIsEnableModalOpen(true);
+  };
+
+  const closeEnableModal = () => {
+    setIsEnableModalOpen(false);
+  };
+
+  const openDisableModal = () => {
+    setIsDisableModalOpen(true);
+  };
+
+  const closeDisableModal = () => {
+    setIsDisableModalOpen(false);
+  };
+
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
   };
@@ -82,6 +110,40 @@ const SuperAdminTable = ({
       'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active'
     );
   };
+
+  // Manual Dropdown State and Refs
+  const [dropdownStates, setDropdownStates] = useState<{
+    [key: number]: boolean;
+  }>({});
+  const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
+
+  const toggleDropdown = (id: number) => {
+    setDropdownStates((prev) => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
+  const closeAllDropdowns = () => {
+    setDropdownStates({});
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      Object.keys(dropdownRefs.current).forEach((key) => {
+        const ref = dropdownRefs.current[parseInt(key)];
+        if (ref && !ref.contains(event.target as Node)) {
+          setDropdownStates((prev) => ({ ...prev, [parseInt(key)]: false }));
+        }
+      });
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   return (
     <div>
@@ -160,7 +222,7 @@ const SuperAdminTable = ({
           <p className="text-black">1-2 of 2</p>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-xl border border-gray-300 bg-white">
+        <div className="mt-6 rounded-xl border border-gray-300 bg-white">
           <table className="min-w-full bg-white">
             <thead>
               <tr className="font-medium uppercase text-gray-400">
@@ -171,6 +233,7 @@ const SuperAdminTable = ({
                 <th className="p-4 text-left">Email Address</th>
                 <th className="p-4 text-left">Created on</th>
                 <th className="w-32 p-4 text-center">Status</th>
+                <th className="p-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -179,7 +242,12 @@ const SuperAdminTable = ({
                   <td className="p-4 text-gray-400">
                     <Checkbox />
                   </td>
-                  <td className="p-4 text-gray-800">{admin.fullName}</td>
+                  <td
+                    onClick={onSuperAdminClick}
+                    className="p-4 text-gray-800 hover:cursor-pointer hover:underline"
+                  >
+                    {admin.fullName}
+                  </td>
                   <td className="p-4 text-gray-800">{admin.email}</td>
                   <td className="p-4 text-gray-800">{admin.createdOn}</td>
                   <td className="p-3">
@@ -193,44 +261,76 @@ const SuperAdminTable = ({
                       </Badge>
                     )}
                   </td>
-                  <td className="bg-white p-4 text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button className="text-gray-600">
-                          <MoreHorizontal className="size-5" />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent
-                        align="end"
-                        className="w-48 border-none bg-white text-black shadow-lg"
+                  <td
+                    className="bg-white p-4 text-right"
+                    ref={(el) => (dropdownRefs.current[admin.id] = el)}
+                  >
+                    <div className="relative inline-block text-left">
+                      <button
+                        onClick={() => toggleDropdown(admin.id)}
+                        className="text-gray-600 focus:outline-none"
                       >
-                        <DropdownMenuItem
-                          onClick={onEditClick}
-                          className="flex items-center space-x-2 hover:bg-gray-100"
-                        >
-                          <Edit className="h-4 w-4" />
-                          <span>Edit</span>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="flex items-center space-x-2 hover:bg-gray-100">
-                          <Trash className="h-4 w-4" />
-                          <span>Disable</span>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={handleResendInvite}
-                          className="flex items-center space-x-2 hover:bg-gray-100"
-                        >
-                          <Mail className="h-4 w-4" />
-                          <span>Resend Invite</span>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={openVerifyIdentityModal}
-                          className="flex items-center space-x-2 hover:bg-gray-100"
-                        >
-                          <Trash className="h-4 w-4" />
-                          <span>Delete</span>
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                        <MoreHorizontal className="size-5" />
+                      </button>
+
+                      {/* Dropdown Menu */}
+                      {dropdownStates[admin.id] && (
+                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-md border border-gray-200 bg-white shadow-lg">
+                          <ul className="py-1 text-black">
+                            <li
+                              onClick={() => {
+                                onEditClick();
+                                closeAllDropdowns();
+                              }}
+                              className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+                            >
+                              <Edit className="mr-2 h-4 w-4 text-gray-600" />
+                              <span>Edit</span>
+                            </li>
+                            <li
+                              onClick={() => {
+                                openEnableModal();
+                                closeAllDropdowns();
+                              }}
+                              className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+                            >
+                              <CheckCircle className="mr-2 h-4 w-4 text-gray-600" />
+                              <span>Enable</span>
+                            </li>
+                            <li
+                              onClick={() => {
+                                openDisableModal();
+                                closeAllDropdowns();
+                              }}
+                              className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+                            >
+                              <BanIcon className="mr-2 h-4 w-4 text-gray-600" />
+                              <span>Disable</span>
+                            </li>
+                            <li
+                              onClick={() => {
+                                handleResendInvite();
+                                closeAllDropdowns();
+                              }}
+                              className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+                            >
+                              <Mail className="mr-2 h-4 w-4 text-gray-600" />
+                              <span>Resend Invite</span>
+                            </li>
+                            <li
+                              onClick={() => {
+                                openVerifyIdentityModal();
+                                closeAllDropdowns();
+                              }}
+                              className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+                            >
+                              <Trash className="mr-2 h-4 w-4 text-gray-600" />
+                              <span>Delete</span>
+                            </li>
+                          </ul>
+                        </div>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -241,6 +341,14 @@ const SuperAdminTable = ({
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={closeVerifyIdentityModal}
+      />
+      <EnableSuperAdminModal
+        isModalOpen={isEnableModalOpen}
+        closeModal={closeEnableModal}
+      />
+      <DisableSuperAdminModal
+        isModalOpen={isDisableModalOpen}
+        closeModal={closeDisableModal}
       />
     </div>
   );

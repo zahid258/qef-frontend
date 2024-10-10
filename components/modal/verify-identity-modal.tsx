@@ -22,7 +22,6 @@ const VerifyIdentityModal = ({
 
   const handleDelete = () => {
     setDeleteModalOpen(true);
-    closeModal();
   };
 
   return (

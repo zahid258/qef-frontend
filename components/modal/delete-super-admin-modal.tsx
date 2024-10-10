@@ -1,3 +1,4 @@
+import toast from 'react-hot-toast';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
@@ -11,6 +12,7 @@ const DeleteSuperAdminModal = ({
   closeModal
 }: VerifyIdentityModalProps) => {
   const handleDelete = () => {
+    toast.success('The Super Admin is successfully deleted');
     closeModal();
   };
 
