@@ -40,7 +40,10 @@ const SuperAdmin = () => {
             <EditSuperAdminForm onClose={handleModalClose} />
           )}
           {activeModal === 'details' && (
-            <SuperAdminDetails onClose={handleModalClose} />
+            <SuperAdminDetails
+              onClose={handleModalClose}
+              onEditClick={() => handleModalOpen('edit')}
+            />
           )}
         </div>
       </div>

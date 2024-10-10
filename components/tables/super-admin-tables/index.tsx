@@ -111,7 +111,6 @@ const SuperAdminTable = ({
     );
   };
 
-  // Manual Dropdown State and Refs
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
   }>({});
@@ -233,7 +232,7 @@ const SuperAdminTable = ({
                 <th className="p-4 text-left">Email Address</th>
                 <th className="p-4 text-left">Created on</th>
                 <th className="w-32 p-4 text-center">Status</th>
-                <th className="p-4 text-right">Actions</th>
+                <th className="p-4 text-right"></th>
               </tr>
             </thead>
             <tbody>

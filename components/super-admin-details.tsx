@@ -1,11 +1,22 @@
 'use client';
 import { BanIcon, Edit, X } from 'lucide-react';
+import { useState } from 'react';
+import DisableSuperAdminModal from './modal/disable-super-admin-modal';
 
-interface InviteSuperAdminFormProps {
+interface SuperAdminDetailsProps {
   onClose: () => void;
+  onEditClick: () => void; // New prop for handling edit click
 }
 
-const SuperAdminDetails = ({ onClose }: InviteSuperAdminFormProps) => {
+const SuperAdminDetails = ({
+  onClose,
+  onEditClick
+}: SuperAdminDetailsProps) => {
+  const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
+
+  const handleDisableClose = () => setIsDisableModalOpen(false);
+  const handleDisableOpen = () => setIsDisableModalOpen(true);
+
   return (
     <div className="w-1/3 p-5">
       <div className="mb-4 flex items-center justify-between">
@@ -22,12 +33,14 @@ const SuperAdminDetails = ({ onClose }: InviteSuperAdminFormProps) => {
           </p>
           <div>
             <button
+              onClick={handleDisableOpen}
               type="button"
               className="ml-2 text-gray-500 hover:text-gray-800 focus:outline-none"
             >
               <BanIcon className="h-4 w-4" />
             </button>
             <button
+              onClick={onEditClick} // Call the edit modal opening function
               type="button"
               className="ml-2 text-gray-500 hover:text-gray-800 focus:outline-none"
             >
@@ -72,6 +85,10 @@ const SuperAdminDetails = ({ onClose }: InviteSuperAdminFormProps) => {
           <p className="text-gray-700">Active</p>
         </div>
       </div>
+      <DisableSuperAdminModal
+        isModalOpen={isDisableModalOpen}
+        closeModal={handleDisableClose}
+      />
     </div>
   );
 };
