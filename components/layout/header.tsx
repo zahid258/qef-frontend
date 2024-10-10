@@ -90,7 +90,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
               <ul className="py-1">
                 <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
                   <User className="mr-2 text-gray-600" />
-                  <Link href="/admin-management">
+                  <Link href="/super-admin">
                     <span className="text-black">Super Admin Management</span>
                   </Link>
                 </li>

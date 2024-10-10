@@ -40,7 +40,7 @@ const authConfig: NextAuthConfig = {
             return {
               email: credentials?.email as string,
               token: user.token,
-              role: user.role // Assuming role is also in the response
+              role: user.role
             } as CustomUser;
           } else {
             return null;

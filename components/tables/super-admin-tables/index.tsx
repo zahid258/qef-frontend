@@ -1,11 +1,13 @@
 'use client';
-
+import Spinner from '@/components/spinner';
+import { useToast } from '@/components/ui/use-toast';
 import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
 import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import {
   BanIcon,
   CheckCircle,
@@ -20,6 +22,7 @@ import {
   Trash,
   X
 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -45,16 +48,43 @@ const SuperAdminTable = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const usersPerPage = 10;
+
+  const { toast } = useToast();
+
+  const { data: session } = useSession();
+  const token = session?.user?.token;
+
+  const { data, error, isLoading } = useGetAdminUsers({ token });
+
+  const filteredUsers = data?.adminUsers.filter(
+    (admin) =>
+      `${admin.first_name} ${admin.last_name}`
+        .toLowerCase()
+        .includes(searchText.toLowerCase()) ||
+      admin.email.toLowerCase().includes(searchText.toLowerCase())
+  );
+
+  const totalPages = Math.ceil((filteredUsers?.length || 0) / usersPerPage);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
 
-  const totalPages = 10;
-
   const toggleSearch = () => {
     setSearchActive(!searchActive);
     setSearchText('');
+    setCurrentPage(1);
   };
+
+  useEffect(() => {
+    if (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to Fetch Admin Users',
+        variant: 'destructive'
+      });
+    }
+  }, [error]);
 
   const superAdmins: SuperAdmin[] = [
     {
@@ -105,9 +135,15 @@ const SuperAdminTable = ({
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
 
+  const startIndex = (currentPage - 1) * usersPerPage;
+  const currentUsers = filteredUsers?.slice(
+    startIndex,
+    startIndex + usersPerPage
+  );
+
   const handleResendInvite = () => {
     toast.success(
-      'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active'
+      'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active.'
     );
   };
 
@@ -218,7 +254,9 @@ const SuperAdminTable = ({
               </button>
             </div>
           </div>
-          <p className="text-black">1-2 of 2</p>
+          <p className="text-black">
+            {currentPage}-{totalPages} of {totalPages}
+          </p>
         </div>
 
         <div className="mt-6 rounded-xl border border-gray-300 bg-white">
@@ -236,107 +274,132 @@ const SuperAdminTable = ({
               </tr>
             </thead>
             <tbody>
-              {superAdmins.map((admin) => (
-                <tr key={admin.id} className="border-t border-gray-300">
-                  <td className="p-4 text-gray-400">
-                    <Checkbox />
-                  </td>
-                  <td
-                    onClick={onSuperAdminClick}
-                    className="p-4 text-gray-800 hover:cursor-pointer hover:underline"
-                  >
-                    {admin.fullName}
-                  </td>
-                  <td className="p-4 text-gray-800">{admin.email}</td>
-                  <td className="p-4 text-gray-800">{admin.createdOn}</td>
-                  <td className="p-3">
-                    {admin.status === 'Active' ? (
-                      <Badge className="bg-teal-100 px-7 py-2 text-base font-normal text-teal-700 hover:bg-blue-900 hover:text-white">
-                        Active
-                      </Badge>
-                    ) : (
-                      <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700 hover:bg-blue-900 hover:text-white">
-                        Inactive
-                      </Badge>
-                    )}
-                  </td>
-                  <td
-                    className="bg-white p-4 text-right"
-                    ref={(el) => (dropdownRefs.current[admin.id] = el)}
-                  >
-                    <div className="relative inline-block text-left">
-                      <button
-                        onClick={() => toggleDropdown(admin.id)}
-                        className="text-gray-600 focus:outline-none"
+              {currentUsers && currentUsers.length > 0 ? (
+                currentUsers.map((admin) => (
+                  <tr key={admin.user_id} className="border-t border-gray-300">
+                    <td className="p-4">
+                      <Checkbox />
+                    </td>
+                    <td className="p-4 text-black">{`${admin.first_name} ${admin.last_name}`}</td>
+                    <td className="p-4 text-black">{admin.email}</td>
+                    <td className="p-4 text-black">
+                      {new Date(admin.created_at).toLocaleDateString()}
+                    </td>
+                    <td className="w-32 p-4 text-center">
+                      <Badge
+                        variant={
+                          admin.status === 'Active' ? 'success' : 'neutral'
+                        }
                       >
-                        <MoreHorizontal className="size-5" />
-                      </button>
-
-                      {/* Dropdown Menu */}
-                      {dropdownStates[admin.id] && (
-                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-md border border-gray-200 bg-white shadow-lg">
-                          <ul className="py-1 text-black">
-                            <li
-                              onClick={() => {
-                                onEditClick();
-                                closeAllDropdowns();
-                              }}
-                              className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
-                            >
-                              <Edit className="mr-2 h-4 w-4 text-gray-600" />
-                              <span>Edit</span>
-                            </li>
-                            <li
-                              onClick={() => {
-                                openEnableModal();
-                                closeAllDropdowns();
-                              }}
-                              className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
-                            >
-                              <CheckCircle className="mr-2 h-4 w-4 text-gray-600" />
-                              <span>Enable</span>
-                            </li>
-                            <li
-                              onClick={() => {
-                                openDisableModal();
-                                closeAllDropdowns();
-                              }}
-                              className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
-                            >
-                              <BanIcon className="mr-2 h-4 w-4 text-gray-600" />
-                              <span>Disable</span>
-                            </li>
-                            <li
-                              onClick={() => {
-                                handleResendInvite();
-                                closeAllDropdowns();
-                              }}
-                              className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
-                            >
-                              <Mail className="mr-2 h-4 w-4 text-gray-600" />
-                              <span>Resend Invite</span>
-                            </li>
-                            <li
-                              onClick={() => {
-                                openVerifyIdentityModal();
-                                closeAllDropdowns();
-                              }}
-                              className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
-                            >
-                              <Trash className="mr-2 h-4 w-4 text-gray-600" />
-                              <span>Delete</span>
-                            </li>
-                          </ul>
-                        </div>
-                      )}
-                    </div>
+                        {admin.status}
+                      </Badge>
+                    </td>
+                    <td className="p-4 text-right">
+                      <div
+                        ref={(ref) =>
+                          (dropdownRefs.current[admin.user_id] = ref)
+                        }
+                      >
+                        <button
+                          className="rounded-full"
+                          onClick={() => toggleDropdown(admin.user_id)}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </button>
+                        {dropdownStates[admin.user_id] && (
+                          <div className="absolute right-0 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
+                            <ul className="flex flex-col">
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    openVerifyIdentityModal();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                  <span>Verify Identity</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    openEnableModal();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                  <span>Enable Admin</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    openDisableModal();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Disable Admin</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleResendInvite();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Mail className="h-4 w-4" />
+                                  <span>Resend Invite</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    onEditClick();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Edit className="h-4 w-4" />
+                                  <span>Edit</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    toast.success('Admin has been deleted.');
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Trash className="h-4 w-4" />
+                                  <span>Delete</span>
+                                </button>
+                              </li>
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="p-4 text-center text-gray-500">
+                    No super admins found.
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
       </div>
+
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={closeVerifyIdentityModal}
