@@ -34,7 +34,7 @@ const CreateTournamentModal = ({
           </Button>
           <Button
             onClick={closeModal}
-            className="w-full bg-red-600 text-white hover:bg-red-900"
+            className="w-full bg-maroon text-white hover:bg-red-900"
           >
             Cancel
           </Button>
