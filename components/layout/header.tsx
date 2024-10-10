@@ -5,7 +5,7 @@ import { Key, LogOut, Menu, User } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-
+import { signOut } from 'next-auth/react';
 interface HeaderProps {
   pageTitle: string;
 }
@@ -27,7 +27,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
 
   const handleLogout = () => {
     setIsLogoutModalOpen(false);
-    window.location.href = '/';
+    signOut({ callbackUrl: '/' });
   };
 
   useEffect(() => {
