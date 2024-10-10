@@ -1,26 +1,42 @@
 'use client';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
 import {
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
   ChevronRight,
+  Edit,
+  Mail,
   MoreHorizontal,
   Search,
+  Trash,
   X
 } from 'lucide-react';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
+  onEditClick: () => void;
 }
 
-const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
+const SuperAdminTable = ({
+  onInviteClick,
+  onEditClick
+}: SuperAdminTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const totalPages = 10;
 
   const toggleSearch = () => {
@@ -45,12 +61,26 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
     }
   ];
 
+  const openVerifyIdentityModal = () => {
+    setIsVerifyModalOpen(true);
+  };
+
+  const closeVerifyIdentityModal = () => {
+    setIsVerifyModalOpen(false);
+  };
+
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
   };
 
   const handleNextPage = () => {
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+  };
+
+  const handleResendInvite = () => {
+    toast.success(
+      'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active'
+    );
   };
 
   return (
@@ -163,10 +193,44 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
                       </Badge>
                     )}
                   </td>
-                  <td className="p-4 text-right">
-                    <button className="text-gray-600">
-                      <MoreHorizontal className="size-5" />
-                    </button>
+                  <td className="bg-white p-4 text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button className="text-gray-600">
+                          <MoreHorizontal className="size-5" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="w-48 border-none bg-white text-black shadow-lg"
+                      >
+                        <DropdownMenuItem
+                          onClick={onEditClick}
+                          className="flex items-center space-x-2 hover:bg-gray-100"
+                        >
+                          <Edit className="h-4 w-4" />
+                          <span>Edit</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="flex items-center space-x-2 hover:bg-gray-100">
+                          <Trash className="h-4 w-4" />
+                          <span>Disable</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={handleResendInvite}
+                          className="flex items-center space-x-2 hover:bg-gray-100"
+                        >
+                          <Mail className="h-4 w-4" />
+                          <span>Resend Invite</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={openVerifyIdentityModal}
+                          className="flex items-center space-x-2 hover:bg-gray-100"
+                        >
+                          <Trash className="h-4 w-4" />
+                          <span>Delete</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </td>
                 </tr>
               ))}
@@ -174,6 +238,10 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
           </table>
         </div>
       </div>
+      <VerifyIdentityModal
+        isModalOpen={isVerifyModalOpen}
+        closeModal={closeVerifyIdentityModal}
+      />
     </div>
   );
 };

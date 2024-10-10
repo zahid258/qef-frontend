@@ -1,0 +1,80 @@
+'use client';
+import { X } from 'lucide-react';
+import React, { useState } from 'react';
+import DiscardChangesModal from '../modal/discard-changes-modal';
+import SaveChangesModal from '../modal/save-changes-modal';
+
+interface InviteSuperAdminFormProps {
+  onClose: () => void;
+}
+
+const EditSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
+  const [fullName, setFullName] = useState('');
+  const [isInviteModalOpen, setInviteModalOpen] = useState(false);
+  const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
+
+  const handleSendInvite = (e: React.FormEvent) => {
+    e.preventDefault();
+    setInviteModalOpen(true);
+  };
+
+  const handleDiscard = () => {
+    setDiscardModalOpen(true);
+  };
+
+  return (
+    <div className="w-2/5 p-5">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-lg font-normal text-black">Edit Super Admin</h2>
+        <button className="focus:outline-none" onClick={onClose}>
+          <X className="text-black" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSendInvite} className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            Full Name
+          </label>
+          <input
+            type="text"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Frederigo Luscott"
+            className="mt-1 block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+          />
+        </div>
+
+        <div className="flex items-center justify-end space-x-5">
+          <button
+            type="button"
+            className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
+            onClick={handleDiscard}
+          >
+            Discard
+          </button>
+          <button
+            type="submit"
+            className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+          >
+            Save
+          </button>
+        </div>
+      </form>
+
+      {/* Invite Super Admin Modal */}
+      <SaveChangesModal
+        isModalOpen={isInviteModalOpen}
+        closeModal={() => setInviteModalOpen(false)}
+      />
+
+      {/* Discard Invite Modal */}
+      <DiscardChangesModal
+        isModalOpen={isDiscardModalOpen}
+        closeModal={() => setDiscardModalOpen(false)}
+      />
+    </div>
+  );
+};
+
+export default EditSuperAdminForm;

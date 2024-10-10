@@ -4,7 +4,7 @@ import Header from '@/components/layout/header';
 import LogoutModal from '@/components/modal/logout-modal';
 import Link from 'next/link';
 import { useState } from 'react';
-import { toast, Toaster } from 'react-hot-toast';
+import { toast } from 'react-hot-toast';
 
 const SuperAdminProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -62,7 +62,6 @@ const SuperAdminProfile = () => {
 
   return (
     <div className="h-screen bg-gray-100 p-8">
-      <Toaster position="top-right" />
       <Banner />
       <div className="flex h-full flex-col rounded-xl bg-white/50 p-8 backdrop-blur-md">
         <Header pageTitle={'Profile'} />
