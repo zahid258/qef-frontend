@@ -1,12 +1,11 @@
 'use client';
-import Spinner from '@/components/spinner';
-import { useToast } from '@/components/ui/use-toast';
 import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
 import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useToast } from '@/components/ui/use-toast';
 import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import {
   BanIcon,
@@ -24,7 +23,11 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
+
+interface CustomUser {
+  token: string;
+  email: string;
+}
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
@@ -53,7 +56,8 @@ const SuperAdminTable = ({
   const { toast } = useToast();
 
   const { data: session } = useSession();
-  const token = session?.user?.token;
+  const user = session?.user as CustomUser; // Cast session.user to CustomUser
+  const token = user?.token;
 
   const { data, error, isLoading } = useGetAdminUsers({ token });
 
@@ -142,9 +146,12 @@ const SuperAdminTable = ({
   );
 
   const handleResendInvite = () => {
-    toast.success(
-      'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active.'
-    );
+    toast({
+      title: 'Success',
+      description:
+        'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active.',
+      variant: 'default'
+    });
   };
 
   const [dropdownStates, setDropdownStates] = useState<{
@@ -288,7 +295,7 @@ const SuperAdminTable = ({
                     <td className="w-32 p-4 text-center">
                       <Badge
                         variant={
-                          admin.status === 'Active' ? 'success' : 'neutral'
+                          admin.status === 'Active' ? 'default' : 'outline'
                         }
                       >
                         {admin.status}
@@ -372,7 +379,12 @@ const SuperAdminTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    toast.success('Admin has been deleted.');
+                                    toast({
+                                      title: 'Success',
+                                      description: 'Admin has been deleted.',
+                                      variant: 'default'
+                                    });
+
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
