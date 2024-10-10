@@ -111,7 +111,7 @@ const SuperAdminProfile = () => {
                   <input
                     type="text"
                     className="flex-1 rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700"
-                    value="johndoe@qef.com"
+                    value={email}
                     readOnly
                   />
                 </div>
