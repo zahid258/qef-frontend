@@ -1,27 +1,51 @@
 'use client';
 import Spinner from '@/components/spinner';
 import { useToast } from '@/components/ui/use-toast';
+
+import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
+import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import {
+  BanIcon,
+  CheckCircle,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
   ChevronRight,
+  Edit,
+  Mail,
   MoreHorizontal,
   Search,
+  Trash,
   X
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
+  onEditClick: () => void;
+  onSuperAdminClick: () => void;
 }
 
-const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
+interface SuperAdmin {
+  id: number;
+  fullName: string;
+  email: string;
+  createdOn: string;
+  status: string;
+}
+
+const SuperAdminTable = ({
+  onInviteClick,
+  onEditClick,
+  onSuperAdminClick
+}: SuperAdminTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -43,6 +67,9 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
   );
 
   const totalPages = Math.ceil((filteredUsers?.length || 0) / usersPerPage);
+  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
+  const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
 
   const toggleSearch = () => {
     setSearchActive(!searchActive);
@@ -60,6 +87,47 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
     }
   }, [error]);
 
+  const superAdmins: SuperAdmin[] = [
+    {
+      id: 1,
+      fullName: 'John Doe',
+      email: 'john.doe@example.com',
+      createdOn: 'Jan 15, 2024',
+      status: 'Active'
+    },
+    {
+      id: 2,
+      fullName: 'Jane Smith',
+      email: 'jane.smith@example.com',
+      createdOn: 'Feb 20, 2024',
+      status: 'Invited'
+    }
+  ];
+
+  const openVerifyIdentityModal = () => {
+    setIsVerifyModalOpen(true);
+  };
+
+  const closeVerifyIdentityModal = () => {
+    setIsVerifyModalOpen(false);
+  };
+
+  const openEnableModal = () => {
+    setIsEnableModalOpen(true);
+  };
+
+  const closeEnableModal = () => {
+    setIsEnableModalOpen(false);
+  };
+
+  const openDisableModal = () => {
+    setIsDisableModalOpen(true);
+  };
+
+  const closeDisableModal = () => {
+    setIsDisableModalOpen(false);
+  };
+
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
   };
@@ -73,6 +141,45 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
     startIndex,
     startIndex + usersPerPage
   );
+
+  const handleResendInvite = () => {
+    toast.success(
+      'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active.'
+    );
+  };
+
+  const [dropdownStates, setDropdownStates] = useState<{
+    [key: number]: boolean;
+  }>({});
+  const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
+
+  const toggleDropdown = (id: number) => {
+    setDropdownStates((prev) => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
+  const closeAllDropdowns = () => {
+    setDropdownStates({});
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      Object.keys(dropdownRefs.current).forEach((key) => {
+        const ref = dropdownRefs.current[parseInt(key)];
+        if (ref && !ref.contains(event.target as Node)) {
+          setDropdownStates((prev) => ({ ...prev, [parseInt(key)]: false }));
+        }
+      });
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   return (
     <div>
@@ -153,7 +260,7 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
           </p>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-xl border border-gray-300 bg-white">
+        <div className="mt-6 rounded-xl border border-gray-300 bg-white">
           <table className="min-w-full bg-white">
             <thead>
               <tr className="font-medium uppercase text-gray-400">
@@ -164,50 +271,128 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
                 <th className="p-4 text-left">Email Address</th>
                 <th className="p-4 text-left">Created on</th>
                 <th className="w-32 p-4 text-center">Status</th>
+                <th className="p-4 text-right"></th>
               </tr>
             </thead>
             <tbody>
-              {isLoading ? (
-                <tr>
-                  <td colSpan={5} className="p-4 text-center text-gray-500">
-                    <Spinner />
-                  </td>
-                </tr>
-              ) : currentUsers && currentUsers.length > 0 ? (
+              {currentUsers && currentUsers.length > 0 ? (
                 currentUsers.map((admin) => (
                   <tr key={admin.user_id} className="border-t border-gray-300">
-                    <td className="p-4 text-gray-400">
+                    <td className="p-4">
                       <Checkbox />
                     </td>
-                    <td className="p-4 text-gray-800">
-                      {admin.first_name} {admin.last_name}
-                    </td>
-                    <td className="p-4 text-gray-800">{admin.email}</td>
-                    <td className="p-4 text-gray-800">
+                    <td className="p-4 text-black">{`${admin.first_name} ${admin.last_name}`}</td>
+                    <td className="p-4 text-black">{admin.email}</td>
+                    <td className="p-4 text-black">
                       {new Date(admin.created_at).toLocaleDateString()}
                     </td>
-                    <td className="p-3">
-                      {admin.status === 'approved' ? (
-                        <Badge className="bg-teal-100 px-7 py-2 text-base font-normal text-teal-700 hover:bg-blue-900 hover:text-white">
-                          Active
-                        </Badge>
-                      ) : (
-                        <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700 hover:bg-blue-900 hover:text-white">
-                          Inactive
-                        </Badge>
-                      )}
+                    <td className="w-32 p-4 text-center">
+                      <Badge
+                        variant={
+                          admin.status === 'Active' ? 'success' : 'neutral'
+                        }
+                      >
+                        {admin.status}
+                      </Badge>
                     </td>
                     <td className="p-4 text-right">
-                      <button className="text-gray-600">
-                        <MoreHorizontal className="size-5" />
-                      </button>
+                      <div
+                        ref={(ref) =>
+                          (dropdownRefs.current[admin.user_id] = ref)
+                        }
+                      >
+                        <button
+                          className="rounded-full"
+                          onClick={() => toggleDropdown(admin.user_id)}
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </button>
+                        {dropdownStates[admin.user_id] && (
+                          <div className="absolute right-0 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
+                            <ul className="flex flex-col">
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    openVerifyIdentityModal();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                  <span>Verify Identity</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    openEnableModal();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                  <span>Enable Admin</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    openDisableModal();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Disable Admin</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleResendInvite();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Mail className="h-4 w-4" />
+                                  <span>Resend Invite</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    onEditClick();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Edit className="h-4 w-4" />
+                                  <span>Edit</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    toast.success('Admin has been deleted.');
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Trash className="h-4 w-4" />
+                                  <span>Delete</span>
+                                </button>
+                              </li>
+                            </ul>
+                          </div>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="p-4 text-center text-gray-500">
-                    No user available
+                  <td colSpan={6} className="p-4 text-center text-gray-500">
+                    No super admins found.
                   </td>
                 </tr>
               )}
@@ -215,6 +400,19 @@ const SuperAdminTable = ({ onInviteClick }: SuperAdminTableProps) => {
           </table>
         </div>
       </div>
+
+      <VerifyIdentityModal
+        isModalOpen={isVerifyModalOpen}
+        closeModal={closeVerifyIdentityModal}
+      />
+      <EnableSuperAdminModal
+        isModalOpen={isEnableModalOpen}
+        closeModal={closeEnableModal}
+      />
+      <DisableSuperAdminModal
+        isModalOpen={isDisableModalOpen}
+        closeModal={closeDisableModal}
+      />
     </div>
   );
 };

@@ -1,11 +1,12 @@
 import { auth } from '@/auth';
 import Providers from '@/components/layout/providers';
-import { Toaster } from '@/components/ui/toaster';
+import QueryProvider from '@/components/QueryProvider';
+import { Toaster as ShadcnToast } from '@/components/ui/toaster';
 import '@uploadthing/react/styles.css';
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import NextTopLoader from 'nextjs-toploader';
-import QueryProvider from '@/components/QueryProvider'; // Import the new provider
+import { Toaster } from 'react-hot-toast';
 import './globals.css';
 
 const poppins = Poppins({
@@ -33,7 +34,8 @@ export default async function RootLayout({
         <NextTopLoader showSpinner={false} />
         <Providers session={session}>
           <QueryProvider>
-            <Toaster />
+            <ShadcnToast />
+            <Toaster position="top-right" />
             {children}
           </QueryProvider>
         </Providers>

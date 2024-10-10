@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import toast from 'react-hot-toast';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
@@ -11,6 +11,14 @@ const InviteSuperAdminModal = ({
   isModalOpen,
   closeModal
 }: CreateTournamentModalProps) => {
+  const handleInviteUser = () => {
+    toast.success(
+      'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active'
+    );
+
+    closeModal();
+  };
+
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
       <DialogContent className="bg-white text-black">
@@ -40,7 +48,7 @@ const InviteSuperAdminModal = ({
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button
-            onClick={closeModal}
+            onClick={handleInviteUser} // Attach the function to the button
             className="w-full bg-red-600 text-white hover:bg-red-900"
           >
             Invite user
