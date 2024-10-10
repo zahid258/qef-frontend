@@ -1,7 +1,6 @@
 'use client';
 import Spinner from '@/components/spinner';
 import { useToast } from '@/components/ui/use-toast';
-
 import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
 import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
