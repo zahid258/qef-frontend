@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import Logo from '@/public/logo.svg';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock, Mail } from 'lucide-react';
-import { signIn } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -19,6 +18,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { signIn } from '@/auth';
 
 const formSchema = z.object({
   email: z
@@ -55,15 +55,17 @@ export default function UserAuthForm() {
         email: data.email,
         password: data.password
       });
-
       if (result?.error) {
-        console.error('Login error:', result.error);
+        alert('Login error: ' + result.error);
       } else {
-        console.log('Login successful:', result);
         window.location.href = callbackUrl || '/create';
       }
     } catch (error) {
-      console.error('Error during sign in:', error);
+      if (error instanceof Error) {
+        alert('Error during sign in: ' + error.message);
+      } else {
+        alert('An unknown error occurred during sign in.');
+      }
     } finally {
       setLoading(false);
     }

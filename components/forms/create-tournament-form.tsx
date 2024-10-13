@@ -2,11 +2,16 @@
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
-import { useState, useEffect } from 'react';
+import { useToast } from '@/components/ui/use-toast';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
 import { useSession } from 'next-auth/react';
+import { useEffect, useState } from 'react';
 import ButtonLoader from '../loaders/ButtonLoader';
-import { useToast } from '@/components/ui/use-toast';
+
+interface CustomUser {
+  token: string;
+  email: string;
+}
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -16,7 +21,8 @@ const CreateTournamentForm = () => {
   const [location, setLocation] = useState('');
 
   const { data: session } = useSession();
-  const token = session?.user?.token;
+  const user = session?.user as CustomUser;
+  const token = user?.token;
   const { toast } = useToast();
 
   const resetForm = () => {
@@ -44,7 +50,7 @@ const CreateTournamentForm = () => {
       return;
     }
 
-    const userEmail = session?.user?.email;
+    const userEmail = user?.email;
 
     if (!userEmail) {
       toast({

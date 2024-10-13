@@ -1,7 +1,7 @@
+import axios from 'axios';
 import { NextAuthConfig, User } from 'next-auth';
 import CredentialProvider from 'next-auth/providers/credentials';
 import GithubProvider from 'next-auth/providers/github';
-import axios from 'axios';
 
 interface CustomUser extends User {
   token: string;
@@ -40,14 +40,13 @@ const authConfig: NextAuthConfig = {
             return {
               email: credentials?.email as string,
               token: user.token,
-              role: user.role // Assuming role is also in the response
+              role: user.role
             } as CustomUser;
           } else {
             return null;
           }
         } catch (error) {
-          console.error('Login error:', error);
-          return null;
+          throw new Error(`Login error: ${error}`);
         }
       }
     })
@@ -58,13 +57,14 @@ const authConfig: NextAuthConfig = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.token = user.token;
+        const customUser = user as unknown as CustomUser;
+        token.token = customUser.token;
       }
       return token;
     },
     async session({ session, token }) {
       if (token) {
-        session.user.token = token.token;
+        (session.user as unknown as CustomUser).token = token.token as string;
       }
       return session;
     }
