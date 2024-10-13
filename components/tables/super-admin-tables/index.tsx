@@ -305,7 +305,7 @@ const SuperAdminTable = ({
                           className="rounded-full"
                           onClick={() => toggleDropdown(admin.user_id)}
                         >
-                          <MoreHorizontal className="h-4 w-4" />
+                          <MoreHorizontal className="h-4 w-4 text-black" />
                         </button>
                         {dropdownStates[admin.user_id] && (
                           <div className="absolute right-0 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
@@ -315,9 +315,9 @@ const SuperAdminTable = ({
                                   onEditClick();
                                   closeAllDropdowns();
                                 }}
-                                className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+                                className="flex cursor-pointer items-center px-4 py-2 text-gray-600 hover:bg-gray-100"
                               >
-                                <Edit className="mr-2 h-4 w-4 text-gray-600" />
+                                <Edit className="h-4 w-4" />
                                 <span>Edit</span>
                               </li>
                               <li className="hover:bg-gray-100">
