@@ -62,7 +62,7 @@ export default function UserSignupForm() {
   };
 
   return (
-    <div className="relative z-10 flex w-full max-w-lg flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-4 shadow-lg backdrop-blur-md md:p-8 ">
+    <div className="relative z-10 mb-5 flex w-full max-w-lg flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-4 shadow-lg backdrop-blur-md md:p-8 ">
       <div className="flex flex-col items-center space-y-1">
         <Image src={Logo} alt="Logo" className="h-24 w-24" />
         <h1 className="text-xl text-black md:text-2xl">Register</h1>

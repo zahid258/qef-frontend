@@ -1,4 +1,5 @@
 'use client';
+import { signIn } from '@/auth';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -18,7 +19,6 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
-import { signIn } from '@/auth';
 
 const formSchema = z.object({
   email: z
@@ -72,7 +72,7 @@ export default function UserAuthForm() {
   };
 
   return (
-    <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">
+    <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-4 shadow-lg backdrop-blur-md md:p-8">
       <div className="flex flex-col items-center space-y-1">
         <Image src={Logo} alt="Logo" className="h-24 w-24" />
         <h1 className="text-xl text-black md:text-2xl">Login</h1>
