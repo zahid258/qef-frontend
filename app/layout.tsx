@@ -27,10 +27,7 @@ export default async function RootLayout({
   const session = await auth();
   return (
     <html lang="en">
-      <body
-        className={`${poppins.className} overflow-hidden `}
-        suppressHydrationWarning={true}
-      >
+      <body className={`${poppins.className}`} suppressHydrationWarning={true}>
         <NextTopLoader showSpinner={false} />
         <Providers session={session}>
           <QueryProvider>

@@ -8,16 +8,16 @@ import {
   FormMessage
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import Logo from '@/public/logo.svg';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock, Mail } from 'lucide-react';
+import { signIn } from 'next-auth/react';
+import Image from 'next/image';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
-import Link from 'next/link';
-import Image from 'next/image';
-import Logo from '@/public/logo.svg';
-import { signIn } from 'next-auth/react';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 const formSchema = z.object({
@@ -73,7 +73,7 @@ export default function UserAuthForm() {
     <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">
       <div className="flex flex-col items-center space-y-1">
         <Image src={Logo} alt="Logo" className="h-24 w-24" />
-        <h1 className="text-2xl text-black">Login</h1>
+        <h1 className="text-xl text-black md:text-2xl">Login</h1>
       </div>
       <Form {...form}>
         <form
@@ -90,7 +90,7 @@ export default function UserAuthForm() {
                   <div className="relative flex items-center">
                     <Mail className="absolute left-3 h-5 w-5 text-gray-400" />
                     <Input
-                      className="bg-white py-5 pl-10 text-slate-700"
+                      className="bg-white py-5 pl-10 text-xs text-slate-700 md:text-sm"
                       type="email"
                       placeholder="Email Address"
                       disabled={loading}
@@ -113,7 +113,7 @@ export default function UserAuthForm() {
                   <div className="relative flex items-center">
                     <Lock className="absolute left-3 h-5 w-5 text-gray-400" />
                     <Input
-                      className="bg-white py-5 pl-10 text-slate-700"
+                      className="bg-white py-5 pl-10 text-xs text-slate-700 md:text-sm"
                       type="password"
                       placeholder="Password"
                       disabled={loading}
@@ -128,14 +128,14 @@ export default function UserAuthForm() {
 
           <Link
             href="/forgot-password"
-            className="flex justify-center text-sm text-maroon hover:underline"
+            className="flex justify-center text-xs text-maroon hover:underline md:text-sm"
           >
             Forgot password?
           </Link>
 
           <Button
             disabled={loading}
-            className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
+            className="ml-auto w-full bg-maroon text-xs text-white hover:bg-red-700 md:text-sm"
             type="submit"
           >
             {loading ? <ButtonLoader /> : ' Login'}
