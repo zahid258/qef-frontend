@@ -24,7 +24,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
   };
 
   return (
-    <div className="w-2/5 p-5">
+    <div className="p-5 md:w-2/5">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-normal text-black">
           Invite New Super Admin

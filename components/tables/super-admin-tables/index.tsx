@@ -5,7 +5,6 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { useToast } from '@/components/ui/use-toast';
 import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import {
   BanIcon,
@@ -23,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 
 interface CustomUser {
   token: string;
@@ -53,10 +53,8 @@ const SuperAdminTable = ({
   const [searchText, setSearchText] = useState('');
   const usersPerPage = 10;
 
-  const { toast } = useToast();
-
   const { data: session } = useSession();
-  const user = session?.user as CustomUser; // Cast session.user to CustomUser
+  const user = session?.user as CustomUser;
   const token = user?.token;
 
   const { data, error, isLoading } = useGetAdminUsers({ token });
@@ -82,11 +80,7 @@ const SuperAdminTable = ({
 
   useEffect(() => {
     if (error) {
-      toast({
-        title: 'Error',
-        description: 'Failed to Fetch Admin Users',
-        variant: 'destructive'
-      });
+      toast.error('Failed to fetch Super Admins.');
     }
   }, [error]);
 
@@ -146,12 +140,9 @@ const SuperAdminTable = ({
   );
 
   const handleResendInvite = () => {
-    toast({
-      title: 'Success',
-      description:
-        'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active.',
-      variant: 'default'
-    });
+    toast.success(
+      'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active'
+    );
   };
 
   const [dropdownStates, setDropdownStates] = useState<{
@@ -189,7 +180,7 @@ const SuperAdminTable = ({
 
   return (
     <div>
-      <div className="my-6 flex items-center justify-between">
+      <div className="my-6 flex flex-col justify-between md:flex-row md:items-center">
         <p className="text-xl font-normal text-black">Super Admins</p>
         <div className="flex items-center space-x-4">
           {searchActive && (
@@ -197,13 +188,13 @@ const SuperAdminTable = ({
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-black outline-none"
+              className="rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-black outline-none md:p-[0.4rem] md:text-sm"
               placeholder="Search"
             />
           )}
           <button
             onClick={toggleSearch}
-            className={`rounded-lg p-2 ${
+            className={`rounded-lg p-1.5 ${
               searchActive
                 ? 'bg-red-600 text-white'
                 : 'bg-transparent text-gray-500'
@@ -211,12 +202,15 @@ const SuperAdminTable = ({
           >
             {searchActive ? <X /> : <Search />}
           </button>
-          <Button onClick={onInviteClick} className="bg-red-600 text-white">
+          <Button
+            onClick={onInviteClick}
+            className="bg-red-600 text-xs text-white md:text-sm"
+          >
             Invite New
           </Button>
         </div>
       </div>
-      <div className="rounded-xl bg-white p-5">
+      <div className="w-full rounded-xl bg-white p-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-1">
@@ -266,8 +260,8 @@ const SuperAdminTable = ({
           </p>
         </div>
 
-        <div className="mt-6 rounded-xl border border-gray-300 bg-white">
-          <table className="min-w-full bg-white">
+        <div className="mt-6 overflow-x-auto rounded-xl border border-gray-300 bg-white">
+          <table className="w-full bg-white">
             <thead>
               <tr className="font-medium uppercase text-gray-400">
                 <th className="p-4 text-left">
@@ -316,17 +310,15 @@ const SuperAdminTable = ({
                         {dropdownStates[admin.user_id] && (
                           <div className="absolute right-0 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                             <ul className="flex flex-col">
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    openVerifyIdentityModal();
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <CheckCircle className="h-4 w-4" />
-                                  <span>Verify Identity</span>
-                                </button>
+                              <li
+                                onClick={() => {
+                                  onEditClick();
+                                  closeAllDropdowns();
+                                }}
+                                className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+                              >
+                                <Edit className="mr-2 h-4 w-4 text-gray-600" />
+                                <span>Edit</span>
                               </li>
                               <li className="hover:bg-gray-100">
                                 <button
@@ -364,27 +356,11 @@ const SuperAdminTable = ({
                                   <span>Resend Invite</span>
                                 </button>
                               </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    onEditClick();
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Edit className="h-4 w-4" />
-                                  <span>Edit</span>
-                                </button>
-                              </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    toast({
-                                      title: 'Success',
-                                      description: 'Admin has been deleted.',
-                                      variant: 'default'
-                                    });
 
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    openVerifyIdentityModal();
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
