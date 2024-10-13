@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 
 const CreateTournament = () => {
   return (
-    <div className="h-screen overflow-scroll p-8">
+    <div className="relative min-h-screen p-4 md:p-8">
       <Banner />
-      <div className="flex flex-col rounded-xl bg-white/50 p-10 backdrop-blur-md">
+      <div className="flex flex-col rounded-xl bg-white/50 p-4 backdrop-blur-md md:p-8">
         <Header pageTitle={'Tournament Management Portal'} />
         <CreateTournamentForm />
       </div>
