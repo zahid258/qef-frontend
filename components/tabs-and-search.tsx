@@ -26,7 +26,7 @@ const TabsAndSearch = () => {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="items-center justify-between md:flex">
         <div className="my-6 flex space-x-6">
           <button
             onClick={() => setActiveTab('current')}
@@ -45,7 +45,7 @@ const TabsAndSearch = () => {
             Past Tournaments
           </button>
         </div>
-        <div className="flex items-center space-x-4">
+        <div className="mb-3 flex items-center space-x-4 md:mb-0">
           {searchActive && (
             <input
               type="text"

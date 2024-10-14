@@ -21,11 +21,11 @@ const SuperAdmin = () => {
   };
 
   return (
-    <div className="h-screen p-8">
+    <div className="relative min-h-screen p-4 md:p-8">
       <Banner />
-      <div className="h-full rounded-xl bg-white/50 p-10 backdrop-blur-md">
+      <div className="rounded-xl bg-white/50 p-5 backdrop-blur-md md:p-10">
         <Header pageTitle={'Super Admin Management'} />
-        <div className="flex">
+        <div className="md:flex">
           <div className="flex-grow">
             <SuperAdminTable
               onInviteClick={() => handleModalOpen('invite')}

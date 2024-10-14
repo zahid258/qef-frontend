@@ -108,7 +108,7 @@ const TournamentTable = ({ activeTab }: { activeTab: string }) => {
         <p className="text-black">1-10 of 10</p>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-xl border border-gray-300 bg-white">
+      <div className="mt-6 overflow-x-auto rounded-xl border border-gray-300 bg-white">
         <table className="min-w-full bg-white">
           <thead>
             <tr className="font-medium uppercase text-gray-400">

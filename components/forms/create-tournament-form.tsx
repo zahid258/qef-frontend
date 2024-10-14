@@ -2,11 +2,16 @@
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
-import { useState, useEffect } from 'react';
+import { useToast } from '@/components/ui/use-toast';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
 import { useSession } from 'next-auth/react';
+import { useEffect, useState } from 'react';
 import ButtonLoader from '../loaders/ButtonLoader';
-import { useToast } from '@/components/ui/use-toast';
+
+interface CustomUser {
+  token: string;
+  email: string;
+}
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -16,7 +21,8 @@ const CreateTournamentForm = () => {
   const [location, setLocation] = useState('');
 
   const { data: session } = useSession();
-  const token = session?.user?.token;
+  const user = session?.user as CustomUser;
+  const token = user?.token;
   const { toast } = useToast();
 
   const resetForm = () => {
@@ -44,7 +50,7 @@ const CreateTournamentForm = () => {
       return;
     }
 
-    const userEmail = session?.user?.email;
+    const userEmail = user?.email;
 
     if (!userEmail) {
       toast({
@@ -87,11 +93,10 @@ const CreateTournamentForm = () => {
   }, [isSuccess, isError, toast]);
 
   return (
-    <div className="max-w-2xl rounded-lg p-6">
-      <h2 className="mb-6 text-xl font-semibold text-gray-800">
+    <div className="max-w-2xl rounded-lg py-5 md:p-6 md:py-0">
+      <h2 className="mb-2 text-xl font-semibold text-gray-800 md:mb-6">
         Create New Tournament
       </h2>
-
       <div className="space-y-4">
         <div>
           <label className="block text-sm font-medium text-gray-700">
@@ -143,7 +148,7 @@ const CreateTournamentForm = () => {
         </div>
 
         {/* Start Date and End Date */}
-        <div className="grid grid-cols-2 gap-4 rounded-lg bg-white p-5 text-black">
+        <div className="grid grid-cols-1 gap-4 rounded-lg bg-white p-5 text-black md:grid-cols-2">
           <div>
             <label className="block text-sm font-medium text-gray-700">
               Start Date<span className="text-red-500">*</span>

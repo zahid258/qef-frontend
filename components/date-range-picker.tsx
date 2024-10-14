@@ -53,7 +53,7 @@ export function CalendarDateRangePicker({
             mode="range"
             defaultMonth={date?.from}
             selected={date}
-            onSelect={setDate}
+            onSelect={(range) => setDate(range as DateRange | undefined)}
             numberOfMonths={2}
           />
         </PopoverContent>
