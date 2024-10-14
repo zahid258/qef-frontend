@@ -96,7 +96,7 @@ const SuperAdminTable = ({
 
   useEffect(() => {
     if (error) {
-      toast.error('Failed to fetch admi users.');
+      toast.error('Failed to fetch admin users.');
     }
   }, [error]);
 
