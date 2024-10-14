@@ -11,6 +11,11 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 
+interface CustomUser {
+  token: string;
+  email: string;
+}
+
 const SuperAdminProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
@@ -20,8 +25,9 @@ const SuperAdminProfile = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const { data: session } = useSession();
-  const email = session?.user?.email || '';
-  const token = session?.user?.token;
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+  const email = user?.email || '';
 
   const [validation, setValidation] = useState({
     hasUpperCase: false,

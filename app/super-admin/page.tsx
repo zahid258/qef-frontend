@@ -11,13 +11,21 @@ const SuperAdmin = () => {
   const [activeModal, setActiveModal] = useState<
     'invite' | 'edit' | 'details' | null
   >(null);
+  const [editingUserId, setEditingUserId] = useState<number | null>(null);
 
-  const handleModalOpen = (modalType: 'invite' | 'edit' | 'details') => {
+  const handleModalOpen = (
+    modalType: 'invite' | 'edit' | 'details',
+    userId?: number
+  ) => {
     setActiveModal(modalType);
+    if (modalType === 'edit' && userId) {
+      setEditingUserId(userId);
+    }
   };
 
   const handleModalClose = () => {
     setActiveModal(null);
+    setEditingUserId(null);
   };
 
   return (
@@ -29,7 +37,7 @@ const SuperAdmin = () => {
           <div className="flex-grow">
             <SuperAdminTable
               onInviteClick={() => handleModalOpen('invite')}
-              onEditClick={() => handleModalOpen('edit')}
+              onEditClick={(userId) => handleModalOpen('edit', userId)}
               onSuperAdminClick={() => handleModalOpen('details')}
             />
           </div>
@@ -37,7 +45,10 @@ const SuperAdmin = () => {
             <InviteSuperAdminForm onClose={handleModalClose} />
           )}
           {activeModal === 'edit' && (
-            <EditSuperAdminForm onClose={handleModalClose} />
+            <EditSuperAdminForm
+              onClose={handleModalClose}
+              userId={editingUserId}
+            />
           )}
           {activeModal === 'details' && (
             <SuperAdminDetails

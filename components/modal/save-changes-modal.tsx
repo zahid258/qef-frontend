@@ -5,17 +5,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 type VerifyIdentityModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
+  handleSave: () => void;
 };
 
 const SaveChangesModal = ({
   isModalOpen,
-  closeModal
+  closeModal,
+  handleSave
 }: VerifyIdentityModalProps) => {
-  const handleSave = () => {
-    toast.success('Super Admin details was successfully edited');
-    closeModal();
-  };
-
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
       <DialogContent className="bg-white text-black">

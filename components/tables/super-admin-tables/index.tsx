@@ -34,7 +34,7 @@ interface CustomUser {
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
-  onEditClick: () => void;
+  onEditClick: (userId: number) => void;
   onSuperAdminClick: () => void;
 }
 
@@ -391,7 +391,7 @@ const SuperAdminTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    onEditClick();
+                                    onEditClick(admin.user_id);
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
