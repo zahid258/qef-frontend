@@ -5,17 +5,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 type VerifyIdentityModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
+  onConfirm: () => void;
 };
 
 const DisableSuperAdminModal = ({
   isModalOpen,
-  closeModal
+  closeModal,
+  onConfirm
 }: VerifyIdentityModalProps) => {
-  const handleDisable = () => {
-    toast.success('The Super Admin is successfully disabled');
-    closeModal();
-  };
-
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
       <DialogContent className="bg-white text-black">
@@ -32,7 +29,7 @@ const DisableSuperAdminModal = ({
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button
-            onClick={handleDisable}
+            onClick={onConfirm}
             className="w-full bg-red-600 text-white hover:bg-red-900"
           >
             Disable Super Admin

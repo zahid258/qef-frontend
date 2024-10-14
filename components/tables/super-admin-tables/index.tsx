@@ -5,6 +5,7 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import {
   BanIcon,
@@ -71,6 +72,27 @@ const SuperAdminTable = ({
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
+  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+
+  const handleEnableAdmin = (userId: number) => {
+    setSelectedUserId(userId);
+    setIsEnableModalOpen(true);
+  };
+
+  const handleDisableAdmin = (userId: number) => {
+    setSelectedUserId(userId);
+    setIsDisableModalOpen(true);
+  };
+
+  const closeEnableModal = () => {
+    setIsEnableModalOpen(false);
+    setSelectedUserId(null);
+  };
+
+  const closeDisableModal = () => {
+    setIsDisableModalOpen(false);
+    setSelectedUserId(null);
+  };
 
   const toggleSearch = () => {
     setSearchActive(!searchActive);
@@ -80,7 +102,9 @@ const SuperAdminTable = ({
 
   useEffect(() => {
     if (error) {
+
       toast.error('Failed to fetch Super Admins.');
+
     }
   }, [error]);
 
@@ -101,6 +125,38 @@ const SuperAdminTable = ({
     }
   ];
 
+  const {
+    mutateAsync: updateAdminStatus,
+    isError,
+    isSuccess
+  } = useEnableDisableAdminUser({ token });
+
+  const onConfirmEnable = () => {
+    if (selectedUserId) {
+      updateAdminStatus({ userId: selectedUserId, status: 'approved' });
+      if (isSuccess) {
+        toast.success('Admin enabled successfully.');
+        closeEnableModal();
+      } else {
+        toast.error('Admin not enabled');
+        closeEnableModal();
+      }
+    }
+  };
+
+  const onConfirmDisable = () => {
+    if (selectedUserId) {
+      updateAdminStatus({ userId: selectedUserId, status: 'pending' });
+      if (isSuccess) {
+        toast.success('Admin disabled successfully.');
+        closeDisableModal();
+      } else {
+        toast.error('Admin not disabled');
+        closeDisableModal();
+      }
+    }
+  };
+
   const openVerifyIdentityModal = () => {
     setIsVerifyModalOpen(true);
   };
@@ -113,17 +169,17 @@ const SuperAdminTable = ({
     setIsEnableModalOpen(true);
   };
 
-  const closeEnableModal = () => {
-    setIsEnableModalOpen(false);
-  };
+  // const closeEnableModal = () => {
+  //   setIsEnableModalOpen(false);
+  // };
 
   const openDisableModal = () => {
     setIsDisableModalOpen(true);
   };
 
-  const closeDisableModal = () => {
-    setIsDisableModalOpen(false);
-  };
+  // const closeDisableModal = () => {
+  //   setIsDisableModalOpen(false);
+  // };
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
@@ -289,10 +345,14 @@ const SuperAdminTable = ({
                     <td className="w-32 p-4 text-center">
                       <Badge
                         variant={
-                          admin.status === 'Active' ? 'default' : 'outline'
+
+                          admin.status === 'approved'
+                            ? 'secondary'
+                            : 'destructive'
+
                         }
                       >
-                        {admin.status}
+                        {admin.status.toUpperCase()}
                       </Badge>
                     </td>
                     <td className="p-4 text-right">
@@ -322,10 +382,9 @@ const SuperAdminTable = ({
                               </li>
                               <li className="hover:bg-gray-100">
                                 <button
-                                  onClick={() => {
-                                    openEnableModal();
-                                    closeAllDropdowns();
-                                  }}
+                                  onClick={() =>
+                                    handleEnableAdmin(admin.user_id)
+                                  }
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                 >
                                   <CheckCircle className="h-4 w-4" />
@@ -334,10 +393,9 @@ const SuperAdminTable = ({
                               </li>
                               <li className="hover:bg-gray-100">
                                 <button
-                                  onClick={() => {
-                                    openDisableModal();
-                                    closeAllDropdowns();
-                                  }}
+                                  onClick={() =>
+                                    handleDisableAdmin(admin.user_id)
+                                  }
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                 >
                                   <BanIcon className="h-4 w-4" />
@@ -395,10 +453,12 @@ const SuperAdminTable = ({
       <EnableSuperAdminModal
         isModalOpen={isEnableModalOpen}
         closeModal={closeEnableModal}
+        onConfirm={onConfirmEnable}
       />
       <DisableSuperAdminModal
         isModalOpen={isDisableModalOpen}
         closeModal={closeDisableModal}
+        onConfirm={onConfirmDisable}
       />
     </div>
   );
