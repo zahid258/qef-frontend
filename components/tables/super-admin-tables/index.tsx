@@ -25,6 +25,7 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { formatDate } from '@/utils/formateDate';
+import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 
 interface CustomUser {
   token: string;
@@ -125,7 +126,7 @@ const SuperAdminTable = ({
   ];
 
   const {
-    mutateAsync: updateAdminStatus,
+    mutate: updateAdminStatus,
     isError,
     isSuccess
   } = useEnableDisableAdminUser({ token });
@@ -135,11 +136,11 @@ const SuperAdminTable = ({
       updateAdminStatus({ userId: selectedUserId, status: 'approved' });
       if (isSuccess) {
         toast.success('Admin enabled successfully.');
-        closeEnableModal();
-      } else {
-        toast.error('Admin not enabled');
-        closeEnableModal();
       }
+      if (isError) {
+        toast.error('Admin not enabled');
+      }
+      closeEnableModal();
     }
   };
 
@@ -148,11 +149,11 @@ const SuperAdminTable = ({
       updateAdminStatus({ userId: selectedUserId, status: 'pending' });
       if (isSuccess) {
         toast.success('Admin disabled successfully.');
-        closeDisableModal();
-      } else {
-        toast.error('Admin not disabled');
-        closeDisableModal();
       }
+      if (isError) {
+        toast.error('Admin not disabled');
+      }
+      closeDisableModal();
     }
   };
 
@@ -194,11 +195,31 @@ const SuperAdminTable = ({
     startIndex + usersPerPage
   );
 
-  const handleResendInvite = () => {
-    toast.success(
-      'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active'
-    );
+  const {
+    mutate: inviteAdmin,
+    isSuccess: inviteSuccess,
+    isError: inviteError
+  } = useInviteNewAdmin();
+
+  const handleResendInvite = (
+    email: string,
+    fullName: string,
+    token: string
+  ) => {
+    inviteAdmin({ email, fullName, token });
   };
+
+  useEffect(() => {
+    if (inviteSuccess) {
+      toast.success(
+        `Invitation has been sent. Once fully registered, their account will be enabled and active.`
+      );
+    }
+
+    if (inviteError) {
+      toast.error(`Failed to send invitation. Please try again.`);
+    }
+  }, [inviteSuccess, inviteError]);
 
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -404,7 +425,11 @@ const SuperAdminTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    handleResendInvite();
+                                    handleResendInvite(
+                                      admin.email,
+                                      `${admin.first_name} ${admin.last_name}`,
+                                      token
+                                    );
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
