@@ -1,12 +1,13 @@
 'use client';
-import { X } from 'lucide-react';
-import React, { useState, useEffect } from 'react';
-import InviteSuperAdminModal from '../modal/invite-super-admin-modal';
-import DiscardInviteModal from '../modal/discard-invite-modal';
-import { useSession } from 'next-auth/react';
-import ButtonLoader from '../loaders/ButtonLoader';
+import { CustomUser } from '@/auth.config';
 import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
+import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import ButtonLoader from '../loaders/ButtonLoader';
+import DiscardInviteModal from '../modal/discard-invite-modal';
+import InviteSuperAdminModal from '../modal/invite-super-admin-modal';
 
 interface InviteSuperAdminFormProps {
   onClose: () => void;
@@ -18,6 +19,9 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
   const [isInviteModalOpen, setInviteModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
   const { data: session } = useSession();
+
+  const user = session?.user as CustomUser;
+  const token = user?.token;
 
   const {
     mutate: inviteAdmin,
@@ -113,9 +117,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
       <InviteSuperAdminModal
         isModalOpen={isInviteModalOpen}
         closeModal={() => setInviteModalOpen(false)}
-        onInvite={() =>
-          inviteAdmin({ token: session?.user?.token, fullName, email })
-        }
+        onInvite={() => inviteAdmin({ token, fullName, email })}
       />
 
       {/* Discard Invite Modal */}
