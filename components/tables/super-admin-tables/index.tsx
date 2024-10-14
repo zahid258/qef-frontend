@@ -103,7 +103,9 @@ const SuperAdminTable = ({
   useEffect(() => {
     if (error) {
 
+
       toast.error('Failed to fetch Super Admins.');
+
 
     }
   }, [error]);

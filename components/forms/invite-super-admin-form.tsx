@@ -1,8 +1,12 @@
 'use client';
 import { X } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import InviteSuperAdminModal from '../modal/invite-super-admin-modal';
 import DiscardInviteModal from '../modal/discard-invite-modal';
+import { useSession } from 'next-auth/react';
+import ButtonLoader from '../loaders/ButtonLoader';
+import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
+import toast from 'react-hot-toast';
 
 interface InviteSuperAdminFormProps {
   onClose: () => void;
@@ -13,6 +17,14 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
   const [email, setEmail] = useState('');
   const [isInviteModalOpen, setInviteModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
+  const { data: session } = useSession();
+
+  const {
+    mutate: inviteAdmin,
+    isPending,
+    isError,
+    isSuccess
+  } = useInviteNewAdmin();
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,6 +34,19 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
   const handleDiscard = () => {
     setDiscardModalOpen(true);
   };
+
+  useEffect(() => {
+    if (isSuccess) {
+      toast.success('Invite sent successfully');
+      setFullName('');
+      setEmail('');
+      onClose();
+      setInviteModalOpen(false);
+    }
+    if (isError) {
+      toast.error('Failed to send invite. Please try again.');
+    }
+  }, [isSuccess, isError, onClose]);
 
   return (
     <div className="p-5 md:w-2/5">
@@ -77,8 +102,9 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
           <button
             type="submit"
             className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+            disabled={isPending}
           >
-            Send Invite
+            {isPending ? <ButtonLoader /> : 'Send Invite'}
           </button>
         </div>
       </form>
@@ -87,6 +113,9 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
       <InviteSuperAdminModal
         isModalOpen={isInviteModalOpen}
         closeModal={() => setInviteModalOpen(false)}
+        onInvite={() =>
+          inviteAdmin({ token: session?.user?.token, fullName, email })
+        }
       />
 
       {/* Discard Invite Modal */}

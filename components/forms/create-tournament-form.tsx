@@ -8,10 +8,14 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import ButtonLoader from '../loaders/ButtonLoader';
 
+import toast from 'react-hot-toast';
+
+
 interface CustomUser {
   token: string;
   email: string;
 }
+
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -21,9 +25,11 @@ const CreateTournamentForm = () => {
   const [location, setLocation] = useState('');
 
   const { data: session } = useSession();
+
   const user = session?.user as CustomUser;
   const token = user?.token;
   const { toast } = useToast();
+
 
   const resetForm = () => {
     setTournamentName('');
@@ -42,22 +48,14 @@ const CreateTournamentForm = () => {
 
   const handleCreateTournament = () => {
     if (!tournamentName || !startDate || !endDate) {
-      toast({
-        title: 'Error',
-        description: 'Please fill out all required fields.',
-        variant: 'destructive'
-      });
+      toast.error('Please fill out all required fields.');
       return;
     }
 
     const userEmail = user?.email;
 
     if (!userEmail) {
-      toast({
-        title: 'Error',
-        description: 'Email is required.',
-        variant: 'destructive'
-      });
+      toast.error('Email is required.');
       return;
     }
 
@@ -76,19 +74,12 @@ const CreateTournamentForm = () => {
 
   useEffect(() => {
     if (isSuccess) {
-      toast({
-        title: 'Success',
-        description: 'Tournament created successfully!'
-      });
+      toast.success('Tournament created successfully!');
       resetForm();
     }
 
     if (isError) {
-      toast({
-        title: 'Error',
-        description: 'An error occurred while creating the tournament.',
-        variant: 'destructive'
-      });
+      toast.error('An error occurred while creating the tournament.');
     }
   }, [isSuccess, isError, toast]);
 
