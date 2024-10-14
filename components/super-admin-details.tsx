@@ -5,7 +5,7 @@ import DisableSuperAdminModal from './modal/disable-super-admin-modal';
 
 interface SuperAdminDetailsProps {
   onClose: () => void;
-  onEditClick: () => void; // New prop for handling edit click
+  onEditClick: () => void;
 }
 
 const SuperAdminDetails = ({
@@ -18,7 +18,7 @@ const SuperAdminDetails = ({
   const handleDisableOpen = () => setIsDisableModalOpen(true);
 
   return (
-    <div className="w-1/3 p-5">
+    <div className="p-5 md:w-1/3">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-normal text-black">Super Admin Details</h2>
         <button className="focus:outline-none" onClick={onClose}>

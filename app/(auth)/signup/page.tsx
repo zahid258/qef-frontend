@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function Signup() {
   return (
-    <div className="relative flex h-screen w-full items-center justify-center">
+    <div className="relative flex h-screen w-full flex-col items-center justify-center p-4">
       {/* Background Image Banner */}
       <Banner />
 

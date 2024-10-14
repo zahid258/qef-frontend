@@ -15,5 +15,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/create', '/portal']
+  matcher: ['/dashboard/:path*', '/create']
 };

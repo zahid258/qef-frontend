@@ -1,13 +1,13 @@
 'use client';
 import Banner from '@/components/banner';
 import Header from '@/components/layout/header';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
+import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
+import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { toast, Toaster } from 'react-hot-toast';
-import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
-import ButtonLoader from '@/components/loaders/ButtonLoader';
-import { useSession } from 'next-auth/react';
+import { toast } from 'react-hot-toast';
 
 const SuperAdminProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -84,50 +84,50 @@ const SuperAdminProfile = () => {
   };
 
   return (
-    <div className="h-screen bg-gray-100 p-8">
+    <div className="relative min-h-screen bg-gray-100 p-4 md:p-8">
       <Banner />
-      <div className="flex h-full flex-col rounded-xl bg-white/50 p-8 backdrop-blur-md">
+      <div className="rounded-xl bg-white/50 p-4 backdrop-blur-md md:p-8">
         <Header pageTitle={'Profile'} />
-        <div className="mt-4 flex w-full items-start space-x-4">
-          <div className="w-1/2 flex-none">
+        <div className="mt-4 md:flex md:space-x-4">
+          <div className="flex-none md:w-1/2">
             {/* General Information Section */}
-            <div className="rounded-xl bg-white px-4 py-2 shadow-lg">
+            <div className="rounded-xl bg-white p-4 shadow-lg">
               <h2 className="mb-4 text-lg font-semibold text-gray-800">
                 General Information
               </h2>
               <div className="space-y-4">
-                <div className="flex items-center space-x-4">
+                <div className="items-center md:flex md:space-x-4">
                   <label className="w-32 text-gray-600">Full Name</label>
                   <input
                     type="text"
-                    className="flex-1 rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700"
+                    className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
                     value="John Doe"
                     readOnly
                   />
                 </div>
-                <div className="flex items-center space-x-4">
+                <div className="items-center md:flex md:space-x-4">
                   <label className="w-32 text-gray-600">Email Address</label>
                   <input
                     type="text"
-                    className="flex-1 rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700"
+                    className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
                     value={email}
                     readOnly
                   />
                 </div>
-                <div className="flex items-center space-x-4">
+                <div className="items-center md:flex md:space-x-4">
                   <label className="w-32 text-gray-600">Created On</label>
                   <input
                     type="text"
-                    className="flex-1 rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700"
+                    className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
                     value="May 01, 2024"
                     readOnly
                   />
                 </div>
-                <div className="flex items-center space-x-4">
+                <div className="items-center md:flex md:space-x-4">
                   <label className="w-32 text-gray-600">Role</label>
                   <input
                     type="text"
-                    className="flex-1 rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700"
+                    className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
                     value="Super Admin"
                     readOnly
                   />
@@ -136,7 +136,7 @@ const SuperAdminProfile = () => {
             </div>
 
             {/* Change Password Section */}
-            <div className="mt-6 rounded-xl bg-white px-4 py-2 shadow-lg">
+            <div className="mt-6 rounded-xl bg-white p-4 shadow-lg">
               <h2 className="mb-3 text-lg font-semibold text-gray-800">
                 Password
               </h2>
@@ -169,7 +169,7 @@ const SuperAdminProfile = () => {
 
           {/* Change Password Section */}
           {showChangePassword && (
-            <div className="w-1/2 flex-none rounded-xl bg-white px-4 py-2 shadow-lg">
+            <div className="mt-4 flex-none rounded-xl bg-white p-4 shadow-lg md:mt-0 md:w-1/2">
               <h2 className="mb-4 text-lg font-semibold text-gray-800">
                 Change Password
               </h2>

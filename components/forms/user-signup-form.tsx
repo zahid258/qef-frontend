@@ -62,10 +62,10 @@ export default function UserSignupForm() {
   };
 
   return (
-    <div className="relative z-10 flex w-full max-w-lg flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">
+    <div className="relative z-10 mb-5 flex w-full max-w-lg flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-4 shadow-lg backdrop-blur-md md:p-8 ">
       <div className="flex flex-col items-center space-y-1">
         <Image src={Logo} alt="Logo" className="h-24 w-24" />
-        <h1 className="text-2xl text-black">Register</h1>
+        <h1 className="text-xl text-black md:text-2xl">Register</h1>
       </div>
       <Form {...form}>
         <form
@@ -82,7 +82,7 @@ export default function UserSignupForm() {
                   <div className="relative flex items-center">
                     <Mail className="absolute left-3 h-5 w-5 text-gray-400" />
                     <Input
-                      className="bg-white py-2 pl-10 text-slate-700"
+                      className="bg-white py-2 pl-10 text-xs text-slate-700 md:text-sm"
                       type="email"
                       placeholder="Email Address *"
                       disabled={loading}
@@ -105,7 +105,7 @@ export default function UserSignupForm() {
                   <div className="relative flex items-center">
                     <Lock className="absolute left-3 h-5 w-5 text-gray-400" />
                     <Input
-                      className="bg-white py-2 pl-10 text-slate-700"
+                      className="bg-white py-2 pl-10 text-xs text-slate-700 md:text-sm"
                       type="password"
                       placeholder="Password *"
                       disabled={loading}
@@ -119,7 +119,7 @@ export default function UserSignupForm() {
           />
 
           {/* First Name and Last Name Fields */}
-          <div className="flex flex-col md:flex-row md:space-x-4">
+          <div className="flex flex-col space-y-2 md:flex-row md:space-x-4 md:space-y-0">
             {/* First Name Field */}
             <FormField
               control={form.control}
@@ -130,7 +130,7 @@ export default function UserSignupForm() {
                     <div className="relative flex items-center">
                       <User className="absolute left-3 h-5 w-5 text-gray-400" />
                       <Input
-                        className="bg-white py-2 pl-10 text-slate-700"
+                        className="bg-white py-2 pl-10 text-xs text-slate-700 md:text-sm"
                         type="text"
                         placeholder="First Name *"
                         disabled={loading}
@@ -153,7 +153,7 @@ export default function UserSignupForm() {
                     <div className="relative flex items-center">
                       <User className="absolute left-3 h-5 w-5 text-gray-400" />
                       <Input
-                        className="bg-white py-2 pl-10 text-slate-700"
+                        className="bg-white py-2 pl-10 text-xs text-slate-700 md:text-sm"
                         type="text"
                         placeholder="Last Name *"
                         disabled={loading}
@@ -168,7 +168,7 @@ export default function UserSignupForm() {
           </div>
 
           {/* Phone Number and National ID Fields */}
-          <div className="flex flex-col md:flex-row md:space-x-4">
+          <div className="flex flex-col space-y-2 md:flex-row md:space-x-4 md:space-y-0">
             {/* Phone Number Field */}
             <FormField
               control={form.control}
@@ -179,7 +179,7 @@ export default function UserSignupForm() {
                     <div className="relative flex items-center">
                       <Phone className="absolute left-3 h-5 w-5 text-gray-400" />
                       <Input
-                        className="bg-white py-2 pl-10 text-slate-700"
+                        className="bg-white py-2 pl-10 text-xs text-slate-700 md:text-sm"
                         type="tel"
                         placeholder="Phone Number *"
                         disabled={loading}
@@ -202,7 +202,7 @@ export default function UserSignupForm() {
                     <div className="relative flex items-center">
                       <Key className="absolute left-3 h-5 w-5 text-gray-400" />
                       <Input
-                        className="bg-white py-2 pl-10 text-slate-700"
+                        className="bg-white py-2 pl-10 text-xs text-slate-700 md:text-sm"
                         type="text"
                         placeholder="National ID *"
                         disabled={loading}
@@ -217,7 +217,7 @@ export default function UserSignupForm() {
           </div>
 
           {/* Arabic First Name and Arabic Last Name Fields */}
-          <div className="flex flex-col md:flex-row md:space-x-4">
+          <div className="flex flex-col space-y-2 md:flex-row md:space-x-4 md:space-y-0">
             {/* Arabic First Name Field (Optional) */}
             <FormField
               control={form.control}
@@ -228,7 +228,7 @@ export default function UserSignupForm() {
                     <div className="relative flex items-center">
                       <UserCheck className="absolute left-3 h-5 w-5 text-gray-400" />
                       <Input
-                        className="bg-white py-2 pl-10 text-slate-700"
+                        className="bg-white py-2 pl-10 text-xs text-slate-700 md:text-sm"
                         type="text"
                         placeholder="Arabic First Name"
                         disabled={loading}
@@ -251,7 +251,7 @@ export default function UserSignupForm() {
                     <div className="relative flex items-center">
                       <UserCheck className="absolute left-3 h-5 w-5 text-gray-400" />
                       <Input
-                        className="bg-white py-2 pl-10 text-slate-700"
+                        className="bg-white py-2 pl-10 text-xs text-slate-700 md:text-sm"
                         type="text"
                         placeholder="Arabic Last Name"
                         disabled={loading}
@@ -275,7 +275,7 @@ export default function UserSignupForm() {
                   <div className="relative flex items-center">
                     <Briefcase className="absolute left-3 h-5 w-5 text-gray-400" />
                     <Input
-                      className="bg-white py-2 pl-10 text-slate-700"
+                      className="bg-white py-2 pl-10 text-xs text-slate-700"
                       type="text"
                       placeholder="Occupation (Optional)"
                       disabled={loading}
