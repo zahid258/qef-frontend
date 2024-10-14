@@ -7,15 +7,12 @@ import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTou
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import ButtonLoader from '../loaders/ButtonLoader';
-
 import toast from 'react-hot-toast';
-
 
 interface CustomUser {
   token: string;
   email: string;
 }
-
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -28,8 +25,6 @@ const CreateTournamentForm = () => {
 
   const user = session?.user as CustomUser;
   const token = user?.token;
-  const { toast } = useToast();
-
 
   const resetForm = () => {
     setTournamentName('');
