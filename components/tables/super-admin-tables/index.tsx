@@ -60,7 +60,7 @@ const SuperAdminTable = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { data, error, isLoading } = useGetAdminUsers({ token });
+  const { data, error } = useGetAdminUsers({ token });
 
   const filteredUsers = data?.adminUsers.filter(
     (admin) =>
@@ -108,23 +108,6 @@ const SuperAdminTable = ({
     }
   }, [error]);
 
-  const superAdmins: SuperAdmin[] = [
-    {
-      id: 1,
-      fullName: 'John Doe',
-      email: 'john.doe@example.com',
-      createdOn: 'Jan 15, 2024',
-      status: 'Active'
-    },
-    {
-      id: 2,
-      fullName: 'Jane Smith',
-      email: 'jane.smith@example.com',
-      createdOn: 'Feb 20, 2024',
-      status: 'Invited'
-    }
-  ];
-
   const {
     mutate: updateAdminStatus,
     isError,
@@ -165,17 +148,17 @@ const SuperAdminTable = ({
     setIsVerifyModalOpen(false);
   };
 
-  const openEnableModal = () => {
-    setIsEnableModalOpen(true);
-  };
+  // const openEnableModal = () => {
+  //   setIsEnableModalOpen(true);
+  // };
 
   // const closeEnableModal = () => {
   //   setIsEnableModalOpen(false);
   // };
 
-  const openDisableModal = () => {
-    setIsDisableModalOpen(true);
-  };
+  // const openDisableModal = () => {
+  //   setIsDisableModalOpen(true);
+  // };
 
   // const closeDisableModal = () => {
   //   setIsDisableModalOpen(false);

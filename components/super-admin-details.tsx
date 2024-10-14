@@ -17,6 +17,10 @@ const SuperAdminDetails = ({
   const handleDisableClose = () => setIsDisableModalOpen(false);
   const handleDisableOpen = () => setIsDisableModalOpen(true);
 
+  const handleConfirm = () => {
+    console.log('On confirm click!!!');
+  };
+
   return (
     <div className="p-5 md:w-1/3">
       <div className="mb-4 flex items-center justify-between">
@@ -88,6 +92,7 @@ const SuperAdminDetails = ({
       <DisableSuperAdminModal
         isModalOpen={isDisableModalOpen}
         closeModal={handleDisableClose}
+        onConfirm={handleConfirm}
       />
     </div>
   );

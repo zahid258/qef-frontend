@@ -84,7 +84,7 @@ const SuperAdminProfile = () => {
     if (userSuccess) {
       toast.success('Get user details successfully');
     }
-  }, [isSuccess, isError, toast, userError, userSuccess]);
+  }, [isSuccess, isError, userError, userSuccess]);
 
   const handleSavePassword = () => {
     if (
