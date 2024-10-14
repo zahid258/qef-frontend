@@ -24,6 +24,7 @@ import {
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { formatDate } from '@/utils/formateDate';
 
 interface CustomUser {
   token: string;
@@ -102,11 +103,7 @@ const SuperAdminTable = ({
 
   useEffect(() => {
     if (error) {
-
-
       toast.error('Failed to fetch Super Admins.');
-
-
     }
   }, [error]);
 
@@ -342,16 +339,14 @@ const SuperAdminTable = ({
                     <td className="p-4 text-black">{`${admin.first_name} ${admin.last_name}`}</td>
                     <td className="p-4 text-black">{admin.email}</td>
                     <td className="p-4 text-black">
-                      {new Date(admin.created_at).toLocaleDateString()}
+                      {formatDate(admin.created_at)}
                     </td>
                     <td className="w-32 p-4 text-center">
                       <Badge
                         variant={
-
                           admin.status === 'approved'
                             ? 'secondary'
                             : 'destructive'
-
                         }
                       >
                         {admin.status.toUpperCase()}
@@ -372,15 +367,17 @@ const SuperAdminTable = ({
                         {dropdownStates[admin.user_id] && (
                           <div className="absolute right-0 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                             <ul className="flex flex-col">
-                              <li
-                                onClick={() => {
-                                  onEditClick();
-                                  closeAllDropdowns();
-                                }}
-                                className="flex cursor-pointer items-center px-4 py-2 text-gray-600 hover:bg-gray-100"
-                              >
-                                <Edit className="h-4 w-4" />
-                                <span>Edit</span>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    onEditClick();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Edit className="h-4 w-4" />
+                                  <span>Edit</span>
+                                </button>
                               </li>
                               <li className="hover:bg-gray-100">
                                 <button
