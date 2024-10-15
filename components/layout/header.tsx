@@ -6,7 +6,6 @@ import { signOut } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { useUser } from '@/context/UserContext';
 
 interface HeaderProps {
   pageTitle: string;
@@ -17,8 +16,16 @@ const Header = ({ pageTitle }: HeaderProps) => {
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [currentDateTime, setCurrentDateTime] = useState<string>('');
+  const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState<boolean>(true);
 
-  const { user, loading } = useUser();
+  useEffect(() => {
+    const cachedUser = localStorage.getItem('user');
+    if (cachedUser) {
+      setUser(JSON.parse(cachedUser));
+    }
+    setLoading(false);
+  }, []);
 
   const toggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
