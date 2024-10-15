@@ -19,6 +19,7 @@ import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { signIn } from 'next-auth/react';
+import toast from 'react-hot-toast';
 
 const formSchema = z.object({
   email: z
@@ -56,15 +57,16 @@ export default function UserAuthForm() {
         password: data.password
       });
       if (result?.error) {
-        alert('Login error: ' + result.error);
+        toast.error('Incorrect email or password. Please Try Again.');
       } else {
+        toast.success('Login successful!');
         window.location.href = callbackUrl || '/create';
       }
     } catch (error) {
       if (error instanceof Error) {
-        alert('Error during sign in: ' + error.message);
+        toast.error('Error during sign in: ' + error.message);
       } else {
-        alert('An unknown error occurred during sign in.');
+        toast.error('An unknown error occurred during sign in.');
       }
     } finally {
       setLoading(false);
