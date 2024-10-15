@@ -1,7 +1,7 @@
 'use client';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
-import { Key, LogOut, Menu, User, Table } from 'lucide-react';
+import { Key, LogOut, Menu, User, Table, ClipboardEdit } from 'lucide-react';
 import { signOut } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -129,6 +129,12 @@ const Header = ({ pageTitle }: HeaderProps) => {
                 <Table className="mr-2 text-gray-600" />
                 <Link href="/portal">
                   <span className="text-black">Tournament Management</span>
+                </Link>
+              </li>
+              <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                <ClipboardEdit className="mr-2 text-gray-600" />
+                <Link href="/create">
+                  <span className="text-black">Create Tournament</span>
                 </Link>
               </li>
               <li
