@@ -8,52 +8,50 @@ import {
   FormMessage
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Logo from '@/public/logo.svg';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock, Mail } from 'lucide-react';
+import { Key, Lock, Mail } from 'lucide-react';
 import { signIn } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { FieldValues, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
 
-import toast from 'react-hot-toast';
-
-const formSchema = z.object({
+const adminFormSchema = z.object({
   email: z
-    .string()
-    .email({ message: 'Enter a valid email address' })
-    .optional(),
+    .string({ required_error: 'Email is required' })
+    .email({ message: 'Enter a valid email address' }),
   password: z
-    .string()
+    .string({ required_error: 'Password is required' })
     .min(6, { message: 'Password must be at least 6 characters' })
-    .optional()
 });
 
-type UserFormValue = z.infer<typeof formSchema>;
+const individualFormSchema = z.object({
+  registrationNumber: z
+    .string({ required_error: 'Registration number is required' })
+    .min(1, { message: 'Registration number is required' })
+});
 
 export default function UserAuthForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl');
   const [loading, setLoading] = useState(false);
-  const defaultValues: UserFormValue = {
-    email: '',
-    password: ''
-  };
+  const [selectedRole, setSelectedRole] = useState('individual');
+  const currentSchema =
+    selectedRole === 'admin' ? adminFormSchema : individualFormSchema;
 
-  const form = useForm<UserFormValue>({
-    resolver: zodResolver(formSchema),
-    defaultValues
+  const form = useForm({
+    resolver: zodResolver(currentSchema)
   });
 
-  const onSubmit = async (data: UserFormValue) => {
+  const onSubmit = async (data: FieldValues) => {
     setLoading(true);
     try {
-      // console.log('Form submission started:', data);
-
       const result = await signIn('credentials', {
         redirect: false,
         email: data.email,
@@ -86,78 +84,136 @@ export default function UserAuthForm() {
   };
 
   return (
-    <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-4 shadow-lg backdrop-blur-md md:p-8">
-      <div className="flex flex-col items-center space-y-1">
-        <Image src={Logo} alt="Logo" className="h-24 w-24" />
-        <h1 className="text-xl text-black md:text-2xl">Login</h1>
-      </div>
-      <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit(onSubmit)}
-          className="w-full space-y-4"
-        >
-          {/* Email Field */}
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem>
-                <FormControl>
-                  <div className="relative flex items-center">
-                    <Mail className="absolute left-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      className="bg-white py-5 pl-10 text-xs text-slate-700 md:text-sm"
-                      type="email"
-                      placeholder="Email Address"
-                      disabled={loading}
-                      {...field}
-                    />
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+    <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-0 shadow-lg backdrop-blur-md">
+      {/* Tabs */}
+      <Tabs
+        defaultValue="individual"
+        onValueChange={(value) => setSelectedRole(value)}
+        className="w-full"
+      >
+        <TabsList className="flex w-full justify-around border-b-[1px] border-white bg-transparent">
+          <TabsTrigger value="admin" className="w-1/2">
+            Admins
+          </TabsTrigger>
+          <TabsTrigger value="individual" className="w-1/2">
+            Individuals
+          </TabsTrigger>
+        </TabsList>
 
-          {/* Password Field */}
-          <FormField
-            control={form.control}
-            name="password"
-            render={({ field }) => (
-              <FormItem>
-                <FormControl>
-                  <div className="relative flex items-center">
-                    <Lock className="absolute left-3 h-5 w-5 text-gray-400" />
-                    <Input
-                      className="bg-white py-5 pl-10 text-xs text-slate-700 md:text-sm"
-                      type="password"
-                      placeholder="Password"
-                      disabled={loading}
-                      {...field}
-                    />
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <div className="min-h-[25rem] p-5">
+          <div className="mt-6 flex flex-col items-center space-y-1">
+            <Image src={Logo} alt="Logo" className="h-24 w-24" />
+            <h1 className="text-xl text-black md:text-2xl">
+              {selectedRole === 'admin' ? 'Admin Login' : 'Individual Login'}
+            </h1>
+          </div>
 
-          <Link
-            href="/forgot-password"
-            className="flex justify-center text-xs text-maroon hover:underline md:text-sm"
-          >
-            Forgot password?
-          </Link>
+          {/* Admin Login */}
+          <TabsContent value="admin">
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="w-full space-y-4"
+              >
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <div className="relative flex items-center">
+                          <Mail className="absolute left-3 h-5 w-5 text-gray-400" />
+                          <Input
+                            className="bg-white py-5 pl-10 text-xs text-slate-700 md:text-sm"
+                            type="email"
+                            placeholder="Email Address"
+                            disabled={loading}
+                            {...field}
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="password"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <div className="relative flex items-center">
+                          <Lock className="absolute left-3 h-5 w-5 text-gray-400" />
+                          <Input
+                            className="bg-white py-5 pl-10 text-xs text-slate-700 md:text-sm"
+                            type="password"
+                            placeholder="Password"
+                            disabled={loading}
+                            {...field}
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Link
+                  href="/forgot-password"
+                  className="flex justify-center text-xs text-maroon hover:underline md:text-sm"
+                >
+                  Forgot password?
+                </Link>
+                <Button
+                  disabled={loading}
+                  className="ml-auto w-full bg-maroon text-xs text-white hover:bg-red-700 md:text-sm"
+                  type="submit"
+                >
+                  {loading ? <ButtonLoader /> : 'Login'}
+                </Button>
+              </form>
+            </Form>
+          </TabsContent>
 
-          <Button
-            disabled={loading}
-            className="ml-auto w-full bg-maroon text-xs text-white hover:bg-red-700 md:text-sm"
-            type="submit"
-          >
-            {loading ? <ButtonLoader /> : ' Login'}
-          </Button>
-        </form>
-      </Form>
+          {/* Individual Login */}
+          <TabsContent value="individual">
+            <Form {...form}>
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="mt-8 w-full space-y-4"
+              >
+                <FormField
+                  control={form.control}
+                  name="registrationNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormControl>
+                        <div className="relative flex items-center">
+                          <Key className="absolute left-3 h-5 w-5 text-gray-400" />
+                          <Input
+                            className="bg-white py-5 pl-10 text-xs text-slate-700 md:text-sm"
+                            type="text"
+                            placeholder="Registration Number"
+                            disabled={true}
+                            {...field}
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <Button
+                  disabled={loading}
+                  className="ml-auto w-full bg-maroon text-xs text-white hover:bg-red-700 md:text-sm"
+                  type="submit"
+                >
+                  {loading ? <ButtonLoader /> : 'Login'}
+                </Button>
+              </form>
+            </Form>
+          </TabsContent>
+        </div>
+      </Tabs>
     </div>
   );
 }
