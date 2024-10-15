@@ -62,7 +62,7 @@ const SuperAdminTable = ({
 
   const { data, error } = useGetAdminUsers({ token });
 
-  const filteredUsers = data?.adminUsers.filter(
+  const filteredUsers = data?.adminUsers?.filter(
     (admin) =>
       `${admin.first_name} ${admin.last_name}`
         .toLowerCase()

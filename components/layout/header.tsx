@@ -18,17 +18,17 @@ const Header = ({ pageTitle }: HeaderProps) => {
   const [currentDateTime, setCurrentDateTime] = useState<string>('');
 
   const toggleDropdown = () => {
-    setDropdownOpen(!dropdownOpen);
+    setDropdownOpen((prev) => !prev);
   };
 
   const toggleLogoutModal = () => {
-    setIsLogoutModalOpen(!isLogoutModalOpen);
+    setIsLogoutModalOpen((prev) => !prev);
     setDropdownOpen(false);
   };
 
   const handleLogout = () => {
-    setIsLogoutModalOpen(false);
     signOut({ callbackUrl: '/' });
+    setIsLogoutModalOpen(false);
   };
 
   useEffect(() => {
@@ -55,6 +55,8 @@ const Header = ({ pageTitle }: HeaderProps) => {
 
     if (dropdownOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+    } else {
+      document.removeEventListener('mousedown', handleClickOutside);
     }
 
     return () => {
@@ -73,10 +75,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
           </h1>
         </div>
         {/* Right side with user info and menu */}
-        <div
-          className="relative flex w-full flex-row items-center justify-between md:w-auto md:justify-normal md:space-x-2"
-          ref={dropdownRef}
-        >
+        <div className="relative flex w-full flex-row items-center justify-between md:w-auto md:justify-normal md:space-x-2">
           <div className="text-sm text-gray-600 md:text-center">
             <p>John Doe (Super Admin)</p>
             <p>{currentDateTime}</p>
@@ -91,7 +90,10 @@ const Header = ({ pageTitle }: HeaderProps) => {
 
         {/* Dropdown Menu */}
         {dropdownOpen && (
-          <div className="absolute right-0 z-10 mt-2 w-80 rounded-lg border border-gray-200 bg-white shadow-lg">
+          <div
+            className="absolute right-0 z-10 mt-2 w-80 rounded-lg border border-gray-200 bg-white shadow-lg"
+            ref={dropdownRef}
+          >
             <ul className="py-1">
               <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
                 <User className="mr-2 text-gray-600" />
