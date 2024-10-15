@@ -1,4 +1,8 @@
-import { useMutation, UseMutationResult } from '@tanstack/react-query';
+import {
+  useMutation,
+  UseMutationResult,
+  useQueryClient
+} from '@tanstack/react-query';
 import { createTournament } from '@/react-query/api/tournament/createTournament';
 import {
   ICreateTournamentRequest,
@@ -14,8 +18,13 @@ export const useCreateTournament = (): UseMutationResult<
   Error,
   CreateTournamentVariables
 > => {
+  const queryClient = useQueryClient();
+
   return useMutation({
     mutationFn: ({ token, ...requestBody }: CreateTournamentVariables) =>
-      createTournament(token, requestBody)
+      createTournament(token, requestBody),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tournaments'] });
+    }
   });
 };
