@@ -10,6 +10,7 @@ import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
+import { useUser } from '@/context/UserContext';
 
 interface CustomUser {
   token: string;
@@ -24,10 +25,12 @@ const SuperAdminProfile = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
+  const { user, loading } = useUser();
+
   const { data: session } = useSession();
-  const user = session?.user as CustomUser;
-  const token = user?.token;
-  const email = user?.email || '';
+  const person = session?.user as CustomUser;
+  const token = person?.token;
+  const email = person?.email || '';
 
   const [validation, setValidation] = useState({
     hasUpperCase: false,
@@ -42,16 +45,6 @@ const SuperAdminProfile = () => {
     isSuccess,
     isError
   } = useUpdatePassword();
-
-  const {
-    data: userData,
-    isLoading: isUserLoading,
-    isError: userError,
-    isSuccess: userSuccess
-  } = useGetUserByEmail({
-    token,
-    email
-  });
 
   const handleChangePasswordClick = () => {
     setShowChangePassword(!showChangePassword);
@@ -72,19 +65,11 @@ const SuperAdminProfile = () => {
       toast.error('Failed to change password');
     }
 
-    if (userError) {
-      toast.error('Failed to get user details');
-    }
-
     if (isSuccess) {
       toast.success('Password changed successfully');
       setShowChangePassword(false);
     }
-
-    if (userSuccess) {
-      toast.success('Get user details successfully');
-    }
-  }, [isSuccess, isError, userError, userSuccess]);
+  }, [isSuccess, isError]);
 
   const handleSavePassword = () => {
     if (
@@ -130,11 +115,9 @@ const SuperAdminProfile = () => {
                     title="name"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
                     value={
-                      isUserLoading
+                      loading
                         ? 'Loading...'
-                        : `${userData?.first_name || ''} ${
-                            userData?.last_name || ''
-                          }`
+                        : `${user?.first_name || ''} ${user?.last_name || ''}`
                     }
                     readOnly
                   />
@@ -145,9 +128,7 @@ const SuperAdminProfile = () => {
                     type="text"
                     title="email"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={
-                      isUserLoading ? 'Loading...' : userData?.email || 'N/A'
-                    }
+                    value={loading ? 'Loading...' : user?.email || 'N/A'}
                     readOnly
                   />
                 </div>
@@ -158,9 +139,9 @@ const SuperAdminProfile = () => {
                     title="createdOn"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
                     value={
-                      isUserLoading
+                      loading
                         ? 'Loading...'
-                        : formatDate(userData?.created_on || '')
+                        : formatDate(user?.created_on || '')
                     }
                     readOnly
                   />
@@ -171,9 +152,7 @@ const SuperAdminProfile = () => {
                     type="text"
                     title="role"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={
-                      isUserLoading ? 'Loading...' : userData?.role || 'N/A'
-                    }
+                    value={loading ? 'Loading...' : user?.role || 'N/A'}
                     readOnly
                   />
                 </div>
