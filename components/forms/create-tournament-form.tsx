@@ -6,9 +6,7 @@ import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTou
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import ButtonLoader from '../loaders/ButtonLoader';
-
 import toast from 'react-hot-toast';
-
 import { CustomUser } from '@/auth.config';
 
 const CreateTournamentForm = () => {

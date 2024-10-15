@@ -20,6 +20,10 @@ import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
 
+
+import toast from 'react-hot-toast';
+
+
 const formSchema = z.object({
   email: z
     .string()
@@ -61,19 +65,22 @@ export default function UserAuthForm() {
       console.log('Sign-in result:', result);
 
       if (result?.error) {
-        console.error('Login error:', result.error);
-        alert('Login error: ' + result.error);
+
+        toast.error('Incorrect email or password. Please Try Again.');
       } else {
+        toast.success('Login successful!');
+
         console.log('Login successful, redirecting...');
+
         window.location.href = callbackUrl || '/create';
       }
     } catch (error) {
       console.error('Error during sign-in:', error);
 
       if (error instanceof Error) {
-        alert('Error during sign in: ' + error.message);
+        toast.error('Error during sign in: ' + error.message);
       } else {
-        alert('An unknown error occurred during sign in.');
+        toast.error('An unknown error occurred during sign in.');
       }
     } finally {
       setLoading(false);

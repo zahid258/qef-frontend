@@ -78,7 +78,7 @@ const TabsAndSearch = () => {
       />
 
       {/* Pass activeTab to the TournamentTable component */}
-      <TournamentTable activeTab={activeTab} />
+      <TournamentTable activeTab={activeTab} searchText={searchText} />
     </div>
   );
 };

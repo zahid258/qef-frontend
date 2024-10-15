@@ -6,6 +6,7 @@ import { signOut } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { useUser } from '@/context/UserContext';
 
 interface HeaderProps {
   pageTitle: string;
@@ -16,6 +17,8 @@ const Header = ({ pageTitle }: HeaderProps) => {
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [currentDateTime, setCurrentDateTime] = useState<string>('');
+
+  const { user, loading } = useUser();
 
   const toggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
@@ -77,8 +80,16 @@ const Header = ({ pageTitle }: HeaderProps) => {
         {/* Right side with user info and menu */}
         <div className="relative flex w-full flex-row items-center justify-between md:w-auto md:justify-normal md:space-x-2">
           <div className="text-sm text-gray-600 md:text-center">
-            <p>John Doe (Super Admin)</p>
-            <p>{currentDateTime}</p>
+            {!loading && user ? (
+              <>
+                <p>{`${user.first_name || 'Full'} ${
+                  user.last_name || 'Name'
+                } (${user.role || 'User'})`}</p>
+                <p>{currentDateTime}</p>
+              </>
+            ) : (
+              <p>Loading...</p>
+            )}
           </div>
           <button
             onClick={toggleDropdown}
