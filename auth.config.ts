@@ -3,7 +3,7 @@ import { NextAuthConfig, User } from 'next-auth';
 import CredentialProvider from 'next-auth/providers/credentials';
 import GithubProvider from 'next-auth/providers/github';
 
-interface CustomUser extends User {
+export interface CustomUser extends User {
   token: string;
   role: string;
 }

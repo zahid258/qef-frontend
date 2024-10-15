@@ -92,7 +92,9 @@ const SuperAdminDetails = ({
       <DisableSuperAdminModal
         isModalOpen={isDisableModalOpen}
         closeModal={handleDisableClose}
+
         onConfirm={handleConfirm}
+
       />
     </div>
   );

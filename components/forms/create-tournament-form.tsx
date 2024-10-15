@@ -2,17 +2,24 @@
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
-import { useToast } from '@/components/ui/use-toast';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
 import { useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import ButtonLoader from '../loaders/ButtonLoader';
+
 import toast from 'react-hot-toast';
+
+import { CustomUser } from '@/auth.config';
 
 interface CustomUser {
   token: string;
   email: string;
 }
+
+
+
+
+
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -76,7 +83,7 @@ const CreateTournamentForm = () => {
     if (isError) {
       toast.error('An error occurred while creating the tournament.');
     }
-  }, [isSuccess, isError, toast]);
+  }, [isSuccess, isError]);
 
   return (
     <div className="max-w-2xl rounded-lg py-5 md:p-6 md:py-0">
