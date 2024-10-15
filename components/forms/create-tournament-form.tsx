@@ -11,16 +11,6 @@ import toast from 'react-hot-toast';
 
 import { CustomUser } from '@/auth.config';
 
-interface CustomUser {
-  token: string;
-  email: string;
-}
-
-
-
-
-
-
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
