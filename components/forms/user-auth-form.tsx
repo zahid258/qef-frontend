@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import Logo from '@/public/logo.svg';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Lock, Mail } from 'lucide-react';
+import { signIn } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -18,8 +19,10 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
-import { signIn } from 'next-auth/react';
+
+
 import toast from 'react-hot-toast';
+
 
 const formSchema = z.object({
   email: z
@@ -51,18 +54,29 @@ export default function UserAuthForm() {
   const onSubmit = async (data: UserFormValue) => {
     setLoading(true);
     try {
+      console.log('Form submission started:', data);
+
       const result = await signIn('credentials', {
         redirect: false,
         email: data.email,
         password: data.password
       });
+
+      console.log('Sign-in result:', result);
+
       if (result?.error) {
+
         toast.error('Incorrect email or password. Please Try Again.');
       } else {
         toast.success('Login successful!');
+
+        console.log('Login successful, redirecting...');
+
         window.location.href = callbackUrl || '/create';
       }
     } catch (error) {
+      console.error('Error during sign-in:', error);
+
       if (error instanceof Error) {
         toast.error('Error during sign in: ' + error.message);
       } else {
@@ -70,6 +84,7 @@ export default function UserAuthForm() {
       }
     } finally {
       setLoading(false);
+      console.log('Form submission completed');
     }
   };
 

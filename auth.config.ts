@@ -25,6 +25,9 @@ const authConfig: NextAuthConfig = {
       },
       async authorize(credentials, req) {
         try {
+          console.log('Starting authorization...');
+          console.log('Credentials:', credentials);
+
           const response = await axios.post(
             `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/login`,
             {
@@ -36,6 +39,9 @@ const authConfig: NextAuthConfig = {
 
           const user: CustomUser = response.data;
 
+          console.log('Response status:', response.status);
+          console.log('Response data:', user);
+
           if (response.status === 200 && user?.token) {
             return {
               email: credentials?.email as string,
@@ -43,10 +49,20 @@ const authConfig: NextAuthConfig = {
               role: user.role
             } as CustomUser;
           } else {
+            console.log('Authorization failed: Invalid response');
             return null;
           }
         } catch (error) {
-          throw new Error(`Login error: ${error}`);
+          console.error('Login error:', error);
+          const typedError = error as any;
+          console.error('Error response data:', typedError.response?.data);
+          console.error('Error config:', (error as any).config);
+          console.error('Error request:', (error as any).request);
+          if (error instanceof Error) {
+            throw new Error(`Login error: ${error.message}`);
+          } else {
+            throw new Error('Login error: Unknown error');
+          }
         }
       }
     })
