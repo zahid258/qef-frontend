@@ -24,6 +24,8 @@ import {
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { formatDate } from '@/utils/formateDate';
+import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 
 interface CustomUser {
   token: string;
@@ -32,7 +34,7 @@ interface CustomUser {
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
-  onEditClick: () => void;
+  onEditClick: (userId: number) => void;
   onSuperAdminClick: () => void;
 }
 
@@ -58,7 +60,7 @@ const SuperAdminTable = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { data, error, isLoading } = useGetAdminUsers({ token });
+  const { data, error } = useGetAdminUsers({ token });
 
   const filteredUsers = data?.adminUsers.filter(
     (admin) =>
@@ -102,33 +104,12 @@ const SuperAdminTable = ({
 
   useEffect(() => {
     if (error) {
-
-
       toast.error('Failed to fetch Super Admins.');
-
-
     }
   }, [error]);
 
-  const superAdmins: SuperAdmin[] = [
-    {
-      id: 1,
-      fullName: 'John Doe',
-      email: 'john.doe@example.com',
-      createdOn: 'Jan 15, 2024',
-      status: 'Active'
-    },
-    {
-      id: 2,
-      fullName: 'Jane Smith',
-      email: 'jane.smith@example.com',
-      createdOn: 'Feb 20, 2024',
-      status: 'Invited'
-    }
-  ];
-
   const {
-    mutateAsync: updateAdminStatus,
+    mutate: updateAdminStatus,
     isError,
     isSuccess
   } = useEnableDisableAdminUser({ token });
@@ -138,11 +119,11 @@ const SuperAdminTable = ({
       updateAdminStatus({ userId: selectedUserId, status: 'approved' });
       if (isSuccess) {
         toast.success('Admin enabled successfully.');
-        closeEnableModal();
-      } else {
-        toast.error('Admin not enabled');
-        closeEnableModal();
       }
+      if (isError) {
+        toast.error('Admin not enabled');
+      }
+      closeEnableModal();
     }
   };
 
@@ -151,11 +132,11 @@ const SuperAdminTable = ({
       updateAdminStatus({ userId: selectedUserId, status: 'pending' });
       if (isSuccess) {
         toast.success('Admin disabled successfully.');
-        closeDisableModal();
-      } else {
-        toast.error('Admin not disabled');
-        closeDisableModal();
       }
+      if (isError) {
+        toast.error('Admin not disabled');
+      }
+      closeDisableModal();
     }
   };
 
@@ -167,17 +148,17 @@ const SuperAdminTable = ({
     setIsVerifyModalOpen(false);
   };
 
-  const openEnableModal = () => {
-    setIsEnableModalOpen(true);
-  };
+  // const openEnableModal = () => {
+  //   setIsEnableModalOpen(true);
+  // };
 
   // const closeEnableModal = () => {
   //   setIsEnableModalOpen(false);
   // };
 
-  const openDisableModal = () => {
-    setIsDisableModalOpen(true);
-  };
+  // const openDisableModal = () => {
+  //   setIsDisableModalOpen(true);
+  // };
 
   // const closeDisableModal = () => {
   //   setIsDisableModalOpen(false);
@@ -197,11 +178,31 @@ const SuperAdminTable = ({
     startIndex + usersPerPage
   );
 
-  const handleResendInvite = () => {
-    toast.success(
-      'An invitation has been sent to [Full Name]. Once fully registered, their account will be enabled and active'
-    );
+  const {
+    mutate: inviteAdmin,
+    isSuccess: inviteSuccess,
+    isError: inviteError
+  } = useInviteNewAdmin();
+
+  const handleResendInvite = (
+    email: string,
+    fullName: string,
+    token: string
+  ) => {
+    inviteAdmin({ email, fullName, token });
   };
+
+  useEffect(() => {
+    if (inviteSuccess) {
+      toast.success(
+        `Invitation has been sent. Once fully registered, their account will be enabled and active.`
+      );
+    }
+
+    if (inviteError) {
+      toast.error(`Failed to send invitation. Please try again.`);
+    }
+  }, [inviteSuccess, inviteError]);
 
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -342,16 +343,14 @@ const SuperAdminTable = ({
                     <td className="p-4 text-black">{`${admin.first_name} ${admin.last_name}`}</td>
                     <td className="p-4 text-black">{admin.email}</td>
                     <td className="p-4 text-black">
-                      {new Date(admin.created_at).toLocaleDateString()}
+                      {formatDate(admin.created_at)}
                     </td>
                     <td className="w-32 p-4 text-center">
                       <Badge
                         variant={
-
                           admin.status === 'approved'
                             ? 'secondary'
                             : 'destructive'
-
                         }
                       >
                         {admin.status.toUpperCase()}
@@ -372,15 +371,17 @@ const SuperAdminTable = ({
                         {dropdownStates[admin.user_id] && (
                           <div className="absolute right-0 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                             <ul className="flex flex-col">
-                              <li
-                                onClick={() => {
-                                  onEditClick();
-                                  closeAllDropdowns();
-                                }}
-                                className="flex cursor-pointer items-center px-4 py-2 text-gray-600 hover:bg-gray-100"
-                              >
-                                <Edit className="h-4 w-4" />
-                                <span>Edit</span>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    onEditClick(admin.user_id);
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Edit className="h-4 w-4" />
+                                  <span>Edit</span>
+                                </button>
                               </li>
                               <li className="hover:bg-gray-100">
                                 <button
@@ -407,7 +408,11 @@ const SuperAdminTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    handleResendInvite();
+                                    handleResendInvite(
+                                      admin.email,
+                                      `${admin.first_name} ${admin.last_name}`,
+                                      token
+                                    );
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"

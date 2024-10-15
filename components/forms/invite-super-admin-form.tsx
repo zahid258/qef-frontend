@@ -13,12 +13,20 @@ interface InviteSuperAdminFormProps {
   onClose: () => void;
 }
 
+interface CustomUser {
+  token: string;
+  email: string;
+}
+
 const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [isInviteModalOpen, setInviteModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
+
   const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
 
   const user = session?.user as CustomUser;
   const token = user?.token;

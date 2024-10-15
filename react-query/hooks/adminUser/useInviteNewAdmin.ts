@@ -1,4 +1,8 @@
-import { useMutation, UseMutationResult } from '@tanstack/react-query';
+import {
+  useMutation,
+  UseMutationResult,
+  useQueryClient
+} from '@tanstack/react-query';
 import { inviteNewAdmin } from '@/react-query/api/adminUser/inviteNewAdmin';
 
 interface IInviteAdminRequest {
@@ -16,12 +20,16 @@ interface InviteAdminVariables extends IInviteAdminRequest {
 }
 
 export const useInviteNewAdmin = (): UseMutationResult<
-  IAdminUserResponse, // Use the actual response type here
+  IAdminUserResponse,
   Error,
   InviteAdminVariables
 > => {
+  const queryClient = useQueryClient();
   return useMutation<IAdminUserResponse, Error, InviteAdminVariables>({
     mutationFn: ({ token, fullName, email }: InviteAdminVariables) =>
-      inviteNewAdmin(token, fullName, email) // This will now correctly call your endpoint
+      inviteNewAdmin(token, fullName, email),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
+    }
   });
 };

@@ -3,11 +3,18 @@ import Banner from '@/components/banner';
 import Header from '@/components/layout/header';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
+import { useGetUserByEmail } from '@/react-query/hooks/adminUser/useGetUserByEmail';
 import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
+import { formatDate } from '@/utils/formateDate';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
+
+interface CustomUser {
+  token: string;
+  email: string;
+}
 
 const SuperAdminProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -18,7 +25,9 @@ const SuperAdminProfile = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const { data: session } = useSession();
-  const email = session?.user?.email || '';
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+  const email = user?.email || '';
 
   const [validation, setValidation] = useState({
     hasUpperCase: false,
@@ -33,6 +42,16 @@ const SuperAdminProfile = () => {
     isSuccess,
     isError
   } = useUpdatePassword();
+
+  const {
+    data: userData,
+    isLoading: isUserLoading,
+    isError: userError,
+    isSuccess: userSuccess
+  } = useGetUserByEmail({
+    token,
+    email
+  });
 
   const handleChangePasswordClick = () => {
     setShowChangePassword(!showChangePassword);
@@ -53,11 +72,19 @@ const SuperAdminProfile = () => {
       toast.error('Failed to change password');
     }
 
+    if (userError) {
+      toast.error('Failed to get user details');
+    }
+
     if (isSuccess) {
       toast.success('Password changed successfully');
       setShowChangePassword(false);
     }
-  }, [isSuccess, isError, toast]);
+
+    if (userSuccess) {
+      toast.success('Get user details successfully');
+    }
+  }, [isSuccess, isError, userError, userSuccess]);
 
   const handleSavePassword = () => {
     if (
@@ -100,8 +127,15 @@ const SuperAdminProfile = () => {
                   <label className="w-32 text-gray-600">Full Name</label>
                   <input
                     type="text"
+                    title="name"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value="John Doe"
+                    value={
+                      isUserLoading
+                        ? 'Loading...'
+                        : `${userData?.first_name || ''} ${
+                            userData?.last_name || ''
+                          }`
+                    }
                     readOnly
                   />
                 </div>
@@ -109,8 +143,11 @@ const SuperAdminProfile = () => {
                   <label className="w-32 text-gray-600">Email Address</label>
                   <input
                     type="text"
+                    title="email"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={email}
+                    value={
+                      isUserLoading ? 'Loading...' : userData?.email || 'N/A'
+                    }
                     readOnly
                   />
                 </div>
@@ -118,8 +155,13 @@ const SuperAdminProfile = () => {
                   <label className="w-32 text-gray-600">Created On</label>
                   <input
                     type="text"
+                    title="createdOn"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value="May 01, 2024"
+                    value={
+                      isUserLoading
+                        ? 'Loading...'
+                        : formatDate(userData?.created_on || '')
+                    }
                     readOnly
                   />
                 </div>
@@ -127,8 +169,11 @@ const SuperAdminProfile = () => {
                   <label className="w-32 text-gray-600">Role</label>
                   <input
                     type="text"
+                    title="role"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value="Super Admin"
+                    value={
+                      isUserLoading ? 'Loading...' : userData?.role || 'N/A'
+                    }
                     readOnly
                   />
                 </div>

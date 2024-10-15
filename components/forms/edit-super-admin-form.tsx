@@ -1,17 +1,54 @@
 'use client';
 import { X } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveChangesModal from '../modal/save-changes-modal';
+import { useUpdateAdminUserProfile } from '@/react-query/hooks/adminUser/useEditAdminDetails';
+import ButtonLoader from '../loaders/ButtonLoader';
+import { useSession } from 'next-auth/react';
+import toast from 'react-hot-toast';
 
+interface CustomUser {
+  token: string;
+  email: string;
+}
 interface InviteSuperAdminFormProps {
   onClose: () => void;
+  userId: number | null;
 }
 
-const EditSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
+const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
   const [fullName, setFullName] = useState('');
   const [isInviteModalOpen, setInviteModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
+
+  const { data: session } = useSession();
+
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
+  const [firstName, lastName] = fullName.split(' ');
+
+  const {
+    mutate: updateAdminUserProfile,
+    isPending,
+    isError,
+    isSuccess
+  } = useUpdateAdminUserProfile({ token });
+
+  const handleSave = () => {
+    if (userId) {
+      updateAdminUserProfile({
+        userId,
+        first_name: firstName,
+        last_name: lastName
+      });
+
+      setInviteModalOpen(false);
+    } else {
+      toast.error('User ID is required.');
+    }
+  };
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,6 +58,17 @@ const EditSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
   const handleDiscard = () => {
     setDiscardModalOpen(true);
   };
+
+  useEffect(() => {
+    if (isError) {
+      toast.error('Failed to update user details');
+    }
+
+    if (isSuccess) {
+      toast.success('Update user profile successfully');
+      onClose();
+    }
+  }, [isError, isSuccess]);
 
   return (
     <div className="p-5 md:w-2/5">
@@ -50,14 +98,16 @@ const EditSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
             type="button"
             className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
             onClick={handleDiscard}
+            disabled={isPending}
           >
             Discard
           </button>
           <button
             type="submit"
             className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+            disabled={isPending}
           >
-            Save
+            {isPending ? <ButtonLoader /> : 'Save'}
           </button>
         </div>
       </form>
@@ -66,6 +116,7 @@ const EditSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
       <SaveChangesModal
         isModalOpen={isInviteModalOpen}
         closeModal={() => setInviteModalOpen(false)}
+        handleSave={handleSave}
       />
 
       {/* Discard Invite Modal */}
