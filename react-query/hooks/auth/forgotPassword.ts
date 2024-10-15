@@ -23,9 +23,6 @@ export const useForgotPassword = (
       localStorage.setItem('reset-token', result.token);
       console.log('Password recovery email sent:', result.message);
       onNext();
-    },
-    onError: (error: Error) => {
-      console.error('Error in fetching:', error.message);
     }
   });
 };

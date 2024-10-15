@@ -20,9 +20,7 @@ import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
 
-
 import toast from 'react-hot-toast';
-
 
 const formSchema = z.object({
   email: z
@@ -54,7 +52,7 @@ export default function UserAuthForm() {
   const onSubmit = async (data: UserFormValue) => {
     setLoading(true);
     try {
-      console.log('Form submission started:', data);
+      // console.log('Form submission started:', data);
 
       const result = await signIn('credentials', {
         redirect: false,
@@ -65,14 +63,13 @@ export default function UserAuthForm() {
       console.log('Sign-in result:', result);
 
       if (result?.error) {
-
         toast.error('Incorrect email or password. Please Try Again.');
       } else {
         toast.success('Login successful!');
 
         console.log('Login successful, redirecting...');
 
-        window.location.href = callbackUrl || '/create';
+        window.location.href = callbackUrl || '/portal';
       }
     } catch (error) {
       console.error('Error during sign-in:', error);

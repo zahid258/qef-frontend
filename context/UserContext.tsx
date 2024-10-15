@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { useGetUserByEmail } from '@/react-query/hooks/adminUser/useGetUserByEmail';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
@@ -36,10 +36,26 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
     email
   });
 
+  const [user, setUser] = useState<UserResponse | null>(() => {
+    const cachedUser = localStorage.getItem('user');
+    return cachedUser ? JSON.parse(cachedUser) : null;
+  });
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (userSuccess && userData) {
+      setUser(userData);
+      localStorage.setItem('user', JSON.stringify(userData));
+      setLoading(false);
+    } else if (isUserLoading) {
+      setLoading(true);
+    } else {
+      setLoading(false);
+    }
+  }, [userData, isUserLoading, userSuccess]);
+
   return (
-    <UserContext.Provider
-      value={{ user: userData || null, loading: isUserLoading }}
-    >
+    <UserContext.Provider value={{ user, loading }}>
       {children}
     </UserContext.Provider>
   );

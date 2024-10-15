@@ -17,6 +17,8 @@ import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { useForgotPassword } from '@/react-query/hooks/auth/forgotPassword';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { useEffect } from 'react';
+import toast from 'react-hot-toast';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email address' })
@@ -25,7 +27,8 @@ const formSchema = z.object({
 type UserFormValue = z.infer<typeof formSchema>;
 
 export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
-  const mutation = useForgotPassword(onNext);
+  const { mutateAsync, isError, isSuccess, isPending } =
+    useForgotPassword(onNext);
 
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
@@ -36,11 +39,20 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
 
   const onSubmit = async (data: UserFormValue) => {
     try {
-      await mutation.mutateAsync({ email: data.email });
+      await mutateAsync({ email: data.email });
     } catch (error) {
       console.error('Error during mutation:', error);
     }
   };
+
+  useEffect(() => {
+    if (isError) {
+      toast.error('User not found. Please provide correct email.');
+    }
+    if (isSuccess) {
+      toast.success('Otp sent to the provided email.');
+    }
+  }, [isError, isSuccess]);
 
   return (
     <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">
@@ -82,7 +94,7 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
             className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
             type="submit"
           >
-            {mutation.isPending ? <ButtonLoader /> : 'Continue'}
+            {isPending ? <ButtonLoader /> : 'Continue'}
           </Button>
         </form>
       </Form>
