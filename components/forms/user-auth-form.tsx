@@ -1,5 +1,4 @@
 'use client';
-import { signIn } from '@/auth';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -19,6 +18,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { signIn } from 'next-auth/react';
 
 const formSchema = z.object({
   email: z
