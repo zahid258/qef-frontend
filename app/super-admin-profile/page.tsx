@@ -1,20 +1,15 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import Banner from '@/components/banner';
 import Header from '@/components/layout/header';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
-import { useGetUserByEmail } from '@/react-query/hooks/adminUser/useGetUserByEmail';
 import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
 import { formatDate } from '@/utils/formateDate';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
-
-interface CustomUser {
-  token: string;
-  email: string;
-}
 
 const SuperAdminProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -25,11 +20,10 @@ const SuperAdminProfile = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const { data: session } = useSession();
-  const person = session?.user as CustomUser;
-  const token = person?.token;
-  const email = person?.email || '';
-
-  const { data, isLoading: loading } = useGetUserByEmail({ email, token });
+  const user = session?.user as CustomUser;
+  const email = user?.email || '';
+  const firstName = user?.first_name;
+  const lastName = user?.last_name;
 
   const [validation, setValidation] = useState({
     hasUpperCase: false,
@@ -113,11 +107,7 @@ const SuperAdminProfile = () => {
                     type="text"
                     title="name"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={
-                      loading
-                        ? 'Loading...'
-                        : `${data?.first_name || ''} ${data?.last_name || ''}`
-                    }
+                    value={`${firstName || 'Full'} ${lastName || 'Name'}`}
                     readOnly
                   />
                 </div>
@@ -127,7 +117,7 @@ const SuperAdminProfile = () => {
                     type="text"
                     title="email"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={loading ? 'Loading...' : data?.email || 'N/A'}
+                    value={email || 'someone@example.com'}
                     readOnly
                   />
                 </div>
@@ -137,11 +127,7 @@ const SuperAdminProfile = () => {
                     type="text"
                     title="createdOn"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={
-                      loading
-                        ? 'Loading...'
-                        : formatDate(data?.created_on || '')
-                    }
+                    value={formatDate(user?.created_at || 'Date')}
                     readOnly
                   />
                 </div>
@@ -151,7 +137,7 @@ const SuperAdminProfile = () => {
                     type="text"
                     title="role"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={loading ? 'Loading...' : data?.role || 'N/A'}
+                    value={user?.role || 'N/A'}
                     readOnly
                   />
                 </div>

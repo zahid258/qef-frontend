@@ -7,11 +7,8 @@ import { useUpdateAdminUserProfile } from '@/react-query/hooks/adminUser/useEdit
 import ButtonLoader from '../loaders/ButtonLoader';
 import { useSession } from 'next-auth/react';
 import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
 
-interface CustomUser {
-  token: string;
-  email: string;
-}
 interface InviteSuperAdminFormProps {
   onClose: () => void;
   userId: number | null;

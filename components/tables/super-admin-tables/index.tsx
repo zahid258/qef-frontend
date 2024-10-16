@@ -26,11 +26,7 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { formatDate } from '@/utils/formateDate';
 import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
-
-interface CustomUser {
-  token: string;
-  email: string;
-}
+import { CustomUser } from '@/auth.config';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
