@@ -1,5 +1,8 @@
 'use client';
+import Spinner from '@/components/spinner';
 import { Badge } from '@/components/ui/badge';
+import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
+import { formatDate } from '@/utils/formateDate';
 import {
   ChevronFirst,
   ChevronLast,
@@ -8,9 +11,6 @@ import {
   MoreHorizontal
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
-import { formatDate } from '@/utils/formateDate';
-import Spinner from '@/components/spinner';
 import toast from 'react-hot-toast';
 
 const TournamentTable = ({
@@ -35,11 +35,11 @@ const TournamentTable = ({
 
   useEffect(() => {
     if (isError) {
-      toast.error('Failed to get tournamnets.');
+      toast.error('Failed to get Tournaments.');
     }
 
     if (isSuccess) {
-      toast.success('Tournamnets fetch successfully.');
+      toast.success('Tournaments fetch successfully.');
     }
   }, [isError, isSuccess]);
 
