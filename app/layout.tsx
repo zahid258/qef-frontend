@@ -7,7 +7,6 @@ import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import NextTopLoader from 'nextjs-toploader';
 import { Toaster } from 'react-hot-toast';
-import { UserProvider } from '@/context/UserContext';
 import './globals.css';
 
 const poppins = Poppins({
@@ -34,7 +33,7 @@ export default async function RootLayout({
           <QueryProvider>
             <ShadcnToast />
             <Toaster position="top-right" />
-            <UserProvider>{children}</UserProvider>
+            {children}
           </QueryProvider>
         </Providers>
       </body>

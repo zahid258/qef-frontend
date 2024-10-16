@@ -1,8 +1,9 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
 import { Key, LogOut, Menu, User, Table, ClipboardEdit } from 'lucide-react';
-import { signOut } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -16,16 +17,12 @@ const Header = ({ pageTitle }: HeaderProps) => {
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const [currentDateTime, setCurrentDateTime] = useState<string>('');
-  const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState<boolean>(true);
 
-  useEffect(() => {
-    const cachedUser = localStorage.getItem('user');
-    if (cachedUser) {
-      setUser(JSON.parse(cachedUser));
-    }
-    setLoading(false);
-  }, []);
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const firstName = user?.first_name;
+  const lastName = user?.last_name;
+  const role = user?.role;
 
   const toggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
@@ -87,16 +84,10 @@ const Header = ({ pageTitle }: HeaderProps) => {
         {/* Right side with user info and menu */}
         <div className="relative flex w-full flex-row items-center justify-between md:w-auto md:justify-normal md:space-x-2">
           <div className="text-sm text-gray-600 md:text-center">
-            {!loading && user ? (
-              <>
-                <p>{`${user.first_name || 'Full'} ${
-                  user.last_name || 'Name'
-                } (${user.role || 'User'})`}</p>
-                <p>{currentDateTime}</p>
-              </>
-            ) : (
-              <p>Loading...</p>
-            )}
+            <p>{`${firstName || 'Full'} ${lastName || 'Name'} (${
+              role || 'User'
+            })`}</p>
+            <p>{currentDateTime}</p>
           </div>
           <button
             onClick={toggleDropdown}

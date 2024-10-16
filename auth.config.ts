@@ -6,6 +6,10 @@ import GithubProvider from 'next-auth/providers/github';
 export interface CustomUser extends User {
   token: string;
   role: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  created_at: string;
 }
 
 const authConfig: NextAuthConfig = {
@@ -16,12 +20,8 @@ const authConfig: NextAuthConfig = {
     }),
     CredentialProvider({
       credentials: {
-        email: {
-          type: 'email'
-        },
-        password: {
-          type: 'password'
-        }
+        email: { type: 'email' },
+        password: { type: 'password' }
       },
       async authorize(credentials, req) {
         try {
@@ -37,16 +37,20 @@ const authConfig: NextAuthConfig = {
             }
           );
 
-          const user: CustomUser = response.data;
+          const { token, user } = response.data;
+          const { first_name, last_name, email, created_at, role } = user;
 
           console.log('Response status:', response.status);
-          console.log('Response data:', user);
+          console.log('Response data:', response.data);
 
-          if (response.status === 200 && user?.token) {
+          if (response.status === 200 && token) {
             return {
-              email: credentials?.email as string,
-              token: user.token,
-              role: user.role
+              token,
+              role,
+              first_name,
+              last_name,
+              email,
+              created_at
             } as CustomUser;
           } else {
             console.log('Authorization failed: Invalid response');
@@ -75,12 +79,25 @@ const authConfig: NextAuthConfig = {
       if (user) {
         const customUser = user as unknown as CustomUser;
         token.token = customUser.token;
+        token.first_name = customUser.first_name;
+        token.last_name = customUser.last_name;
+        token.email = customUser.email;
+        token.created_at = customUser.created_at;
+        token.role = customUser.role;
       }
       return token;
     },
     async session({ session, token }) {
       if (token) {
         (session.user as unknown as CustomUser).token = token.token as string;
+        (session.user as unknown as CustomUser).first_name =
+          token.first_name as string;
+        (session.user as unknown as CustomUser).last_name =
+          token.last_name as string;
+        (session.user as unknown as CustomUser).email = token.email as string;
+        (session.user as unknown as CustomUser).created_at =
+          token.created_at as string;
+        (session.user as unknown as CustomUser).role = token.role as string;
       }
       return session;
     }
