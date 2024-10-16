@@ -10,7 +10,6 @@ import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
-import { useUser } from '@/context/UserContext';
 
 interface CustomUser {
   token: string;
@@ -25,12 +24,12 @@ const SuperAdminProfile = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  const { user, loading } = useUser();
-
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
   const email = person?.email || '';
+
+  const { data, isLoading: loading } = useGetUserByEmail({ email, token });
 
   const [validation, setValidation] = useState({
     hasUpperCase: false,
@@ -117,7 +116,7 @@ const SuperAdminProfile = () => {
                     value={
                       loading
                         ? 'Loading...'
-                        : `${user?.first_name || ''} ${user?.last_name || ''}`
+                        : `${data?.first_name || ''} ${data?.last_name || ''}`
                     }
                     readOnly
                   />
@@ -128,7 +127,7 @@ const SuperAdminProfile = () => {
                     type="text"
                     title="email"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={loading ? 'Loading...' : user?.email || 'N/A'}
+                    value={loading ? 'Loading...' : data?.email || 'N/A'}
                     readOnly
                   />
                 </div>
@@ -141,7 +140,7 @@ const SuperAdminProfile = () => {
                     value={
                       loading
                         ? 'Loading...'
-                        : formatDate(user?.created_on || '')
+                        : formatDate(data?.created_on || '')
                     }
                     readOnly
                   />
@@ -152,7 +151,7 @@ const SuperAdminProfile = () => {
                     type="text"
                     title="role"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={loading ? 'Loading...' : user?.role || 'N/A'}
+                    value={loading ? 'Loading...' : data?.role || 'N/A'}
                     readOnly
                   />
                 </div>
