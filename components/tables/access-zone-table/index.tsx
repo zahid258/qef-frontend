@@ -5,13 +5,13 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { BanIcon, Edit, MoreHorizontal, Search, X } from 'lucide-react';
+import { BanIcon, Edit, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 
 const staticAccessZones = [
   {
-    icon: 'infinity', // Add the corresponding icon classes or paths
+    icon: 'infinity',
     abbreviation: 'INF',
     name: 'Infinity',
     protected: true,
@@ -94,6 +94,7 @@ const AccessZoneTable = ({
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
   }>({});
+  const [zones, setZones] = useState(staticAccessZones);
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -140,6 +141,14 @@ const AccessZoneTable = ({
 
   const openVerifyIdentityModal = () => {
     setIsVerifyModalOpen(true);
+  };
+
+  const handleCheckboxChange = (index: number) => {
+    setZones((prevZones) =>
+      prevZones.map((zone, i) =>
+        i === index ? { ...zone, protected: !zone.protected } : zone
+      )
+    );
   };
 
   useEffect(() => {
@@ -196,41 +205,45 @@ const AccessZoneTable = ({
           <table className="w-full bg-white">
             <thead>
               <tr className="font-medium uppercase text-gray-400">
-                <th className="p-4 text-left">Icon</th>
-                <th className="p-4 text-left">Abrv.</th>
-                <th className="p-4 text-left">Name</th>
-                <th className="w-32 p-4 text-center">Prot.Zone</th>
-                <th className="w-32 p-4 text-center">Status</th>
+                <th className="p-4 text-left">ICON</th>
+                <th className="p-4 text-left">ABRV</th>
+                <th className="p-4 text-left">NAME</th>
+                <th className="w-44 p-4 text-center">PROTECTED ZONE</th>
+                <th className="w-32 p-4 text-center">STATUS</th>
                 <th className="p-4 text-right"></th>
               </tr>
             </thead>
             <tbody>
-              {staticAccessZones.map((zone, index) => (
+              {' '}
+              {zones.map((zone, index) => (
                 <tr key={index} className="border-t border-gray-300">
                   <td className="p-4 text-black">
                     <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200">
-                      {/* Placeholder for icons, you can replace this div with actual icons */}
                       {zone.icon.toUpperCase().slice(0, 1)}
                     </div>
                   </td>
                   <td className="p-4 text-black">{zone.abbreviation}</td>
                   <td className="p-4 text-black">{zone.name}</td>
                   <td className="w-32 p-4 text-center">
-                    <Checkbox checked={zone.protected} />
+                    <Checkbox
+                      checked={zone.protected}
+                      onCheckedChange={() => handleCheckboxChange(index)}
+                    />
                   </td>
                   <td className="w-32 p-4 text-center">
-                    <Badge variant="secondary">{zone.status}</Badge>
+                    <Badge variant="active">{zone.status}</Badge>
                   </td>
-                  <td className="p-4 text-right">
+                  <td className="relative p-4 text-right">
                     <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
                       <button
-                        className="rounded-full"
+                        className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
                         onClick={() => toggleDropdown(index)}
                       >
-                        <MoreHorizontal className="h-4 w-4 text-black" />
+                        <span className="text-xl font-bold">...</span>
                       </button>
+
                       {dropdownStates[index] && (
-                        <div className="absolute right-0 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
+                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
                           <ul className="flex flex-col">
                             <li className="hover:bg-gray-100">
                               <button
@@ -299,6 +312,7 @@ const AccessZoneTable = ({
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
+        entityName="Access Zone"
       />
       <EnableAccessZoneModal
         handleSave={handleEnable}

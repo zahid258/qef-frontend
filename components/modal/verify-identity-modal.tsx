@@ -2,16 +2,18 @@ import { useState } from 'react';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
-import DeleteSuperAdminModal from './delete-super-admin-modal';
+import DeleteEntityModal from './delete-entity-modal';
 
 type VerifyIdentityModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
+  entityName: string;
 };
 
 const VerifyIdentityModal = ({
   isModalOpen,
-  closeModal
+  closeModal,
+  entityName
 }: VerifyIdentityModalProps) => {
   const [password, setPassword] = useState('');
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -44,6 +46,7 @@ const VerifyIdentityModal = ({
               onChange={handlePasswordChange}
               className="mt-4 w-full rounded-md border border-gray-300 p-2"
               placeholder="Enter your password"
+              label={''}
             />
           </div>
           <div className="mt-6 flex flex-col space-y-4">
@@ -62,9 +65,10 @@ const VerifyIdentityModal = ({
           </div>
         </DialogContent>
       </Dialog>
-      <DeleteSuperAdminModal
+      <DeleteEntityModal
         isModalOpen={isDeleteModalOpen}
         closeModal={() => setDeleteModalOpen(false)}
+        entityName={entityName}
       />
     </>
   );

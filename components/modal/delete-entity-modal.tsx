@@ -2,17 +2,19 @@ import toast from 'react-hot-toast';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
-type VerifyIdentityModalProps = {
+type DeleteEntityModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
+  entityName: string;
 };
 
-const DeleteSuperAdminModal = ({
+const DeleteEntityModal = ({
   isModalOpen,
-  closeModal
-}: VerifyIdentityModalProps) => {
+  closeModal,
+  entityName
+}: DeleteEntityModalProps) => {
   const handleDelete = () => {
-    toast.success('The Super Admin is successfully deleted');
+    toast.success(`The ${entityName} was successfully deleted.`);
     closeModal();
   };
 
@@ -21,13 +23,14 @@ const DeleteSuperAdminModal = ({
       <DialogContent className="bg-white text-black">
         <DialogHeader>
           <DialogTitle className="text-2xl font-medium text-black">
-            Delete Super Admin
+            Delete {entityName}
           </DialogTitle>
         </DialogHeader>
         <div className="text-sm text-gray-700">
           <p>
-            Cursus mauris viverra sit lectus sed ullamcorper. Consectetur diam
-            consequat tellus integer egestas cursus sapien integer.
+            This action is permanent and will delete the {entityName}, revoking
+            all users&apos; access. Are you sure you want to delete this{' '}
+            {entityName}?
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
@@ -35,7 +38,7 @@ const DeleteSuperAdminModal = ({
             onClick={handleDelete}
             className="w-full bg-red-600 text-white hover:bg-red-900"
           >
-            Permanently delete Super Admin
+            Permanently delete {entityName}
           </Button>
           <Button
             onClick={closeModal}
@@ -49,4 +52,4 @@ const DeleteSuperAdminModal = ({
   );
 };
 
-export default DeleteSuperAdminModal;
+export default DeleteEntityModal;

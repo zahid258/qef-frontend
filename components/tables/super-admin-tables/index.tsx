@@ -1,4 +1,5 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
 import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
@@ -7,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
+import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
+import { formatDate } from '@/utils/formateDate';
 import {
   BanIcon,
   CheckCircle,
@@ -24,9 +27,6 @@ import {
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { formatDate } from '@/utils/formateDate';
-import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
-import { CustomUser } from '@/auth.config';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
@@ -358,12 +358,6 @@ const SuperAdminTable = ({
                           (dropdownRefs.current[admin.user_id] = ref)
                         }
                       >
-                        <button
-                          className="rounded-full"
-                          onClick={() => toggleDropdown(admin.user_id)}
-                        >
-                          <MoreHorizontal className="h-4 w-4 text-black" />
-                        </button>
                         {dropdownStates[admin.user_id] && (
                           <div className="absolute right-0 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                             <ul className="flex flex-col">
@@ -452,6 +446,7 @@ const SuperAdminTable = ({
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={closeVerifyIdentityModal}
+        entityName="Super Admin"
       />
       <EnableSuperAdminModal
         isModalOpen={isEnableModalOpen}
