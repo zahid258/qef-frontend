@@ -16,7 +16,7 @@ export default function DashboardLayout({
   return (
     <div className="p-4">
       <Banner />
-      <div className="relative flex flex-col rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">
+      <div className="flex flex-col rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">
         <Header pageTitle="CHI AL SHAQAB Presented by Longines" />
         <main className="z-10 flex w-full py-4">
           <Sidebar />

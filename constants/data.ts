@@ -119,7 +119,7 @@ export const navItems: NavItem[] = [
   },
   {
     title: 'Access Zones',
-    href: '/dashboard/user',
+    href: '/dashboard/access-zones',
     icon: 'user',
     label: 'user'
   },
