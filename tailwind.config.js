@@ -41,7 +41,7 @@ module.exports = {
           foreground: 'hsl(var(--muted-foreground))'
         },
         accent: {
-          DEFAULT: 'hsl(var(--accent))',
+          DEFAULT: '#E9ECEF',
           foreground: 'hsl(var(--accent-foreground))'
         },
         popover: {
@@ -49,8 +49,8 @@ module.exports = {
           foreground: 'hsl(var(--popover-foreground))'
         },
         card: {
-          DEFAULT: 'hsl(var(--card))',
-          foreground: 'hsl(var(--card-foreground))'
+          DEFAULT: '#FFF',
+          foreground: '#000'
         }
       },
       borderRadius: {

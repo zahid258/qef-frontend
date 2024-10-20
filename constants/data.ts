@@ -118,31 +118,37 @@ export const navItems: NavItem[] = [
     label: 'Dashboard'
   },
   {
-    title: 'User',
-    href: '/dashboard/user',
+    title: 'Access Zones',
+    href: '/dashboard/access-zones',
     icon: 'user',
     label: 'user'
   },
   {
-    title: 'Employee',
+    title: 'Role Categories',
     href: '/dashboard/employee',
     icon: 'employee',
     label: 'employee'
   },
   {
-    title: 'Profile',
+    title: 'Rider Settings',
     href: '/dashboard/profile',
     icon: 'profile',
     label: 'profile'
   },
   {
-    title: 'Kanban',
+    title: 'Users',
     href: '/dashboard/kanban',
     icon: 'kanban',
     label: 'kanban'
   },
   {
-    title: 'Login',
+    title: 'Badge Confirmation',
+    href: '/',
+    icon: 'login',
+    label: 'login'
+  },
+  {
+    title: 'Registration Requests',
     href: '/',
     icon: 'login',
     label: 'login'

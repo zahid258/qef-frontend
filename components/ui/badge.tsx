@@ -1,20 +1,23 @@
-import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
 const badgeVariants = cva(
-  'inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+  'inline-flex items-center rounded-lg px-4 py-3 text-xs font-semibold transition-colors focus:outline-none',
   {
     variants: {
       variant: {
         default:
           'border-transparent bg-primary text-primary-foreground shadow hover:bg-primary/80',
         secondary:
-          'border-transparent bg-green-500 text-white hover:bg-green-600',
+          'border-transparent bg-green-100 text-green-700 border border-green-300',
         destructive:
           'border-transparent bg-red-500 text-white shadow hover:bg-red-600',
-        outline: 'text-foreground border border-gray-300'
+        outline: 'text-foreground border border-gray-300',
+        inactive: 'border border-gray-300 bg-gray-100 text-gray-500',
+        active:
+          'bg-teal-100 px-9 py-2 text-base font-normal text-teal-700 border border-teal-300'
       }
     },
     defaultVariants: {
