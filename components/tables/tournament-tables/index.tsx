@@ -7,8 +7,7 @@ import {
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
-  ChevronRight,
-  MoreHorizontal
+  ChevronRight
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -180,9 +179,7 @@ const TournamentTable = ({
                     {activeTab === 'current' && (
                       <td className="p-3">
                         {tournament.status === 'active' ? (
-                          <Badge className="bg-teal-100 px-9 py-2 text-base font-normal text-teal-700">
-                            Active
-                          </Badge>
+                          <Badge variant="active">Active</Badge>
                         ) : (
                           <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700">
                             Scheduled
@@ -191,8 +188,8 @@ const TournamentTable = ({
                       </td>
                     )}
                     <td className="p-4 text-right">
-                      <button className="text-gray-600">
-                        <MoreHorizontal className="size-5" />
+                      <button className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none">
+                        <span className="text-xl font-bold">...</span>
                       </button>
                     </td>
                   </tr>
