@@ -24,6 +24,7 @@ const RoleCategoryTable = ({
   }>({});
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
 
@@ -39,14 +40,11 @@ const RoleCategoryTable = ({
       tournamentId,
       page: 1,
       limit: 10,
-      search: searchText
+      search: debouncedSearchText
     });
 
   const toggleDropdown = (id: number) => {
-    setDropdownStates((prev) => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
+    setDropdownStates((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const closeAllDropdowns = () => {
@@ -72,6 +70,16 @@ const RoleCategoryTable = ({
   };
 
   useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
+
+  useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       Object.keys(dropdownRefs.current).forEach((key) => {
         const ref = dropdownRefs.current[parseInt(key)];
@@ -94,7 +102,7 @@ const RoleCategoryTable = ({
     }
 
     if (isSuccess) {
-      toast.success('Role categories fetch successfully.');
+      toast.success('Role categories fetched successfully.');
     }
   }, [isSuccess, isError]);
 
