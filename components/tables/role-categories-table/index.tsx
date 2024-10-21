@@ -2,7 +2,8 @@
 import DisableRoleCategoryModal from '@/components/modal/disable-role-catergory-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { BanIcon, Edit, Search, X } from 'lucide-react';
+import { BanIcon, Copy, Edit, Search, X } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 
@@ -36,11 +37,13 @@ const staticRoleCategories = [
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
   onEditClick: () => void;
+  onRoleClick: () => void;
 };
 
 const RoleCategoryTable = ({
   onEditClick,
-  onCreateClick
+  onCreateClick,
+  onRoleClick
 }: RoleCategoryTableProps) => {
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -121,12 +124,11 @@ const RoleCategoryTable = ({
           >
             {searchActive ? <X /> : <Search />}
           </button>
-          <Button
-            onClick={onCreateClick}
-            className="bg-red-600 text-xs text-white md:text-sm"
-          >
-            Create Role Category
-          </Button>
+          <Link href={'/dashboard/create-role-category'}>
+            <Button className="bg-red-600 text-xs text-white md:text-sm">
+              Create Role Category
+            </Button>
+          </Link>
         </div>
       </div>
       <div className="w-full rounded-xl bg-white p-5">
@@ -143,17 +145,18 @@ const RoleCategoryTable = ({
             </thead>
             <tbody>
               {roleCategories.map((category, index) => (
-                <tr key={index} className="border-t border-gray-300">
+                <tr
+                  onClick={onRoleClick}
+                  key={index}
+                  className="border-t border-gray-300 hover:cursor-pointer hover:bg-gray-200"
+                >
                   <td className="p-4 text-black">{category.name}</td>
                   <td className="p-4 text-black">{category.subRole}</td>
-                  <td className="p-4 text-black">
-                    <span
-                      className="cursor-pointer text-blue-600 underline"
+                  <td className="p-4 text-center text-black">
+                    <Copy
                       onClick={() => copyToClipboard(category.formLink)}
-                      title={category.formLink}
-                    >
-                      Form Link
-                    </span>
+                      className="size-5 cursor-pointer text-gray-600"
+                    />
                   </td>
                   <td className="w-32 p-4 text-center">
                     <Badge
