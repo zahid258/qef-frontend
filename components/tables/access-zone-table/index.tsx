@@ -317,6 +317,7 @@ const AccessZoneTable = ({
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Access Zone"
         zoneId={selectedZoneId}
+        token={token}
       />
     </div>
   );
