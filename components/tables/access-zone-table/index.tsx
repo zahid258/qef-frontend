@@ -11,6 +11,7 @@ import toast from 'react-hot-toast';
 import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
+import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
 
 type AccessZoneTableProps = {
   onCreateClick: () => void;
@@ -30,6 +31,10 @@ const AccessZoneTable = ({
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const [selectedZoneId, setSelectedZoneId] = useState<number | null>(null);
+  const [selectedZoneStatus, setSelectedZoneStatus] = useState<string | null>(
+    null
+  );
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -43,6 +48,16 @@ const AccessZoneTable = ({
     page: 1,
     limit: 10,
     name: searchText
+  });
+
+  const {
+    mutate: mutateStatus,
+    isSuccess: statusSuccess,
+    isError: statusError
+  } = useUpdateAccessZoneStatus({
+    token,
+    zoneId: String(selectedZoneId),
+    status: selectedZoneStatus || ''
   });
 
   const toggleDropdown = (id: number) => {
@@ -60,29 +75,30 @@ const AccessZoneTable = ({
     setSearchActive((prev) => !prev);
   };
 
-  const openDisableModal = () => {
+  const openDisableModal = (zoneId: number) => {
+    setSelectedZoneId(zoneId);
+    setSelectedZoneStatus('in-active');
     setIsDisableModalOpen(true);
   };
 
-  const openEnableModal = () => {
+  const openEnableModal = (zoneId: number) => {
+    setSelectedZoneId(zoneId);
+    setSelectedZoneStatus('active');
     setIsEnableModalOpen(true);
   };
 
-  const handleDisable = () => {
-    setIsDisableModalOpen(false);
-    toast.success(
-      'The Access Zone was successfully disabled. All Users with access to this zone have been revoked.'
-    );
+  const handleToggleStatus = () => {
+    if (selectedZoneId && selectedZoneStatus) {
+      mutateStatus({
+        token,
+        zoneId: String(selectedZoneId),
+        status: selectedZoneStatus
+      });
+    }
   };
 
-  const handleEnable = () => {
-    setIsEnableModalOpen(false);
-    toast.success(
-      'The Access Zone was successfully enabled. You can now assign Role Categories, Sub-Role Categories, and Users to it.'
-    );
-  };
-
-  const openVerifyIdentityModal = () => {
+  const openVerifyIdentityModal = (zoneId: number) => {
+    setSelectedZoneId(zoneId);
     setIsVerifyModalOpen(true);
   };
 
@@ -119,6 +135,20 @@ const AccessZoneTable = ({
     }
   }, [isError, isSuccess]);
 
+  useEffect(() => {
+    if (statusSuccess) {
+      toast.success('Access zone status updated successfully.');
+      setIsDisableModalOpen(false);
+      setIsEnableModalOpen(false);
+    }
+
+    if (statusError) {
+      toast.error('Failed to update access zone status.');
+      setIsDisableModalOpen(false);
+      setIsEnableModalOpen(false);
+    }
+  }, [statusSuccess, statusError]);
+
   return (
     <div>
       <div className="mb-6 flex flex-col justify-between md:flex-row md:items-center">
@@ -151,6 +181,7 @@ const AccessZoneTable = ({
           </Button>
         </div>
       </div>
+
       <div className="w-full rounded-xl bg-white p-5">
         <div className="mt-6 overflow-x-auto rounded-xl border border-gray-300 bg-white">
           <table className="w-full bg-white">
@@ -184,7 +215,13 @@ const AccessZoneTable = ({
                       />
                     </td>
                     <td className="w-32 p-4 text-center">
-                      <Badge variant="active">{zone.status}</Badge>
+                      <Badge
+                        variant={
+                          zone.status === 'active' ? 'active' : 'inactive'
+                        }
+                      >
+                        {zone.status}
+                      </Badge>
                     </td>
                     <td className="relative p-4 text-right">
                       <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
@@ -212,7 +249,7 @@ const AccessZoneTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    openEnableModal();
+                                    openEnableModal(zone.zone_id);
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -224,7 +261,7 @@ const AccessZoneTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    openDisableModal();
+                                    openDisableModal(zone.zone_id);
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -236,7 +273,7 @@ const AccessZoneTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    openVerifyIdentityModal();
+                                    openVerifyIdentityModal(zone.zone_id);
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -264,19 +301,22 @@ const AccessZoneTable = ({
         </div>
       </div>
       <DisableAccessZoneModal
-        handleSave={handleDisable}
+        handleSave={handleToggleStatus}
         isModalOpen={isDisableModalOpen}
         closeModal={() => setIsDisableModalOpen(false)}
+        zoneId={selectedZoneId}
+      />
+      <EnableAccessZoneModal
+        handleSave={handleToggleStatus}
+        isModalOpen={isEnableModalOpen}
+        closeModal={() => setIsEnableModalOpen(false)}
+        zoneId={selectedZoneId}
       />
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Access Zone"
-      />
-      <EnableAccessZoneModal
-        handleSave={handleEnable}
-        isModalOpen={isEnableModalOpen}
-        closeModal={() => setIsEnableModalOpen(false)}
+        zoneId={selectedZoneId}
       />
     </div>
   );

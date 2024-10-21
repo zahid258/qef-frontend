@@ -18,7 +18,7 @@ export const useGetAllAccessZones = ({
   name
 }: UseGetAllAccessZonesOptions): UseQueryResult<IAccessZoneResponse, Error> => {
   return useQuery({
-    queryKey: ['accessZones', tournamentId, page, limit, name],
+    queryKey: ['accessZones'],
     queryFn: () => getAllAccessZones(token, tournamentId, page, limit, name),
     enabled: !!token && !!tournamentId
   });

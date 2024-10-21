@@ -8,6 +8,7 @@ type VerifyIdentityModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
   entityName: string;
+  zoneId: number | null;
 };
 
 const VerifyIdentityModal = ({
