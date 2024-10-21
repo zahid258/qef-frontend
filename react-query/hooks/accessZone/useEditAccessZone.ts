@@ -14,7 +14,6 @@ interface UseEditAccessZoneOptions {
   abbreviation?: string;
   icon?: string;
   color?: string;
-  file?: File;
   requiresApproval?: boolean;
   isProtected?: boolean;
 }
@@ -26,21 +25,24 @@ export const useEditAccessZone = ({
   name,
   abbreviation,
   icon,
-  isProtected = false
+  isProtected = false,
+  requiresApproval = false // Assuming requiresApproval can also be optional
 }: UseEditAccessZoneOptions): UseMutationResult<IAccessZone, Error> => {
   const queryClient = useQueryClient();
+
   return useMutation({
     mutationKey: ['editAccessZone', id, name],
     mutationFn: () =>
-      editAccessZone(
+      editAccessZone({
         token,
         id,
         tournamentId,
         name,
         abbreviation,
         icon,
-        isProtected ? 'true' : 'false'
-      ),
+        requiresApproval,
+        isProtected
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['accessZones'] });
     }

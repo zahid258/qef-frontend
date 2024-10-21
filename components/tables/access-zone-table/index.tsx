@@ -15,7 +15,7 @@ import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEna
 
 type AccessZoneTableProps = {
   onCreateClick: () => void;
-  onEditClick: () => void;
+  onEditClick: (zone: any) => void;
 };
 
 const AccessZoneTable = ({
@@ -237,7 +237,7 @@ const AccessZoneTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    onEditClick();
+                                    onEditClick(zone);
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"

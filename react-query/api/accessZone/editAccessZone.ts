@@ -1,45 +1,45 @@
 import fetcher from '@/lib/axios/axiosFetcher';
-import { IAccessZone } from '@/interface/access-zone/getAllAccessZone';
 
-export const editAccessZone = async (
-  token: string,
-  id: string,
-  tournamentId: string,
-  name: string,
-  abbreviation?: string,
-  icon?: string,
-  color?: string,
-  requiresApproval: boolean = false,
-  isProtected: boolean = false
-): Promise<IAccessZone> => {
+export const editAccessZone = async ({
+  token,
+  id,
+  tournamentId,
+  name,
+  abbreviation,
+  icon,
+  requiresApproval,
+  isProtected
+}: {
+  token: string;
+  id: string;
+  tournamentId: string;
+  name: string;
+  abbreviation?: string;
+  icon?: string;
+  requiresApproval?: boolean;
+  isProtected?: boolean;
+}) => {
   try {
-    const requestPayload = {
-      id,
-      tournamentId,
-      name,
-      abbreviation,
-      icon,
-      requiresApproval,
-      isProtected
-    };
-
-    const response = await fetcher.post<IAccessZone>(
-      '/api/v1/access-zone/edit',
-      requestPayload,
+    const response = await fetcher.put(
+      `/api/v1/access-zone/edit`,
+      {
+        id,
+        tournamentId,
+        name,
+        abbreviation,
+        icon,
+        requiresApproval,
+        isProtected
+      },
       {
         headers: {
           Authorization: `Bearer ${token}`
         }
       }
     );
-
-    if (response.status !== 200) {
-      throw new Error('Failed to edit access zone');
-    }
-
-    return response.data;
+    return response.data.accessZone;
   } catch (error) {
-    console.error('Error editing access zone:', error);
-    throw new Error('Failed to edit access zone');
+    console.error('Error updating access zone:', error);
+    throw new Error('Error updating access zone');
   }
 };
