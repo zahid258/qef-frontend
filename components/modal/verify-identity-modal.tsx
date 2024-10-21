@@ -46,6 +46,7 @@ const VerifyIdentityModal = ({
               onChange={handlePasswordChange}
               className="mt-4 w-full rounded-md border border-gray-300 p-2"
               placeholder="Enter your password"
+              label={''}
             />
           </div>
           <div className="mt-6 flex flex-col space-y-4">
