@@ -28,6 +28,7 @@ const AccessZoneTable = ({
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
+  const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
@@ -35,6 +36,20 @@ const AccessZoneTable = ({
   const [selectedZoneStatus, setSelectedZoneStatus] = useState<string | null>(
     null
   );
+
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchText(e.target.value);
+  };
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -47,7 +62,7 @@ const AccessZoneTable = ({
     tournamentId,
     page: 1,
     limit: 10,
-    name: searchText
+    name: debouncedSearchText
   });
 
   const {
@@ -158,7 +173,9 @@ const AccessZoneTable = ({
             <input
               type="text"
               value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
+              onChange={(e) => {
+                setSearchText(e.target.value);
+              }}
               className="rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-black outline-none md:p-[0.4rem] md:text-sm"
               placeholder="Search"
             />

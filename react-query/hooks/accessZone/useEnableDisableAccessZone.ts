@@ -23,7 +23,7 @@ export const useUpdateAccessZoneStatus = ({
     mutationKey: ['updateAccessZoneStatus', zoneId, status],
     mutationFn: () => updateAccessZoneStatus(token, zoneId, status),
     onSuccess: () => {
-      queryClient.invalidateQueries({
+      queryClient.refetchQueries({
         queryKey: ['accessZones']
       });
     }

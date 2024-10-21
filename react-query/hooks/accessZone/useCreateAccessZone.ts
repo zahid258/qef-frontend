@@ -41,7 +41,9 @@ export const useCreateAccessZone = ({
         isProtected
       ),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['accessZones'] });
+      queryClient.refetchQueries({
+        queryKey: ['accessZones']
+      });
     }
   });
 };

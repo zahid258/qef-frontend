@@ -20,7 +20,7 @@ export const useDeleteAccessZone = ({
     mutationKey: ['deleteAccessZone'],
     mutationFn: () => deleteAccessZone(token, zoneId),
     onSuccess: () => {
-      queryClient.invalidateQueries({
+      queryClient.refetchQueries({
         queryKey: ['accessZones']
       });
     }

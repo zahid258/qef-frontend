@@ -44,7 +44,9 @@ export const useEditAccessZone = ({
         isProtected
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['accessZones'] });
+      queryClient.refetchQueries({
+        queryKey: ['accessZones']
+      });
     }
   });
 };
