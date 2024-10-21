@@ -9,6 +9,7 @@ import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCatego
 import Spinner from '@/components/spinner';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
+import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
@@ -26,6 +27,9 @@ const RoleCategoryTable = ({
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
+  const [selectedRoleCategoryId, setSelectedRoleCategoryId] = useState<
+    string | null
+  >(null);
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
 
   const { data: session } = useSession();
@@ -42,6 +46,17 @@ const RoleCategoryTable = ({
       limit: 10,
       search: debouncedSearchText
     });
+
+  const {
+    mutate: updateRoleCategoryStatus,
+    isPending: isUpdatingStatus,
+    isError: updateRoleError,
+    isSuccess: updateRoleSuccess
+  } = useUpdateRoleCategoryStatus({
+    token,
+    roleCategoryId: selectedRoleCategoryId!,
+    status: false
+  });
 
   const toggleDropdown = (id: number) => {
     setDropdownStates((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -61,7 +76,22 @@ const RoleCategoryTable = ({
 
   const handleDisable = () => {
     setIsDisableModalOpen(false);
-    toast.success('The Role Category was successfully disabled.');
+    if (selectedRoleCategoryId !== null) {
+      updateRoleCategoryStatus({
+        token,
+        roleCategoryId: selectedRoleCategoryId!,
+        status: false
+      });
+    }
+  };
+
+  const handleEnable = (roleCategoryId: string) => {
+    updateRoleCategoryStatus({
+      token,
+      roleCategoryId: selectedRoleCategoryId!,
+      status: true
+    });
+    toast.success('The Role Category was successfully enabled.');
   };
 
   const copyToClipboard = (link: string) => {
@@ -105,6 +135,16 @@ const RoleCategoryTable = ({
       toast.success('Role categories fetched successfully.');
     }
   }, [isSuccess, isError]);
+
+  useEffect(() => {
+    if (updateRoleError) {
+      toast.error('Failed to update role category status.');
+    }
+
+    if (updateRoleSuccess) {
+      toast.success('Role category status was successfully updated.');
+    }
+  }, [updateRoleError, updateRoleSuccess]);
 
   const roleCategories = data?.data?.data || [];
 
@@ -176,7 +216,6 @@ const RoleCategoryTable = ({
                   >
                     <td className="p-4 text-black">{category.eng_name}</td>
                     <td className="p-4 text-black">
-                      {/* Placeholder for Sub-role info */}
                       {category.SubRoleCategories.map((subRole) => (
                         <p key={subRole.sub_role_category_id}>
                           {subRole.eng_name}
@@ -226,6 +265,9 @@ const RoleCategoryTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
+                                    setSelectedRoleCategoryId(
+                                      String(category.role_category_id)
+                                    );
                                     openDisableModal();
                                     closeAllDropdowns();
                                   }}
