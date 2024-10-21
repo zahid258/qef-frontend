@@ -380,6 +380,63 @@ export const CreateRoleCategory: React.FC = () => {
             </div>
           )}
 
+          {/* Generated Form Structure Step */}
+          {currentStep === 2 && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="space-y-4">
+                <div>
+                  <FormLabel>First Name</FormLabel>
+                  <Input placeholder="First Name" required />
+                </div>
+                <div>
+                  <FormLabel>Last Name</FormLabel>
+                  <Input placeholder="Last Name" required />
+                </div>
+                <div>
+                  <FormLabel>Email Address</FormLabel>
+                  <Input
+                    type="email"
+                    placeholder="example@example.com"
+                    required
+                  />
+                </div>
+                <div>
+                  <FormLabel>Phone Number</FormLabel>
+                  <Input type="number" placeholder="1234 5678" required />
+                </div>
+                <div>
+                  <FormLabel>Designation</FormLabel>
+                  <Input placeholder="Designation" />
+                </div>
+                <div>
+                  <FormLabel>Sub Role</FormLabel>
+                  <Input placeholder="Sub Role" />
+                </div>
+                <div>
+                  <FormLabel>QID/Passport No.</FormLabel>
+                  <Input placeholder="QID/Passport No." />
+                </div>
+                <div>
+                  <FormLabel>Affiliation</FormLabel>
+                  <Input placeholder="Affiliation" />
+                </div>
+              </div>
+              <div className="space-y-4">
+                <div>
+                  <FormLabel>Form Preview</FormLabel>
+                  <div className="rounded-lg border border-gray-300 p-4">
+                    <p>First Name: Example</p>
+                    <p>Last Name: Example</p>
+                    <p>Email: example@example.com</p>
+                    <p>Phone: 1234 5678</p>
+                    <p>Sub Role: Example</p>
+                    <p>No file added</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Action Buttons */}
           <div className="mt-8 flex justify-between">
             <Button
