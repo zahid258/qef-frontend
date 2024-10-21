@@ -125,7 +125,7 @@ export const navItems: NavItem[] = [
   },
   {
     title: 'Role Categories',
-    href: '/dashboard/employee',
+    href: '/dashboard/role-categories',
     icon: 'employee',
     label: 'employee'
   },
