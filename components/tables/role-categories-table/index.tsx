@@ -1,5 +1,6 @@
 'use client';
 import DisableRoleCategoryModal from '@/components/modal/disable-role-catergory-modal';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { BanIcon, Copy, Edit, Search, X } from 'lucide-react';
@@ -53,6 +54,7 @@ const RoleCategoryTable = ({
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
+  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
 
   const toggleDropdown = (id: number) => {
     setDropdownStates((prev) => ({
@@ -71,6 +73,10 @@ const RoleCategoryTable = ({
 
   const openDisableModal = () => {
     setIsDisableModalOpen(true);
+  };
+
+  const openVerifyIdentifyModal = () => {
+    setIsVerifyModalOpen(true);
   };
 
   const handleDisable = () => {
@@ -171,7 +177,10 @@ const RoleCategoryTable = ({
                     <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
                       <button
                         className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
-                        onClick={() => toggleDropdown(index)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleDropdown(index);
+                        }}
                       >
                         <span className="text-xl font-bold">...</span>
                       </button>
@@ -189,6 +198,30 @@ const RoleCategoryTable = ({
                               >
                                 <Edit className="h-4 w-4" />
                                 <span>Edit</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => {
+                                  onEditClick();
+                                  closeAllDropdowns();
+                                }}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <Edit className="h-4 w-4" />
+                                <span>Enable</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => {
+                                  openVerifyIdentifyModal();
+                                  closeAllDropdowns();
+                                }}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <Edit className="h-4 w-4" />
+                                <span>Delete</span>
                               </button>
                             </li>
                             <li className="hover:bg-gray-100">
@@ -218,6 +251,11 @@ const RoleCategoryTable = ({
         handleSave={handleDisable}
         isModalOpen={isDisableModalOpen}
         closeModal={() => setIsDisableModalOpen(false)}
+      />
+      <VerifyIdentityModal
+        entityName="Role Category"
+        isModalOpen={isVerifyModalOpen}
+        closeModal={() => setIsVerifyModalOpen(false)}
       />
     </div>
   );

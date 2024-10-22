@@ -20,9 +20,11 @@ import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Cropper from 'react-easy-crop';
 import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 
 interface RoleCategoryFormValues {
   englishRoleName: string;
@@ -57,6 +59,8 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
+  const router = useRouter();
+
   const [currentStep, setCurrentStep] = useState(0);
   const [showSubRoleForm, setShowSubRoleForm] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -71,6 +75,13 @@ export const CreateRoleCategory: React.FC = () => {
     'Sub-Role Categories',
     'Generated Form Structure'
   ];
+
+  const handleCreate = () => {
+    router.push('/dashboard/role-categories');
+    toast.success(
+      'The role category and sub-role category was successfully created with a generated form.'
+    );
+  };
 
   const nextStep = () => {
     if (currentStep < steps.length - 1) {
@@ -571,14 +582,11 @@ export const CreateRoleCategory: React.FC = () => {
 
                 {/* Phone Number */}
                 <div className="mt-4">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Phone Number
-                  </label>
                   <div className="flex items-center space-x-2">
                     <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-600">
                       {/* <Image src="/path-to-flag-icon.png" alt="Country Flag" className="h-6 w-6" /> */}
                     </div>
-                    <p className="text-base text-black">1234 5678</p>
+                    <Input label="Phone Number" value={'1234 5678'} />
                   </div>
                 </div>
 
@@ -643,6 +651,11 @@ export const CreateRoleCategory: React.FC = () => {
             <Button className="bg-maroon text-white" onClick={nextStep}>
               {currentStep === 1 ? 'Skip' : 'Next'}
             </Button>
+            {currentStep === 2 && (
+              <Button className="bg-maroon text-white" onClick={handleCreate}>
+                Create
+              </Button>
+            )}
           </div>
         </form>
       </Form>
