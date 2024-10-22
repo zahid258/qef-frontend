@@ -13,6 +13,7 @@ import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
 import { useTournament } from '@/context/TournamentContext';
+import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
 
 type AccessZoneTableProps = {
   onCreateClick: () => void;
@@ -118,10 +119,22 @@ const AccessZoneTable = ({
     setIsVerifyModalOpen(true);
   };
 
+  const { mutate: mutateAccessZone, isPending } = useEditAccessZone();
+
   const handleCheckboxChange = (index: number) => {
-    const updatedZones = data?.accessZones.accessZones.map((zone, i) =>
-      i === index ? { ...zone, is_protected: !zone.is_protected } : zone
-    );
+    const zone = data?.accessZones.accessZones[index];
+    if (zone) {
+      const newProtectedStatus = !zone.is_protected;
+      mutateAccessZone({
+        token,
+        id: String(zone.zone_id),
+        tournamentId: String(zone.tournament_id),
+        name: zone.name,
+        abbreviation: zone.abbreviation,
+        icon: zone.icon || '',
+        isProtected: newProtectedStatus
+      });
+    }
   };
 
   useEffect(() => {
@@ -233,10 +246,12 @@ const AccessZoneTable = ({
                       <td className="p-4 text-black">{zone.abbreviation}</td>
                       <td className="p-4 text-black">{zone.name}</td>
                       <td className="w-32 p-4 text-center">
-                        <Checkbox
-                          checked={zone.is_protected}
-                          onCheckedChange={() => handleCheckboxChange(index)}
-                        />
+                        <td className="w-32 p-4 text-center">
+                          <Checkbox
+                            checked={zone.is_protected}
+                            onCheckedChange={() => handleCheckboxChange(index)}
+                          />
+                        </td>
                       </td>
                       <td className="w-32 p-4 text-center">
                         <Badge

@@ -18,21 +18,25 @@ interface UseEditAccessZoneOptions {
   isProtected?: boolean;
 }
 
-export const useEditAccessZone = ({
-  token,
-  id,
-  tournamentId,
-  name,
-  abbreviation,
-  icon,
-  isProtected = false,
-  requiresApproval = false // Assuming requiresApproval can also be optional
-}: UseEditAccessZoneOptions): UseMutationResult<IAccessZone, Error> => {
+export const useEditAccessZone = (): UseMutationResult<
+  IAccessZone,
+  Error,
+  UseEditAccessZoneOptions
+> => {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationKey: ['editAccessZone', id, name],
-    mutationFn: () =>
+  return useMutation<IAccessZone, Error, UseEditAccessZoneOptions>({
+    mutationKey: ['editAccessZone'],
+    mutationFn: ({
+      token,
+      id,
+      tournamentId,
+      name,
+      abbreviation,
+      icon,
+      isProtected = false,
+      requiresApproval = false
+    }: UseEditAccessZoneOptions) =>
       editAccessZone({
         token,
         id,
