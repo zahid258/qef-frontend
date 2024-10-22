@@ -1,6 +1,13 @@
 'use client';
 import { Button } from '@/components/ui/button';
 import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog';
+import {
   Form,
   FormControl,
   FormField,
@@ -9,8 +16,12 @@ import {
   FormMessage
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
 import { cn } from '@/lib/utils';
+import { MinusIcon, PlusIcon } from 'lucide-react';
+import Image from 'next/image';
 import { useState } from 'react';
+import Cropper from 'react-easy-crop';
 import { useForm } from 'react-hook-form';
 
 interface RoleCategoryFormValues {
@@ -48,6 +59,13 @@ export const CreateRoleCategory: React.FC = () => {
 
   const [currentStep, setCurrentStep] = useState(0);
   const [showSubRoleForm, setShowSubRoleForm] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [rotation, setRotation] = useState(0);
+
   const steps = [
     'General Information',
     'Sub-Role Categories',
@@ -63,6 +81,24 @@ export const CreateRoleCategory: React.FC = () => {
   const prevStep = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
+    }
+  };
+
+  // Handle file selection
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    if (selectedFile) {
+      setFile(selectedFile);
+      setIsModalOpen(true); // Open the cropping modal
+    }
+  };
+
+  // Simulating crop confirmation (for now, just using the original image URL)
+  const createCroppedImage = async () => {
+    if (file) {
+      const croppedUrl = URL.createObjectURL(file);
+      setCroppedImage(croppedUrl);
+      setIsModalOpen(false);
     }
   };
 
@@ -186,7 +222,6 @@ export const CreateRoleCategory: React.FC = () => {
               />
             </>
           )}
-
           {/* Sub-Role Categories Step */}
           {currentStep === 1 && (
             <div className="text-center">
@@ -379,59 +414,218 @@ export const CreateRoleCategory: React.FC = () => {
               )}
             </div>
           )}
-
           {/* Generated Form Structure Step */}
           {currentStep === 2 && (
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="space-y-4">
-                <div>
-                  <FormLabel>First Name</FormLabel>
-                  <Input placeholder="First Name" required />
-                </div>
-                <div>
-                  <FormLabel>Last Name</FormLabel>
-                  <Input placeholder="Last Name" required />
-                </div>
-                <div>
-                  <FormLabel>Email Address</FormLabel>
-                  <Input
-                    type="email"
-                    placeholder="example@example.com"
-                    required
-                  />
-                </div>
-                <div>
-                  <FormLabel>Phone Number</FormLabel>
-                  <Input type="number" placeholder="1234 5678" required />
-                </div>
-                <div>
-                  <FormLabel>Designation</FormLabel>
-                  <Input placeholder="Designation" />
-                </div>
-                <div>
-                  <FormLabel>Sub Role</FormLabel>
-                  <Input placeholder="Sub Role" />
-                </div>
-                <div>
-                  <FormLabel>QID/Passport No.</FormLabel>
-                  <Input placeholder="QID/Passport No." />
-                </div>
-                <div>
-                  <FormLabel>Affiliation</FormLabel>
-                  <Input placeholder="Affiliation" />
-                </div>
+              {/* Left side: Input fields using table */}
+              <div className="rounded-lg border bg-white p-4 text-xs text-black">
+                <table className="min-w-full table-auto border-collapse text-left">
+                  <thead>
+                    <tr>
+                      <th className="px-2 py-2 text-sm text-gray-600">
+                        INPUT FIELD
+                      </th>
+                      <th className="px-2 py-2 text-sm text-gray-600">
+                        INPUT TYPE
+                      </th>
+                      <th className="px-2 py-2 text-sm text-gray-600">
+                        WEIGHT
+                      </th>
+                      <th className="px-2 py-2 text-sm text-gray-600"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {/* Field 1 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">
+                        <p>First Name</p>
+                        <span className="text-xs text-gray-400">
+                          As per Passport/ID
+                        </span>
+                      </td>
+                      <td className="px-2 py-2">Text</td>
+                      <td className="px-2 py-2">11</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
+                          <MinusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 2 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">
+                        <p>Last Name</p>
+                        <span className="text-xs text-gray-400">
+                          As per Passport/ID
+                        </span>
+                      </td>
+                      <td className="px-2 py-2">Text</td>
+                      <td className="px-2 py-2">10</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
+                          <MinusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 3 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">Email Address</td>
+                      <td className="px-2 py-2">Email</td>
+                      <td className="px-2 py-2">9</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
+                          <MinusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 4 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">Phone Number</td>
+                      <td className="px-2 py-2">Number</td>
+                      <td className="px-2 py-2">8</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
+                          <MinusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 5 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">Designation</td>
+                      <td className="px-2 py-2">Text Field</td>
+                      <td className="px-2 py-2">7</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-green-600 p-1 text-white">
+                          <PlusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 6 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">Sub Role</td>
+                      <td className="px-2 py-2">Dropdown</td>
+                      <td className="px-2 py-2">6</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
+                          <MinusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 7 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">QID/Passport No.</td>
+                      <td className="px-2 py-2">Text</td>
+                      <td className="px-2 py-2">5</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-green-600 p-1 text-white">
+                          <PlusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 8 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">Affiliation</td>
+                      <td className="px-2 py-2">Text</td>
+                      <td className="px-2 py-2">4</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-green-600 p-1 text-white">
+                          <PlusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
-              <div className="space-y-4">
-                <div>
-                  <FormLabel>Form Preview</FormLabel>
-                  <div className="rounded-lg border border-gray-300 p-4">
-                    <p>First Name: Example</p>
-                    <p>Last Name: Example</p>
-                    <p>Email: example@example.com</p>
-                    <p>Phone: 1234 5678</p>
-                    <p>Sub Role: Example</p>
-                    <p>No file added</p>
+
+              {/* Right side: Form Preview (remains the same) */}
+              <div className="rounded-lg border bg-white p-6 shadow-sm">
+                <h3 className="mb-4 text-center font-semibold text-gray-600">
+                  FORM PREVIEW
+                </h3>
+
+                <div className="grid grid-cols-2 gap-4">
+                  {/* First Name */}
+                  <div>
+                    <Input label="First Name" value={'Example'} />
+                    <p className="text-xs text-gray-400">As per QID/Passport</p>
                   </div>
+
+                  {/* Last Name */}
+                  <div>
+                    <Input label="Last Name" value={'Example'} />
+                    <p className="text-xs text-gray-400">As per QID/Passport</p>
+                  </div>
+                </div>
+
+                {/* Email Address */}
+                <div className="mt-4">
+                  <Input label="Email Address" value="example@example.com" />
+                </div>
+
+                {/* Phone Number */}
+                <div className="mt-4">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Phone Number
+                  </label>
+                  <div className="flex items-center space-x-2">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-red-600">
+                      {/* <Image src="/path-to-flag-icon.png" alt="Country Flag" className="h-6 w-6" /> */}
+                    </div>
+                    <p className="text-base text-black">1234 5678</p>
+                  </div>
+                </div>
+
+                {/* Sub-Role Category */}
+                <div className="mt-4">
+                  <Input label="Sub-Role Category" value="Example" />
+                </div>
+
+                {/* Upload Photo */}
+                <div className="mt-4">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Upload Photo
+                  </label>
+                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                    <div className="text-center">
+                      {!croppedImage ? (
+                        <>
+                          <p className="text-gray-400">
+                            Drag your .jpg or .png file here
+                          </p>
+                          <p className="text-red-500">
+                            or{' '}
+                            <a href="#" className="underline">
+                              click to upload
+                            </a>
+                          </p>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleFileChange}
+                            className=""
+                          />
+                        </>
+                      ) : (
+                        <Image
+                          src={croppedImage}
+                          alt="Cropped"
+                          width={160}
+                          height={160}
+                          className="h-40 w-40 rounded-lg object-cover"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  {!croppedImage && (
+                    <p className="mt-2 text-gray-500">No file added</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -452,6 +646,65 @@ export const CreateRoleCategory: React.FC = () => {
           </div>
         </form>
       </Form>
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="bg-white text-black">
+          <DialogHeader>
+            <DialogTitle>Crop Photo</DialogTitle>
+          </DialogHeader>
+
+          <div className="relative h-72 w-full">
+            {file && (
+              <Cropper
+                image={URL.createObjectURL(file)}
+                crop={crop}
+                zoom={zoom}
+                rotation={rotation} // Handle rotation
+                aspect={1}
+                onCropChange={setCrop}
+                onZoomChange={setZoom}
+                onRotationChange={setRotation} // Handle rotation change
+              />
+            )}
+          </div>
+
+          <div className="mt-4 flex items-center justify-between">
+            <div className="w-full">
+              <label className="block text-sm font-semibold">Zoom</label>
+              <Slider
+                value={[zoom]}
+                min={1}
+                max={3}
+                step={0.1}
+                onValueChange={(value) => setZoom(value[0])}
+                className="mt-2"
+              />
+            </div>
+            <div className="ml-4 w-full">
+              <label className="block text-sm font-semibold">Rotation</label>
+              <Slider
+                value={[rotation]}
+                min={0}
+                max={360}
+                step={1}
+                onValueChange={(value) => setRotation(value[0])}
+                className="mt-2"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button onClick={() => setIsModalOpen(false)} variant="ghost">
+              Cancel
+            </Button>
+            <Button
+              onClick={createCroppedImage}
+              className="bg-maroon text-white"
+            >
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
