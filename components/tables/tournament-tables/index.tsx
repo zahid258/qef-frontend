@@ -42,15 +42,21 @@ const TournamentTable = ({
     }
   }, [isError, isSuccess]);
 
+  const sortedTournaments =
+    data?.tournaments.sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    ) || [];
+
   const currentTournaments =
-    data?.tournaments.filter(
+    sortedTournaments.filter(
       (t) =>
         t.status === 'active' &&
         t.short_name.toLowerCase().includes(searchText.toLowerCase())
     ) || [];
 
   const pastTournaments =
-    data?.tournaments.filter(
+    sortedTournaments.filter(
       (t) =>
         t.status === 'disabled' &&
         t.short_name.toLowerCase().includes(searchText.toLowerCase())

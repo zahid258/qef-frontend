@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import ButtonLoader from '../loaders/ButtonLoader';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
+import { useRouter } from 'next/navigation';
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -15,6 +16,8 @@ const CreateTournamentForm = () => {
   const [tournamentName, setTournamentName] = useState('');
   const [tournamentShortName, setTournamentShortName] = useState('');
   const [location, setLocation] = useState('');
+
+  const router = useRouter();
 
   const { data: session } = useSession();
 
@@ -66,6 +69,7 @@ const CreateTournamentForm = () => {
     if (isSuccess) {
       toast.success('Tournament created successfully!');
       resetForm();
+      router.push('/portal');
     }
 
     if (isError) {
