@@ -8,13 +8,18 @@ export default function AccessZone() {
   const [activeModal, setActiveModal] = useState<'create' | 'edit' | null>(
     null
   );
+  const [selectedZone, setSelectedZone] = useState<any>(null);
 
-  const handleModalOpen = (modalType: 'create' | 'edit') => {
+  const handleModalOpen = (modalType: 'create' | 'edit', zone?: any) => {
+    if (modalType === 'edit' && zone) {
+      setSelectedZone(zone);
+    }
     setActiveModal(modalType);
   };
 
   const handleModalClose = () => {
     setActiveModal(null);
+    setSelectedZone(null);
   };
 
   return (
@@ -22,14 +27,15 @@ export default function AccessZone() {
       <div className="flex-grow">
         <AccessZoneTable
           onCreateClick={() => handleModalOpen('create')}
-          onEditClick={() => handleModalOpen('edit')}
+          onEditClick={(zone) => handleModalOpen('edit', zone)}
         />
       </div>
+
       {activeModal === 'create' && (
         <CreateAccessZoneForm onClose={handleModalClose} />
       )}
       {activeModal === 'edit' && (
-        <EditAccessZoneForm onClose={handleModalClose} />
+        <EditAccessZoneForm onClose={handleModalClose} zone={selectedZone} />
       )}
     </div>
   );

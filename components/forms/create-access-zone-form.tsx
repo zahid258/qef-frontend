@@ -6,6 +6,8 @@ import toast from 'react-hot-toast';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
+import { useCreateAccessZone } from '@/react-query/hooks/accessZone/useCreateAccessZone';
+import { CustomUser } from '@/auth.config';
 
 interface CreateAccessZoneFormProps {
   onClose: () => void;
@@ -18,9 +20,27 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
   const [zoneColor, setZoneColor] = useState('');
   const [customColor, setCustomColor] = useState('');
   const [file, setFile] = useState<File | null>(null);
-  const [isPending, setIsPending] = useState(false);
 
   const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user.token;
+
+  const tournamentId = '1';
+
+  const {
+    mutate: createZone,
+    isPending,
+    isError,
+    error,
+    isSuccess
+  } = useCreateAccessZone({
+    token,
+    tournamentId,
+    name: zoneName,
+    abbreviation: zoneAbbreviation,
+    isProtected,
+    color: zoneColor || customColor
+  });
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -30,14 +50,31 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsPending(true);
 
-    setTimeout(() => {
-      setIsPending(false);
-      toast.success('Access Zone created successfully!');
-      onClose(); // Close the form on success
-    }, 2000);
+    if (!zoneName || !zoneAbbreviation) {
+      toast.error('Please provide both the Access Zone Name and Abbreviation.');
+      return;
+    }
+
+    createZone({
+      name: zoneName,
+      abbreviation: zoneAbbreviation,
+      isProtected,
+      color: zoneColor || customColor,
+      file
+    });
   };
+
+  if (isSuccess) {
+    toast.success('Access Zone created successfully!');
+    onClose();
+  }
+
+  if (isError) {
+    toast.error(
+      error instanceof Error ? error.message : 'Error creating access zone'
+    );
+  }
 
   return (
     <div className="px-5 pb-5 md:w-2/5">
@@ -56,6 +93,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
           <Input
             type="text"
             value={zoneName}
+            onChange={(e) => setZoneName(e.target.value)}
             label="Access Zone Name"
             required={true}
             placeholder="Parking Zone"
@@ -168,7 +206,6 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
               className="hover:text-maroon-600 cursor-pointer text-gray-500"
             >
               <div className="flex flex-col items-center">
-                {/* Placeholder icon for file */}
                 <svg
                   className="mb-2 h-10 w-10 text-gray-400"
                   fill="none"

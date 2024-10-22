@@ -1,0 +1,38 @@
+export interface IUser {
+  first_name: string;
+  last_name: string;
+  email: string;
+}
+
+export interface ISubRoleCategory {
+  sub_role_category_id: number;
+  eng_name: string;
+  arb_name: string;
+  max_users: number;
+}
+
+export interface IRoleCategory {
+  role_category_id: number;
+  tournament_id: number;
+  admin_id: number;
+  eng_name: string;
+  arb_name: string;
+  status: boolean;
+  created_at: string;
+  updated_at: string;
+  Admins: IUser[];
+  Creator: IUser;
+  SubRoleCategories: ISubRoleCategory[];
+}
+
+export interface IRoleCategoryData {
+  data: IRoleCategory[];
+  totalItems: number;
+  totalPages: number;
+}
+
+export interface IRoleCategoriesResponse {
+  message: string;
+  data: IRoleCategoryData;
+  ok: boolean;
+}
