@@ -45,7 +45,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       setTournamentId(zone.tournament_id);
       setZoneName(zone.name);
       setZoneAbbreviation(zone.abbreviation);
-      setIsProtected(zone.is_Protected);
+      setIsProtected(zone.is_protected);
       setZoneColor(zone.color);
     }
   }, [zone]);
