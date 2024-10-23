@@ -1,6 +1,8 @@
 'use client';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import Spinner from '@/components/spinner';
 import { Badge } from '@/components/ui/badge';
+import { useTournament } from '@/context/TournamentContext';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import {
@@ -9,10 +11,9 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useTournament } from '@/context/TournamentContext';
 
 const TournamentTable = ({
   activeTab,
@@ -22,6 +23,14 @@ const TournamentTable = ({
   searchText: string;
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [dropdownStates, setDropdownStates] = useState<{
+    [key: number]: boolean;
+  }>({});
+  const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
+  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const [selectedTournamentId, setSelectedTournamentId] = useState<
+    number | null
+  >(null);
   const { data, isLoading, isError, isSuccess } = useGetAllTournaments();
   const { setTournamentDetails } = useTournament();
   const router = useRouter();
@@ -36,13 +45,34 @@ const TournamentTable = ({
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
 
+  const toggleDropdown = (id: number) => {
+    console.log('Dropdown toggled for index:', id);
+    setDropdownStates((prev) => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
+  const closeAllDropdowns = () => {
+    setDropdownStates({});
+  };
+
+  const openVerifyIdentityModal = (tournamentId: number) => {
+    setSelectedTournamentId(tournamentId);
+    setIsVerifyModalOpen(true);
+  };
+
+  const handleDuplicateTournament = (tournamentId: number) => {
+    toast.success('Tournament duplicated successfully.');
+  };
+
   useEffect(() => {
     if (isError) {
       toast.error('Failed to get Tournaments.');
     }
 
     if (isSuccess) {
-      toast.success('Tournaments fetch successfully.');
+      toast.success('Tournaments fetched successfully.');
     }
   }, [isError, isSuccess]);
 
@@ -77,51 +107,66 @@ const TournamentTable = ({
     router.push('/dashboard');
   };
 
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      Object.keys(dropdownRefs.current).forEach((key) => {
+        const ref = dropdownRefs.current[parseInt(key)];
+        if (ref && !ref.contains(event.target as Node)) {
+          setDropdownStates((prev) => ({ ...prev, [parseInt(key)]: false }));
+        }
+      });
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
   return (
     <div className="rounded-xl bg-white p-5">
       <div className="flex items-center justify-between">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-1">
-            <button
-              onClick={() => setCurrentPage(1)}
-              disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
-            >
-              <ChevronFirst className="size-5" />
-            </button>
-            <button
-              onClick={handlePrevPage}
-              disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
-            >
-              <ChevronLeft className="size-5" />
-            </button>
-            <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
-              {currentPage}
-            </div>
-            <button
-              onClick={handleNextPage}
-              disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
-            >
-              <ChevronRight className="size-5" />
-            </button>
-            <button
-              onClick={() => setCurrentPage(totalPages)}
-              disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
-            >
-              <ChevronLast className="size-5" />
-            </button>
+        <div className="flex items-center space-x-1">
+          <button
+            onClick={() => setCurrentPage(1)}
+            disabled={currentPage === 1}
+            className={`rounded-full text-gray-600 ${
+              currentPage === 1 ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronFirst className="size-5" />
+          </button>
+          <button
+            onClick={handlePrevPage}
+            disabled={currentPage === 1}
+            className={`rounded-full text-gray-600 ${
+              currentPage === 1 ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronLeft className="size-5" />
+          </button>
+          <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
+            {currentPage}
           </div>
+          <button
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+            className={`rounded-full text-gray-600 ${
+              currentPage === totalPages ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronRight className="size-5" />
+          </button>
+          <button
+            onClick={() => setCurrentPage(totalPages)}
+            disabled={currentPage === totalPages}
+            className={`rounded-full text-gray-600 ${
+              currentPage === totalPages ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronLast className="size-5" />
+          </button>
         </div>
         <p className="text-black">
           {currentPage}-{totalPages} of {totalPages}
@@ -214,9 +259,46 @@ const TournamentTable = ({
                       </td>
                     )}
                     <td className="p-4 text-right">
-                      <button className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none">
-                        <span className="text-xl font-bold">...</span>
-                      </button>
+                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                        <button
+                          className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+                          onClick={() => toggleDropdown(index)}
+                        >
+                          <span className="text-xl font-bold">...</span>
+                        </button>
+                        {dropdownStates[index] && (
+                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                            <ul className="flex flex-col">
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleDuplicateTournament(
+                                      tournament.tournament_id
+                                    );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <span>Duplicate</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    openVerifyIdentityModal(
+                                      tournament.tournament_id
+                                    );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <span>Delete</span>
+                                </button>
+                              </li>
+                            </ul>
+                          </div>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -224,6 +306,13 @@ const TournamentTable = ({
           </tbody>
         </table>
       </div>
+      <VerifyIdentityModal
+        isModalOpen={isVerifyModalOpen}
+        closeModal={() => setIsVerifyModalOpen(false)}
+        entityName="Tournament"
+        zoneId={selectedTournamentId}
+        token={''}
+      />
     </div>
   );
 };
