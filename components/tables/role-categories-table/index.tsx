@@ -53,11 +53,7 @@ const RoleCategoryTable = ({
     isPending: isUpdatingStatus,
     isError: updateRoleError,
     isSuccess: updateRoleSuccess
-  } = useUpdateRoleCategoryStatus({
-    token,
-    roleCategoryId: selectedRoleCategoryId!,
-    status: false
-  });
+  } = useUpdateRoleCategoryStatus();
 
   const toggleDropdown = (id: number) => {
     setDropdownStates((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -89,7 +85,7 @@ const RoleCategoryTable = ({
   const handleEnable = (roleCategoryId: string) => {
     updateRoleCategoryStatus({
       token,
-      roleCategoryId: selectedRoleCategoryId!,
+      roleCategoryId,
       status: true
     });
     toast.success('The Role Category was successfully enabled.');
@@ -276,6 +272,20 @@ const RoleCategoryTable = ({
                                 >
                                   <BanIcon className="h-4 w-4" />
                                   <span>Disable</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleEnable(
+                                      String(category.role_category_id)
+                                    );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Enable</span>
                                 </button>
                               </li>
                             </ul>
