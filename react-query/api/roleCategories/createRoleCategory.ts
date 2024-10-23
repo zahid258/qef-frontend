@@ -44,8 +44,6 @@ export const createRoleCategory = async (
       }
     );
 
-    console.log('Response from createRoleCategory:', response);
-
     if (response.status !== 201) {
       throw new Error('Failed to create role category');
     }

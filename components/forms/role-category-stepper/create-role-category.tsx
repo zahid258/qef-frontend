@@ -32,6 +32,8 @@ import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUs
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import { useTournament } from '@/context/TournamentContext';
+import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
+
 interface SubRoleCategory {
   subRoleCategoryName: string;
   arabicSubRoleCategoryName: string;
@@ -102,6 +104,13 @@ export const CreateRoleCategory: React.FC = () => {
     error
   } = useCreateRoleCategory();
 
+  const {
+    mutateAsync: createSubRole,
+    isPending: isCreatingSubRole,
+    isError: subRoleCategoryFail,
+    error: subRoleCategoryError
+  } = useCreateSubRoleCategory();
+
   // const handleCreateRole = () => {
   //   const { englishRoleName, arabicRoleName, assignedAdmins } =
   //     form.getValues();
@@ -152,6 +161,45 @@ export const CreateRoleCategory: React.FC = () => {
         setCurrentStep(currentStep + 1);
       } catch (err) {
         console.error('Error creating role category:', err);
+        toast.error('Error creating role category');
+      }
+    } else if (currentStep === 1) {
+      const { subRoleCategories } = form.getValues(); // Get all subRoleCategories from form
+
+      // Assuming you need a specific subRole to create; adjust accordingly
+      const subRoleData = subRoleCategories.map((subRole) => ({
+        engName: subRole.subRoleCategoryName,
+        arbName: subRole.arabicSubRoleCategoryName,
+        maxUsers: subRole.maxIndividuals,
+        supervisor: {
+          firstName: subRole.supervisorName,
+          lastName: '', // Add last name if needed
+          email: subRole.supervisorEmail
+        },
+        accessZones: subRole.assignedZones
+      }));
+
+      try {
+        const roleCategoryIdToUse =
+          roleCategoryId !== null ? roleCategoryId : 0;
+
+        for (const subRole of subRoleData) {
+          // Call createSubRole to create the sub-role category for each item
+          await createSubRole({
+            token,
+            roleCategoryId: roleCategoryIdToUse, // Use the roleCategoryId created in step 0
+            engName: subRole.engName,
+            arbName: subRole.arbName,
+            maxUsers: subRole.maxUsers,
+            supervisor: subRole.supervisor,
+            accessZones: subRole.accessZones
+          });
+        }
+
+        // If all API calls are successful, go to the next step
+        setCurrentStep(currentStep + 1);
+      } catch (err) {
+        console.error('Error creating sub-role category:', err);
         // Handle error (you could show a toast or set an error state)
       }
     } else if (currentStep < steps.length - 1) {
