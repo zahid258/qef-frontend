@@ -1,30 +1,71 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
+import toast from 'react-hot-toast';
+import { useDeleteAccessZone } from '@/react-query/hooks/accessZone/useDeleteAccessZone';
+import ButtonLoader from '../loaders/ButtonLoader';
 import DeleteEntityModal from './delete-entity-modal';
 
 type VerifyIdentityModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
   entityName: string;
+  zoneId: number | null;
+  token: string;
 };
 
 const VerifyIdentityModal = ({
   isModalOpen,
   closeModal,
-  entityName
+  entityName,
+  zoneId,
+  token
 }: VerifyIdentityModalProps) => {
   const [password, setPassword] = useState('');
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [isConfirmDelete, setConfirmDelete] = useState(false);
+
+  const {
+    mutate: deleteZone,
+    isSuccess: deleteSuccess,
+    isError: deleteError,
+    isPending: isDeleting
+  } = useDeleteAccessZone({
+    token,
+    zoneId: zoneId ? String(zoneId) : ''
+  });
 
   const handlePasswordChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(event.target.value);
   };
 
   const handleDelete = () => {
-    setDeleteModalOpen(true);
+    if (zoneId && password) {
+      setDeleteModalOpen(true);
+    }
   };
+
+  const confirmDelete = () => {
+    setConfirmDelete(true);
+    deleteZone({
+      token,
+      zoneId: zoneId ? String(zoneId) : ''
+    });
+  };
+
+  useEffect(() => {
+    if (deleteSuccess) {
+      toast.success(`${entityName} deleted successfully.`);
+      setDeleteModalOpen(false);
+      closeModal();
+    }
+
+    if (deleteError) {
+      toast.error(`Failed to delete ${entityName}.`);
+      setDeleteModalOpen(false);
+    }
+  }, [deleteSuccess, deleteError, closeModal, entityName]);
 
   return (
     <>
@@ -53,8 +94,9 @@ const VerifyIdentityModal = ({
             <Button
               onClick={handleDelete}
               className="w-full bg-red-600 text-white hover:bg-red-900"
+              disabled={isDeleting || !password}
             >
-              Delete
+              {isDeleting ? <ButtonLoader /> : 'Delete'}
             </Button>
             <Button
               onClick={closeModal}
@@ -69,6 +111,7 @@ const VerifyIdentityModal = ({
         isModalOpen={isDeleteModalOpen}
         closeModal={() => setDeleteModalOpen(false)}
         entityName={entityName}
+        onConfirmDelete={confirmDelete}
       />
     </>
   );

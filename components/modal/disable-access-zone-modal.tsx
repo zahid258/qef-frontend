@@ -5,6 +5,7 @@ type VerifyIdentityModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
   handleSave: () => void;
+  zoneId: number | null;
 };
 
 const DisableAccessZoneModal = ({

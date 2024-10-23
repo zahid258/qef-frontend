@@ -1,4 +1,3 @@
-import toast from 'react-hot-toast';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
@@ -6,15 +5,17 @@ type DeleteEntityModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
   entityName: string;
+  onConfirmDelete: () => void;
 };
 
 const DeleteEntityModal = ({
   isModalOpen,
   closeModal,
-  entityName
+  entityName,
+  onConfirmDelete
 }: DeleteEntityModalProps) => {
   const handleDelete = () => {
-    toast.success(`The ${entityName} was successfully deleted.`);
+    onConfirmDelete();
     closeModal();
   };
 

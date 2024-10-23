@@ -1,28 +1,46 @@
-'use client';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import ButtonLoader from '../loaders/ButtonLoader';
 import SaveAccessZoneModal from '../modal/save-access-zone-modal';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
+import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
+import { CustomUser } from '@/auth.config';
 
-interface CreateAccessZoneFormProps {
+interface EditAccessZoneFormProps {
   onClose: () => void;
+  zone: any;
 }
 
-const EditAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
+const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
+  const [zoneId, setZoneId] = useState('');
+  const [tournamentId, setTournamentId] = useState('');
   const [zoneName, setZoneName] = useState('');
   const [zoneAbbreviation, setZoneAbbreviation] = useState('');
   const [isProtected, setIsProtected] = useState(false);
   const [zoneColor, setZoneColor] = useState('');
   const [customColor, setCustomColor] = useState('');
   const [file, setFile] = useState<File | null>(null);
-  const [isPending, setIsPending] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
+  const { mutate: mutateAccessZone, isPending } = useEditAccessZone();
+
+  useEffect(() => {
+    if (zone) {
+      setZoneId(zone.zone_id);
+      setTournamentId(zone.tournament_id);
+      setZoneName(zone.name);
+      setZoneAbbreviation(zone.abbreviation);
+      setIsProtected(zone.is_protected);
+      setZoneColor(zone.color);
+    }
+  }, [zone]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -34,10 +52,26 @@ const EditAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     setIsModalOpen(true);
   };
 
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    openConfirmationModal();
+  };
+
   const handleSave = () => {
     setIsModalOpen(false);
-    toast.success('The Access Zone was successfully updated!');
-    onClose();
+
+    const formData = {
+      token,
+      id: zone.zone_id,
+      tournamentId: zone.tournament_id,
+      name: zoneName,
+      abbreviation: zoneAbbreviation,
+      color: zoneColor,
+      isProtected,
+      file: file ? file : null
+    };
+
+    mutateAccessZone(formData);
   };
 
   return (
@@ -49,7 +83,7 @@ const EditAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
         </button>
       </div>
 
-      <form className="space-y-4">
+      <form className="space-y-4" onSubmit={handleSubmit}>
         {/* Access Zone Name */}
         <div>
           <Input
@@ -61,6 +95,7 @@ const EditAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             className="mt-1"
           />
         </div>
+
         {/* Access Zone Abbreviation */}
         <div>
           <Input
@@ -73,6 +108,7 @@ const EditAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             className="mt-1"
           />
         </div>
+
         {/* Protected Zone Toggle */}
         <div className="flex h-14 items-center justify-between rounded-lg bg-white p-4 shadow-sm">
           <div className="flex items-center">
@@ -88,7 +124,6 @@ const EditAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
               </div>
             </div>
           </div>
-
           <Switch
             checked={isProtected}
             onCheckedChange={(checked) => setIsProtected(checked)}
@@ -101,7 +136,6 @@ const EditAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             Access Zone Color
           </label>
           <div className="mt-2 grid grid-cols-6 gap-2">
-            {/* Color options - replace '#' with respective color values */}
             {[
               '#FF0000',
               '#00FF00',
@@ -223,7 +257,7 @@ const EditAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             Discard
           </button>
           <button
-            onClick={openConfirmationModal}
+            type="submit"
             className="rounded-md bg-maroon px-4 py-2 text-white hover:bg-red-900"
             disabled={isPending}
           >

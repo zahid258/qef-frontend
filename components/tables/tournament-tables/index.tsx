@@ -10,7 +10,9 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
+import { useTournament } from '@/context/TournamentContext';
 
 const TournamentTable = ({
   activeTab,
@@ -21,6 +23,8 @@ const TournamentTable = ({
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const { data, isLoading, isError, isSuccess } = useGetAllTournaments();
+  const { setTournamentDetails } = useTournament();
+  const router = useRouter();
 
   const totalPages = Math.ceil((data?.tournaments.length || 0) / 10);
 
@@ -42,22 +46,36 @@ const TournamentTable = ({
     }
   }, [isError, isSuccess]);
 
+  const sortedTournaments =
+    data?.tournaments.sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    ) || [];
+
   const currentTournaments =
-    data?.tournaments.filter(
+    sortedTournaments.filter(
       (t) =>
         t.status === 'active' &&
-        t.short_name.toLowerCase().includes(searchText.toLowerCase())
+        t.official_full_name.toLowerCase().includes(searchText.toLowerCase())
     ) || [];
 
   const pastTournaments =
-    data?.tournaments.filter(
+    sortedTournaments.filter(
       (t) =>
         t.status === 'disabled' &&
-        t.short_name.toLowerCase().includes(searchText.toLowerCase())
+        t.official_full_name.toLowerCase().includes(searchText.toLowerCase())
     ) || [];
 
   const tournamentsToDisplay =
     activeTab === 'current' ? currentTournaments : pastTournaments;
+
+  const handleTournamentClick = (
+    tournament_id: number,
+    official_full_name: string
+  ) => {
+    setTournamentDetails(tournament_id, official_full_name);
+    router.push('/dashboard');
+  };
 
   return (
     <div className="rounded-xl bg-white p-5">
@@ -166,8 +184,16 @@ const TournamentTable = ({
                     <td className="p-4 text-gray-400">
                       {index + 1 + (currentPage - 1) * 10}
                     </td>
-                    <td className="p-4 text-gray-800">
-                      {tournament.short_name}
+                    <td
+                      className="cursor-pointer p-4 text-gray-800 hover:text-blue-500"
+                      onClick={() =>
+                        handleTournamentClick(
+                          tournament.tournament_id,
+                          tournament.official_full_name
+                        )
+                      }
+                    >
+                      {tournament.official_full_name}
                     </td>
                     <td className="p-4 text-gray-800">
                       {formatDate(tournament.start_date)}
