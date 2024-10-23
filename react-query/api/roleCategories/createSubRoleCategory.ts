@@ -24,7 +24,7 @@ export const createSubRoleCategory = async (
     };
 
     const response = await fetcher.post<ICreateSubRoleCategoryResponse>(
-      '/api/v1/role-categories/create-sub-role-category',
+      '/api/v1/role-categories/create-subrole-category',
       requestPayload,
       {
         headers: {

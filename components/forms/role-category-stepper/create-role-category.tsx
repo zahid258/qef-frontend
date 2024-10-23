@@ -33,6 +33,7 @@ import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import { useTournament } from '@/context/TournamentContext';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
+import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 
 interface SubRoleCategory {
   subRoleCategoryName: string;
@@ -96,6 +97,11 @@ export const CreateRoleCategory: React.FC = () => {
     (admin) => admin.email !== loggedInUserEmail
   );
 
+  const { data: accessZones } = useGetAccessZones({
+    tournamentId: String(tournamentId),
+    token
+  });
+
   const {
     mutateAsync: createRoleCategory,
     isPending,
@@ -110,19 +116,6 @@ export const CreateRoleCategory: React.FC = () => {
     isError: subRoleCategoryFail,
     error: subRoleCategoryError
   } = useCreateSubRoleCategory();
-
-  // const handleCreateRole = () => {
-  //   const { englishRoleName, arabicRoleName, assignedAdmins } =
-  //     form.getValues();
-
-  //   createRoleCategory({
-  //     token,
-  //     tournamentId: String(tournamentId),
-  //     engName: englishRoleName,
-  //     arbName: arabicRoleName,
-  //     adminIds: assignedAdmins
-  //   });
-  // };
 
   const steps = [
     'General Information',
@@ -166,18 +159,23 @@ export const CreateRoleCategory: React.FC = () => {
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues(); // Get all subRoleCategories from form
 
-      // Assuming you need a specific subRole to create; adjust accordingly
-      const subRoleData = subRoleCategories.map((subRole) => ({
-        engName: subRole.subRoleCategoryName,
-        arbName: subRole.arabicSubRoleCategoryName,
-        maxUsers: subRole.maxIndividuals,
-        supervisor: {
-          firstName: subRole.supervisorName,
-          lastName: '', // Add last name if needed
-          email: subRole.supervisorEmail
-        },
-        accessZones: subRole.assignedZones
-      }));
+      // Map through each subRoleCategory and adjust accordingly
+      const subRoleData = subRoleCategories.map((subRole) => {
+        // Split the supervisorName into first and last name
+        const [firstName, lastName = ''] = subRole.supervisorName.split(' '); // Default lastName to an empty string if not provided
+
+        return {
+          engName: subRole.subRoleCategoryName,
+          arbName: subRole.arabicSubRoleCategoryName,
+          maxUsers: Number(subRole.maxIndividuals), // Ensure maxUsers is a number
+          supervisor: {
+            firstName, // Use the split firstName
+            lastName, // Use the split lastName
+            email: subRole.supervisorEmail
+          },
+          accessZones: subRole.assignedZones // Access zones remains unchanged
+        };
+      });
 
       try {
         const roleCategoryIdToUse =
@@ -191,7 +189,7 @@ export const CreateRoleCategory: React.FC = () => {
             engName: subRole.engName,
             arbName: subRole.arbName,
             maxUsers: subRole.maxUsers,
-            supervisor: subRole.supervisor,
+            supervisor: subRole.supervisor, // Split supervisor's name
             accessZones: subRole.accessZones
           });
         }
@@ -500,34 +498,39 @@ export const CreateRoleCategory: React.FC = () => {
                             </FormLabel>
                             <FormControl>
                               <div className="flex flex-wrap gap-2">
-                                {['Server Room', 'IT Room', 'Control Room'].map(
-                                  (zone) => (
-                                    <button
-                                      key={zone}
-                                      className={cn(
-                                        'rounded border px-3 py-1 text-xs text-black',
-                                        field.value?.includes(zone)
-                                          ? 'bg-gray-300'
-                                          : 'bg-white'
-                                      )}
-                                      onClick={() =>
-                                        field.value?.includes(zone)
-                                          ? field.onChange(
-                                              field.value.filter(
-                                                (name: string) => name !== zone
-                                              )
-                                            )
-                                          : field.onChange([
-                                              ...(field.value || []),
-                                              zone
-                                            ])
+                                {accessZones?.accessZones?.map((zone) => (
+                                  <button
+                                    key={zone.zone_id} // Use zone's unique identifier
+                                    className={cn(
+                                      'rounded border px-3 py-1 text-xs text-black',
+                                      field.value?.includes(
+                                        String(zone.zone_id)
+                                      ) // Check if zone_id is selected
+                                        ? 'bg-gray-300' // Highlight selected zone
+                                        : 'bg-white'
+                                    )}
+                                    onClick={() => {
+                                      const zoneId = String(zone.zone_id); // Get the zone_id
+                                      if (field.value?.includes(zoneId)) {
+                                        // If zone_id is selected, remove it from the selection
+                                        field.onChange(
+                                          field.value.filter(
+                                            (id) => id !== zoneId
+                                          )
+                                        );
+                                      } else {
+                                        // If zone_id is not selected, add it to the selection
+                                        field.onChange([
+                                          ...(field.value || []),
+                                          zoneId
+                                        ]);
                                       }
-                                      type="button"
-                                    >
-                                      {zone}
-                                    </button>
-                                  )
-                                )}
+                                    }}
+                                    type="button"
+                                  >
+                                    {zone.name} {/* Display the zone name */}
+                                  </button>
+                                ))}
                               </div>
                             </FormControl>
                             <FormMessage>
@@ -864,9 +867,10 @@ export const CreateRoleCategory: React.FC = () => {
               <Button
                 className="bg-maroon text-white"
                 onClick={nextStep}
-                disabled={isPending}
+                disabled={isPending || isCreatingSubRole}
               >
-                {currentStep === 1 ? 'Skip' : 'Next'}
+                Next
+                {/* {currentStep === 1 ? 'Skip' : 'Next'} */}
               </Button>
             )}
             {currentStep === steps.length - 1 && (
