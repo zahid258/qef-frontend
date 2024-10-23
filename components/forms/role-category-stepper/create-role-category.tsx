@@ -27,7 +27,11 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
-
+import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
+import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
 interface SubRoleCategory {
   subRoleCategoryName: string;
   arabicSubRoleCategoryName: string;
@@ -66,6 +70,7 @@ export const CreateRoleCategory: React.FC = () => {
   });
 
   const router = useRouter();
+  const { tournamentId } = useTournament();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -75,6 +80,40 @@ export const CreateRoleCategory: React.FC = () => {
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [formData, setFormData] = useState<Record<string, string>>({});
+  const [roleCategoryId, setRoleCategoryId] = useState<number | null>(null);
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+  const loggedInUserEmail = user?.email;
+
+  const { data: adminsData } = useGetAdminUsers({ token });
+  const admins = adminsData?.adminUsers;
+
+  const filteredAdmins = admins?.filter(
+    (admin) => admin.email !== loggedInUserEmail
+  );
+
+  const {
+    mutateAsync: createRoleCategory,
+    isPending,
+    isSuccess,
+    isError,
+    error
+  } = useCreateRoleCategory();
+
+  // const handleCreateRole = () => {
+  //   const { englishRoleName, arabicRoleName, assignedAdmins } =
+  //     form.getValues();
+
+  //   createRoleCategory({
+  //     token,
+  //     tournamentId: String(tournamentId),
+  //     engName: englishRoleName,
+  //     arbName: arabicRoleName,
+  //     adminIds: assignedAdmins
+  //   });
+  // };
 
   const steps = [
     'General Information',
@@ -89,8 +128,34 @@ export const CreateRoleCategory: React.FC = () => {
     );
   };
 
-  const nextStep = () => {
-    if (currentStep < steps.length - 1) {
+  const nextStep = async () => {
+    if (currentStep === 0) {
+      // Handle creating role category on the first step
+      const { englishRoleName, arabicRoleName, assignedAdmins } =
+        form.getValues();
+
+      // Call createRoleCategory and wait for it to complete
+      try {
+        // Use await to wait for the promise to resolve
+        const response = await createRoleCategory({
+          token,
+          tournamentId: String(tournamentId),
+          engName: englishRoleName,
+          arbName: arabicRoleName,
+          adminIds: assignedAdmins
+        });
+
+        // If the API call is successful, store the roleCategoryId
+        setRoleCategoryId(response.data.roleCategoryId); // Store the ID
+
+        // Go to the next step
+        setCurrentStep(currentStep + 1);
+      } catch (err) {
+        console.error('Error creating role category:', err);
+        // Handle error (you could show a toast or set an error state)
+      }
+    } else if (currentStep < steps.length - 1) {
+      // Just move to the next step for other steps
       setCurrentStep(currentStep + 1);
     }
   };
@@ -217,32 +282,43 @@ export const CreateRoleCategory: React.FC = () => {
                     </FormLabel>
                     <FormControl>
                       <div className="flex flex-wrap gap-2">
-                        {[
-                          'Jane Doe',
-                          'Alex Smith',
-                          'Catie Jones',
-                          'Samantha White'
-                        ].map((admin) => (
-                          <button
-                            key={admin}
-                            className={cn(
-                              'rounded border bg-gray-300 px-3 py-1 text-xs text-black',
-                              field.value.includes(admin)
-                                ? 'bg-gray-300'
-                                : 'bg-white'
-                            )}
-                            onClick={() =>
-                              field.value.includes(admin)
-                                ? field.onChange(
-                                    field.value.filter((name) => name !== admin)
-                                  )
-                                : field.onChange([...field.value, admin])
-                            }
-                            type="button"
-                          >
-                            {admin}
-                          </button>
-                        ))}
+                        {filteredAdmins?.map((admin) => {
+                          const fullName = `${admin.first_name} ${admin.last_name}`; // Combine first and last name
+
+                          return (
+                            <button
+                              key={admin.user_id} // Use admin's unique identifier
+                              className={cn(
+                                'rounded border px-3 py-1 text-xs text-black',
+                                field.value.includes(String(admin.user_id)) // Check if admin is selected
+                                  ? 'bg-gray-300' // Highlight selected admin
+                                  : 'bg-white'
+                              )}
+                              onClick={() => {
+                                // Check if the admin ID is already in the field value
+                                if (
+                                  field.value.includes(String(admin.user_id))
+                                ) {
+                                  // If yes, remove it from the selection
+                                  field.onChange(
+                                    field.value.filter(
+                                      (id) => id !== String(admin.user_id)
+                                    )
+                                  );
+                                } else {
+                                  // If no, add it to the selection
+                                  field.onChange([
+                                    ...field.value,
+                                    admin.user_id
+                                  ]);
+                                }
+                              }}
+                              type="button"
+                            >
+                              {fullName} {/* Display the full name */}
+                            </button>
+                          );
+                        })}
                       </div>
                     </FormControl>
                     <FormMessage>{errors.assignedAdmins?.message}</FormMessage>
@@ -744,7 +820,11 @@ export const CreateRoleCategory: React.FC = () => {
               {currentStep === 0 ? 'Discard' : 'Back'}
             </Button>
             {currentStep < steps.length - 1 && (
-              <Button className="bg-maroon text-white" onClick={nextStep}>
+              <Button
+                className="bg-maroon text-white"
+                onClick={nextStep}
+                disabled={isPending}
+              >
                 {currentStep === 1 ? 'Skip' : 'Next'}
               </Button>
             )}
@@ -769,11 +849,11 @@ export const CreateRoleCategory: React.FC = () => {
                 image={URL.createObjectURL(file)}
                 crop={crop}
                 zoom={zoom}
-                rotation={rotation} // Handle rotation
+                rotation={rotation}
                 aspect={1}
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
-                onRotationChange={setRotation} // Handle rotation change
+                onRotationChange={setRotation}
               />
             )}
           </div>
