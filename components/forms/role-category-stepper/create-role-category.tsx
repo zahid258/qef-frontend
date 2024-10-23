@@ -295,22 +295,15 @@ export const CreateRoleCategory: React.FC = () => {
                                   : 'bg-white'
                               )}
                               onClick={() => {
-                                // Check if the admin ID is already in the field value
-                                if (
-                                  field.value.includes(String(admin.user_id))
-                                ) {
+                                const adminId = String(admin.user_id); // Ensure ID is a string
+                                if (field.value.includes(adminId)) {
                                   // If yes, remove it from the selection
                                   field.onChange(
-                                    field.value.filter(
-                                      (id) => id !== String(admin.user_id)
-                                    )
+                                    field.value.filter((id) => id !== adminId)
                                   );
                                 } else {
                                   // If no, add it to the selection
-                                  field.onChange([
-                                    ...field.value,
-                                    admin.user_id
-                                  ]);
+                                  field.onChange([...field.value, adminId]);
                                 }
                               }}
                               type="button"
