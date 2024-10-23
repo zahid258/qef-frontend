@@ -119,7 +119,12 @@ const AccessZoneTable = ({
     setIsVerifyModalOpen(true);
   };
 
-  const { mutate: mutateAccessZone, isPending } = useEditAccessZone();
+  const {
+    mutate: mutateAccessZone,
+    isPending,
+    isError: accessZoneError,
+    isSuccess: accessZoneSuccess
+  } = useEditAccessZone();
 
   const handleCheckboxChange = (index: number) => {
     const zone = data?.accessZones.accessZones[index];
@@ -177,6 +182,16 @@ const AccessZoneTable = ({
       setIsEnableModalOpen(false);
     }
   }, [statusSuccess, statusError]);
+
+  useEffect(() => {
+    if (accessZoneError) {
+      toast.error('Failed to update access zone protected status.');
+    }
+
+    if (accessZoneSuccess) {
+      toast.success('Access zone protected status updated successfully.');
+    }
+  }, [accessZoneError, accessZoneSuccess]);
 
   return (
     <div>
