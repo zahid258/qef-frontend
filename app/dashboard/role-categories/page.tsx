@@ -1,15 +1,17 @@
 'use client';
 import CreateRoleCategoryForm from '@/components/forms/create-role-category-form';
-import EditRoleCategoryForm from '@/components/forms/edit-role-category-form';
+import RoleCategoryDetails from '@/components/role-category-details';
 import RoleCategoryTable from '@/components/tables/role-categories-table';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 export default function RoleCategory() {
-  const [activeModal, setActiveModal] = useState<'create' | 'edit' | null>(
+  const router = useRouter();
+  const [activeModal, setActiveModal] = useState<'create' | 'details' | null>(
     null
   );
 
-  const handleModalOpen = (modalType: 'create' | 'edit') => {
+  const handleModalOpen = (modalType: 'create' | 'details') => {
     setActiveModal(modalType);
   };
 
@@ -22,14 +24,19 @@ export default function RoleCategory() {
       <div className="flex-grow">
         <RoleCategoryTable
           onCreateClick={() => handleModalOpen('create')}
-          onEditClick={() => handleModalOpen('edit')}
+          onEditClick={() => router.push('/dashboard/edit-role-category')}
+          onRoleClick={() => handleModalOpen('details')}
         />
       </div>
       {activeModal === 'create' && (
         <CreateRoleCategoryForm onClose={handleModalClose} />
       )}
-      {activeModal === 'edit' && (
-        <EditRoleCategoryForm onClose={handleModalClose} />
+
+      {activeModal === 'details' && (
+        <RoleCategoryDetails
+          onClose={handleModalClose}
+          onEditClick={() => router.push('/dashboard/edit-role-category')}
+        />
       )}
     </div>
   );

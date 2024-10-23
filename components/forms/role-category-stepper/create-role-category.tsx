@@ -1,0 +1,821 @@
+'use client';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
+import { cn } from '@/lib/utils';
+import { MinusIcon, PlusIcon } from 'lucide-react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useForm, useFieldArray } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
+
+interface SubRoleCategory {
+  subRoleCategoryName: string;
+  arabicSubRoleCategoryName: string;
+  maxIndividuals: number;
+  supervisorName: string;
+  supervisorEmail: string;
+  assignedZones: string[];
+}
+
+interface RoleCategoryFormValues {
+  englishRoleName: string;
+  arabicRoleName: string;
+  assignedAdmins: string[];
+  subRoleCategories: SubRoleCategory[];
+}
+
+export const CreateRoleCategory: React.FC = () => {
+  const form = useForm<RoleCategoryFormValues>({
+    defaultValues: {
+      englishRoleName: '',
+      arabicRoleName: '',
+      assignedAdmins: [],
+      subRoleCategories: []
+    },
+    mode: 'onChange'
+  });
+
+  const {
+    control,
+    formState: { errors }
+  } = form;
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: 'subRoleCategories'
+  });
+
+  const router = useRouter();
+
+  const [currentStep, setCurrentStep] = useState(0);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [rotation, setRotation] = useState(0);
+  const [formData, setFormData] = useState<Record<string, string>>({});
+
+  const steps = [
+    'General Information',
+    'Sub-Role Categories',
+    'Generated Form Structure'
+  ];
+
+  const handleCreate = () => {
+    router.push('/dashboard/role-categories');
+    toast.success(
+      'The role category and sub-role category was successfully created with a generated form.'
+    );
+  };
+
+  const nextStep = () => {
+    if (currentStep < steps.length - 1) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 0) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  // Handle file selection
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = e.target.files?.[0];
+    if (selectedFile) {
+      setFile(selectedFile);
+      setIsModalOpen(true); // Open the cropping modal
+    }
+  };
+
+  // Simulating crop confirmation (for now, just using the original image URL)
+  const createCroppedImage = async () => {
+    if (file) {
+      const croppedUrl = URL.createObjectURL(file);
+      setCroppedImage(croppedUrl);
+      setIsModalOpen(false);
+    }
+  };
+
+  const handleModalClose = () => {
+    setIsModalOpen(false);
+    setFile(null); // Clear file when modal is closed
+    setCrop({ x: 0, y: 0 }); // Reset crop state
+    setZoom(1); // Reset zoom
+    setRotation(0); // Reset rotation
+  };
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData((prevData) => ({ ...prevData, [field]: value }));
+  };
+
+  return (
+    <div className="mx-auto">
+      {/* Stepper */}
+      <div className="mb-8 flex items-center justify-between">
+        <p className="mr-3 text-sm text-black">Create New Role Category</p>
+        {steps.map((step, index) => (
+          <div key={index} className="flex items-center">
+            <div
+              className={cn(
+                'flex size-8 min-w-8 items-center justify-center rounded-full',
+                currentStep === index
+                  ? 'bg-red-600 text-white'
+                  : 'bg-white text-black'
+              )}
+            >
+              {index + 1}
+            </div>
+            <span className="ml-2 text-xs text-black">{step}</span>
+            {index < steps.length - 1 && (
+              <div className="mx-4 w-16 border-t-4 border-white" />
+            )}
+          </div>
+        ))}
+      </div>
+
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit((data) => {
+            console.log(data);
+          })}
+          className="space-y-8"
+        >
+          {/* General Information Step */}
+          {currentStep === 0 && (
+            <>
+              {/* English Role Category Name */}
+              <FormField
+                control={control}
+                name="englishRoleName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input
+                        required
+                        className="mt-1"
+                        label="English Role Category Name"
+                        placeholder="IT Support"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage>{errors.englishRoleName?.message}</FormMessage>
+                  </FormItem>
+                )}
+              />
+
+              {/* Arabic Role Category Name */}
+              <FormField
+                control={control}
+                name="arabicRoleName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormControl>
+                      <Input
+                        required
+                        className="mt-1"
+                        label="Arabic Role Category Name"
+                        placeholder="دعم تكنولوجيا المعلومات"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage>{errors.arabicRoleName?.message}</FormMessage>
+                  </FormItem>
+                )}
+              />
+
+              {/* Assigned Admins */}
+              <FormField
+                control={control}
+                name="assignedAdmins"
+                render={({ field }) => (
+                  <FormItem className="rounded-lg bg-white p-3">
+                    <FormLabel className="font-normal text-gray-500">
+                      Assigned Admins
+                    </FormLabel>
+                    <FormControl>
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          'Jane Doe',
+                          'Alex Smith',
+                          'Catie Jones',
+                          'Samantha White'
+                        ].map((admin) => (
+                          <button
+                            key={admin}
+                            className={cn(
+                              'rounded border bg-gray-300 px-3 py-1 text-xs text-black',
+                              field.value.includes(admin)
+                                ? 'bg-gray-300'
+                                : 'bg-white'
+                            )}
+                            onClick={() =>
+                              field.value.includes(admin)
+                                ? field.onChange(
+                                    field.value.filter((name) => name !== admin)
+                                  )
+                                : field.onChange([...field.value, admin])
+                            }
+                            type="button"
+                          >
+                            {admin}
+                          </button>
+                        ))}
+                      </div>
+                    </FormControl>
+                    <FormMessage>{errors.assignedAdmins?.message}</FormMessage>
+                  </FormItem>
+                )}
+              />
+            </>
+          )}
+          {/* Sub-Role Categories Step */}
+          {currentStep === 1 && (
+            <div className="text-center">
+              {fields.length === 0 ? (
+                <div className="flex flex-col items-center justify-center space-y-6">
+                  <div className="rounded-full bg-gray-200 p-10">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      strokeWidth="1.5"
+                      stroke="currentColor"
+                      className="h-16 w-16 text-gray-400"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M12 4.5v15m7.5-7.5h-15"
+                      />
+                    </svg>
+                  </div>
+                  <p className="text-lg font-semibold text-gray-700">
+                    There are no Sub-Role Categories
+                  </p>
+                  <Button
+                    className="bg-maroon text-white"
+                    onClick={() =>
+                      append({
+                        subRoleCategoryName: '',
+                        arabicSubRoleCategoryName: '',
+                        maxIndividuals: 0,
+                        supervisorName: '',
+                        supervisorEmail: '',
+                        assignedZones: []
+                      })
+                    }
+                  >
+                    Add Sub-Role Category
+                  </Button>
+                </div>
+              ) : (
+                <div>
+                  {fields.map((field, index) => (
+                    <div
+                      key={field.id}
+                      className="grid grid-cols-1 gap-4 md:grid-cols-2"
+                    >
+                      {/* English Sub-Role Category Name */}
+                      <FormField
+                        control={control}
+                        name={`subRoleCategories.${index}.subRoleCategoryName`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input
+                                required
+                                className="mt-1"
+                                label="English Sub-Role Category Name"
+                                placeholder="Novalabs"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage>
+                              {
+                                errors.subRoleCategories?.[index]
+                                  ?.subRoleCategoryName?.message
+                              }
+                            </FormMessage>
+                          </FormItem>
+                        )}
+                      />
+                      {/* Arabic Sub-Role Category Name */}
+                      <FormField
+                        control={control}
+                        name={`subRoleCategories.${index}.arabicSubRoleCategoryName`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input
+                                required
+                                className="mt-1"
+                                label="Arabic Sub-Role Category Name"
+                                placeholder="دعم تكنولوجيا المعلومات"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage>
+                              {
+                                errors.subRoleCategories?.[index]
+                                  ?.arabicSubRoleCategoryName?.message
+                              }
+                            </FormMessage>
+                          </FormItem>
+                        )}
+                      />
+                      {/* Maximum Number of Individuals */}
+                      <FormField
+                        control={control}
+                        name={`subRoleCategories.${index}.maxIndividuals`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input
+                                required
+                                type="number"
+                                className="mt-1"
+                                label="Maximum Number of Individuals with this Sub-Role"
+                                placeholder="10"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage>
+                              {
+                                errors.subRoleCategories?.[index]
+                                  ?.maxIndividuals?.message
+                              }
+                            </FormMessage>
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* Assigned Zones */}
+                      <FormField
+                        control={control}
+                        name={`subRoleCategories.${index}.assignedZones`}
+                        render={({ field }) => (
+                          <FormItem className="flex flex-col items-start rounded-lg bg-white px-3 pb-3 pt-1">
+                            <FormLabel className="text-left font-normal text-gray-500">
+                              Assigned Access Zones
+                            </FormLabel>
+                            <FormControl>
+                              <div className="flex flex-wrap gap-2">
+                                {['Server Room', 'IT Room', 'Control Room'].map(
+                                  (zone) => (
+                                    <button
+                                      key={zone}
+                                      className={cn(
+                                        'rounded border px-3 py-1 text-xs text-black',
+                                        field.value?.includes(zone)
+                                          ? 'bg-gray-300'
+                                          : 'bg-white'
+                                      )}
+                                      onClick={() =>
+                                        field.value?.includes(zone)
+                                          ? field.onChange(
+                                              field.value.filter(
+                                                (name: string) => name !== zone
+                                              )
+                                            )
+                                          : field.onChange([
+                                              ...(field.value || []),
+                                              zone
+                                            ])
+                                      }
+                                      type="button"
+                                    >
+                                      {zone}
+                                    </button>
+                                  )
+                                )}
+                              </div>
+                            </FormControl>
+                            <FormMessage>
+                              {
+                                errors.subRoleCategories?.[index]?.assignedZones
+                                  ?.message
+                              }
+                            </FormMessage>
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* Supervisor Name */}
+                      <FormField
+                        control={control}
+                        name={`subRoleCategories.${index}.supervisorName`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input
+                                required
+                                className="mt-1"
+                                label="Name of Supervisor"
+                                placeholder="Jason Stephen"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage>
+                              {
+                                errors.subRoleCategories?.[index]
+                                  ?.supervisorName?.message
+                              }
+                            </FormMessage>
+                          </FormItem>
+                        )}
+                      />
+                      {/* Supervisor Email */}
+                      <FormField
+                        control={control}
+                        name={`subRoleCategories.${index}.supervisorEmail`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input
+                                required
+                                type="email"
+                                className="mt-1"
+                                label="Email Address of Supervisor"
+                                placeholder="jstephen@novalabs-qa.com"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage>
+                              {
+                                errors.subRoleCategories?.[index]
+                                  ?.supervisorEmail?.message
+                              }
+                            </FormMessage>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  ))}
+                  {/* Add and Remove Buttons */}
+                  <div className="mt-4 flex justify-center space-x-3">
+                    <Button
+                      className="bg-maroon text-white"
+                      onClick={() =>
+                        append({
+                          subRoleCategoryName: '',
+                          arabicSubRoleCategoryName: '',
+                          maxIndividuals: 0,
+                          supervisorName: '',
+                          supervisorEmail: '',
+                          assignedZones: []
+                        })
+                      }
+                    >
+                      Add
+                    </Button>
+                    <Button
+                      className="bg-maroon text-white"
+                      onClick={() => remove(fields.length - 1)}
+                      disabled={fields.length === 0}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          {/* Generated Form Structure Step */}
+          {currentStep === 2 && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {/* Left side: Input fields using table */}
+              <div className="rounded-lg border bg-white p-4 text-xs text-black">
+                <table className="min-w-full table-auto border-collapse text-left">
+                  <thead>
+                    <tr>
+                      <th className="px-2 py-2 text-sm text-gray-600">
+                        INPUT FIELD
+                      </th>
+                      <th className="px-2 py-2 text-sm text-gray-600">
+                        INPUT TYPE
+                      </th>
+                      <th className="px-2 py-2 text-sm text-gray-600">
+                        WEIGHT
+                      </th>
+                      <th className="px-2 py-2 text-sm text-gray-600"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {/* Field 1 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">
+                        <p>First Name</p>
+                        <span className="text-xs text-gray-400">
+                          As per Passport/ID
+                        </span>
+                      </td>
+                      <td className="px-2 py-2">Text</td>
+                      <td className="px-2 py-2">11</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
+                          <MinusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 2 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">
+                        <p>Last Name</p>
+                        <span className="text-xs text-gray-400">
+                          As per Passport/ID
+                        </span>
+                      </td>
+                      <td className="px-2 py-2">Text</td>
+                      <td className="px-2 py-2">10</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
+                          <MinusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 3 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">Email Address</td>
+                      <td className="px-2 py-2">Email</td>
+                      <td className="px-2 py-2">9</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
+                          <MinusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 4 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">Phone Number</td>
+                      <td className="px-2 py-2">Number</td>
+                      <td className="px-2 py-2">8</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
+                          <MinusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 5 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">Designation</td>
+                      <td className="px-2 py-2">Text Field</td>
+                      <td className="px-2 py-2">7</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-green-600 p-1 text-white">
+                          <PlusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 6 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">Sub Role</td>
+                      <td className="px-2 py-2">Dropdown</td>
+                      <td className="px-2 py-2">6</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
+                          <MinusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 7 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">QID/Passport No.</td>
+                      <td className="px-2 py-2">Text</td>
+                      <td className="px-2 py-2">5</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-green-600 p-1 text-white">
+                          <PlusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+
+                    {/* Field 8 */}
+                    <tr className="border-t">
+                      <td className="px-2 py-2">Affiliation</td>
+                      <td className="px-2 py-2">Text</td>
+                      <td className="px-2 py-2">4</td>
+                      <td className="flex items-center px-2 py-2">
+                        <button className="mr-2 rounded-full bg-green-600 p-1 text-white">
+                          <PlusIcon size={16} />
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Right side: Form Preview (remains the same) */}
+              <div className="rounded-lg border bg-white p-6 shadow-sm">
+                <h3 className="mb-4 text-center font-semibold text-gray-600">
+                  FORM PREVIEW
+                </h3>
+
+                <div className="grid grid-cols-2 gap-4">
+                  {/* First Name */}
+                  <div>
+                    <Input label="First Name" value={'Example'} />
+                    <p className="text-xs text-gray-400">As per QID/Passport</p>
+                  </div>
+
+                  {/* Last Name */}
+                  <div>
+                    <Input label="Last Name" value={'Example'} />
+                    <p className="text-xs text-gray-400">As per QID/Passport</p>
+                  </div>
+                </div>
+
+                {/* Email Address */}
+                <div className="mt-4">
+                  <Input label="Email Address" value="example@example.com" />
+                </div>
+
+                {/* Phone Number */}
+                <div className="mt-4">
+                  <div className="">
+                    <PhoneInput
+                      country={'qa'}
+                      value={formData.phoneNumber || ''}
+                      placeholder="Phone Number"
+                      onChange={(value: string) =>
+                        handleInputChange('phoneNumber', value)
+                      }
+                      inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
+                      buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3"
+                      containerClass="phone-input-container"
+                      dropdownStyle={{
+                        backgroundColor: 'white',
+                        color: 'black'
+                      }}
+                    />
+                  </div>
+                </div>
+
+                {/* Sub-Role Category */}
+                <div className="mt-4">
+                  <Input label="Sub-Role Category" value="Example" />
+                </div>
+
+                {/* Upload Photo */}
+                <div className="mt-4">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Upload Photo
+                  </label>
+                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                    <div className="text-center">
+                      {!croppedImage ? (
+                        <>
+                          <p className="text-gray-400">
+                            Drag your .jpg or .png file here
+                          </p>
+                          <p className="text-red-500">
+                            or{' '}
+                            <a
+                              className="underline hover:cursor-pointer"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                document.getElementById('fileInput')?.click();
+                              }}
+                            >
+                              click to upload
+                            </a>
+                            <input
+                              type="file"
+                              id="fileInput"
+                              accept="image/*"
+                              onChange={handleFileChange}
+                              className="sr-only"
+                            />
+                          </p>
+                        </>
+                      ) : (
+                        <Image
+                          src={croppedImage}
+                          alt="Cropped"
+                          width={160}
+                          height={160}
+                          className="h-40 w-40 rounded-lg object-cover"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  {!croppedImage && (
+                    <p className="mt-2 text-gray-500">No file added</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+          {/* Action Buttons */}
+          <div className="mt-8 flex justify-between">
+            <Button
+              className="bg-gray-300 text-black"
+              onClick={prevStep}
+              disabled={currentStep === 0}
+            >
+              {currentStep === 0 ? 'Discard' : 'Back'}
+            </Button>
+            {currentStep < steps.length - 1 && (
+              <Button className="bg-maroon text-white" onClick={nextStep}>
+                {currentStep === 1 ? 'Skip' : 'Next'}
+              </Button>
+            )}
+            {currentStep === steps.length - 1 && (
+              <Button className="bg-maroon text-white" onClick={handleCreate}>
+                Create
+              </Button>
+            )}
+          </div>
+        </form>
+      </Form>
+      {/* Cropper Dialog */}
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+        <DialogContent className="bg-white text-black">
+          <DialogHeader>
+            <DialogTitle>Crop Photo</DialogTitle>
+          </DialogHeader>
+
+          <div className="relative h-72 w-full">
+            {file && (
+              <Cropper
+                image={URL.createObjectURL(file)}
+                crop={crop}
+                zoom={zoom}
+                rotation={rotation} // Handle rotation
+                aspect={1}
+                onCropChange={setCrop}
+                onZoomChange={setZoom}
+                onRotationChange={setRotation} // Handle rotation change
+              />
+            )}
+          </div>
+
+          <div className="mt-4 flex items-center justify-between">
+            <div className="w-full">
+              <label className="block text-sm font-semibold">Zoom</label>
+              <Slider
+                value={[zoom]}
+                min={1}
+                max={3}
+                step={0.1}
+                onValueChange={(value) => setZoom(value[0])}
+                className="mt-2 bg-maroon"
+              />
+            </div>
+            <div className="ml-4 w-full">
+              <label className="block text-sm font-semibold">Rotation</label>
+              <Slider
+                value={[rotation]}
+                min={0}
+                max={360}
+                step={1}
+                onValueChange={(value) => setRotation(value[0])}
+                className="mt-2"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button onClick={handleModalClose} variant="ghost">
+              Cancel
+            </Button>
+            <Button
+              onClick={createCroppedImage}
+              className="bg-maroon text-white"
+            >
+              Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
