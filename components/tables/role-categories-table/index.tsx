@@ -1,8 +1,10 @@
 'use client';
 import DisableRoleCategoryModal from '@/components/modal/disable-role-catergory-modal';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { BanIcon, Edit, Search, X } from 'lucide-react';
+import { BanIcon, Copy, Edit, Search, X } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
@@ -15,11 +17,13 @@ import { useTournament } from '@/context/TournamentContext';
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
   onEditClick: () => void;
+  onRoleClick: () => void;
 };
 
 const RoleCategoryTable = ({
   onEditClick,
-  onCreateClick
+  onCreateClick,
+  onRoleClick
 }: RoleCategoryTableProps) => {
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -28,9 +32,8 @@ const RoleCategoryTable = ({
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
-  const [selectedRoleCategoryId, setSelectedRoleCategoryId] = useState<
-    string | null
-  >(null);
+  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const [selectedRoleCategoryId, setSelectedRoleCategoryId] = useState<string | null>(null);
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
 
   const { data: session } = useSession();
@@ -71,6 +74,10 @@ const RoleCategoryTable = ({
     setIsDisableModalOpen(true);
   };
 
+  const openVerifyIdentifyModal = () => {
+    setIsVerifyModalOpen(true);
+  };
+
   const handleDisable = () => {
     setIsDisableModalOpen(false);
     if (selectedRoleCategoryId !== null) {
@@ -85,7 +92,9 @@ const RoleCategoryTable = ({
   const handleEnable = (roleCategoryId: string) => {
     updateRoleCategoryStatus({
       token,
+
       roleCategoryId,
+
       status: true
     });
     toast.success('The Role Category was successfully enabled.');
@@ -163,19 +172,16 @@ const RoleCategoryTable = ({
           <button
             onClick={toggleSearch}
             className={`rounded-lg p-1.5 ${
-              searchActive
-                ? 'bg-red-600 text-white'
-                : 'bg-transparent text-gray-500'
+              searchActive ? 'bg-red-600 text-white' : 'bg-transparent text-gray-500'
             }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
-          <Button
-            onClick={onCreateClick}
-            className="bg-red-600 text-xs text-white md:text-sm"
-          >
-            Create Role Category
-          </Button>
+          <Link href={'/dashboard/create-role-category'}>
+            <Button className="bg-red-600 text-xs text-white md:text-sm">
+              Create Role Category
+            </Button>
+          </Link>
         </div>
       </div>
 
@@ -222,8 +228,6 @@ const RoleCategoryTable = ({
                     <td className="p-4 text-black">
                       <span
                         className="cursor-pointer text-blue-600 underline"
-                        // onClick={() => copyToClipboard(category.formLink)}
-                        // title={category.formLink}
                       >
                         Form Link
                       </span>
@@ -306,6 +310,11 @@ const RoleCategoryTable = ({
         handleSave={handleDisable}
         isModalOpen={isDisableModalOpen}
         closeModal={() => setIsDisableModalOpen(false)}
+      />
+      <VerifyIdentityModal
+        entityName="Role Category"
+        isModalOpen={isVerifyModalOpen}
+        closeModal={() => setIsVerifyModalOpen(false)}
       />
     </div>
   );
