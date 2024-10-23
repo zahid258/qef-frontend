@@ -8,6 +8,7 @@ import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
 import { useCreateAccessZone } from '@/react-query/hooks/accessZone/useCreateAccessZone';
 import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
 
 interface CreateAccessZoneFormProps {
   onClose: () => void;
@@ -25,7 +26,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
   const user = session?.user as CustomUser;
   const token = user.token;
 
-  const tournamentId = '1';
+  const { tournamentId } = useTournament();
 
   const {
     mutate: createZone,
@@ -35,7 +36,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     isSuccess
   } = useCreateAccessZone({
     token,
-    tournamentId,
+    tournamentId: String(tournamentId),
     name: zoneName,
     abbreviation: zoneAbbreviation,
     isProtected,

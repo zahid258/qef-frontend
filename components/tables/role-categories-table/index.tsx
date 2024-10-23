@@ -10,6 +10,7 @@ import Spinner from '@/components/spinner';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
+import { useTournament } from '@/context/TournamentContext';
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
@@ -36,12 +37,12 @@ const RoleCategoryTable = ({
   const user = session?.user as CustomUser;
   const token = user.token;
 
-  const tournamentId = '1';
+  const { tournamentId } = useTournament();
 
   const { data, isLoading, error, isError, isSuccess } =
     useGetRoleCategoriesByTournament({
       token,
-      tournamentId,
+      tournamentId: String(tournamentId),
       page: 1,
       limit: 10,
       search: debouncedSearchText
