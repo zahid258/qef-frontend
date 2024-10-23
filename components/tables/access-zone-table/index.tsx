@@ -12,6 +12,8 @@ import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAc
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
+import { useTournament } from '@/context/TournamentContext';
+import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
 
 type AccessZoneTableProps = {
   onCreateClick: () => void;
@@ -37,6 +39,8 @@ const AccessZoneTable = ({
     null
   );
 
+  const { tournamentId } = useTournament();
+
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchText(e.target.value);
   };
@@ -55,11 +59,9 @@ const AccessZoneTable = ({
   const user = session?.user as CustomUser;
   const token = user.token;
 
-  const tournamentId = '1';
-
   const { data, isLoading, isError, error, isSuccess } = useGetAllAccessZones({
     token,
-    tournamentId,
+    tournamentId: tournamentId?.toString() || '',
     page: 1,
     limit: 10,
     name: debouncedSearchText
@@ -117,10 +119,22 @@ const AccessZoneTable = ({
     setIsVerifyModalOpen(true);
   };
 
+  const { mutate: mutateAccessZone, isPending } = useEditAccessZone();
+
   const handleCheckboxChange = (index: number) => {
-    const updatedZones = data?.accessZones.accessZones.map((zone, i) =>
-      i === index ? { ...zone, is_protected: !zone.is_protected } : zone
-    );
+    const zone = data?.accessZones.accessZones[index];
+    if (zone) {
+      const newProtectedStatus = !zone.is_protected;
+      mutateAccessZone({
+        token,
+        id: String(zone.zone_id),
+        tournamentId: String(zone.tournament_id),
+        name: zone.name,
+        abbreviation: zone.abbreviation,
+        icon: zone.icon || '',
+        isProtected: newProtectedStatus
+      });
+    }
   };
 
   useEffect(() => {
@@ -214,98 +228,106 @@ const AccessZoneTable = ({
             </thead>
             <tbody>
               {data?.accessZones.accessZones.length ? (
-                data?.accessZones.accessZones.map((zone, index) => (
-                  <tr key={zone.zone_id} className="border-t border-gray-300">
-                    <td className="p-4 text-black">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200">
-                        {zone.icon
-                          ? zone.icon.toUpperCase().slice(0, 1)
-                          : 'N/A'}
-                      </div>
-                    </td>
-                    <td className="p-4 text-black">{zone.abbreviation}</td>
-                    <td className="p-4 text-black">{zone.name}</td>
-                    <td className="w-32 p-4 text-center">
-                      <Checkbox
-                        checked={zone.is_protected}
-                        onCheckedChange={() => handleCheckboxChange(index)}
-                      />
-                    </td>
-                    <td className="w-32 p-4 text-center">
-                      <Badge
-                        variant={
-                          zone.status === 'active' ? 'active' : 'inactive'
-                        }
-                      >
-                        {zone.status}
-                      </Badge>
-                    </td>
-                    <td className="relative p-4 text-right">
-                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                        <button
-                          className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
-                          onClick={() => toggleDropdown(index)}
+                data.accessZones.accessZones
+                  .sort(
+                    (a, b) =>
+                      new Date(b.created_at).getTime() -
+                      new Date(a.created_at).getTime()
+                  )
+                  .map((zone, index) => (
+                    <tr key={zone.zone_id} className="border-t border-gray-300">
+                      <td className="p-4 text-black">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200">
+                          {zone.icon
+                            ? zone.icon.toUpperCase().slice(0, 1)
+                            : 'N/A'}
+                        </div>
+                      </td>
+                      <td className="p-4 text-black">{zone.abbreviation}</td>
+                      <td className="p-4 text-black">{zone.name}</td>
+                      <td className="w-32 p-4 text-center">
+                        <td className="w-32 p-4 text-center">
+                          <Checkbox
+                            checked={zone.is_protected}
+                            onCheckedChange={() => handleCheckboxChange(index)}
+                          />
+                        </td>
+                      </td>
+                      <td className="w-32 p-4 text-center">
+                        <Badge
+                          variant={
+                            zone.status === 'active' ? 'active' : 'inactive'
+                          }
                         >
-                          <span className="text-xl font-bold">...</span>
-                        </button>
-                        {dropdownStates[index] && (
-                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                            <ul className="flex flex-col">
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    onEditClick(zone);
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Edit className="h-4 w-4" />
-                                  <span>Edit</span>
-                                </button>
-                              </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    openEnableModal(zone.zone_id);
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Edit className="h-4 w-4" />
-                                  <span>Enable</span>
-                                </button>
-                              </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    openDisableModal(zone.zone_id);
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <BanIcon className="h-4 w-4" />
-                                  <span>Disable</span>
-                                </button>
-                              </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    openVerifyIdentityModal(zone.zone_id);
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <BanIcon className="h-4 w-4" />
-                                  <span>Delete</span>
-                                </button>
-                              </li>
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                          {zone.status}
+                        </Badge>
+                      </td>
+                      <td className="relative p-4 text-right">
+                        <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                          <button
+                            className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+                            onClick={() => toggleDropdown(index)}
+                          >
+                            <span className="text-xl font-bold">...</span>
+                          </button>
+                          {dropdownStates[index] && (
+                            <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                              <ul className="flex flex-col">
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      onEditClick(zone);
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                    <span>Edit</span>
+                                  </button>
+                                </li>
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      openEnableModal(zone.zone_id);
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                    <span>Enable</span>
+                                  </button>
+                                </li>
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      openDisableModal(zone.zone_id);
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <BanIcon className="h-4 w-4" />
+                                    <span>Disable</span>
+                                  </button>
+                                </li>
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      openVerifyIdentityModal(zone.zone_id);
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <BanIcon className="h-4 w-4" />
+                                    <span>Delete</span>
+                                  </button>
+                                </li>
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))
               ) : (
                 <tr>
                   <td colSpan={6} className="p-4 text-center text-gray-500">

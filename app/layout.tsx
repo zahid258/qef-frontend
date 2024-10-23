@@ -8,6 +8,7 @@ import { Poppins } from 'next/font/google';
 import NextTopLoader from 'nextjs-toploader';
 import { Toaster } from 'react-hot-toast';
 import './globals.css';
+import { TournamentProvider } from '@/context/TournamentContext';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -30,11 +31,13 @@ export default async function RootLayout({
       <body className={`${poppins.className}`} suppressHydrationWarning={true}>
         <NextTopLoader showSpinner={false} />
         <Providers session={session}>
-          <QueryProvider>
-            <ShadcnToast />
-            <Toaster position="top-right" />
-            {children}
-          </QueryProvider>
+          <TournamentProvider>
+            <QueryProvider>
+              <ShadcnToast />
+              <Toaster position="top-right" />
+              {children}
+            </QueryProvider>
+          </TournamentProvider>
         </Providers>
       </body>
     </html>

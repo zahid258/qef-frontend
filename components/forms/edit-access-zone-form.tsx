@@ -29,15 +29,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { mutate: mutateAccessZone, isPending } = useEditAccessZone({
-    token,
-    id: zone.zone_id,
-    tournamentId: zone.tournament_id,
-    name: zoneName,
-    abbreviation: zoneAbbreviation,
-    icon: zoneColor,
-    isProtected
-  });
+  const { mutate: mutateAccessZone, isPending } = useEditAccessZone();
 
   useEffect(() => {
     if (zone) {
@@ -45,7 +37,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       setTournamentId(zone.tournament_id);
       setZoneName(zone.name);
       setZoneAbbreviation(zone.abbreviation);
-      setIsProtected(zone.is_Protected);
+      setIsProtected(zone.is_protected);
       setZoneColor(zone.color);
     }
   }, [zone]);
@@ -70,8 +62,8 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
 
     const formData = {
       token,
-      id: zone.id,
-      tournamentId: zone.tournamentId,
+      id: zone.zone_id,
+      tournamentId: zone.tournament_id,
       name: zoneName,
       abbreviation: zoneAbbreviation,
       color: zoneColor,
@@ -79,16 +71,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       file: file ? file : null
     };
 
-    mutateAccessZone(formData, {
-      onSuccess: () => {
-        toast.success('The Access Zone was successfully updated!');
-        onClose();
-      },
-      onError: (error) => {
-        toast.error('Failed to update the Access Zone');
-        console.error(error);
-      }
-    });
+    mutateAccessZone(formData);
   };
 
   return (
