@@ -9,6 +9,7 @@ export interface ISubRoleCategory {
   sub_role_category_id: number;
   eng_name: string;
   arb_name: string;
+  max_users: number;
 }
 
 export interface IRoleCategory {

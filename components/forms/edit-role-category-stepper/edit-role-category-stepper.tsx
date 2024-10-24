@@ -124,7 +124,7 @@ export const EditRoleCategory: React.FC = () => {
           subRoleCategoryId: String(subRole.sub_role_category_id),
           subRoleCategoryName: subRole.eng_name,
           arabicSubRoleCategoryName: subRole.arb_name,
-          maxIndividuals: 0,
+          maxIndividuals: subRole.max_users,
           supervisorName: '',
           supervisorEmail: '',
           assignedZones: []
