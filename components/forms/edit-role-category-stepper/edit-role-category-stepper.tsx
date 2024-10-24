@@ -27,14 +27,15 @@ import { useForm, useFieldArray } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
-import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
-import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import { useTournament } from '@/context/TournamentContext';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
+import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
+import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
+import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 
 interface SubRoleCategory {
   subRoleCategoryName: string;
@@ -63,6 +64,8 @@ export const EditRoleCategory: React.FC = () => {
     mode: 'onChange'
   });
 
+  const { reset } = form;
+
   const {
     control,
     formState: { errors }
@@ -75,6 +78,9 @@ export const EditRoleCategory: React.FC = () => {
 
   const router = useRouter();
   const { tournamentId } = useTournament();
+
+  const params = new URLSearchParams(window.location.search);
+  const categoryId = params.get('id') || '';
 
   const [currentStep, setCurrentStep] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -92,12 +98,42 @@ export const EditRoleCategory: React.FC = () => {
   const token = user?.token;
   const loggedInUserEmail = user?.email;
 
+  const { data: roleCategoryDetails, isLoading: isLoadingDetails } =
+    useGetRoleCategoryDetails({
+      token,
+      roleCategoryId: categoryId
+    });
+
+  console.log('details', roleCategoryDetails?.data);
+
   const { data: adminsData } = useGetAdminUsers({ token });
   const admins = adminsData?.adminUsers;
 
   const filteredAdmins = admins?.filter(
     (admin) => admin.email !== loggedInUserEmail
   );
+
+  useEffect(() => {
+    if (roleCategoryDetails?.data) {
+      const { roleCategory } = roleCategoryDetails.data;
+
+      reset({
+        englishRoleName: roleCategory.eng_name,
+        arabicRoleName: roleCategory.arb_name,
+        assignedAdmins: roleCategory.Admins.map((admin) =>
+          String(admin.user_id)
+        ),
+        subRoleCategories: roleCategory.SubRoleCategories.map((subRole) => ({
+          subRoleCategoryName: subRole.eng_name,
+          arabicSubRoleCategoryName: subRole.arb_name,
+          maxIndividuals: 0,
+          supervisorName: '',
+          supervisorEmail: '',
+          assignedZones: []
+        }))
+      });
+    }
+  }, [roleCategoryDetails, reset]);
 
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
@@ -107,12 +143,12 @@ export const EditRoleCategory: React.FC = () => {
   const { data: FormFields } = useGetFormFields();
 
   const {
-    mutateAsync: createRoleCategory,
+    mutateAsync: editRoleCategory,
     isPending,
     isSuccess,
     isError,
     error
-  } = useCreateRoleCategory();
+  } = useEditRoleCategory();
 
   const {
     mutateAsync: createSubRole,
@@ -136,29 +172,26 @@ export const EditRoleCategory: React.FC = () => {
 
   const nextStep = async () => {
     if (currentStep === 0) {
-      // Handle creating role category on the first step
+      // Handle editing role category on the first step
       const { englishRoleName, arabicRoleName, assignedAdmins } =
         form.getValues();
 
-      // Call createRoleCategory and wait for it to complete
+      // Call editRoleCategory and wait for it to complete
       try {
         // Use await to wait for the promise to resolve
-        const response = await createRoleCategory({
+        await editRoleCategory({
           token,
-          tournamentId: String(tournamentId),
+          roleCategoryId: categoryId, // Use the ID from the URL
           engName: englishRoleName,
           arbName: arabicRoleName,
           adminIds: assignedAdmins
         });
 
-        // If the API call is successful, store the roleCategoryId
-        setRoleCategoryId(response.data.roleCategoryId); // Store the ID
-
         // Go to the next step
         setCurrentStep(currentStep + 1);
       } catch (err) {
-        console.error('Error creating role category:', err);
-        toast.error('Error creating role category');
+        console.error('Error editing role category:', err);
+        toast.error('Error editing role category');
       }
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues(); // Get all subRoleCategories from form
