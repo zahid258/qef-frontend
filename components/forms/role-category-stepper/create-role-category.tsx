@@ -21,12 +21,20 @@ import { cn } from '@/lib/utils';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Cropper from 'react-easy-crop';
 import { useForm, useFieldArray } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
+import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
+import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
+import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
+import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 
 interface SubRoleCategory {
   subRoleCategoryName: string;
@@ -66,6 +74,7 @@ export const CreateRoleCategory: React.FC = () => {
   });
 
   const router = useRouter();
+  const { tournamentId } = useTournament();
 
   const [currentStep, setCurrentStep] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -75,6 +84,42 @@ export const CreateRoleCategory: React.FC = () => {
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [formData, setFormData] = useState<Record<string, string>>({});
+  const [roleCategoryId, setRoleCategoryId] = useState<number | null>(null);
+  const [selectedFields, setSelectedFields] = useState<number[]>([]);
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+  const loggedInUserEmail = user?.email;
+
+  const { data: adminsData } = useGetAdminUsers({ token });
+  const admins = adminsData?.adminUsers;
+
+  const filteredAdmins = admins?.filter(
+    (admin) => admin.email !== loggedInUserEmail
+  );
+
+  const { data: accessZones } = useGetAccessZones({
+    tournamentId: String(tournamentId),
+    token
+  });
+
+  const { data: FormFields } = useGetFormFields();
+
+  const {
+    mutateAsync: createRoleCategory,
+    isPending,
+    isSuccess,
+    isError,
+    error
+  } = useCreateRoleCategory();
+
+  const {
+    mutateAsync: createSubRole,
+    isPending: isCreatingSubRole,
+    isError: subRoleCategoryFail,
+    error: subRoleCategoryError
+  } = useCreateSubRoleCategory();
 
   const steps = [
     'General Information',
@@ -89,8 +134,78 @@ export const CreateRoleCategory: React.FC = () => {
     );
   };
 
-  const nextStep = () => {
-    if (currentStep < steps.length - 1) {
+  const nextStep = async () => {
+    if (currentStep === 0) {
+      // Handle creating role category on the first step
+      const { englishRoleName, arabicRoleName, assignedAdmins } =
+        form.getValues();
+
+      // Call createRoleCategory and wait for it to complete
+      try {
+        // Use await to wait for the promise to resolve
+        const response = await createRoleCategory({
+          token,
+          tournamentId: String(tournamentId),
+          engName: englishRoleName,
+          arbName: arabicRoleName,
+          adminIds: assignedAdmins
+        });
+
+        // If the API call is successful, store the roleCategoryId
+        setRoleCategoryId(response.data.roleCategoryId); // Store the ID
+
+        // Go to the next step
+        setCurrentStep(currentStep + 1);
+      } catch (err) {
+        console.error('Error creating role category:', err);
+        toast.error('Error creating role category');
+      }
+    } else if (currentStep === 1) {
+      const { subRoleCategories } = form.getValues(); // Get all subRoleCategories from form
+
+      // Map through each subRoleCategory and adjust accordingly
+      const subRoleData = subRoleCategories.map((subRole) => {
+        // Split the supervisorName into first and last name
+        const [firstName, lastName = ''] = subRole.supervisorName.split(' '); // Default lastName to an empty string if not provided
+
+        return {
+          engName: subRole.subRoleCategoryName,
+          arbName: subRole.arabicSubRoleCategoryName,
+          maxUsers: Number(subRole.maxIndividuals), // Ensure maxUsers is a number
+          supervisor: {
+            firstName, // Use the split firstName
+            lastName, // Use the split lastName
+            email: subRole.supervisorEmail
+          },
+          accessZones: subRole.assignedZones // Access zones remains unchanged
+        };
+      });
+
+      try {
+        const roleCategoryIdToUse =
+          roleCategoryId !== null ? roleCategoryId : 0;
+
+        for (const subRole of subRoleData) {
+          // Call createSubRole to create the sub-role category for each item
+          await createSubRole({
+            token,
+            roleCategoryId: roleCategoryIdToUse, // Use the roleCategoryId created in step 0
+            engName: subRole.engName,
+            arbName: subRole.arbName,
+            maxUsers: subRole.maxUsers,
+            supervisor: subRole.supervisor, // Split supervisor's name
+            accessZones: subRole.accessZones
+          });
+        }
+
+        // If all API calls are successful, go to the next step
+        setCurrentStep(currentStep + 1);
+      } catch (err) {
+        console.error('Error creating sub-role category:', err);
+        // Handle error (you could show a toast or set an error state)
+      }
+    } else if (currentStep < steps.length - 1) {
+      // Just move to the next step for other steps
       setCurrentStep(currentStep + 1);
     }
   };
@@ -129,6 +244,21 @@ export const CreateRoleCategory: React.FC = () => {
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prevData) => ({ ...prevData, [field]: value }));
+  };
+
+  useEffect(() => {
+    if (FormFields?.data) {
+      const allFieldIds = FormFields.data.map((field) => field.field_id);
+      setSelectedFields(allFieldIds);
+    }
+  }, [FormFields]);
+
+  const handleToggleField = (fieldId: number) => {
+    setSelectedFields((prev) =>
+      prev.includes(fieldId)
+        ? prev.filter((id) => id !== fieldId)
+        : [...prev, fieldId]
+    );
   };
 
   return (
@@ -217,32 +347,36 @@ export const CreateRoleCategory: React.FC = () => {
                     </FormLabel>
                     <FormControl>
                       <div className="flex flex-wrap gap-2">
-                        {[
-                          'Jane Doe',
-                          'Alex Smith',
-                          'Catie Jones',
-                          'Samantha White'
-                        ].map((admin) => (
-                          <button
-                            key={admin}
-                            className={cn(
-                              'rounded border bg-gray-300 px-3 py-1 text-xs text-black',
-                              field.value.includes(admin)
-                                ? 'bg-gray-300'
-                                : 'bg-white'
-                            )}
-                            onClick={() =>
-                              field.value.includes(admin)
-                                ? field.onChange(
-                                    field.value.filter((name) => name !== admin)
-                                  )
-                                : field.onChange([...field.value, admin])
-                            }
-                            type="button"
-                          >
-                            {admin}
-                          </button>
-                        ))}
+                        {filteredAdmins?.map((admin) => {
+                          const fullName = `${admin.first_name} ${admin.last_name}`; // Combine first and last name
+
+                          return (
+                            <button
+                              key={admin.user_id} // Use admin's unique identifier
+                              className={cn(
+                                'rounded border px-3 py-1 text-xs text-black',
+                                field.value.includes(String(admin.user_id)) // Check if admin is selected
+                                  ? 'bg-gray-300' // Highlight selected admin
+                                  : 'bg-white'
+                              )}
+                              onClick={() => {
+                                const adminId = String(admin.user_id); // Ensure ID is a string
+                                if (field.value.includes(adminId)) {
+                                  // If yes, remove it from the selection
+                                  field.onChange(
+                                    field.value.filter((id) => id !== adminId)
+                                  );
+                                } else {
+                                  // If no, add it to the selection
+                                  field.onChange([...field.value, adminId]);
+                                }
+                              }}
+                              type="button"
+                            >
+                              {fullName} {/* Display the full name */}
+                            </button>
+                          );
+                        })}
                       </div>
                     </FormControl>
                     <FormMessage>{errors.assignedAdmins?.message}</FormMessage>
@@ -383,34 +517,39 @@ export const CreateRoleCategory: React.FC = () => {
                             </FormLabel>
                             <FormControl>
                               <div className="flex flex-wrap gap-2">
-                                {['Server Room', 'IT Room', 'Control Room'].map(
-                                  (zone) => (
-                                    <button
-                                      key={zone}
-                                      className={cn(
-                                        'rounded border px-3 py-1 text-xs text-black',
-                                        field.value?.includes(zone)
-                                          ? 'bg-gray-300'
-                                          : 'bg-white'
-                                      )}
-                                      onClick={() =>
-                                        field.value?.includes(zone)
-                                          ? field.onChange(
-                                              field.value.filter(
-                                                (name: string) => name !== zone
-                                              )
-                                            )
-                                          : field.onChange([
-                                              ...(field.value || []),
-                                              zone
-                                            ])
+                                {accessZones?.accessZones?.map((zone) => (
+                                  <button
+                                    key={zone.zone_id} // Use zone's unique identifier
+                                    className={cn(
+                                      'rounded border px-3 py-1 text-xs text-black',
+                                      field.value?.includes(
+                                        String(zone.zone_id)
+                                      ) // Check if zone_id is selected
+                                        ? 'bg-gray-300' // Highlight selected zone
+                                        : 'bg-white'
+                                    )}
+                                    onClick={() => {
+                                      const zoneId = String(zone.zone_id); // Get the zone_id
+                                      if (field.value?.includes(zoneId)) {
+                                        // If zone_id is selected, remove it from the selection
+                                        field.onChange(
+                                          field.value.filter(
+                                            (id) => id !== zoneId
+                                          )
+                                        );
+                                      } else {
+                                        // If zone_id is not selected, add it to the selection
+                                        field.onChange([
+                                          ...(field.value || []),
+                                          zoneId
+                                        ]);
                                       }
-                                      type="button"
-                                    >
-                                      {zone}
-                                    </button>
-                                  )
-                                )}
+                                    }}
+                                    type="button"
+                                  >
+                                    {zone.name} {/* Display the zone name */}
+                                  </button>
+                                ))}
                               </div>
                             </FormControl>
                             <FormMessage>
@@ -524,143 +663,83 @@ export const CreateRoleCategory: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {/* Field 1 */}
-                    <tr className="border-t">
-                      <td className="px-2 py-2">
-                        <p>First Name</p>
-                        <span className="text-xs text-gray-400">
-                          As per Passport/ID
-                        </span>
-                      </td>
-                      <td className="px-2 py-2">Text</td>
-                      <td className="px-2 py-2">11</td>
-                      <td className="flex items-center px-2 py-2">
-                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
-                          <MinusIcon size={16} />
-                        </button>
-                      </td>
-                    </tr>
-
-                    {/* Field 2 */}
-                    <tr className="border-t">
-                      <td className="px-2 py-2">
-                        <p>Last Name</p>
-                        <span className="text-xs text-gray-400">
-                          As per Passport/ID
-                        </span>
-                      </td>
-                      <td className="px-2 py-2">Text</td>
-                      <td className="px-2 py-2">10</td>
-                      <td className="flex items-center px-2 py-2">
-                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
-                          <MinusIcon size={16} />
-                        </button>
-                      </td>
-                    </tr>
-
-                    {/* Field 3 */}
-                    <tr className="border-t">
-                      <td className="px-2 py-2">Email Address</td>
-                      <td className="px-2 py-2">Email</td>
-                      <td className="px-2 py-2">9</td>
-                      <td className="flex items-center px-2 py-2">
-                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
-                          <MinusIcon size={16} />
-                        </button>
-                      </td>
-                    </tr>
-
-                    {/* Field 4 */}
-                    <tr className="border-t">
-                      <td className="px-2 py-2">Phone Number</td>
-                      <td className="px-2 py-2">Number</td>
-                      <td className="px-2 py-2">8</td>
-                      <td className="flex items-center px-2 py-2">
-                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
-                          <MinusIcon size={16} />
-                        </button>
-                      </td>
-                    </tr>
-
-                    {/* Field 5 */}
-                    <tr className="border-t">
-                      <td className="px-2 py-2">Designation</td>
-                      <td className="px-2 py-2">Text Field</td>
-                      <td className="px-2 py-2">7</td>
-                      <td className="flex items-center px-2 py-2">
-                        <button className="mr-2 rounded-full bg-green-600 p-1 text-white">
-                          <PlusIcon size={16} />
-                        </button>
-                      </td>
-                    </tr>
-
-                    {/* Field 6 */}
-                    <tr className="border-t">
-                      <td className="px-2 py-2">Sub Role</td>
-                      <td className="px-2 py-2">Dropdown</td>
-                      <td className="px-2 py-2">6</td>
-                      <td className="flex items-center px-2 py-2">
-                        <button className="mr-2 rounded-full bg-red-600 p-1 text-white">
-                          <MinusIcon size={16} />
-                        </button>
-                      </td>
-                    </tr>
-
-                    {/* Field 7 */}
-                    <tr className="border-t">
-                      <td className="px-2 py-2">QID/Passport No.</td>
-                      <td className="px-2 py-2">Text</td>
-                      <td className="px-2 py-2">5</td>
-                      <td className="flex items-center px-2 py-2">
-                        <button className="mr-2 rounded-full bg-green-600 p-1 text-white">
-                          <PlusIcon size={16} />
-                        </button>
-                      </td>
-                    </tr>
-
-                    {/* Field 8 */}
-                    <tr className="border-t">
-                      <td className="px-2 py-2">Affiliation</td>
-                      <td className="px-2 py-2">Text</td>
-                      <td className="px-2 py-2">4</td>
-                      <td className="flex items-center px-2 py-2">
-                        <button className="mr-2 rounded-full bg-green-600 p-1 text-white">
-                          <PlusIcon size={16} />
-                        </button>
-                      </td>
-                    </tr>
+                    {FormFields?.data.map((field, index) => (
+                      <tr key={field.field_id} className="border-t">
+                        <td className="px-2 py-2">
+                          <p>{field.field_name}</p>
+                          {index < 2 && (
+                            <span className="text-xs text-gray-400">
+                              As per Passport/ID
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-2 py-2">{field.input_type}</td>
+                        <td className="px-2 py-2">{field.font_weight}</td>
+                        <td className="flex items-center px-2 py-2">
+                          <button
+                            onClick={() => handleToggleField(field.field_id)}
+                            className={`mr-2 rounded-full p-1 text-white ${
+                              selectedFields.includes(field.field_id)
+                                ? 'bg-red-600'
+                                : 'bg-green-600'
+                            }`}
+                          >
+                            {selectedFields.includes(field.field_id) ? (
+                              <MinusIcon size={16} />
+                            ) : (
+                              <PlusIcon size={16} />
+                            )}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
 
-              {/* Right side: Form Preview (remains the same) */}
+              {/* Right side: Form Preview */}
               <div className="rounded-lg border bg-white p-6 shadow-sm">
                 <h3 className="mb-4 text-center font-semibold text-gray-600">
                   FORM PREVIEW
                 </h3>
 
                 <div className="grid grid-cols-2 gap-4">
-                  {/* First Name */}
-                  <div>
-                    <Input label="First Name" value={'Example'} />
-                    <p className="text-xs text-gray-400">As per QID/Passport</p>
-                  </div>
-
-                  {/* Last Name */}
-                  <div>
-                    <Input label="Last Name" value={'Example'} />
-                    <p className="text-xs text-gray-400">As per QID/Passport</p>
-                  </div>
+                  {FormFields?.data.map(
+                    (field) =>
+                      selectedFields.includes(field.field_id) && (
+                        <div key={field.field_id}>
+                          <Input
+                            label={field.field_name}
+                            value={formData[field.field_name] || ''}
+                            onChange={(e) =>
+                              handleInputChange(
+                                field.field_name,
+                                e.target.value
+                              )
+                            }
+                            className="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white"
+                          />
+                          {field.field_id < 3 && (
+                            <p className="text-xs text-gray-400">
+                              As per Passport/ID
+                            </p>
+                          )}
+                        </div>
+                      )
+                  )}
                 </div>
 
-                {/* Email Address */}
-                <div className="mt-4">
-                  <Input label="Email Address" value="example@example.com" />
-                </div>
+                {/* Other static form fields */}
+                {/* <div className="mt-4">
+                  <Input
+                    label="Email Address"
+                    value={formData.email || ''}
+                    onChange={(e) => handleInputChange('email', e.target.value)}
+                  />
+                </div> */}
 
-                {/* Phone Number */}
-                <div className="mt-4">
-                  <div className="">
+                {/* <div className="mt-4">
+                  <div>
                     <PhoneInput
                       country={'qa'}
                       value={formData.phoneNumber || ''}
@@ -677,15 +756,19 @@ export const CreateRoleCategory: React.FC = () => {
                       }}
                     />
                   </div>
-                </div>
+                </div> */}
 
-                {/* Sub-Role Category */}
-                <div className="mt-4">
-                  <Input label="Sub-Role Category" value="Example" />
-                </div>
+                {/* <div className="mt-4">
+                  <Input
+                    label="Sub-Role Category"
+                    value={formData.subRole || ''}
+                    onChange={(e) =>
+                      handleInputChange('subRole', e.target.value)
+                    }
+                  />
+                </div> */}
 
-                {/* Upload Photo */}
-                <div className="mt-4">
+                {/* <div className="mt-4">
                   <label className="block text-sm font-semibold text-gray-700">
                     Upload Photo
                   </label>
@@ -730,7 +813,7 @@ export const CreateRoleCategory: React.FC = () => {
                   {!croppedImage && (
                     <p className="mt-2 text-gray-500">No file added</p>
                   )}
-                </div>
+                </div> */}
               </div>
             </div>
           )}
@@ -744,8 +827,13 @@ export const CreateRoleCategory: React.FC = () => {
               {currentStep === 0 ? 'Discard' : 'Back'}
             </Button>
             {currentStep < steps.length - 1 && (
-              <Button className="bg-maroon text-white" onClick={nextStep}>
-                {currentStep === 1 ? 'Skip' : 'Next'}
+              <Button
+                className="bg-maroon text-white"
+                onClick={nextStep}
+                disabled={isPending || isCreatingSubRole}
+              >
+                Next
+                {/* {currentStep === 1 ? 'Skip' : 'Next'} */}
               </Button>
             )}
             {currentStep === steps.length - 1 && (
@@ -769,11 +857,11 @@ export const CreateRoleCategory: React.FC = () => {
                 image={URL.createObjectURL(file)}
                 crop={crop}
                 zoom={zoom}
-                rotation={rotation} // Handle rotation
+                rotation={rotation}
                 aspect={1}
                 onCropChange={setCrop}
                 onZoomChange={setZoom}
-                onRotationChange={setRotation} // Handle rotation change
+                onRotationChange={setRotation}
               />
             )}
           </div>
