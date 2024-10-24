@@ -14,6 +14,9 @@ import {
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 const TournamentTable = ({
   activeTab,
@@ -34,6 +37,31 @@ const TournamentTable = ({
   const { data, isLoading, isError, isSuccess } = useGetAllTournaments();
   const { setTournamentDetails } = useTournament();
   const router = useRouter();
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
+  const {
+    mutate: deleteTournament,
+    isPending,
+    isError: deleteError,
+    isSuccess: deleteSuccess
+  } = useDeleteTournament();
+
+  const handleDeleteTournament = (tournamentId: number) => {
+    deleteTournament({ token, tournamentId: tournamentId.toString() });
+  };
+
+  useEffect(() => {
+    if (deleteError) {
+      toast.error('Failed to delete tournament.');
+    }
+
+    if (deleteSuccess) {
+      toast.success('Tournament deleted successfully.');
+    }
+  }, [deleteError, deleteSuccess]);
 
   const totalPages = Math.ceil((data?.tournaments.length || 0) / 10);
 
@@ -285,9 +313,12 @@ const TournamentTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    openVerifyIdentityModal(
+                                    handleDeleteTournament(
                                       tournament.tournament_id
                                     );
+                                    // openVerifyIdentityModal(
+                                    //   tournament.tournament_id
+                                    // );
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
