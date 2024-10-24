@@ -447,6 +447,7 @@ const SuperAdminTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={closeVerifyIdentityModal}
         entityName="Super Admin"
+        onDelete={() => console.log('clicked')}
       />
       <EnableSuperAdminModal
         isModalOpen={isEnableModalOpen}
