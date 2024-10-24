@@ -30,14 +30,15 @@ import 'react-phone-input-2/lib/style.css';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import { useTournament } from '@/context/TournamentContext';
-import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
 import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
 import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
+import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 
 interface SubRoleCategory {
+  subRoleCategoryId: string;
   subRoleCategoryName: string;
   arabicSubRoleCategoryName: string;
   maxIndividuals: number;
@@ -120,6 +121,7 @@ export const EditRoleCategory: React.FC = () => {
         arabicRoleName: roleCategory.arb_name,
         assignedAdmins: filteredAdmins?.map((admin) => String(admin.user_id)),
         subRoleCategories: roleCategory.SubRoleCategories.map((subRole) => ({
+          subRoleCategoryId: String(subRole.sub_role_category_id),
           subRoleCategoryName: subRole.eng_name,
           arabicSubRoleCategoryName: subRole.arb_name,
           maxIndividuals: 0,
@@ -136,22 +138,23 @@ export const EditRoleCategory: React.FC = () => {
     token
   });
 
+  const {
+    mutateAsync: editSubRoleCategory,
+    isPending: isEditingSubRole,
+    isSuccess: subRoleEditSuccess,
+    isError: subRoleEditError,
+    error: subRoleEditErrorDetail
+  } = useEditSubRoleCategory();
+
   const { data: FormFields } = useGetFormFields();
 
   const {
     mutateAsync: editRoleCategory,
-    isPending,
-    isSuccess,
-    isError,
-    error
+    isPending: isEditingRole,
+    isSuccess: roleEditSuccess,
+    isError: roleEditError,
+    error: roleEditErrorDetail
   } = useEditRoleCategory();
-
-  const {
-    mutateAsync: createSubRole,
-    isPending: isCreatingSubRole,
-    isError: subRoleCategoryFail,
-    error: subRoleCategoryError
-  } = useCreateSubRoleCategory();
 
   const steps = [
     'General Information',
@@ -168,73 +171,62 @@ export const EditRoleCategory: React.FC = () => {
 
   const nextStep = async () => {
     if (currentStep === 0) {
-      // Handle editing role category on the first step
       const { englishRoleName, arabicRoleName, assignedAdmins } =
         form.getValues();
 
-      // Call editRoleCategory and wait for it to complete
       try {
-        // Use await to wait for the promise to resolve
         await editRoleCategory({
           token,
-          roleCategoryId: categoryId, // Use the ID from the URL
+          roleCategoryId: categoryId,
           engName: englishRoleName,
           arbName: arabicRoleName,
           adminIds: assignedAdmins
         });
 
-        // Go to the next step
         setCurrentStep(currentStep + 1);
       } catch (err) {
         console.error('Error editing role category:', err);
         toast.error('Error editing role category');
       }
     } else if (currentStep === 1) {
-      const { subRoleCategories } = form.getValues(); // Get all subRoleCategories from form
+      const { subRoleCategories } = form.getValues();
 
-      // Map through each subRoleCategory and adjust accordingly
       const subRoleData = subRoleCategories.map((subRole) => {
-        // Split the supervisorName into first and last name
-        const [firstName, lastName = ''] = subRole.supervisorName.split(' '); // Default lastName to an empty string if not provided
+        const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
 
         return {
+          subRoleCategoryId: subRole.subRoleCategoryId,
           engName: subRole.subRoleCategoryName,
           arbName: subRole.arabicSubRoleCategoryName,
-          maxUsers: Number(subRole.maxIndividuals), // Ensure maxUsers is a number
+          maxUsers: Number(subRole.maxIndividuals),
           supervisor: {
-            firstName, // Use the split firstName
-            lastName, // Use the split lastName
+            firstName,
+            lastName,
             email: subRole.supervisorEmail
           },
-          accessZones: subRole.assignedZones // Access zones remains unchanged
+          accessZones: subRole.assignedZones
         };
       });
 
       try {
-        const roleCategoryIdToUse =
-          roleCategoryId !== null ? roleCategoryId : 0;
-
         for (const subRole of subRoleData) {
-          // Call createSubRole to create the sub-role category for each item
-          await createSubRole({
+          await editSubRoleCategory({
             token,
-            roleCategoryId: roleCategoryIdToUse, // Use the roleCategoryId created in step 0
+            subRoleCategoryId: String(subRole.subRoleCategoryId),
             engName: subRole.engName,
             arbName: subRole.arbName,
             maxUsers: subRole.maxUsers,
-            supervisor: subRole.supervisor, // Split supervisor's name
+            supervisor: subRole.supervisor,
             accessZones: subRole.accessZones
           });
         }
 
-        // If all API calls are successful, go to the next step
         setCurrentStep(currentStep + 1);
       } catch (err) {
-        console.error('Error creating sub-role category:', err);
-        // Handle error (you could show a toast or set an error state)
+        console.error('Error editing sub-role category:', err);
+        toast.error('Error editing sub-role category');
       }
     } else if (currentStep < steps.length - 1) {
-      // Just move to the next step for other steps
       setCurrentStep(currentStep + 1);
     }
   };
@@ -244,6 +236,26 @@ export const EditRoleCategory: React.FC = () => {
       setCurrentStep(currentStep - 1);
     }
   };
+
+  useEffect(() => {
+    if (roleEditSuccess) {
+      toast.success('Role category updated successfully.');
+    }
+
+    if (roleEditError) {
+      toast.error('Failed to update role category.');
+    }
+  }, [roleEditSuccess, roleEditError]);
+
+  useEffect(() => {
+    if (subRoleEditSuccess) {
+      toast.success('Sub role category updated successfully.');
+    }
+
+    if (subRoleEditError) {
+      toast.error('Failed to update sub role category.');
+    }
+  }, [subRoleEditError, subRoleEditSuccess]);
 
   // Handle file selection
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -442,6 +454,7 @@ export const EditRoleCategory: React.FC = () => {
                     className="bg-maroon text-white"
                     onClick={() =>
                       append({
+                        subRoleCategoryId: '',
                         subRoleCategoryName: '',
                         arabicSubRoleCategoryName: '',
                         maxIndividuals: 0,
@@ -644,10 +657,11 @@ export const EditRoleCategory: React.FC = () => {
                   ))}
                   {/* Add and Remove Buttons */}
                   <div className="mt-4 flex justify-center space-x-3">
-                    <Button
+                    {/* <Button
                       className="bg-maroon text-white"
                       onClick={() =>
                         append({
+                          subRoleCategoryId: '', 
                           subRoleCategoryName: '',
                           arabicSubRoleCategoryName: '',
                           maxIndividuals: 0,
@@ -658,14 +672,14 @@ export const EditRoleCategory: React.FC = () => {
                       }
                     >
                       Add
-                    </Button>
-                    <Button
+                    </Button> */}
+                    {/* <Button
                       className="bg-maroon text-white"
                       onClick={() => remove(fields.length - 1)}
                       disabled={fields.length === 0}
                     >
                       Remove
-                    </Button>
+                    </Button> */}
                   </div>
                 </div>
               )}
@@ -859,7 +873,7 @@ export const EditRoleCategory: React.FC = () => {
               <Button
                 className="bg-maroon text-white"
                 onClick={nextStep}
-                disabled={isPending || isCreatingSubRole}
+                disabled={isEditingRole}
               >
                 Next
                 {/* {currentStep === 1 ? 'Skip' : 'Next'} */}
