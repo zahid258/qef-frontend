@@ -17,7 +17,7 @@ import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDel
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
-  onEditClick: () => void;
+  onEditClick: (roleCategoryId: string) => void;
   onRoleClick: () => void;
 };
 
@@ -283,7 +283,9 @@ const RoleCategoryTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    onEditClick();
+                                    onEditClick(
+                                      String(category.role_category_id)
+                                    );
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
