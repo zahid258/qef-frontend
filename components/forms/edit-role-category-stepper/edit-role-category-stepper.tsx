@@ -104,8 +104,6 @@ export const EditRoleCategory: React.FC = () => {
       roleCategoryId: categoryId
     });
 
-  console.log('details', roleCategoryDetails?.data);
-
   const { data: adminsData } = useGetAdminUsers({ token });
   const admins = adminsData?.adminUsers;
 
@@ -120,9 +118,7 @@ export const EditRoleCategory: React.FC = () => {
       reset({
         englishRoleName: roleCategory.eng_name,
         arabicRoleName: roleCategory.arb_name,
-        assignedAdmins: roleCategory.Admins.map((admin) =>
-          String(admin.user_id)
-        ),
+        assignedAdmins: filteredAdmins?.map((admin) => String(admin.user_id)),
         subRoleCategories: roleCategory.SubRoleCategories.map((subRole) => ({
           subRoleCategoryName: subRole.eng_name,
           arabicSubRoleCategoryName: subRole.arb_name,
@@ -166,7 +162,7 @@ export const EditRoleCategory: React.FC = () => {
   const handleCreate = () => {
     router.push('/dashboard/role-categories');
     toast.success(
-      'The role category and sub-role category was successfully created with a generated form.'
+      'The role category and sub-role category was successfully updated with a generated form.'
     );
   };
 
