@@ -10,17 +10,18 @@ interface UseDeleteAccessZoneOptions {
   zoneId: string;
 }
 
-export const useDeleteAccessZone = ({
-  token,
-  zoneId
-}: UseDeleteAccessZoneOptions): UseMutationResult<string, Error> => {
+export const useDeleteAccessZone = (): UseMutationResult<
+  string,
+  Error,
+  UseDeleteAccessZoneOptions
+> => {
   const queryClient = useQueryClient();
 
-  return useMutation({
+  return useMutation<string, Error, UseDeleteAccessZoneOptions>({
     mutationKey: ['deleteAccessZone'],
-    mutationFn: () => deleteAccessZone(token, zoneId),
+    mutationFn: ({ token, zoneId }) => deleteAccessZone(token, zoneId),
     onSuccess: () => {
-      queryClient.refetchQueries({
+      queryClient.invalidateQueries({
         queryKey: ['accessZones']
       });
     }
