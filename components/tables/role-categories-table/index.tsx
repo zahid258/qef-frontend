@@ -13,6 +13,7 @@ import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
 import { useTournament } from '@/context/TournamentContext';
+import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteRoleCategory';
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
@@ -33,7 +34,9 @@ const RoleCategoryTable = ({
   const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
-  const [selectedRoleCategoryId, setSelectedRoleCategoryId] = useState<string | null>(null);
+  const [selectedRoleCategoryId, setSelectedRoleCategoryId] = useState<
+    string | null
+  >(null);
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
 
   const { data: session } = useSession();
@@ -57,6 +60,17 @@ const RoleCategoryTable = ({
     isError: updateRoleError,
     isSuccess: updateRoleSuccess
   } = useUpdateRoleCategoryStatus();
+
+  const {
+    mutate: deleteRoleCategory,
+    isPending: isDeleting,
+    isError: deleteError,
+    isSuccess: deleteSuccess
+  } = useDeleteRoleCategory();
+
+  const handleDeleteRoleCategory = (roleCategoryId: string) => {
+    deleteRoleCategory({ token, roleCategoryId });
+  };
 
   const toggleDropdown = (id: number) => {
     setDropdownStates((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -152,6 +166,16 @@ const RoleCategoryTable = ({
     }
   }, [updateRoleError, updateRoleSuccess]);
 
+  useEffect(() => {
+    if (deleteError) {
+      toast.error('Failed to delete role category.');
+    }
+
+    if (deleteSuccess) {
+      toast.success('Role category was successfully deleted.');
+    }
+  }, [deleteError, deleteSuccess]);
+
   const roleCategories = data?.data?.data || [];
 
   return (
@@ -172,7 +196,9 @@ const RoleCategoryTable = ({
           <button
             onClick={toggleSearch}
             className={`rounded-lg p-1.5 ${
-              searchActive ? 'bg-red-600 text-white' : 'bg-transparent text-gray-500'
+              searchActive
+                ? 'bg-red-600 text-white'
+                : 'bg-transparent text-gray-500'
             }`}
           >
             {searchActive ? <X /> : <Search />}
@@ -226,9 +252,7 @@ const RoleCategoryTable = ({
                       ))}
                     </td>
                     <td className="p-4 text-black">
-                      <span
-                        className="cursor-pointer text-blue-600 underline"
-                      >
+                      <span className="cursor-pointer text-blue-600 underline">
                         Form Link
                       </span>
                     </td>
@@ -292,6 +316,20 @@ const RoleCategoryTable = ({
                                   <span>Enable</span>
                                 </button>
                               </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleDeleteRoleCategory(
+                                      String(category.role_category_id)
+                                    );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Delete</span>
+                                </button>
+                              </li>
                             </ul>
                           </div>
                         )}
@@ -311,11 +349,11 @@ const RoleCategoryTable = ({
         isModalOpen={isDisableModalOpen}
         closeModal={() => setIsDisableModalOpen(false)}
       />
-      <VerifyIdentityModal
+      {/* <VerifyIdentityModal
         entityName="Role Category"
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
-      />
+      /> */}
     </div>
   );
 };
