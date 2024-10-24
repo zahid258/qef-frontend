@@ -193,6 +193,11 @@ const AccessZoneTable = ({
     }
   }, [accessZoneError, accessZoneSuccess]);
 
+  const handleDeleteZone = () => {
+    setIsVerifyModalOpen(true);
+    closeAllDropdowns();
+  };
+
   return (
     <div>
       <div className="mb-6 flex flex-col justify-between md:flex-row md:items-center">
@@ -370,8 +375,7 @@ const AccessZoneTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Access Zone"
-        zoneId={selectedZoneId}
-        token={token}
+        onDelete={handleDeleteZone}
       />
     </div>
   );

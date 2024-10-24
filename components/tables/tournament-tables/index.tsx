@@ -32,7 +32,7 @@ const TournamentTable = ({
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedTournamentId, setSelectedTournamentId] = useState<
-    number | null
+    string | null
   >(null);
   const { data, isLoading, isError, isSuccess } = useGetAllTournaments();
   const { setTournamentDetails } = useTournament();
@@ -49,8 +49,8 @@ const TournamentTable = ({
     isSuccess: deleteSuccess
   } = useDeleteTournament();
 
-  const handleDeleteTournament = (tournamentId: number) => {
-    deleteTournament({ token, tournamentId: tournamentId.toString() });
+  const handleDeleteTournament = () => {
+    deleteTournament({ token, tournamentId: selectedTournamentId || '' });
   };
 
   useEffect(() => {
@@ -86,7 +86,7 @@ const TournamentTable = ({
   };
 
   const openVerifyIdentityModal = (tournamentId: number) => {
-    setSelectedTournamentId(tournamentId);
+    setSelectedTournamentId(String(tournamentId));
     setIsVerifyModalOpen(true);
   };
 
@@ -313,12 +313,9 @@ const TournamentTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    handleDeleteTournament(
+                                    openVerifyIdentityModal(
                                       tournament.tournament_id
                                     );
-                                    // openVerifyIdentityModal(
-                                    //   tournament.tournament_id
-                                    // );
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -341,8 +338,7 @@ const TournamentTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Tournament"
-        zoneId={selectedTournamentId}
-        token={''}
+        onDelete={handleDeleteTournament}
       />
     </div>
   );
