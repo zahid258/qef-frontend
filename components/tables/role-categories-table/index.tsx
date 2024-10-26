@@ -256,10 +256,11 @@ const RoleCategoryTable = ({
                         </p>
                       ))}
                     </td>
-                    <td className="p-4 text-black">
-                      <span className="cursor-pointer text-blue-600 underline">
-                        Form Link
-                      </span>
+                    <td className="p-4 text-center text-black">
+                      <Copy
+                        onClick={() => copyToClipboard(category.form_link)}
+                        className="size-5 cursor-pointer text-gray-600"
+                      />
                     </td>
                     <td className="w-32 p-4 text-center">
                       <Badge

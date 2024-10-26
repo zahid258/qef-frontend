@@ -18,6 +18,7 @@ export interface IRoleCategory {
   eng_name: string;
   arb_name: string;
   status: boolean;
+  form_link: string;
   created_at: string;
   updated_at: string;
   Admins: IUser[];
