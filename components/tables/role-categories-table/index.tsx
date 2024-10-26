@@ -115,7 +115,8 @@ const RoleCategoryTable = ({
   };
 
   const copyToClipboard = (link: string) => {
-    navigator.clipboard.writeText(link);
+    const fullLink = `${window.location.origin}/registration${link}`;
+    navigator.clipboard.writeText(fullLink);
     toast.success('Link copied to clipboard!');
   };
 
