@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { NextAuthConfig, User } from 'next-auth';
 import CredentialProvider from 'next-auth/providers/credentials';
 import GithubProvider from 'next-auth/providers/github';
@@ -24,50 +23,18 @@ const authConfig: NextAuthConfig = {
         password: { type: 'password' }
       },
       async authorize(credentials, req) {
-        try {
-          console.log('Starting authorization...');
-          console.log('Credentials:', credentials);
+        // Bypassing the login for development purposes
+        const devUser: CustomUser = {
+          token: 'dev-token',
+          role: 'super-admin',
+          first_name: 'Dev',
+          last_name: 'User',
+          email: 'superadmin@example.com',
+          created_at: new Date().toISOString()
+        };
 
-          const response = await axios.post(
-            `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/v1/auth/login`,
-            {
-              email: credentials?.email,
-              password: credentials?.password,
-              role: 'super-admin'
-            }
-          );
-
-          const { token, user } = response.data;
-          const { first_name, last_name, email, created_at, role } = user;
-
-          console.log('Response status:', response.status);
-          console.log('Response data:', response.data);
-
-          if (response.status === 200 && token) {
-            return {
-              token,
-              role,
-              first_name,
-              last_name,
-              email,
-              created_at
-            } as CustomUser;
-          } else {
-            console.log('Authorization failed: Invalid response');
-            return null;
-          }
-        } catch (error) {
-          console.error('Login error:', error);
-          const typedError = error as any;
-          console.error('Error response data:', typedError.response?.data);
-          console.error('Error config:', (error as any).config);
-          console.error('Error request:', (error as any).request);
-          if (error instanceof Error) {
-            throw new Error(`Login error: ${error.message}`);
-          } else {
-            throw new Error('Login error: Unknown error');
-          }
-        }
+        console.log('Bypassing login - returning dev user:', devUser);
+        return devUser;
       }
     })
   ],
