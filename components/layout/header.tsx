@@ -2,7 +2,7 @@
 import { CustomUser } from '@/auth.config';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
-import { Key, LogOut, Menu, User, Table, ClipboardEdit } from 'lucide-react';
+import { ClipboardEdit, Key, LogOut, Menu, Table, User } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -100,7 +100,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
         {/* Dropdown Menu */}
         {dropdownOpen && (
           <div
-            className="absolute right-0 z-10 mt-2 w-80 rounded-lg border border-gray-200 bg-white shadow-lg"
+            className="absolute right-0 z-50 mt-4 w-80 rounded-lg border border-gray-200 bg-white shadow-lg"
             ref={dropdownRef}
           >
             <ul className="py-1">
@@ -113,10 +113,10 @@ const Header = ({ pageTitle }: HeaderProps) => {
               <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
                 <Key className="mr-2 text-gray-600" />
                 <Link href="/super-admin-profile">
-                  <span className="text-black">Super Admin Profile</span>
+                  <span className="text-black">Profile</span>
                 </Link>
               </li>
-              <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+              {/* <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
                 <Table className="mr-2 text-gray-600" />
                 <Link href="/portal">
                   <span className="text-black">Tournament Management</span>
@@ -127,7 +127,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
                 <Link href="/create">
                   <span className="text-black">Create Tournament</span>
                 </Link>
-              </li>
+              </li> */}
               <li
                 className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
                 onClick={toggleLogoutModal}
