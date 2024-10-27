@@ -35,6 +35,7 @@ import { useTournament } from '@/context/TournamentContext';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
+import { useGenerateForm } from '@/react-query/hooks/form/useGenerateForm';
 
 interface SubRoleCategory {
   subRoleCategoryName: string;
@@ -122,6 +123,26 @@ export const CreateRoleCategory: React.FC = () => {
     error: subRoleCategoryError
   } = useCreateSubRoleCategory();
 
+  const {
+    mutateAsync: generateForm,
+    isPending: generatingForm,
+    isSuccess: formSuccess,
+    isError: formError
+  } = useGenerateForm();
+
+  useEffect(() => {
+    if (formSuccess) {
+      router.push('/dashboard/role-categories');
+      toast.success(
+        'The role category and sub-role category was successfully created with a generated form.'
+      );
+    }
+
+    if (formError) {
+      toast.error('Failed to generated registration form.');
+    }
+  }, [formSuccess]);
+
   useEffect(() => {
     if (isSuccess) {
       toast.success('Role category created successfully.');
@@ -149,10 +170,7 @@ export const CreateRoleCategory: React.FC = () => {
   ];
 
   const handleCreate = () => {
-    router.push('/dashboard/role-categories');
-    toast.success(
-      'The role category and sub-role category was successfully created with a generated form.'
-    );
+    handleGenerateForm();
   };
 
   const nextStep = async () => {
@@ -184,19 +202,22 @@ export const CreateRoleCategory: React.FC = () => {
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues(); // Get all subRoleCategories from form
 
+      const firstSupervisor = {
+        firstName: subRoleCategories[0].supervisorName.split(' ')[0],
+        lastName: subRoleCategories[0].supervisorName.split(' ')[1] || '',
+        email: subRoleCategories[0].supervisorEmail
+      };
+
       // Map through each subRoleCategory and adjust accordingly
       const subRoleData = subRoleCategories.map((subRole) => {
-        // Split the supervisorName into first and last name
-        const [firstName, lastName = ''] = subRole.supervisorName.split(' '); // Default lastName to an empty string if not provided
-
         return {
           engName: subRole.subRoleCategoryName,
           arbName: subRole.arabicSubRoleCategoryName,
           maxUsers: Number(subRole.maxIndividuals), // Ensure maxUsers is a number
           supervisor: {
-            firstName, // Use the split firstName
-            lastName, // Use the split lastName
-            email: subRole.supervisorEmail
+            firstName: firstSupervisor.firstName,
+            lastName: firstSupervisor.lastName,
+            email: firstSupervisor.email
           },
           accessZones: subRole.assignedZones // Access zones remains unchanged
         };
@@ -226,7 +247,6 @@ export const CreateRoleCategory: React.FC = () => {
         // Handle error (you could show a toast or set an error state)
       }
     } else if (currentStep < steps.length - 1) {
-      // Just move to the next step for other steps
       setCurrentStep(currentStep + 1);
     }
   };
@@ -280,6 +300,14 @@ export const CreateRoleCategory: React.FC = () => {
         ? prev.filter((id) => id !== fieldId)
         : [...prev, fieldId]
     );
+  };
+
+  const handleGenerateForm = async () => {
+    const roleCategoryIdToUse = roleCategoryId !== null ? roleCategoryId : 0;
+    await generateForm({
+      roleCategoryId: String(roleCategoryIdToUse),
+      formFields: selectedFields
+    });
   };
 
   return (
@@ -540,26 +568,24 @@ export const CreateRoleCategory: React.FC = () => {
                               <div className="flex flex-wrap gap-2">
                                 {accessZones?.accessZones?.map((zone) => (
                                   <button
-                                    key={zone.zone_id} // Use zone's unique identifier
+                                    key={zone.zone_id}
                                     className={cn(
                                       'rounded border px-3 py-1 text-xs text-black',
                                       field.value?.includes(
                                         String(zone.zone_id)
-                                      ) // Check if zone_id is selected
-                                        ? 'bg-gray-300' // Highlight selected zone
+                                      )
+                                        ? 'bg-gray-300'
                                         : 'bg-white'
                                     )}
                                     onClick={() => {
-                                      const zoneId = String(zone.zone_id); // Get the zone_id
+                                      const zoneId = String(zone.zone_id);
                                       if (field.value?.includes(zoneId)) {
-                                        // If zone_id is selected, remove it from the selection
                                         field.onChange(
                                           field.value.filter(
                                             (id) => id !== zoneId
                                           )
                                         );
                                       } else {
-                                        // If zone_id is not selected, add it to the selection
                                         field.onChange([
                                           ...(field.value || []),
                                           zoneId
@@ -568,7 +594,7 @@ export const CreateRoleCategory: React.FC = () => {
                                     }}
                                     type="button"
                                   >
-                                    {zone.name} {/* Display the zone name */}
+                                    {zone.name}
                                   </button>
                                 ))}
                               </div>
@@ -583,55 +609,103 @@ export const CreateRoleCategory: React.FC = () => {
                         )}
                       />
 
-                      {/* Supervisor Name */}
-                      <FormField
-                        control={control}
-                        name={`subRoleCategories.${index}.supervisorName`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Input
-                                required
-                                className="mt-1"
-                                label="Name of Supervisor"
-                                placeholder="Jason Stephen"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage>
-                              {
-                                errors.subRoleCategories?.[index]
-                                  ?.supervisorName?.message
-                              }
-                            </FormMessage>
-                          </FormItem>
-                        )}
-                      />
-                      {/* Supervisor Email */}
-                      <FormField
-                        control={control}
-                        name={`subRoleCategories.${index}.supervisorEmail`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Input
-                                required
-                                type="email"
-                                className="mt-1"
-                                label="Email Address of Supervisor"
-                                placeholder="jstephen@novalabs-qa.com"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage>
-                              {
-                                errors.subRoleCategories?.[index]
-                                  ?.supervisorEmail?.message
-                              }
-                            </FormMessage>
-                          </FormItem>
-                        )}
-                      />
+                      {/* Supervisor Name - Only for the first sub-role category */}
+                      {index === 0 && (
+                        <FormField
+                          control={control}
+                          name={`subRoleCategories.${index}.supervisorName`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <Input
+                                  required
+                                  className="mt-1"
+                                  label="Name of Supervisor"
+                                  placeholder="Jason Stephen"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage>
+                                {
+                                  errors.subRoleCategories?.[index]
+                                    ?.supervisorName?.message
+                                }
+                              </FormMessage>
+                            </FormItem>
+                          )}
+                        />
+                      )}
+                      {index === 0 && (
+                        <FormField
+                          control={control}
+                          name={`subRoleCategories.${index}.supervisorEmail`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <Input
+                                  required
+                                  type="email"
+                                  className="mt-1"
+                                  label="Email Address of Supervisor"
+                                  placeholder="jstephen@novalabs-qa.com"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage>
+                                {
+                                  errors.subRoleCategories?.[index]
+                                    ?.supervisorEmail?.message
+                                }
+                              </FormMessage>
+                            </FormItem>
+                          )}
+                        />
+                      )}
+                      {index > 0 && (
+                        <>
+                          <FormField
+                            control={control}
+                            name={`subRoleCategories.${index}.supervisorName`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormControl>
+                                  <Input
+                                    required
+                                    className="mt-1"
+                                    label="Name of Supervisor"
+                                    placeholder="Jason Stephen"
+                                    value={form.getValues(
+                                      `subRoleCategories.0.supervisorName`
+                                    )}
+                                    disabled
+                                  />
+                                </FormControl>
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={control}
+                            name={`subRoleCategories.${index}.supervisorEmail`}
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormControl>
+                                  <Input
+                                    required
+                                    type="email"
+                                    className="mt-1"
+                                    label="Email Address of Supervisor"
+                                    placeholder="jstephen@novalabs-qa.com"
+                                    value={form.getValues(
+                                      `subRoleCategories.0.supervisorEmail`
+                                    )}
+                                    disabled
+                                  />
+                                </FormControl>
+                              </FormItem>
+                            )}
+                          />
+                        </>
+                      )}
                     </div>
                   ))}
                   {/* Add and Remove Buttons */}
@@ -643,8 +717,8 @@ export const CreateRoleCategory: React.FC = () => {
                           subRoleCategoryName: '',
                           arabicSubRoleCategoryName: '',
                           maxIndividuals: 0,
-                          supervisorName: '',
-                          supervisorEmail: '',
+                          supervisorName: '', // Empty for new entries
+                          supervisorEmail: '', // Empty for new entries
                           assignedZones: []
                         })
                       }

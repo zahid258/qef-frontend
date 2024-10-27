@@ -1,7 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { Input } from '../ui/input';
@@ -21,6 +21,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
   const [zoneColor, setZoneColor] = useState('');
   const [customColor, setCustomColor] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [photoPath, setPhotoPath] = useState<string | null>(null);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -34,18 +35,21 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     isError,
     error,
     isSuccess
-  } = useCreateAccessZone({
-    token,
-    tournamentId: String(tournamentId),
-    name: zoneName,
-    abbreviation: zoneAbbreviation,
-    isProtected,
-    color: zoneColor || customColor
-  });
+  } = useCreateAccessZone();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setFile(e.target.files[0]);
+      const selectedFile = e.target.files[0];
+      setFile(selectedFile);
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (reader.result) {
+          localStorage.setItem('uploadedPhoto', reader.result as string);
+          setPhotoPath(reader.result as string);
+        }
+      };
+      reader.readAsDataURL(selectedFile);
     }
   };
 
@@ -58,24 +62,29 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     }
 
     createZone({
+      token,
+      tournamentId: String(tournamentId),
       name: zoneName,
       abbreviation: zoneAbbreviation,
       isProtected,
       color: zoneColor || customColor,
-      file
+      // icon: photoPath || "",
+      requiresApproval: false
     });
   };
 
-  if (isSuccess) {
-    toast.success('Access Zone created successfully!');
-    onClose();
-  }
+  useEffect(() => {
+    if (isSuccess) {
+      toast.success('Access Zone created successfully!');
+      onClose();
+    }
 
-  if (isError) {
-    toast.error(
-      error instanceof Error ? error.message : 'Error creating access zone'
-    );
-  }
+    if (isError) {
+      toast.error(
+        error instanceof Error ? error.message : 'Error creating access zone'
+      );
+    }
+  }, [isError, isSuccess]);
 
   return (
     <div className="px-5 pb-5 md:w-2/5">
@@ -143,7 +152,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             Access Zone Color
           </label>
           <div className="mt-2 grid grid-cols-6 gap-2">
-            {/* Color options - replace '#' with respective color values */}
+            {/* Color options */}
             {[
               '#FF0000',
               '#00FF00',
@@ -160,7 +169,10 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             ].map((color) => (
               <div
                 key={color}
-                onClick={() => setZoneColor(color)}
+                onClick={() => {
+                  setZoneColor(color);
+                  setCustomColor('');
+                }}
                 className={`h-8 w-8 cursor-pointer rounded-full border ${
                   zoneColor === color ? 'border-black' : ''
                 }`}
@@ -176,13 +188,19 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
               <input
                 type="color"
                 value={customColor}
-                onChange={(e) => setCustomColor(e.target.value)}
+                onChange={(e) => {
+                  setCustomColor(e.target.value);
+                  setZoneColor('');
+                }}
                 className="mr-2 h-8 w-8 cursor-pointer rounded-md border shadow-sm"
               />
               <input
                 type="text"
                 value={customColor}
-                onChange={(e) => setCustomColor(e.target.value)}
+                onChange={(e) => {
+                  setCustomColor(e.target.value);
+                  setZoneColor('');
+                }}
                 placeholder="#"
                 className="block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               />

@@ -18,25 +18,31 @@ interface UseCreateAccessZoneOptions {
   isProtected?: boolean;
 }
 
-export const useCreateAccessZone = ({
-  token,
-  tournamentId,
-  name,
-  abbreviation,
-  icon,
-  requiresApproval = false,
-  isProtected = false
-}: UseCreateAccessZoneOptions): UseMutationResult<IAccessZone, Error> => {
+export const useCreateAccessZone = (): UseMutationResult<
+  IAccessZone,
+  Error,
+  UseCreateAccessZoneOptions
+> => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationKey: ['createAccessZone', tournamentId, name],
-    mutationFn: () =>
+    mutationKey: ['createAccessZone'],
+    mutationFn: ({
+      token,
+      tournamentId,
+      name,
+      abbreviation,
+      icon,
+      color,
+      requiresApproval = false,
+      isProtected = false
+    }: UseCreateAccessZoneOptions) =>
       createAccessZone(
         token,
         tournamentId,
         name,
         abbreviation,
         icon,
+        color,
         requiresApproval,
         isProtected
       ),

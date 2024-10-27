@@ -5,11 +5,25 @@ export interface IAdmin {
   email: string;
 }
 
+export interface ISupervisor {
+  first_name: string;
+  last_name: string;
+  email: string;
+}
+
+export interface IAccessZone {
+  zone_id: number;
+  name: string;
+}
+
 export interface ISubRoleCategory {
   sub_role_category_id: number;
   eng_name: string;
   arb_name: string;
   max_users: number;
+  supervisor_id: number;
+  supervisor: ISupervisor;
+  AccessZones: IAccessZone[];
 }
 
 export interface IRoleCategory {
@@ -19,6 +33,7 @@ export interface IRoleCategory {
   eng_name: string;
   arb_name: string;
   status: boolean;
+  form_link: string;
   created_at: string;
   updated_at: string;
   Admins: IAdmin[];

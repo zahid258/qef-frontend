@@ -7,6 +7,7 @@ export const editAccessZone = async ({
   name,
   abbreviation,
   icon,
+  color,
   requiresApproval,
   isProtected
 }: {
@@ -16,6 +17,7 @@ export const editAccessZone = async ({
   name: string;
   abbreviation?: string;
   icon?: string;
+  color: string;
   requiresApproval?: boolean;
   isProtected?: boolean;
 }) => {
@@ -29,7 +31,8 @@ export const editAccessZone = async ({
         abbreviation,
         icon,
         requiresApproval,
-        isProtected
+        isProtected,
+        color
       },
       {
         headers: {
