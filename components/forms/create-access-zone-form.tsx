@@ -21,6 +21,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
   const [zoneColor, setZoneColor] = useState('');
   const [customColor, setCustomColor] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [photoPath, setPhotoPath] = useState<string | null>(null);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -38,7 +39,17 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
-      setFile(e.target.files[0]);
+      const selectedFile = e.target.files[0];
+      setFile(selectedFile);
+
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (reader.result) {
+          localStorage.setItem('uploadedPhoto', reader.result as string);
+          setPhotoPath(reader.result as string);
+        }
+      };
+      reader.readAsDataURL(selectedFile);
     }
   };
 
@@ -57,6 +68,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       abbreviation: zoneAbbreviation,
       isProtected,
       color: zoneColor || customColor,
+      // icon: photoPath || "",
       requiresApproval: false
     });
   };
@@ -157,7 +169,10 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             ].map((color) => (
               <div
                 key={color}
-                onClick={() => setZoneColor(color)}
+                onClick={() => {
+                  setZoneColor(color);
+                  setCustomColor('');
+                }}
                 className={`h-8 w-8 cursor-pointer rounded-full border ${
                   zoneColor === color ? 'border-black' : ''
                 }`}
@@ -173,13 +188,19 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
               <input
                 type="color"
                 value={customColor}
-                onChange={(e) => setCustomColor(e.target.value)}
+                onChange={(e) => {
+                  setCustomColor(e.target.value);
+                  setZoneColor('');
+                }}
                 className="mr-2 h-8 w-8 cursor-pointer rounded-md border shadow-sm"
               />
               <input
                 type="text"
                 value={customColor}
-                onChange={(e) => setCustomColor(e.target.value)}
+                onChange={(e) => {
+                  setCustomColor(e.target.value);
+                  setZoneColor('');
+                }}
                 placeholder="#"
                 className="block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               />

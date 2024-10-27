@@ -13,7 +13,7 @@ interface UseEditAccessZoneOptions {
   name: string;
   abbreviation?: string;
   icon?: string;
-  color?: string;
+  color: string;
   requiresApproval?: boolean;
   isProtected?: boolean;
 }
@@ -34,6 +34,7 @@ export const useEditAccessZone = (): UseMutationResult<
       name,
       abbreviation,
       icon,
+      color,
       isProtected = false,
       requiresApproval = false
     }: UseEditAccessZoneOptions) =>
@@ -44,6 +45,7 @@ export const useEditAccessZone = (): UseMutationResult<
         name,
         abbreviation,
         icon,
+        color,
         requiresApproval,
         isProtected
       }),

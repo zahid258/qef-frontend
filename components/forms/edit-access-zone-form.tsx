@@ -29,7 +29,12 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { mutate: mutateAccessZone, isPending } = useEditAccessZone();
+  const {
+    mutate: mutateAccessZone,
+    isPending,
+    isError,
+    isSuccess
+  } = useEditAccessZone();
 
   useEffect(() => {
     if (zone) {
@@ -38,9 +43,53 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       setZoneName(zone.name);
       setZoneAbbreviation(zone.abbreviation);
       setIsProtected(zone.is_protected);
-      setZoneColor(zone.color);
+
+      const predefinedColors = [
+        '#FF0000',
+        '#00FF00',
+        '#0000FF',
+        '#FFFF00',
+        '#FFA500',
+        '#FFC0CB',
+        '#800080',
+        '#008080',
+        '#00FFFF',
+        '#000000',
+        '#FFFFFF',
+        '#808080'
+      ];
+
+      if (predefinedColors.includes(zone.access_zone_color)) {
+        setZoneColor(zone.access_zone_color);
+        setCustomColor('');
+      } else {
+        setCustomColor(zone.access_zone_color);
+        setZoneColor('');
+      }
     }
   }, [zone]);
+
+  useEffect(() => {
+    if (isError) {
+      toast.error('Failed to update access zone information.');
+    }
+
+    if (isSuccess) {
+      toast.success('Update access zone details successfully.');
+
+      // Reset all states
+      setZoneId('');
+      setTournamentId('');
+      setZoneName('');
+      setZoneAbbreviation('');
+      setIsProtected(false);
+      setZoneColor('');
+      setFile(null);
+      setCustomColor('');
+
+      onClose();
+    }
+  }, [isError, isSuccess]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -60,13 +109,14 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const handleSave = () => {
     setIsModalOpen(false);
 
+    const selectedColor = customColor || zoneColor;
     const formData = {
       token,
-      id: zone.zone_id,
-      tournamentId: zone.tournament_id,
+      id: zoneId,
+      tournamentId,
       name: zoneName,
       abbreviation: zoneAbbreviation,
-      color: zoneColor,
+      color: selectedColor,
       isProtected,
       file: file ? file : null
     };
@@ -152,7 +202,10 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
             ].map((color) => (
               <div
                 key={color}
-                onClick={() => setZoneColor(color)}
+                onClick={() => {
+                  setZoneColor(color);
+                  setCustomColor('');
+                }}
                 className={`h-8 w-8 cursor-pointer rounded-full border ${
                   zoneColor === color ? 'border-black' : ''
                 }`}
@@ -168,13 +221,19 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
               <input
                 type="color"
                 value={customColor}
-                onChange={(e) => setCustomColor(e.target.value)}
+                onChange={(e) => {
+                  setCustomColor(e.target.value);
+                  setZoneColor('');
+                }}
                 className="mr-2 h-8 w-8 cursor-pointer rounded-md border shadow-sm"
               />
               <input
                 type="text"
                 value={customColor}
-                onChange={(e) => setCustomColor(e.target.value)}
+                onChange={(e) => {
+                  setCustomColor(e.target.value);
+                  setZoneColor('');
+                }}
                 placeholder="#"
                 className="block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               />
