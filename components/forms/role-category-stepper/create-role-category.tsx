@@ -118,8 +118,29 @@ export const CreateRoleCategory: React.FC = () => {
     mutateAsync: createSubRole,
     isPending: isCreatingSubRole,
     isError: subRoleCategoryFail,
+    isSuccess: subRoleCategorySuccess,
     error: subRoleCategoryError
   } = useCreateSubRoleCategory();
+
+  useEffect(() => {
+    if (isSuccess) {
+      toast.success('Role category created successfully.');
+    }
+
+    if (isError) {
+      toast.error('Failed to create role category.');
+    }
+  }, [isError, isSuccess]);
+
+  useEffect(() => {
+    if (subRoleCategorySuccess) {
+      toast.success('Sub role categories created successfully.');
+    }
+
+    if (subRoleCategoryFail) {
+      toast.error('Failed to creat sub role categories.');
+    }
+  }, [subRoleCategoryFail, subRoleCategorySuccess]);
 
   const steps = [
     'General Information',

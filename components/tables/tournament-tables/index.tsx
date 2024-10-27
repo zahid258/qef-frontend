@@ -14,6 +14,9 @@ import {
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 const TournamentTable = ({
   activeTab,
@@ -29,11 +32,36 @@ const TournamentTable = ({
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedTournamentId, setSelectedTournamentId] = useState<
-    number | null
+    string | null
   >(null);
   const { data, isLoading, isError, isSuccess } = useGetAllTournaments();
   const { setTournamentDetails } = useTournament();
   const router = useRouter();
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
+  const {
+    mutate: deleteTournament,
+    isPending,
+    isError: deleteError,
+    isSuccess: deleteSuccess
+  } = useDeleteTournament();
+
+  const handleDeleteTournament = () => {
+    deleteTournament({ token, tournamentId: selectedTournamentId || '' });
+  };
+
+  useEffect(() => {
+    if (deleteError) {
+      toast.error('Failed to delete tournament.');
+    }
+
+    if (deleteSuccess) {
+      toast.success('Tournament deleted successfully.');
+    }
+  }, [deleteError, deleteSuccess]);
 
   const totalPages = Math.ceil((data?.tournaments.length || 0) / 10);
 
@@ -58,7 +86,7 @@ const TournamentTable = ({
   };
 
   const openVerifyIdentityModal = (tournamentId: number) => {
-    setSelectedTournamentId(tournamentId);
+    setSelectedTournamentId(String(tournamentId));
     setIsVerifyModalOpen(true);
   };
 
@@ -310,8 +338,7 @@ const TournamentTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Tournament"
-        zoneId={selectedTournamentId}
-        token={''}
+        onDelete={handleDeleteTournament}
       />
     </div>
   );

@@ -14,6 +14,7 @@ import { CustomUser } from '@/auth.config';
 import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
 import { useTournament } from '@/context/TournamentContext';
 import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
+import { useDeleteAccessZone } from '@/react-query/hooks/accessZone/useDeleteAccessZone';
 
 type AccessZoneTableProps = {
   onCreateClick: () => void;
@@ -76,6 +77,28 @@ const AccessZoneTable = ({
     zoneId: String(selectedZoneId),
     status: selectedZoneStatus || ''
   });
+
+  const {
+    mutate: deleteZone,
+    isSuccess: deleteSuccess,
+    isError: deleteError,
+    isPending: isDeleting
+  } = useDeleteAccessZone();
+
+  const handleDeleteAccessZone = () => {
+    const id = selectedZoneId;
+    deleteZone({ token, zoneId: String(id) });
+  };
+
+  useEffect(() => {
+    if (deleteError) {
+      toast.error('Failed to delete access zone.');
+    }
+
+    if (deleteSuccess) {
+      toast.success('Access zone deleted successfully.');
+    }
+  }, [deleteSuccess, deleteError]);
 
   const toggleDropdown = (id: number) => {
     setDropdownStates((prev) => ({
@@ -370,8 +393,7 @@ const AccessZoneTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Access Zone"
-        zoneId={selectedZoneId}
-        token={token}
+        onDelete={handleDeleteAccessZone}
       />
     </div>
   );

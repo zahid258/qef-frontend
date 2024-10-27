@@ -13,10 +13,11 @@ import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
 import { useTournament } from '@/context/TournamentContext';
+import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteRoleCategory';
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
-  onEditClick: () => void;
+  onEditClick: (roleCategoryId: string) => void;
   onRoleClick: () => void;
 };
 
@@ -33,7 +34,9 @@ const RoleCategoryTable = ({
   const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
-  const [selectedRoleCategoryId, setSelectedRoleCategoryId] = useState<string | null>(null);
+  const [selectedRoleCategoryId, setSelectedRoleCategoryId] = useState<
+    string | null
+  >(null);
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
 
   const { data: session } = useSession();
@@ -57,6 +60,17 @@ const RoleCategoryTable = ({
     isError: updateRoleError,
     isSuccess: updateRoleSuccess
   } = useUpdateRoleCategoryStatus();
+
+  const {
+    mutate: deleteRoleCategory,
+    isPending: isDeleting,
+    isError: deleteError,
+    isSuccess: deleteSuccess
+  } = useDeleteRoleCategory();
+
+  const handleDeleteRoleCategory = (roleCategoryId: string) => {
+    deleteRoleCategory({ token, roleCategoryId });
+  };
 
   const toggleDropdown = (id: number) => {
     setDropdownStates((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -101,7 +115,8 @@ const RoleCategoryTable = ({
   };
 
   const copyToClipboard = (link: string) => {
-    navigator.clipboard.writeText(link);
+    const fullLink = `${window.location.origin}/registration${link}`;
+    navigator.clipboard.writeText(fullLink);
     toast.success('Link copied to clipboard!');
   };
 
@@ -152,7 +167,22 @@ const RoleCategoryTable = ({
     }
   }, [updateRoleError, updateRoleSuccess]);
 
+  useEffect(() => {
+    if (deleteError) {
+      toast.error('Failed to delete role category.');
+    }
+
+    if (deleteSuccess) {
+      toast.success('Role category was successfully deleted.');
+    }
+  }, [deleteError, deleteSuccess]);
+
   const roleCategories = data?.data?.data || [];
+
+  const sortedRoleCategories = [...roleCategories].sort(
+    (a, b) =>
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
 
   return (
     <div>
@@ -172,7 +202,9 @@ const RoleCategoryTable = ({
           <button
             onClick={toggleSearch}
             className={`rounded-lg p-1.5 ${
-              searchActive ? 'bg-red-600 text-white' : 'bg-transparent text-gray-500'
+              searchActive
+                ? 'bg-red-600 text-white'
+                : 'bg-transparent text-gray-500'
             }`}
           >
             {searchActive ? <X /> : <Search />}
@@ -205,14 +237,14 @@ const RoleCategoryTable = ({
                     <Spinner />
                   </td>
                 </tr>
-              ) : roleCategories.length === 0 ? (
+              ) : sortedRoleCategories.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="p-4 text-center text-gray-500">
                     No role categories found.
                   </td>
                 </tr>
               ) : (
-                roleCategories.map((category, index) => (
+                sortedRoleCategories.map((category, index) => (
                   <tr
                     key={category.role_category_id}
                     className="border-t border-gray-300"
@@ -225,12 +257,11 @@ const RoleCategoryTable = ({
                         </p>
                       ))}
                     </td>
-                    <td className="p-4 text-black">
-                      <span
-                        className="cursor-pointer text-blue-600 underline"
-                      >
-                        Form Link
-                      </span>
+                    <td className="p-4 text-center text-black">
+                      <Copy
+                        onClick={() => copyToClipboard(category.form_link)}
+                        className="size-5 cursor-pointer text-gray-600"
+                      />
                     </td>
                     <td className="w-32 p-4 text-center">
                       <Badge
@@ -254,7 +285,9 @@ const RoleCategoryTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    onEditClick();
+                                    onEditClick(
+                                      String(category.role_category_id)
+                                    );
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -292,6 +325,20 @@ const RoleCategoryTable = ({
                                   <span>Enable</span>
                                 </button>
                               </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleDeleteRoleCategory(
+                                      String(category.role_category_id)
+                                    );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Delete</span>
+                                </button>
+                              </li>
                             </ul>
                           </div>
                         )}
@@ -311,11 +358,11 @@ const RoleCategoryTable = ({
         isModalOpen={isDisableModalOpen}
         closeModal={() => setIsDisableModalOpen(false)}
       />
-      <VerifyIdentityModal
+      {/* <VerifyIdentityModal
         entityName="Role Category"
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
-      />
+      /> */}
     </div>
   );
 };

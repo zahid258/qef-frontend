@@ -1,7 +1,7 @@
 'use client';
-
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useEffect, useState } from 'react';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
@@ -72,6 +72,22 @@ export default function RegistrationForm() {
   const [formData, setFormData] = useState<FormData>({});
   const [tournamentName, setTournamentName] = useState('');
   const [roleCategory, setRoleCategory] = useState('');
+  const [roleCategoryId, setRoleCategoryId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const queryParams = new URLSearchParams(window.location.search);
+    const id = queryParams.get('roleCategory');
+    setRoleCategoryId(id);
+  }, []);
+
+  const {
+    data: formFieldsData,
+    isLoading,
+    error
+  } = useGetFormFieldsForRoleCategory({ roleCategoryId: roleCategoryId || '' });
+
+  const fieldNames: string[] =
+    formFieldsData?.formFields.map((field) => field.field_name) || [];
 
   useEffect(() => {
     const fetchTournamentDetails = async () => {
@@ -88,6 +104,7 @@ export default function RegistrationForm() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    console.log('Form submitted with data:', formData);
     window.location.href = '/registration-filled';
   };
 
@@ -105,67 +122,159 @@ export default function RegistrationForm() {
       <p className="mb-6 text-center text-sm text-gray-500">{roleCategory}</p>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {fieldNames.includes('First Name') && (
+          <div className="relative">
+            <Input
+              type="text"
+              placeholder="First Name"
+              value={formData.firstName || ''}
+              onChange={(e) => handleInputChange('firstName', e.target.value)}
+              className="peer mt-2 text-gray-800"
+            />
+            <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
+          </div>
+        )}
+
+        {fieldNames.includes('Last Name') && (
+          <div className="relative">
+            <Input
+              type="text"
+              placeholder="Last Name"
+              value={formData.lastName || ''}
+              onChange={(e) => handleInputChange('lastName', e.target.value)}
+              className="peer mt-2 text-gray-800"
+            />
+            <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
+          </div>
+        )}
+      </div>
+
+      {fieldNames.includes('Phone Number') && (
+        <div className="relative">
+          <PhoneInput
+            country={'qa'}
+            value={formData.phoneNumber || ''}
+            placeholder="Phone Number"
+            onChange={(value: string) =>
+              handleInputChange('phoneNumber', value)
+            }
+            inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
+            buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3"
+            containerClass="phone-input-container"
+            dropdownStyle={{
+              backgroundColor: 'white',
+              color: 'black'
+            }}
+          />
+        </div>
+      )}
+
+      {fieldNames.includes('Email Address') && (
         <div className="relative">
           <Input
             type="text"
-            placeholder="First Name"
-            value={formData.firstName || ''}
-            onChange={(e) => handleInputChange('firstName', e.target.value)}
+            placeholder="Email Address"
             className="peer mt-2 text-gray-800"
           />
-          <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
         </div>
+      )}
 
+      {fieldNames.includes('Designation') && (
         <div className="relative">
           <Input
             type="text"
-            placeholder="Last Name"
-            value={formData.lastName || ''}
-            onChange={(e) => handleInputChange('lastName', e.target.value)}
+            placeholder="Designation"
             className="peer mt-2 text-gray-800"
           />
-          <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
         </div>
-      </div>
+      )}
 
-      <div className="relative">
-        <PhoneInput
-          country={'qa'}
-          value={formData.phoneNumber || ''}
-          placeholder="Phone Number"
-          onChange={(value: string) => handleInputChange('phoneNumber', value)}
-          inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
-          buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3"
-          containerClass="phone-input-container"
-          dropdownStyle={{
-            backgroundColor: 'white',
-            color: 'black'
-          }}
-        />
-      </div>
+      {fieldNames.includes('Sub Role') && (
+        <div className="relative">
+          <select
+            title="subrole"
+            className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+          >
+            <option value="" disabled selected>
+              Select SubRole Category
+            </option>
+            <option value="subRole1">SubRole 1</option>
+            <option value="subRole2">SubRole 2</option>
+          </select>
+        </div>
+      )}
 
-      {Object.entries(staticFields)
-        .filter(
-          ([key]) =>
-            key !== 'firstName' && key !== 'lastName' && key !== 'phoneNumber'
-        )
-        .map(([key, field]) => (
-          <div key={key} className="w-full">
+      {fieldNames.includes('QID/Passport Number') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="QID/Passport No."
+            className="peer mt-2 text-gray-800"
+          />
+        </div>
+      )}
+
+      {fieldNames.includes('Affiliation') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Affiliation"
+            className="peer mt-2 text-gray-800"
+          />
+        </div>
+      )}
+
+      {fieldNames.includes('Nationality') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Nationality"
+            className="peer mt-2 text-gray-800"
+          />
+        </div>
+      )}
+
+      {/* {fieldNames.map((fieldName) => {
+        const field = staticFields[fieldName.toLowerCase().replace(/ /g, '')];
+
+        if (!field) return null;
+
+        return (
+          <div key={fieldName} className="w-full">
             {field.type === 'text' || field.type === 'email' ? (
               <div className="relative">
                 <Input
                   type={field.type}
                   placeholder={field.placeholder}
-                  value={formData[key] || ''}
-                  onChange={(e) => handleInputChange(key, e.target.value)}
+                  value={
+                    formData[fieldName.toLowerCase().replace(/ /g, '')] || ''
+                  }
+                  onChange={(e) =>
+                    handleInputChange(
+                      fieldName.toLowerCase().replace(/ /g, ''),
+                      e.target.value
+                    )
+                  }
                   className="peer mt-2 text-gray-800"
                 />
+                {field.helperText && (
+                  <p className="mt-1 text-sm text-gray-500">
+                    {field.helperText}
+                  </p>
+                )}
               </div>
             ) : field.type === 'select' ? (
               <div className="relative">
                 <select
-                  value={formData[key] || ''}
-                  onChange={(e) => handleInputChange(key, e.target.value)}
+                  value={
+                    formData[fieldName.toLowerCase().replace(/ /g, '')] || ''
+                  }
+                  onChange={(e) =>
+                    handleInputChange(
+                      fieldName.toLowerCase().replace(/ /g, ''),
+                      e.target.value
+                    )
+                  }
                   className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
                 >
                   <option value="" disabled>
@@ -180,7 +289,8 @@ export default function RegistrationForm() {
               </div>
             ) : null}
           </div>
-        ))}
+        );
+      })} */}
 
       <Button
         type="submit"
