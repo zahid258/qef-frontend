@@ -35,6 +35,7 @@ import { useTournament } from '@/context/TournamentContext';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
+import { useGenerateForm } from '@/react-query/hooks/form/useGenerateForm';
 
 interface SubRoleCategory {
   subRoleCategoryName: string;
@@ -122,6 +123,26 @@ export const CreateRoleCategory: React.FC = () => {
     error: subRoleCategoryError
   } = useCreateSubRoleCategory();
 
+  const {
+    mutateAsync: generateForm,
+    isPending: generatingForm,
+    isSuccess: formSuccess,
+    isError: formError
+  } = useGenerateForm();
+
+  useEffect(() => {
+    if (formSuccess) {
+      router.push('/dashboard/role-categories');
+      toast.success(
+        'The role category and sub-role category was successfully created with a generated form.'
+      );
+    }
+
+    if (formError) {
+      toast.error('Failed to generated registration form.');
+    }
+  }, [formSuccess]);
+
   useEffect(() => {
     if (isSuccess) {
       toast.success('Role category created successfully.');
@@ -149,10 +170,7 @@ export const CreateRoleCategory: React.FC = () => {
   ];
 
   const handleCreate = () => {
-    router.push('/dashboard/role-categories');
-    toast.success(
-      'The role category and sub-role category was successfully created with a generated form.'
-    );
+    handleGenerateForm();
   };
 
   const nextStep = async () => {
@@ -226,7 +244,6 @@ export const CreateRoleCategory: React.FC = () => {
         // Handle error (you could show a toast or set an error state)
       }
     } else if (currentStep < steps.length - 1) {
-      // Just move to the next step for other steps
       setCurrentStep(currentStep + 1);
     }
   };
@@ -280,6 +297,14 @@ export const CreateRoleCategory: React.FC = () => {
         ? prev.filter((id) => id !== fieldId)
         : [...prev, fieldId]
     );
+  };
+
+  const handleGenerateForm = async () => {
+    const roleCategoryIdToUse = roleCategoryId !== null ? roleCategoryId : 0;
+    await generateForm({
+      roleCategoryId: String(roleCategoryIdToUse),
+      formFields: selectedFields
+    });
   };
 
   return (
