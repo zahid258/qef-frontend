@@ -8,5 +8,7 @@ export interface IFormField {
 
 export interface IFormFieldsResponse {
   formFields: IFormField[];
+  roleCategory: string;
+  tournamentName: string;
   ok: boolean;
 }

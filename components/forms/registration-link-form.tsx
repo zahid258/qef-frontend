@@ -118,8 +118,12 @@ export default function RegistrationForm() {
         Registration Form
       </h1>
 
-      <p className="text-center text-lg text-gray-700">{tournamentName}</p>
-      <p className="mb-6 text-center text-sm text-gray-500">{roleCategory}</p>
+      <p className="text-center text-lg text-gray-700">
+        {formFieldsData?.tournamentName}
+      </p>
+      <p className="mb-6 text-center text-sm text-gray-500">
+        {formFieldsData?.roleCategory}
+      </p>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {fieldNames.includes('First Name') && (
