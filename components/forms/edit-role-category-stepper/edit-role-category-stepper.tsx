@@ -116,18 +116,30 @@ export const EditRoleCategory: React.FC = () => {
     if (roleCategoryDetails?.data) {
       const { roleCategory } = roleCategoryDetails.data;
 
+      const assignedAdminIds = roleCategory.Admins.map((admin) =>
+        String(admin.user_id)
+      );
+
+      const assignedAccessZoneIds = roleCategory.SubRoleCategories.flatMap(
+        (subRole) => subRole.AccessZones.map((zone) => String(zone.zone_id))
+      );
+
       reset({
         englishRoleName: roleCategory.eng_name,
         arabicRoleName: roleCategory.arb_name,
-        assignedAdmins: filteredAdmins?.map((admin) => String(admin.user_id)),
+        assignedAdmins: assignedAdminIds,
         subRoleCategories: roleCategory.SubRoleCategories.map((subRole) => ({
           subRoleCategoryId: String(subRole.sub_role_category_id),
           subRoleCategoryName: subRole.eng_name,
           arabicSubRoleCategoryName: subRole.arb_name,
           maxIndividuals: subRole.max_users,
-          supervisorName: '',
-          supervisorEmail: '',
-          assignedZones: []
+          supervisorName: `${subRole.supervisor.first_name} ${subRole.supervisor.last_name}`,
+          supervisorEmail: subRole.supervisor.email,
+          assignedZones: assignedAccessZoneIds.filter((zoneId) =>
+            subRole.AccessZones.map((zone) => String(zone.zone_id)).includes(
+              zoneId
+            )
+          )
         }))
       });
     }
@@ -617,6 +629,7 @@ export const EditRoleCategory: React.FC = () => {
                                 label="Name of Supervisor"
                                 placeholder="Jason Stephen"
                                 {...field}
+                                disabled
                               />
                             </FormControl>
                             <FormMessage>
@@ -642,6 +655,7 @@ export const EditRoleCategory: React.FC = () => {
                                 label="Email Address of Supervisor"
                                 placeholder="jstephen@novalabs-qa.com"
                                 {...field}
+                                disabled
                               />
                             </FormControl>
                             <FormMessage>
@@ -656,31 +670,41 @@ export const EditRoleCategory: React.FC = () => {
                     </div>
                   ))}
                   {/* Add and Remove Buttons */}
-                  <div className="mt-4 flex justify-center space-x-3">
-                    {/* <Button
+                  {/* <div className="mt-4 flex justify-center space-x-3">
+                    <Button
                       className="bg-maroon text-white"
                       onClick={() =>
                         append({
-                          subRoleCategoryId: '', 
+                          subRoleCategoryId: '',
                           subRoleCategoryName: '',
                           arabicSubRoleCategoryName: '',
                           maxIndividuals: 0,
-                          supervisorName: '',
-                          supervisorEmail: '',
+                          supervisorName: `${
+                            roleCategoryDetails?.data?.roleCategory
+                              ?.SubRoleCategories[0]?.supervisor?.first_name ||
+                            ''
+                          } ${
+                            roleCategoryDetails?.data?.roleCategory
+                              ?.SubRoleCategories[0]?.supervisor?.last_name ||
+                            ''
+                          }`,
+                          supervisorEmail:
+                            roleCategoryDetails?.data?.roleCategory
+                              ?.SubRoleCategories[0]?.supervisor?.email || '',
                           assignedZones: []
                         })
                       }
                     >
                       Add
-                    </Button> */}
-                    {/* <Button
+                    </Button>
+                    <Button
                       className="bg-maroon text-white"
                       onClick={() => remove(fields.length - 1)}
                       disabled={fields.length === 0}
                     >
                       Remove
-                    </Button> */}
-                  </div>
+                    </Button>
+                  </div> */}
                 </div>
               )}
             </div>
