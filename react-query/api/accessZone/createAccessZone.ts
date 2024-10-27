@@ -7,6 +7,7 @@ export const createAccessZone = async (
   name: string,
   abbreviation?: string,
   icon?: string,
+  color?: string,
   requiresApproval: boolean = false,
   isProtected: boolean = false
 ): Promise<IAccessZone> => {
@@ -16,6 +17,7 @@ export const createAccessZone = async (
       name,
       abbreviation,
       icon,
+      color,
       requiresApproval,
       isProtected
     };

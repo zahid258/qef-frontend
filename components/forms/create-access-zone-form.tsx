@@ -1,7 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { Input } from '../ui/input';
@@ -34,14 +34,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     isError,
     error,
     isSuccess
-  } = useCreateAccessZone({
-    token,
-    tournamentId: String(tournamentId),
-    name: zoneName,
-    abbreviation: zoneAbbreviation,
-    isProtected,
-    color: zoneColor || customColor
-  });
+  } = useCreateAccessZone();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
@@ -58,24 +51,28 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     }
 
     createZone({
+      token,
+      tournamentId: String(tournamentId),
       name: zoneName,
       abbreviation: zoneAbbreviation,
       isProtected,
       color: zoneColor || customColor,
-      file
+      requiresApproval: false
     });
   };
 
-  if (isSuccess) {
-    toast.success('Access Zone created successfully!');
-    onClose();
-  }
+  useEffect(() => {
+    if (isSuccess) {
+      toast.success('Access Zone created successfully!');
+      onClose();
+    }
 
-  if (isError) {
-    toast.error(
-      error instanceof Error ? error.message : 'Error creating access zone'
-    );
-  }
+    if (isError) {
+      toast.error(
+        error instanceof Error ? error.message : 'Error creating access zone'
+      );
+    }
+  }, [isError, isSuccess]);
 
   return (
     <div className="px-5 pb-5 md:w-2/5">
@@ -143,7 +140,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             Access Zone Color
           </label>
           <div className="mt-2 grid grid-cols-6 gap-2">
-            {/* Color options - replace '#' with respective color values */}
+            {/* Color options */}
             {[
               '#FF0000',
               '#00FF00',
