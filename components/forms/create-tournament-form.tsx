@@ -1,14 +1,14 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
 import { useSession } from 'next-auth/react';
-import { useEffect, useState } from 'react';
-import ButtonLoader from '../loaders/ButtonLoader';
-import toast from 'react-hot-toast';
-import { CustomUser } from '@/auth.config';
 import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -84,11 +84,9 @@ const CreateTournamentForm = () => {
       </h2>
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Tournament Name<span className="text-red-500">*</span>
-          </label>
           <Input
-            placeholder="Equestrian - Paralympic Games Paris 2024"
+            label="Tournament Name"
+            placeholder="Equestrian - Doha Tournament 2025"
             className="mt-1 w-full bg-white"
             value={tournamentName}
             onChange={(e) => setTournamentName(e.target.value)}
@@ -96,11 +94,9 @@ const CreateTournamentForm = () => {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Tournament Short Name
-          </label>
           <Input
-            placeholder="Paris Paralympics 2024"
+            label="Tournament Short Name"
+            placeholder="Doha Tour 2025"
             className="mt-1 w-full bg-white"
             value={tournamentShortName}
             onChange={(e) => setTournamentShortName(e.target.value)}
@@ -109,11 +105,9 @@ const CreateTournamentForm = () => {
 
         {/* Generated URL */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Generated URL
-          </label>
           <Input
-            value="http://badges.qaf.com.qa/paris-paralympics-2024"
+            label="Generated URL"
+            placeholder="/doha-tour-2025"
             className="mt-1 w-full bg-white text-gray-400"
             disabled
           />
@@ -121,11 +115,9 @@ const CreateTournamentForm = () => {
 
         {/* Location */}
         <div>
-          <label className="block text-sm font-medium text-gray-700">
-            Location
-          </label>
           <Input
-            placeholder="Paris, France"
+            label="Location"
+            placeholder="Doha, Qatar"
             className="mt-1 w-full bg-white"
             value={location}
             onChange={(e) => setLocation(e.target.value)}

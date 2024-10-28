@@ -228,6 +228,7 @@ export default function UserSignupForm() {
                     <div className="relative flex items-center">
                       <UserCheck className="absolute left-3 h-5 w-5 text-gray-400" />
                       <Input
+                        arabic
                         className="bg-white py-2 pl-10 text-xs text-slate-700 md:text-sm"
                         type="text"
                         placeholder="Arabic First Name"
@@ -251,6 +252,7 @@ export default function UserSignupForm() {
                     <div className="relative flex items-center">
                       <UserCheck className="absolute left-3 h-5 w-5 text-gray-400" />
                       <Input
+                        arabic
                         className="bg-white py-2 pl-10 text-xs text-slate-700 md:text-sm"
                         type="text"
                         placeholder="Arabic Last Name"

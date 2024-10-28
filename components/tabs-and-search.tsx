@@ -1,7 +1,7 @@
 'use client';
 import { Button } from '@/components/ui/button';
 import { Search, X } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import CreateTournamentModal from './modal/create-tournament-modal';
 import TournamentTable from './tables/tournament-tables';
 
@@ -11,9 +11,18 @@ const TabsAndSearch = () => {
   const [searchText, setSearchText] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
   const toggleSearch = () => {
-    setSearchActive(!searchActive);
+    setSearchActive((prev) => !prev);
     setSearchText('');
+
+    // Focus on the search input when search is activated
+    if (!searchActive) {
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 0);
+    }
   };
 
   const openModal = () => {
@@ -48,6 +57,7 @@ const TabsAndSearch = () => {
         <div className="mb-3 flex items-center space-x-4 md:mb-0">
           {searchActive && (
             <input
+              ref={searchInputRef}
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}

@@ -19,7 +19,6 @@ import {
   ChevronRight,
   Edit,
   Mail,
-  MoreHorizontal,
   Search,
   Trash,
   X
@@ -51,6 +50,8 @@ const SuperAdminTable = ({
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const usersPerPage = 10;
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -93,9 +94,16 @@ const SuperAdminTable = ({
   };
 
   const toggleSearch = () => {
-    setSearchActive(!searchActive);
+    setSearchActive((prev) => !prev);
     setSearchText('');
     setCurrentPage(1);
+
+    // Focus on the search input when search is activated
+    if (!searchActive) {
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 0);
+    }
   };
 
   useEffect(() => {
@@ -240,6 +248,7 @@ const SuperAdminTable = ({
         <div className="flex items-center space-x-4">
           {searchActive && (
             <input
+              ref={searchInputRef}
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
@@ -251,7 +260,7 @@ const SuperAdminTable = ({
             onClick={toggleSearch}
             className={`rounded-lg p-1.5 ${
               searchActive
-                ? 'bg-red-600 text-white'
+                ? 'bg-maroon text-white'
                 : 'bg-transparent text-gray-500'
             }`}
           >
@@ -259,7 +268,7 @@ const SuperAdminTable = ({
           </button>
           <Button
             onClick={onInviteClick}
-            className="bg-red-600 text-xs text-white md:text-sm"
+            className="bg-maroon text-xs text-white md:text-sm"
           >
             Invite New
           </Button>

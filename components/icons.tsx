@@ -10,6 +10,7 @@ import {
   File,
   FileText,
   HelpCircle,
+  Home,
   Image,
   Laptop,
   LayoutDashboardIcon,
@@ -34,6 +35,7 @@ import {
 export type Icon = LucideIcon;
 
 export const Icons = {
+  home: Home,
   dashboard: LayoutDashboardIcon,
   logo: Command,
   login: LogIn,

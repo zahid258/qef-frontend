@@ -1,4 +1,5 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,25 +18,22 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
+import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
+import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
+import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
+import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
+import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
+import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
+import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
 import { MinusIcon, PlusIcon } from 'lucide-react';
-import Image from 'next/image';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Cropper from 'react-easy-crop';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
-import { useTournament } from '@/context/TournamentContext';
-import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
-import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
-import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
-import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
-import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
-import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 
 interface SubRoleCategory {
   subRoleCategoryId: string;
@@ -377,6 +375,7 @@ export const EditRoleCategory: React.FC = () => {
                   <FormItem>
                     <FormControl>
                       <Input
+                        arabic
                         required
                         className="mt-1"
                         label="Arabic Role Category Name"
@@ -518,6 +517,7 @@ export const EditRoleCategory: React.FC = () => {
                           <FormItem>
                             <FormControl>
                               <Input
+                                arabic
                                 required
                                 className="mt-1"
                                 label="Arabic Sub-Role Category Name"

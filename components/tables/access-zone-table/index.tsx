@@ -1,20 +1,20 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import DisableAccessZoneModal from '@/components/modal/disable-access-zone-modal';
 import EnableAccessZoneModal from '@/components/modal/enable-access-zone-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useTournament } from '@/context/TournamentContext';
+import { useDeleteAccessZone } from '@/react-query/hooks/accessZone/useDeleteAccessZone';
+import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
+import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
+import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
 import { BanIcon, Edit, Search, X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
-import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
-import { useTournament } from '@/context/TournamentContext';
-import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
-import { useDeleteAccessZone } from '@/react-query/hooks/accessZone/useDeleteAccessZone';
 
 type AccessZoneTableProps = {
   onCreateClick: () => void;
@@ -29,6 +29,8 @@ const AccessZoneTable = ({
     [key: number]: boolean;
   }>({});
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState('');
@@ -58,7 +60,7 @@ const AccessZoneTable = ({
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
-  const token = user.token;
+  const token = user?.token;
 
   const { data, isLoading, isError, error, isSuccess } = useGetAllAccessZones({
     token,
@@ -113,6 +115,13 @@ const AccessZoneTable = ({
 
   const toggleSearch = () => {
     setSearchActive((prev) => !prev);
+    setSearchText('');
+
+    if (!searchActive) {
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 0);
+    }
   };
 
   const openDisableModal = (zoneId: number) => {
@@ -223,6 +232,7 @@ const AccessZoneTable = ({
         <div className="flex items-center space-x-4">
           {searchActive && (
             <input
+              ref={searchInputRef}
               type="text"
               value={searchText}
               onChange={(e) => {
@@ -236,7 +246,7 @@ const AccessZoneTable = ({
             onClick={toggleSearch}
             className={`rounded-lg p-1.5 ${
               searchActive
-                ? 'bg-red-600 text-white'
+                ? 'bg-maroon text-white'
                 : 'bg-transparent text-gray-500'
             }`}
           >
@@ -244,7 +254,7 @@ const AccessZoneTable = ({
           </button>
           <Button
             onClick={onCreateClick}
-            className="bg-red-600 text-xs text-white md:text-sm"
+            className="bg-maroon text-xs text-white md:text-sm"
           >
             Create Access Zone
           </Button>

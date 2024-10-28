@@ -1,19 +1,18 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import DisableRoleCategoryModal from '@/components/modal/disable-role-catergory-modal';
-import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
+import Spinner from '@/components/spinner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useTournament } from '@/context/TournamentContext';
+import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteRoleCategory';
+import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
+import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
 import { BanIcon, Copy, Edit, Search, X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
-import Spinner from '@/components/spinner';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
-import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
-import { useTournament } from '@/context/TournamentContext';
-import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteRoleCategory';
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
@@ -37,11 +36,13 @@ const RoleCategoryTable = ({
   const [selectedRoleCategoryId, setSelectedRoleCategoryId] = useState<
     string | null
   >(null);
+
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
-  const token = user.token;
+  const token = user?.token;
 
   const { tournamentId } = useTournament();
 
@@ -82,6 +83,13 @@ const RoleCategoryTable = ({
 
   const toggleSearch = () => {
     setSearchActive((prev) => !prev);
+    setSearchText('');
+
+    if (!searchActive) {
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 0);
+    }
   };
 
   const openDisableModal = () => {
@@ -192,6 +200,7 @@ const RoleCategoryTable = ({
         <div className="flex items-center space-x-4">
           {searchActive && (
             <input
+              ref={searchInputRef}
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
@@ -203,14 +212,14 @@ const RoleCategoryTable = ({
             onClick={toggleSearch}
             className={`rounded-lg p-1.5 ${
               searchActive
-                ? 'bg-red-600 text-white'
+                ? 'bg-maroon text-white'
                 : 'bg-transparent text-gray-500'
             }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
           <Link href={'/dashboard/create-role-category'}>
-            <Button className="bg-red-600 text-xs text-white md:text-sm">
+            <Button className="bg-maroon text-xs text-white md:text-sm">
               Create Role Category
             </Button>
           </Link>
