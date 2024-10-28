@@ -16,30 +16,31 @@ export const editAccessZone = async ({
   tournamentId: string;
   name: string;
   abbreviation?: string;
-  icon?: string;
+  icon?: File;
   color: string;
   requiresApproval?: boolean;
   isProtected?: boolean;
 }) => {
   try {
-    const response = await fetcher.put(
-      `/api/v1/access-zone/edit`,
-      {
-        id,
-        tournamentId,
-        name,
-        abbreviation,
-        icon,
-        requiresApproval,
-        isProtected,
-        color
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
+    const formData = new FormData();
+    formData.append('id', id);
+    formData.append('tournamentId', tournamentId);
+    formData.append('name', name);
+    if (abbreviation) formData.append('abbreviation', abbreviation);
+    if (icon) formData.append('icon', icon);
+    formData.append('color', color);
+    if (requiresApproval !== undefined)
+      formData.append('requiresApproval', String(requiresApproval));
+    if (isProtected !== undefined)
+      formData.append('isProtected', String(isProtected));
+
+    const response = await fetcher.put(`/api/v1/access-zone/edit`, formData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'multipart/form-data'
       }
-    );
+    });
+
     return response.data.accessZone;
   } catch (error) {
     console.error('Error updating access zone:', error);

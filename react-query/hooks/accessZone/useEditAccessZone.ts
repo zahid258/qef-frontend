@@ -12,7 +12,7 @@ interface UseEditAccessZoneOptions {
   tournamentId: string;
   name: string;
   abbreviation?: string;
-  icon?: string;
+  icon?: File;
   color: string;
   requiresApproval?: boolean;
   isProtected?: boolean;

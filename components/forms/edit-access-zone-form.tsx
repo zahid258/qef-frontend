@@ -22,7 +22,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const [isProtected, setIsProtected] = useState(false);
   const [zoneColor, setZoneColor] = useState('');
   const [customColor, setCustomColor] = useState('');
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { data: session } = useSession();
@@ -43,6 +43,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       setZoneName(zone.name);
       setZoneAbbreviation(zone.abbreviation);
       setIsProtected(zone.is_protected);
+      setFile(zone.icon);
 
       const predefinedColors = [
         '#FF0000',
@@ -84,7 +85,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       setZoneAbbreviation('');
       setIsProtected(false);
       setZoneColor('');
-      setFile(null);
+      setFile(undefined);
       setCustomColor('');
 
       onClose();
@@ -110,7 +111,8 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
     setIsModalOpen(false);
 
     const selectedColor = customColor || zoneColor;
-    const formData = {
+
+    mutateAccessZone({
       token,
       id: zoneId,
       tournamentId,
@@ -118,10 +120,8 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       abbreviation: zoneAbbreviation,
       color: selectedColor,
       isProtected,
-      file: file ? file : null
-    };
-
-    mutateAccessZone(formData);
+      icon: file
+    });
   };
 
   return (

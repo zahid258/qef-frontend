@@ -159,8 +159,8 @@ const AccessZoneTable = ({
         tournamentId: String(zone.tournament_id),
         name: zone.name,
         abbreviation: zone.abbreviation,
-        icon: zone.icon || '',
-        isProtected: newProtectedStatus
+        isProtected: newProtectedStatus,
+        color: zone.color || ''
       });
     }
   };
@@ -275,11 +275,17 @@ const AccessZoneTable = ({
                   .map((zone, index) => (
                     <tr key={zone.zone_id} className="border-t border-gray-300">
                       <td className="p-4 text-black">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200">
-                          {zone.icon
-                            ? zone.icon.toUpperCase().slice(0, 1)
-                            : 'N/A'}
-                        </div>
+                        {zone.icon ? (
+                          <>
+                            <img
+                              src={`http://localhost:3001/uploads/icon-1730102202700-453791557.jpg`}
+                              alt="Zone Icon"
+                              className="rounded-full object-cover"
+                            />
+                          </>
+                        ) : (
+                          'N/A'
+                        )}
                       </td>
                       <td className="p-4 text-black">{zone.abbreviation}</td>
                       <td className="p-4 text-black">{zone.name}</td>
