@@ -5,6 +5,9 @@ import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGet
 import { useEffect, useState } from 'react';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
+import ButtonLoader from '../loaders/ButtonLoader';
+import toast from 'react-hot-toast';
 
 interface Field {
   label: string;
@@ -32,6 +35,13 @@ export default function RegistrationForm() {
   }, []);
 
   const {
+    mutate: registerUser,
+    isPending,
+    isError: registrationError,
+    isSuccess: registrationSuccess
+  } = useRegisterUser();
+
+  const {
     data: formFieldsData,
     isLoading,
     error
@@ -54,9 +64,28 @@ export default function RegistrationForm() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log('Form submitted with data:', formData);
-    window.location.href = '/registration-filled';
+
+    const registrationData = {
+      email: formData.email,
+      first_name: formData.firstName,
+      last_name: formData.lastName,
+      phone_number: formData.phoneNumber,
+      roleCategoryId: roleCategoryId || ''
+    };
+
+    registerUser(registrationData);
   };
+
+  useEffect(() => {
+    if (registrationSuccess) {
+      toast.success('User registered successfully.');
+      window.location.href = '/registration-filled';
+    }
+
+    if (registrationError) {
+      toast.error('Failed to register user.');
+    }
+  }, [registrationError, registrationSuccess]);
 
   return (
     <form
@@ -126,9 +155,11 @@ export default function RegistrationForm() {
       {fieldNames.includes('Email Address') && (
         <div className="relative">
           <Input
-            type="text"
+            type="email"
             placeholder="Email Address"
             className="peer mt-2 text-gray-800"
+            value={formData.email || ''}
+            onChange={(e) => handleInputChange('email', e.target.value)}
           />
         </div>
       )}
@@ -253,7 +284,7 @@ export default function RegistrationForm() {
         type="submit"
         className="w-full bg-red-600 py-3 text-white hover:bg-red-700"
       >
-        Register
+        {isPending ? <ButtonLoader /> : ' Register'}
       </Button>
     </form>
   );
