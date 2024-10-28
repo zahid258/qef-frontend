@@ -15,5 +15,11 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: []
+  matcher: [
+    '/dashboard/:path*',
+    '/create',
+    '/portal',
+    '/super-admin',
+    '/super-admin-profile'
+  ]
 };
