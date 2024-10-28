@@ -20,7 +20,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
   const [isProtected, setIsProtected] = useState(false);
   const [zoneColor, setZoneColor] = useState('');
   const [customColor, setCustomColor] = useState('');
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | undefined>(undefined);
   const [photoPath, setPhotoPath] = useState<string | null>(null);
 
   const { data: session } = useSession();
@@ -41,15 +41,6 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     if (e.target.files && e.target.files.length > 0) {
       const selectedFile = e.target.files[0];
       setFile(selectedFile);
-
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        if (reader.result) {
-          localStorage.setItem('uploadedPhoto', reader.result as string);
-          setPhotoPath(reader.result as string);
-        }
-      };
-      reader.readAsDataURL(selectedFile);
     }
   };
 
@@ -61,15 +52,24 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       return;
     }
 
+    const formData = new FormData();
+    formData.append('tournamentId', String(tournamentId));
+    formData.append('name', zoneName);
+    formData.append('abbreviation', zoneAbbreviation);
+    formData.append('color', zoneColor || customColor);
+    formData.append('requiresApproval', 'false');
+    formData.append('isProtected', String(isProtected));
+
+    if (file) {
+      formData.append('icon', file);
+    } else {
+      toast.error('Please upload an icon file.');
+      return;
+    }
+
     createZone({
       token,
-      tournamentId: String(tournamentId),
-      name: zoneName,
-      abbreviation: zoneAbbreviation,
-      isProtected,
-      color: zoneColor || customColor,
-      // icon: photoPath || "",
-      requiresApproval: false
+      formData
     });
   };
 
@@ -264,14 +264,13 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth="2"
-                    d="M15.172 7l-6.586 6.586a2 2 0 11-2.828-2.828L12.343 4H8m8 8h-6"
+                    d="M16 12h-4m0 0V8m0 4v4m4-10a2 2 0 01-2-2 2 2 0 01-2 2 2 2 0 00-2 2 2 2 0 01-2 2 2 2 0 012 2 2 2 0 002-2 2 2 0 012-2"
                   />
                 </svg>
               </span>
-              {file.name}
+              {file.name} (click to change)
             </p>
           )}
-          {!file && <p className="mt-2 text-sm text-gray-500">No file added</p>}
         </div>
 
         {/* Submit/Discard buttons */}

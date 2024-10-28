@@ -3,31 +3,16 @@ import { IAccessZone } from '@/interface/access-zone/getAllAccessZone';
 
 export const createAccessZone = async (
   token: string,
-  tournamentId: string,
-  name: string,
-  abbreviation?: string,
-  icon?: string,
-  color?: string,
-  requiresApproval: boolean = false,
-  isProtected: boolean = false
+  formData: any
 ): Promise<IAccessZone> => {
   try {
-    const requestPayload = {
-      tournamentId,
-      name,
-      abbreviation,
-      icon,
-      color,
-      requiresApproval,
-      isProtected
-    };
-
     const response = await fetcher.post<IAccessZone>(
       '/api/v1/access-zone/create',
-      requestPayload,
+      formData,
       {
         headers: {
-          Authorization: `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data'
         }
       }
     );
