@@ -8,14 +8,7 @@ import { IAccessZone } from '@/interface/access-zone/getAllAccessZone';
 
 interface UseCreateAccessZoneOptions {
   token: string;
-  tournamentId: string;
-  name: string;
-  abbreviation?: string;
-  icon?: string;
-  color?: string;
-  file?: File;
-  requiresApproval?: boolean;
-  isProtected?: boolean;
+  formData: FormData;
 }
 
 export const useCreateAccessZone = (): UseMutationResult<
@@ -24,28 +17,11 @@ export const useCreateAccessZone = (): UseMutationResult<
   UseCreateAccessZoneOptions
 > => {
   const queryClient = useQueryClient();
+
   return useMutation({
     mutationKey: ['createAccessZone'],
-    mutationFn: ({
-      token,
-      tournamentId,
-      name,
-      abbreviation,
-      icon,
-      color,
-      requiresApproval = false,
-      isProtected = false
-    }: UseCreateAccessZoneOptions) =>
-      createAccessZone(
-        token,
-        tournamentId,
-        name,
-        abbreviation,
-        icon,
-        color,
-        requiresApproval,
-        isProtected
-      ),
+    mutationFn: async ({ token, formData }: UseCreateAccessZoneOptions) =>
+      createAccessZone(token, formData),
     onSuccess: () => {
       queryClient.refetchQueries({
         queryKey: ['accessZones']
