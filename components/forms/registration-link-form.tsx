@@ -14,56 +14,6 @@ interface Field {
   options?: string[];
 }
 
-const staticFields: { [key: string]: Field } = {
-  firstName: {
-    label: 'First Name',
-    type: 'text',
-    placeholder: 'First Name',
-    helperText: 'As per QID/Passport'
-  },
-  lastName: {
-    label: 'Last Name',
-    type: 'text',
-    placeholder: 'Last Name',
-    helperText: 'As per QID/Passport'
-  },
-  email: {
-    label: 'Email Address',
-    type: 'email',
-    placeholder: 'Email Address'
-  },
-  phoneNumber: {
-    label: 'Phone Number',
-    type: 'phone',
-    placeholder: 'Phone Number'
-  },
-  designation: {
-    label: 'Designation',
-    type: 'text',
-    placeholder: 'Designation'
-  },
-  subRoleCategory: {
-    label: 'Sub-Role Category',
-    type: 'select',
-    options: ['Category 1', 'Category 2']
-  },
-  qidPassportNo: {
-    label: 'QID/Passport No.',
-    type: 'text',
-    placeholder: 'QID/Passport No.'
-  },
-  affiliation: {
-    label: 'Affiliation',
-    type: 'text',
-    placeholder: 'Affiliation'
-  },
-  nationality: {
-    label: 'Nationality',
-    type: 'select',
-    options: ['Country 1', 'Country 2']
-  }
-};
-
 interface FormData {
   [key: string]: string;
 }
@@ -73,6 +23,7 @@ export default function RegistrationForm() {
   const [tournamentName, setTournamentName] = useState('');
   const [roleCategory, setRoleCategory] = useState('');
   const [roleCategoryId, setRoleCategoryId] = useState<string | null>(null);
+  const [subRoleCategories, setSubRoleCategories] = useState<any[]>([]);
 
   useEffect(() => {
     const queryParams = new URLSearchParams(window.location.search);
@@ -90,13 +41,12 @@ export default function RegistrationForm() {
     formFieldsData?.formFields.map((field) => field.field_name) || [];
 
   useEffect(() => {
-    const fetchTournamentDetails = async () => {
-      setTournamentName('Default Tournament');
-      setRoleCategory('Default Role');
-    };
-
-    fetchTournamentDetails();
-  }, []);
+    if (formFieldsData) {
+      setSubRoleCategories(formFieldsData.subRoleCategories || []);
+      setTournamentName(formFieldsData.tournamentName);
+      setRoleCategory(formFieldsData.roleCategory);
+    }
+  }, [formFieldsData]);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prevData) => ({ ...prevData, [field]: value }));
@@ -202,8 +152,11 @@ export default function RegistrationForm() {
             <option value="" disabled selected>
               Select SubRole Category
             </option>
-            <option value="subRole1">SubRole 1</option>
-            <option value="subRole2">SubRole 2</option>
+            {subRoleCategories.map((subRole) => (
+              <option key={subRole.id} value={subRole.id}>
+                {subRole.name}
+              </option>
+            ))}
           </select>
         </div>
       )}
