@@ -2,7 +2,7 @@
 import { CustomUser } from '@/auth.config';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
-import { ClipboardEdit, Key, LogOut, Menu, Table, User } from 'lucide-react';
+import { Key, LogOut, Menu, User } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -76,7 +76,9 @@ const Header = ({ pageTitle }: HeaderProps) => {
       <div className="flex flex-col items-center justify-between md:flex-row">
         {/* Left side with logo and title */}
         <div className="mb-5 flex flex-col items-center space-y-4 md:mb-0 md:flex-row md:space-x-4 md:space-y-0">
-          <Image src={Logo} alt="Logo" className="size-16 md:size-20" />
+          <Link href="/portal">
+            <Image src={Logo} alt="Logo" className="size-16 md:size-20" />
+          </Link>
           <h1 className="text-center text-xl font-semibold text-gray-800 md:text-2xl">
             {pageTitle}
           </h1>

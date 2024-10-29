@@ -98,16 +98,16 @@ export type Employee = {
   email: string;
   phone: string;
   gender: string;
-  date_of_birth: string; // Consider using a proper date type if possible
+  date_of_birth: string;
   street: string;
   city: string;
   state: string;
   country: string;
   zipcode: string;
-  longitude?: number; // Optional field
-  latitude?: number; // Optional field
+  longitude?: number;
+  latitude?: number;
   job: string;
-  profile_picture?: string | null; // Profile picture can be a string (URL) or null (if no picture)
+  profile_picture?: string | null;
 };
 
 export const navItems: NavItem[] = [
@@ -137,26 +137,30 @@ export const navItems: NavItem[] = [
   },
   {
     title: 'Rider Settings',
-    href: '/dashboard/profile',
+    href: '/',
     icon: 'profile',
-    label: 'profile'
+    label: 'profile',
+    disabled: true
   },
   {
     title: 'Users',
-    href: '/dashboard/kanban',
+    href: '/',
     icon: 'kanban',
-    label: 'kanban'
+    label: 'kanban',
+    disabled: true
   },
   {
     title: 'Badge Confirmation',
     href: '/',
     icon: 'login',
-    label: 'login'
+    label: 'login',
+    disabled: true
   },
   {
     title: 'Registration Requests',
     href: '/',
     icon: 'login',
-    label: 'login'
+    label: 'login',
+    disabled: true
   }
 ];

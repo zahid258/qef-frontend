@@ -1,6 +1,5 @@
 'use client';
 import { CustomUser } from '@/auth.config';
-import { SortableRow } from '@/components/sortable-row';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -27,21 +26,7 @@ import { useGenerateForm } from '@/react-query/hooks/form/useGenerateForm';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
-import {
-  closestCenter,
-  DndContext,
-  DragEndEvent,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors
-} from '@dnd-kit/core';
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy
-} from '@dnd-kit/sortable';
+import { MinusIcon, PlusIcon } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -65,33 +50,6 @@ interface RoleCategoryFormValues {
   assignedAdmins: string[];
   subRoleCategories: SubRoleCategory[];
 }
-
-export const StaticFormFields = [
-  {
-    field_id: 1,
-    field_name: 'First Name',
-    input_type: 'text',
-    font_weight: 'bold'
-  },
-  {
-    field_id: 2,
-    field_name: 'Last Name',
-    input_type: 'text',
-    font_weight: 'bold'
-  },
-  {
-    field_id: 3,
-    field_name: 'Email',
-    input_type: 'email',
-    font_weight: 'normal'
-  },
-  {
-    field_id: 4,
-    field_name: 'Phone Number',
-    input_type: 'tel',
-    font_weight: 'normal'
-  }
-];
 
 export const CreateRoleCategory: React.FC = () => {
   const form = useForm<RoleCategoryFormValues>({
@@ -127,9 +85,6 @@ export const CreateRoleCategory: React.FC = () => {
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [roleCategoryId, setRoleCategoryId] = useState<number | null>(null);
   const [selectedFields, setSelectedFields] = useState<number[]>([]);
-
-  // New state for form fields order
-  const [formFields, setFormFields] = useState(StaticFormFields);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -202,7 +157,7 @@ export const CreateRoleCategory: React.FC = () => {
     }
 
     if (subRoleCategoryFail) {
-      toast.error('Failed to create sub role categories.');
+      toast.error('Failed to creat sub role categories.');
     }
   }, [subRoleCategoryFail, subRoleCategorySuccess]);
 
@@ -214,10 +169,6 @@ export const CreateRoleCategory: React.FC = () => {
 
   const handleCreate = () => {
     handleGenerateForm();
-    router.push('/dashboard/role-categories');
-    toast.success(
-      'The role category and sub-role category was successfully created with a generated form.'
-    );
   };
 
   const nextStep = async () => {
@@ -228,6 +179,7 @@ export const CreateRoleCategory: React.FC = () => {
 
       // Call createRoleCategory and wait for it to complete
       try {
+        // Use await to wait for the promise to resolve
         const response = await createRoleCategory({
           token,
           tournamentId: String(tournamentId),
@@ -256,9 +208,6 @@ export const CreateRoleCategory: React.FC = () => {
 
       // Map through each subRoleCategory and adjust accordingly
       const subRoleData = subRoleCategories.map((subRole) => {
-        // Split the supervisorName into first and last name
-        const [firstName, lastName = ''] = subRole.supervisorName.split(' '); // Default lastName to an empty string if not provided
-
         return {
           engName: subRole.subRoleCategoryName,
           arbName: subRole.arabicSubRoleCategoryName,
@@ -296,7 +245,6 @@ export const CreateRoleCategory: React.FC = () => {
         // Handle error (you could show a toast or set an error state)
       }
     } else if (currentStep < steps.length - 1) {
-      // Just move to the next step for other steps
       setCurrentStep(currentStep + 1);
     }
   };
@@ -350,29 +298,6 @@ export const CreateRoleCategory: React.FC = () => {
         ? prev.filter((id) => id !== fieldId)
         : [...prev, fieldId]
     );
-  };
-
-  // Setup sensors for DnD Kit
-  const sensors = useSensors(
-    useSensor(PointerSensor),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates
-    })
-  );
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-
-    if (active.id !== over?.id) {
-      const oldIndex = formFields.findIndex(
-        (field) => field.field_id.toString() === active.id
-      );
-      const newIndex = formFields.findIndex(
-        (field) => field.field_id.toString() === over?.id
-      );
-
-      setFormFields((items) => arrayMove(items, oldIndex, newIndex));
-    }
   };
 
   const handleGenerateForm = async () => {
@@ -643,26 +568,24 @@ export const CreateRoleCategory: React.FC = () => {
                               <div className="flex flex-wrap gap-2">
                                 {accessZones?.accessZones?.map((zone) => (
                                   <button
-                                    key={zone.zone_id} // Use zone's unique identifier
+                                    key={zone.zone_id}
                                     className={cn(
                                       'rounded border px-3 py-1 text-xs text-black',
                                       field.value?.includes(
                                         String(zone.zone_id)
-                                      ) // Check if zone_id is selected
-                                        ? 'bg-gray-300' // Highlight selected zone
+                                      )
+                                        ? 'bg-gray-300'
                                         : 'bg-white'
                                     )}
                                     onClick={() => {
-                                      const zoneId = String(zone.zone_id); // Get the zone_id
+                                      const zoneId = String(zone.zone_id);
                                       if (field.value?.includes(zoneId)) {
-                                        // If zone_id is selected, remove it from the selection
                                         field.onChange(
                                           field.value.filter(
                                             (id) => id !== zoneId
                                           )
                                         );
                                       } else {
-                                        // If zone_id is not selected, add it to the selection
                                         field.onChange([
                                           ...(field.value || []),
                                           zoneId
@@ -671,7 +594,7 @@ export const CreateRoleCategory: React.FC = () => {
                                     }}
                                     type="button"
                                   >
-                                    {zone.name} {/* Display the zone name */}
+                                    {zone.name}
                                   </button>
                                 ))}
                               </div>
@@ -794,8 +717,8 @@ export const CreateRoleCategory: React.FC = () => {
                           subRoleCategoryName: '',
                           arabicSubRoleCategoryName: '',
                           maxIndividuals: 0,
-                          supervisorName: '',
-                          supervisorEmail: '',
+                          supervisorName: '', // Empty for new entries
+                          supervisorEmail: '', // Empty for new entries
                           assignedZones: []
                         })
                       }
@@ -819,45 +742,54 @@ export const CreateRoleCategory: React.FC = () => {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {/* Left side: Input fields using table */}
               <div className="rounded-lg border bg-white p-4 text-xs text-black">
-                <DndContext
-                  sensors={sensors}
-                  collisionDetection={closestCenter}
-                  onDragEnd={handleDragEnd}
-                >
-                  <SortableContext
-                    items={formFields.map((field) => field.field_id.toString())}
-                    strategy={verticalListSortingStrategy}
-                  >
-                    <table className="min-w-full table-auto border-collapse text-left">
-                      <thead>
-                        <tr>
-                          <th className="px-2 py-2 text-sm text-gray-600">
-                            ORDER
-                          </th>
-                          <th className="px-2 py-2 text-sm text-gray-600">
-                            INPUT FIELD
-                          </th>
-                          <th className="px-2 py-2 text-sm text-gray-600">
-                            INPUT TYPE
-                          </th>
-
-                          <th className="px-2 py-2 text-sm text-gray-600"></th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {formFields.map((field) => (
-                          <SortableRow
-                            key={field.field_id}
-                            id={field.field_id.toString()}
-                            field={field}
-                            isSelected={selectedFields.includes(field.field_id)}
-                            onToggle={handleToggleField}
-                          />
-                        ))}
-                      </tbody>
-                    </table>
-                  </SortableContext>
-                </DndContext>
+                <table className="min-w-full table-auto border-collapse text-left">
+                  <thead>
+                    <tr>
+                      <th className="px-2 py-2 text-sm text-gray-600">
+                        INPUT FIELD
+                      </th>
+                      <th className="px-2 py-2 text-sm text-gray-600">
+                        INPUT TYPE
+                      </th>
+                      <th className="px-2 py-2 text-sm text-gray-600">
+                        WEIGHT
+                      </th>
+                      <th className="px-2 py-2 text-sm text-gray-600"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {FormFields?.data.map((field, index) => (
+                      <tr key={field.field_id} className="border-t">
+                        <td className="px-2 py-2">
+                          <p>{field.field_name}</p>
+                          {index < 2 && (
+                            <span className="text-xs text-gray-400">
+                              As per Passport/ID
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-2 py-2">{field.input_type}</td>
+                        <td className="px-2 py-2">{field.font_weight}</td>
+                        <td className="flex items-center px-2 py-2">
+                          <button
+                            onClick={() => handleToggleField(field.field_id)}
+                            className={`mr-2 rounded-full p-1 text-white ${
+                              selectedFields.includes(field.field_id)
+                                ? 'bg-red-600'
+                                : 'bg-green-600'
+                            }`}
+                          >
+                            {selectedFields.includes(field.field_id) ? (
+                              <MinusIcon size={16} />
+                            ) : (
+                              <PlusIcon size={16} />
+                            )}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
 
               {/* Right side: Form Preview */}
@@ -867,7 +799,7 @@ export const CreateRoleCategory: React.FC = () => {
                 </h3>
 
                 <div className="grid grid-cols-2 gap-4">
-                  {formFields.map(
+                  {FormFields?.data.map(
                     (field) =>
                       selectedFields.includes(field.field_id) && (
                         <div key={field.field_id}>
@@ -891,6 +823,92 @@ export const CreateRoleCategory: React.FC = () => {
                       )
                   )}
                 </div>
+
+                {/* Other static form fields */}
+                {/* <div className="mt-4">
+                  <Input
+                    label="Email Address"
+                    value={formData.email || ''}
+                    onChange={(e) => handleInputChange('email', e.target.value)}
+                  />
+                </div> */}
+
+                {/* <div className="mt-4">
+                  <div>
+                    <PhoneInput
+                      country={'qa'}
+                      value={formData.phoneNumber || ''}
+                      placeholder="Phone Number"
+                      onChange={(value: string) =>
+                        handleInputChange('phoneNumber', value)
+                      }
+                      inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
+                      buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3"
+                      containerClass="phone-input-container"
+                      dropdownStyle={{
+                        backgroundColor: 'white',
+                        color: 'black'
+                      }}
+                    />
+                  </div>
+                </div> */}
+
+                {/* <div className="mt-4">
+                  <Input
+                    label="Sub-Role Category"
+                    value={formData.subRole || ''}
+                    onChange={(e) =>
+                      handleInputChange('subRole', e.target.value)
+                    }
+                  />
+                </div> */}
+
+                {/* <div className="mt-4">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Upload Photo
+                  </label>
+                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                    <div className="text-center">
+                      {!croppedImage ? (
+                        <>
+                          <p className="text-gray-400">
+                            Drag your .jpg or .png file here
+                          </p>
+                          <p className="text-red-500">
+                            or{' '}
+                            <a
+                              className="underline hover:cursor-pointer"
+                              onClick={(e) => {
+                                e.preventDefault();
+                                document.getElementById('fileInput')?.click();
+                              }}
+                            >
+                              click to upload
+                            </a>
+                            <input
+                              type="file"
+                              id="fileInput"
+                              accept="image/*"
+                              onChange={handleFileChange}
+                              className="sr-only"
+                            />
+                          </p>
+                        </>
+                      ) : (
+                        <Image
+                          src={croppedImage}
+                          alt="Cropped"
+                          width={160}
+                          height={160}
+                          className="h-40 w-40 rounded-lg object-cover"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  {!croppedImage && (
+                    <p className="mt-2 text-gray-500">No file added</p>
+                  )}
+                </div> */}
               </div>
             </div>
           )}

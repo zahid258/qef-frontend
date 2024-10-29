@@ -4,10 +4,10 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { Icons } from '@/components/icons';
+import { useSidebar } from '@/hooks/useSidebar';
 import { cn } from '@/lib/utils';
 import { NavItem } from '@/types';
 import { Dispatch, SetStateAction } from 'react';
-import { useSidebar } from '@/hooks/useSidebar';
 import {
   Tooltip,
   TooltipContent,
@@ -44,25 +44,39 @@ export function DashboardNav({
             item.href && (
               <Tooltip key={index}>
                 <TooltipTrigger asChild>
-                  <Link
-                    href={item.disabled ? '/' : item.href}
-                    className={cn(
-                      'flex items-center gap-2 overflow-hidden rounded-md py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground',
-                      path === item.href ? 'bg-accent' : 'transparent',
-                      item.disabled && 'cursor-not-allowed opacity-80'
-                    )}
-                    onClick={() => {
-                      if (setOpen) setOpen(false);
-                    }}
-                  >
-                    <Icon className={`ml-3 size-5 flex-none`} />
-
-                    {isMobileNav || (!isMinimized && !isMobileNav) ? (
-                      <span className="mr-2 truncate">{item.title}</span>
-                    ) : (
-                      ''
-                    )}
-                  </Link>
+                  {item.disabled ? (
+                    <div
+                      className={cn(
+                        'flex cursor-not-allowed items-center gap-2 overflow-hidden rounded-md py-2 text-sm font-medium opacity-80',
+                        path === item.href ? 'bg-accent' : 'transparent'
+                      )}
+                    >
+                      <Icon className={`ml-3 size-5 flex-none`} />
+                      {isMobileNav || (!isMinimized && !isMobileNav) ? (
+                        <span className="mr-2 truncate">{item.title}</span>
+                      ) : (
+                        ''
+                      )}
+                    </div>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className={cn(
+                        'flex items-center gap-2 overflow-hidden rounded-md py-2 text-sm font-medium hover:bg-accent hover:text-accent-foreground',
+                        path === item.href ? 'bg-accent' : 'transparent'
+                      )}
+                      onClick={() => {
+                        if (setOpen) setOpen(false);
+                      }}
+                    >
+                      <Icon className={`ml-3 size-5 flex-none`} />
+                      {isMobileNav || (!isMinimized && !isMobileNav) ? (
+                        <span className="mr-2 truncate">{item.title}</span>
+                      ) : (
+                        ''
+                      )}
+                    </Link>
+                  )}
                 </TooltipTrigger>
                 <TooltipContent
                   align="center"
