@@ -6,7 +6,7 @@ import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
 import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
 import { formatDate } from '@/utils/formateDate';
-import { useSession } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -83,9 +83,9 @@ const SuperAdminProfile = () => {
   };
 
   const handleLogout = () => {
-    toast.success('Logged out successfully');
+    signOut({ callbackUrl: '/' });
+    toast.success('Logging out...');
     setIsLogoutModalOpen(false);
-    window.location.href = '/';
   };
 
   return (
