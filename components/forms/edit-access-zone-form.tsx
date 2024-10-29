@@ -1,13 +1,13 @@
+import { CustomUser } from '@/auth.config';
+import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import ButtonLoader from '../loaders/ButtonLoader';
 import SaveAccessZoneModal from '../modal/save-access-zone-modal';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
-import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
-import { CustomUser } from '@/auth.config';
 
 interface EditAccessZoneFormProps {
   onClose: () => void;
@@ -220,7 +220,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
             <div className="mt-2 flex items-center">
               <input
                 type="color"
-                value={customColor}
+                value={customColor || zoneColor}
                 onChange={(e) => {
                   setCustomColor(e.target.value);
                   setZoneColor('');
@@ -229,7 +229,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
               />
               <input
                 type="text"
-                value={customColor}
+                value={customColor || zoneColor}
                 onChange={(e) => {
                   setCustomColor(e.target.value);
                   setZoneColor('');
