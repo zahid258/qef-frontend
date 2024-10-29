@@ -8,7 +8,17 @@ import { useTournament } from '@/context/TournamentContext';
 import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteRoleCategory';
 import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
 import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
-import { BanIcon, Copy, Edit, Search, X } from 'lucide-react';
+import {
+  BanIcon,
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Edit,
+  Search,
+  X
+} from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
@@ -36,6 +46,8 @@ const RoleCategoryTable = ({
   const [selectedRoleCategoryId, setSelectedRoleCategoryId] = useState<
     string | null
   >(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -71,6 +83,16 @@ const RoleCategoryTable = ({
 
   const handleDeleteRoleCategory = (roleCategoryId: string) => {
     deleteRoleCategory({ token, roleCategoryId });
+  };
+
+  const totalPages = Math.ceil((data?.data?.data.length || 0) / itemsPerPage);
+
+  const handlePrevPage = () => {
+    if (currentPage > 1) setCurrentPage(currentPage - 1);
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
 
   const toggleDropdown = (id: number) => {
@@ -228,7 +250,55 @@ const RoleCategoryTable = ({
 
       {/* Role category table */}
       <div className="w-full rounded-xl bg-white p-5">
-        <div className="mt-6 overflow-x-auto rounded-xl border border-gray-300 bg-white">
+        <div className="mt-4 flex items-center justify-between">
+          <div className="flex items-center space-x-1">
+            <button
+              onClick={() => setCurrentPage(1)}
+              disabled={currentPage === 1}
+              className={`rounded-full text-gray-600 ${
+                currentPage === 1 ? 'opacity-50' : ''
+              }`}
+            >
+              <ChevronFirst className="size-5" />
+            </button>
+            <button
+              onClick={handlePrevPage}
+              disabled={currentPage === 1}
+              className={`rounded-full text-gray-600 ${
+                currentPage === 1 ? 'opacity-50' : ''
+              }`}
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
+              {currentPage}
+            </div>
+            <button
+              onClick={handleNextPage}
+              disabled={currentPage === totalPages}
+              className={`rounded-full text-gray-600 ${
+                currentPage === totalPages ? 'opacity-50' : ''
+              }`}
+            >
+              <ChevronRight className="size-5" />
+            </button>
+            <button
+              onClick={() => setCurrentPage(totalPages)}
+              disabled={currentPage === totalPages}
+              className={`rounded-full text-gray-600 ${
+                currentPage === totalPages ? 'opacity-50' : ''
+              }`}
+            >
+              <ChevronLast className="size-5" />
+            </button>
+          </div>
+          <p className="text-black">
+            {currentPage} of {totalPages}
+          </p>
+        </div>
+
+        {/* Role category table */}
+        <div className="mt-6 rounded-xl border border-gray-300 bg-white">
           <table className="w-full bg-white">
             <thead>
               <tr className="font-medium uppercase text-gray-400">

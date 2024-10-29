@@ -11,7 +11,16 @@ import { useDeleteAccessZone } from '@/react-query/hooks/accessZone/useDeleteAcc
 import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
 import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
 import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
-import { BanIcon, Edit, Search, X } from 'lucide-react';
+import {
+  BanIcon,
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  Edit,
+  Search,
+  X
+} from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -41,8 +50,10 @@ const AccessZoneTable = ({
   const [selectedZoneStatus, setSelectedZoneStatus] = useState<string | null>(
     null
   );
+  const [currentPage, setCurrentPage] = useState(1);
 
   const { tournamentId } = useTournament();
+  const itemsPerPage = 10; // Number of items per page
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchText(e.target.value);
@@ -101,6 +112,18 @@ const AccessZoneTable = ({
       toast.success('Access zone deleted successfully.');
     }
   }, [deleteSuccess, deleteError]);
+
+  const totalPages = Math.ceil(
+    (data?.accessZones.accessZones.length || 0) / itemsPerPage
+  );
+
+  const handlePrevPage = () => {
+    if (currentPage > 1) setCurrentPage(currentPage - 1);
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+  };
 
   const toggleDropdown = (id: number) => {
     setDropdownStates((prev) => ({
@@ -262,7 +285,53 @@ const AccessZoneTable = ({
       </div>
 
       <div className="w-full rounded-xl bg-white p-5">
-        <div className="mt-6 overflow-x-auto rounded-xl border border-gray-300 bg-white">
+        <div className="mt-4 flex items-center justify-between">
+          <div className="flex items-center space-x-1">
+            <button
+              onClick={() => setCurrentPage(1)}
+              disabled={currentPage === 1}
+              className={`rounded-full text-gray-600 ${
+                currentPage === 1 ? 'opacity-50' : ''
+              }`}
+            >
+              <ChevronFirst className="size-5" />
+            </button>
+            <button
+              onClick={handlePrevPage}
+              disabled={currentPage === 1}
+              className={`rounded-full text-gray-600 ${
+                currentPage === 1 ? 'opacity-50' : ''
+              }`}
+            >
+              <ChevronLeft className="size-5" />
+            </button>
+            <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
+              {currentPage}
+            </div>
+            <button
+              onClick={handleNextPage}
+              disabled={currentPage === totalPages}
+              className={`rounded-full text-gray-600 ${
+                currentPage === totalPages ? 'opacity-50' : ''
+              }`}
+            >
+              <ChevronRight className="size-5" />
+            </button>
+            <button
+              onClick={() => setCurrentPage(totalPages)}
+              disabled={currentPage === totalPages}
+              className={`rounded-full text-gray-600 ${
+                currentPage === totalPages ? 'opacity-50' : ''
+              }`}
+            >
+              <ChevronLast className="size-5" />
+            </button>
+          </div>
+          <p className="text-black">
+            {currentPage} of {totalPages}
+          </p>
+        </div>
+        <div className="mt-6 rounded-xl border border-gray-300 bg-white">
           <table className="w-full bg-white">
             <thead>
               <tr className="font-medium uppercase text-gray-400">
@@ -393,6 +462,7 @@ const AccessZoneTable = ({
           </table>
         </div>
       </div>
+
       <DisableAccessZoneModal
         handleSave={handleToggleStatus}
         isModalOpen={isDisableModalOpen}
