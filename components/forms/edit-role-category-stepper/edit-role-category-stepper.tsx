@@ -22,6 +22,7 @@ import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
+import { useUpdateForm } from '@/react-query/hooks/form/useUpdateForm';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
@@ -166,6 +167,13 @@ export const EditRoleCategory: React.FC = () => {
     error: roleEditErrorDetail
   } = useEditRoleCategory();
 
+  const {
+    mutateAsync: updateForm,
+    isPending: generatingForm,
+    isSuccess: formSuccess,
+    isError: formError
+  } = useUpdateForm();
+
   const steps = [
     'General Information',
     'Sub-Role Categories',
@@ -173,10 +181,27 @@ export const EditRoleCategory: React.FC = () => {
   ];
 
   const handleCreate = () => {
-    router.push('/dashboard/role-categories');
-    toast.success(
-      'The role category and sub-role category was successfully updated with a generated form.'
-    );
+    handleUpdateForm();
+  };
+
+  useEffect(() => {
+    if (formSuccess) {
+      router.push('/dashboard/role-categories');
+      toast.success(
+        'The role category and sub-role category was successfully updated with updated form.'
+      );
+    }
+
+    if (formError) {
+      toast.error('Failed to update registration form.');
+    }
+  }, [formSuccess, formError]);
+
+  const handleUpdateForm = async () => {
+    await updateForm({
+      roleCategoryId: String(categoryId),
+      formFields: selectedFields
+    });
   };
 
   const nextStep = async () => {
@@ -299,8 +324,11 @@ export const EditRoleCategory: React.FC = () => {
 
   useEffect(() => {
     if (FormFields?.data) {
-      const allFieldIds = FormFields.data.map((field) => field.field_id);
-      setSelectedFields(allFieldIds);
+      const requiredFieldIds = FormFields.data
+        .filter((field) => field.is_required)
+        .map((field) => field.field_id);
+
+      setSelectedFields(requiredFieldIds);
     }
   }, [FormFields]);
 
