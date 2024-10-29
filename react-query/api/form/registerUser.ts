@@ -10,6 +10,7 @@ interface RegisterUserPayload {
   occupation?: string;
   national_id?: string;
   roleCategoryId: string;
+  subRoleCategoryId: string;
 }
 
 export const registerUser = async (data: RegisterUserPayload) => {
@@ -23,7 +24,8 @@ export const registerUser = async (data: RegisterUserPayload) => {
       arb_last_name: data.arb_last_name,
       phone_number: data.phone_number,
       occupation: data.occupation,
-      national_id: data.national_id
+      national_id: data.national_id,
+      subRoleCategoryId: data.subRoleCategoryId
     }
   );
 

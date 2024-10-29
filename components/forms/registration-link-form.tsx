@@ -70,7 +70,10 @@ export default function RegistrationForm() {
       first_name: formData.firstName,
       last_name: formData.lastName,
       phone_number: formData.phoneNumber,
-      roleCategoryId: roleCategoryId || ''
+      occupation: formData.designation,
+      national_id: formData.nationalId,
+      roleCategoryId: roleCategoryId || '',
+      subRoleCategoryId: formData.subRoleCategory || ''
     };
 
     registerUser(registrationData);
@@ -97,12 +100,8 @@ export default function RegistrationForm() {
         Registration Form
       </h1>
 
-      <p className="text-center text-lg text-gray-700">
-        {formFieldsData?.tournamentName}
-      </p>
-      <p className="mb-6 text-center text-sm text-gray-500">
-        {formFieldsData?.roleCategory}
-      </p>
+      <p className="text-center text-lg text-gray-700">{tournamentName}</p>
+      <p className="mb-6 text-center text-sm text-gray-500">{roleCategory}</p>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {fieldNames.includes('First Name') && (
@@ -170,6 +169,8 @@ export default function RegistrationForm() {
             type="text"
             placeholder="Designation"
             className="peer mt-2 text-gray-800"
+            value={formData.designation || ''}
+            onChange={(e) => handleInputChange('designation', e.target.value)}
           />
         </div>
       )}
@@ -179,8 +180,12 @@ export default function RegistrationForm() {
           <select
             title="subrole"
             className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+            onChange={(e) =>
+              handleInputChange('subRoleCategory', e.target.value)
+            }
+            value={formData.subRoleCategory || ''}
           >
-            <option value="" disabled selected>
+            <option value="" disabled>
               Select SubRole Category
             </option>
             {subRoleCategories.map((subRole) => (
@@ -198,6 +203,8 @@ export default function RegistrationForm() {
             type="text"
             placeholder="QID/Passport No."
             className="peer mt-2 text-gray-800"
+            onChange={(e) => handleInputChange('nationaid', e.target.value)}
+            value={formData.nationalId || ''}
           />
         </div>
       )}

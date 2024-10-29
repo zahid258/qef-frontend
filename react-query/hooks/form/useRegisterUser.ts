@@ -12,6 +12,7 @@ interface UseRegisterUserOptions {
   occupation?: string;
   national_id?: string;
   roleCategoryId: string;
+  subRoleCategoryId: string;
 }
 
 interface RegisterUserResponse {
@@ -34,7 +35,8 @@ export const useRegisterUser = (): UseMutationResult<
       phone_number,
       occupation,
       national_id,
-      roleCategoryId
+      roleCategoryId,
+      subRoleCategoryId
     }: UseRegisterUserOptions) =>
       registerUser({
         email,
@@ -45,7 +47,8 @@ export const useRegisterUser = (): UseMutationResult<
         phone_number,
         occupation,
         national_id,
-        roleCategoryId
+        roleCategoryId,
+        subRoleCategoryId
       })
   });
 };
