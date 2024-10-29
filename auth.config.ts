@@ -21,7 +21,9 @@ const authConfig: NextAuthConfig = {
     CredentialProvider({
       credentials: {
         email: { type: 'email' },
-        password: { type: 'password' }
+        password: { type: 'password' },
+        role: { type: 'text' },
+        reg_num: { type: 'text' }
       },
       async authorize(credentials, req) {
         try {
@@ -33,7 +35,8 @@ const authConfig: NextAuthConfig = {
             {
               email: credentials?.email,
               password: credentials?.password,
-              role: 'super-admin'
+              role: credentials?.role,
+              reg_num: credentials?.reg_num
             }
           );
 

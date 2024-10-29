@@ -52,10 +52,15 @@ export default function UserAuthForm() {
   const onSubmit = async (data: FieldValues) => {
     setLoading(true);
     try {
+      const role = selectedRole === 'admin' ? 'super-admin' : 'user';
+
       const result = await signIn('credentials', {
         redirect: false,
-        email: data.email,
-        password: data.password
+        email: selectedRole === 'admin' ? data.email : undefined,
+        password: selectedRole === 'admin' ? data.password : undefined,
+        reg_num:
+          selectedRole === 'individual' ? data.registrationNumber : undefined,
+        role
       });
 
       console.log('Sign-in result:', result);
@@ -193,7 +198,7 @@ export default function UserAuthForm() {
                             className="bg-white py-5 pl-10 text-xs text-slate-700 md:text-sm"
                             type="text"
                             placeholder="Registration Number"
-                            disabled={true}
+                            disabled={loading}
                             {...field}
                           />
                         </div>
