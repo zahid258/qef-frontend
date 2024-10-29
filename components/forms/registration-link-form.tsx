@@ -65,6 +65,26 @@ export default function RegistrationForm() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    if (!formData.firstName) {
+      toast.error('First name is required');
+      return;
+    }
+
+    if (!formData.lastName) {
+      toast.error('Last name is required');
+      return;
+    }
+
+    if (!formData.email || !/\S+@\S+\.\S+/.test(formData.email)) {
+      toast.error('A valid email is required');
+      return;
+    }
+
+    if (!formData.subRoleCategory) {
+      toast.error('Sub-role category is required');
+      return;
+    }
+
     const registrationData = {
       email: formData.email,
       first_name: formData.firstName,
