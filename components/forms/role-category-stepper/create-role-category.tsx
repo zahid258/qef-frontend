@@ -139,7 +139,7 @@ export const CreateRoleCategory: React.FC = () => {
     if (formError) {
       toast.error('Failed to generated registration form.');
     }
-  }, [formSuccess]);
+  }, [formSuccess, formError]);
 
   useEffect(() => {
     if (isSuccess) {
@@ -287,8 +287,11 @@ export const CreateRoleCategory: React.FC = () => {
 
   useEffect(() => {
     if (FormFields?.data) {
-      const allFieldIds = FormFields.data.map((field) => field.field_id);
-      setSelectedFields(allFieldIds);
+      const requiredFieldIds = FormFields.data
+        .filter((field) => field.is_required)
+        .map((field) => field.field_id);
+
+      setSelectedFields(requiredFieldIds);
     }
   }, [FormFields]);
 
