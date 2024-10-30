@@ -569,37 +569,45 @@ export const CreateRoleCategory: React.FC = () => {
                             </FormLabel>
                             <FormControl>
                               <div className="flex flex-wrap gap-2">
-                                {accessZones?.accessZones?.map((zone) => (
-                                  <button
-                                    key={zone.zone_id}
-                                    className={cn(
-                                      'rounded border px-3 py-1 text-xs text-black',
-                                      field.value?.includes(
-                                        String(zone.zone_id)
-                                      )
-                                        ? 'bg-gray-300'
-                                        : 'bg-white'
-                                    )}
-                                    onClick={() => {
-                                      const zoneId = String(zone.zone_id);
-                                      if (field.value?.includes(zoneId)) {
-                                        field.onChange(
-                                          field.value.filter(
-                                            (id) => id !== zoneId
-                                          )
-                                        );
-                                      } else {
-                                        field.onChange([
-                                          ...(field.value || []),
-                                          zoneId
-                                        ]);
-                                      }
-                                    }}
-                                    type="button"
-                                  >
-                                    {zone.name}
-                                  </button>
-                                ))}
+                                {accessZones?.accessZones?.map((zone) => {
+                                  const isSelected = field.value?.includes(
+                                    String(zone.zone_id)
+                                  );
+                                  return (
+                                    <button
+                                      key={zone.zone_id}
+                                      className={cn(
+                                        'rounded border px-3 py-1 text-xs font-medium',
+                                        isSelected
+                                          ? 'border-black'
+                                          : 'border-transparent'
+                                      )}
+                                      style={{
+                                        backgroundColor:
+                                          zone.color || '#FFFFFF',
+                                        color: '#000000'
+                                      }}
+                                      onClick={() => {
+                                        const zoneId = String(zone.zone_id);
+                                        if (isSelected) {
+                                          field.onChange(
+                                            field.value.filter(
+                                              (id) => id !== zoneId
+                                            )
+                                          );
+                                        } else {
+                                          field.onChange([
+                                            ...(field.value || []),
+                                            zoneId
+                                          ]);
+                                        }
+                                      }}
+                                      type="button"
+                                    >
+                                      {zone.name}
+                                    </button>
+                                  );
+                                })}
                               </div>
                             </FormControl>
                             <FormMessage>

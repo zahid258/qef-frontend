@@ -599,39 +599,47 @@ export const EditRoleCategory: React.FC = () => {
                             </FormLabel>
                             <FormControl>
                               <div className="flex flex-wrap gap-2">
-                                {accessZones?.accessZones?.map((zone) => (
-                                  <button
-                                    key={zone.zone_id} // Use zone's unique identifier
-                                    className={cn(
-                                      'rounded border px-3 py-1 text-xs text-black',
-                                      field.value?.includes(
-                                        String(zone.zone_id)
-                                      ) // Check if zone_id is selected
-                                        ? 'bg-gray-300' // Highlight selected zone
-                                        : 'bg-white'
-                                    )}
-                                    onClick={() => {
-                                      const zoneId = String(zone.zone_id); // Get the zone_id
-                                      if (field.value?.includes(zoneId)) {
-                                        // If zone_id is selected, remove it from the selection
-                                        field.onChange(
-                                          field.value.filter(
-                                            (id) => id !== zoneId
-                                          )
-                                        );
-                                      } else {
-                                        // If zone_id is not selected, add it to the selection
-                                        field.onChange([
-                                          ...(field.value || []),
-                                          zoneId
-                                        ]);
-                                      }
-                                    }}
-                                    type="button"
-                                  >
-                                    {zone.name} {/* Display the zone name */}
-                                  </button>
-                                ))}
+                                {accessZones?.accessZones?.map((zone) => {
+                                  const isSelected = field.value?.includes(
+                                    String(zone.zone_id)
+                                  );
+                                  return (
+                                    <button
+                                      key={zone.zone_id}
+                                      className={cn(
+                                        'rounded border px-3 py-1 text-xs font-medium',
+                                        isSelected
+                                          ? 'border-black'
+                                          : 'border-transparent'
+                                      )}
+                                      style={{
+                                        backgroundColor:
+                                          zone.color || '#FFFFFF',
+                                        color: '#FFFFFF'
+                                      }}
+                                      onClick={() => {
+                                        const zoneId = String(zone.zone_id);
+
+                                        if (isSelected) {
+                                          field.onChange(
+                                            field.value.filter(
+                                              (id) => id !== zoneId
+                                            )
+                                          );
+                                        } else {
+                                          // If zone_id is not selected, add it to the selection
+                                          field.onChange([
+                                            ...(field.value || []),
+                                            zoneId
+                                          ]);
+                                        }
+                                      }}
+                                      type="button"
+                                    >
+                                      {zone.name} {/* Display the zone name */}
+                                    </button>
+                                  );
+                                })}
                               </div>
                             </FormControl>
                             <FormMessage>
