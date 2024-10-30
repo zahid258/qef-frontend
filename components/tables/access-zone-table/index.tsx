@@ -192,7 +192,7 @@ const AccessZoneTable = ({
         name: zone.name,
         abbreviation: zone.abbreviation,
         isProtected: newProtectedStatus,
-        color: zone.color || ''
+        color: zone.access_zone_color || ''
       });
     }
   };
