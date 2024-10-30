@@ -1,6 +1,6 @@
 'use client';
 import { DashboardNav } from '@/components/dashboard-nav';
-import { navItems } from '@/constants/data';
+import { bottomNavItems, navItems } from '@/constants/data';
 import { useSidebar } from '@/hooks/useSidebar';
 import { cn } from '@/lib/utils';
 import { ChevronLeft } from 'lucide-react';
@@ -19,7 +19,7 @@ export default function Sidebar({ className }: SidebarProps) {
   return (
     <aside
       className={cn(
-        `relative hidden h-screen flex-none rounded-lg bg-white text-black transition-[width] duration-500 md:block`,
+        `relative flex h-screen flex-col rounded-lg bg-white text-black transition-[width] duration-500 md:block`,
         !isMinimized ? 'w-72' : 'w-[72px]',
         className
       )}
@@ -31,11 +31,12 @@ export default function Sidebar({ className }: SidebarProps) {
         )}
         onClick={handleToggle}
       />
-      <div className="space-y-4 py-4">
-        <div className="px-3 py-2">
-          <div className="mt-3 space-y-1">
-            <DashboardNav items={navItems} />
-          </div>
+      <div className="flex h-full flex-col justify-between">
+        <div className="space-y-4 py-4">
+          <DashboardNav items={navItems} />
+        </div>
+        <div className="space-y-4 pb-4">
+          <DashboardNav items={bottomNavItems} />
         </div>
       </div>
     </aside>

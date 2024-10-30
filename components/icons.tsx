@@ -16,6 +16,7 @@ import {
   LayoutDashboardIcon,
   Loader2,
   LogIn,
+  LucideFileKey,
   LucideIcon,
   LucideProps,
   Moon,
@@ -61,6 +62,7 @@ export const Icons = {
   pizza: Pizza,
   sun: SunMedium,
   moon: Moon,
+  key: LucideFileKey,
   laptop: Laptop,
   gitHub: ({ ...props }: LucideProps) => (
     <svg

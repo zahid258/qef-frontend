@@ -164,3 +164,26 @@ export const navItems: NavItem[] = [
     disabled: true
   }
 ];
+
+export const bottomNavItems: NavItem[] = [
+  {
+    title: 'Admin Management',
+    href: '/dashboard/admin',
+    icon: 'key',
+    label: 'admin'
+  },
+  {
+    title: 'Communications',
+    href: '/',
+    icon: 'login',
+    label: 'login',
+    disabled: true
+  },
+  {
+    title: 'Activity Logs',
+    href: '/',
+    icon: 'login',
+    label: 'login',
+    disabled: true
+  }
+];
