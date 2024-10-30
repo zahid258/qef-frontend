@@ -7,7 +7,7 @@ export interface IAccessZone {
   requires_approval: boolean;
   is_protected: boolean;
   status: string;
-  color?: string;
+  access_zone_color?: string;
   created_at: string;
   updated_at: string;
 }

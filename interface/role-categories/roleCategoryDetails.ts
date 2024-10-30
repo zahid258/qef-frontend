@@ -14,6 +14,7 @@ export interface ISupervisor {
 export interface IAccessZone {
   zone_id: number;
   name: string;
+  access_zone_color: string;
 }
 
 export interface ISubRoleCategory {
