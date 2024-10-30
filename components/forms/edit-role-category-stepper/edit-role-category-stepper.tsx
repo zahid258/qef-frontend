@@ -606,7 +606,7 @@ export const EditRoleCategory: React.FC = () => {
                                       'rounded border px-3 py-1 text-xs text-black',
                                       field.value?.includes(
                                         String(zone.zone_id)
-                                      ) // Check if zone_id is selected
+                                      )
                                         ? 'bg-gray-300' // Highlight selected zone
                                         : 'bg-white'
                                     )}
@@ -620,11 +620,13 @@ export const EditRoleCategory: React.FC = () => {
                                           )
                                         );
                                       } else {
-                                        // If zone_id is not selected, add it to the selection
-                                        field.onChange([
-                                          ...(field.value || []),
-                                          zoneId
-                                        ]);
+                                        const updatedZones = field.value
+                                          ? [...field.value]
+                                          : [];
+                                        if (!updatedZones.includes(zoneId)) {
+                                          updatedZones.push(zoneId);
+                                          field.onChange(updatedZones);
+                                        }
                                       }
                                     }}
                                     type="button"
