@@ -59,8 +59,7 @@ export default function UserAuthForm() {
         email: selectedRole === 'admin' ? data.email : undefined,
         password: selectedRole === 'admin' ? data.password : undefined,
         reg_num:
-          selectedRole === 'individual' ? data.registrationNumber : undefined,
-        role
+          selectedRole === 'individual' ? data.registrationNumber : undefined
       });
 
       console.log('Sign-in result:', result);
