@@ -1,15 +1,13 @@
 'use client';
 import { CustomUser } from '@/auth.config';
 import DisableAdminModal from '@/components/modal/disable-admin-modal';
-import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
 import EnableAdminModal from '@/components/modal/enable-admin-modal';
-import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 import { formatDate } from '@/utils/formateDate';
 import {
@@ -35,14 +33,6 @@ interface AdminTableProps {
   onEditClick: () => void;
 }
 
-interface Admin {
-  id: number;
-  fullName: string;
-  email: string;
-  createdOn: string;
-  status: string;
-}
-
 const AdminTable = ({
   onInviteClick,
   onEditClick,
@@ -51,7 +41,9 @@ const AdminTable = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const usersPerPage = 10;
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+
+  const limit = 10;
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -59,17 +51,36 @@ const AdminTable = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { data: admins, error } = useGetAdminUsers({ token });
+  const { data: adminsNew, error } = useGetAllAdmins({
+    token,
+    page: currentPage,
+    limit,
+    search: debouncedSearchText
+  });
 
-  const filteredUsers = admins?.adminUsers?.filter(
-    (admin) =>
-      `${admin.first_name} ${admin.last_name}`
-        .toLowerCase()
-        .includes(searchText.toLowerCase()) ||
-      admin.email.toLowerCase().includes(searchText.toLowerCase())
-  );
+  //debounce the search query
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
 
-  const totalPages = Math.ceil((filteredUsers?.length || 0) / usersPerPage);
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
+
+  const adminUsers = adminsNew?.adminUsers.data;
+
+  const totalPages = Math.ceil((adminsNew?.adminUsers.total || 0) / limit);
+
+  //move between the pagination
+  const goToFirstPage = () => setCurrentPage(1);
+  const goToPreviousPage = () =>
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
+  const goToNextPage = () =>
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+  const goToLastPage = () => setCurrentPage(totalPages);
+
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
@@ -98,9 +109,7 @@ const AdminTable = ({
   const toggleSearch = () => {
     setSearchActive((prev) => !prev);
     setSearchText('');
-    setCurrentPage(1);
 
-    // Focus on the search input when search is activated
     if (!searchActive) {
       setTimeout(() => {
         searchInputRef.current?.focus();
@@ -153,36 +162,6 @@ const AdminTable = ({
   const closeVerifyIdentityModal = () => {
     setIsVerifyModalOpen(false);
   };
-
-  // const openEnableModal = () => {
-  //   setIsEnableModalOpen(true);
-  // };
-
-  // const closeEnableModal = () => {
-  //   setIsEnableModalOpen(false);
-  // };
-
-  // const openDisableModal = () => {
-  //   setIsDisableModalOpen(true);
-  // };
-
-  // const closeDisableModal = () => {
-  //   setIsDisableModalOpen(false);
-  // };
-
-  const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
-  };
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
-  };
-
-  const startIndex = (currentPage - 1) * usersPerPage;
-  const currentUsers = filteredUsers?.slice(
-    startIndex,
-    startIndex + usersPerPage
-  );
 
   const {
     mutate: inviteAdmin,
@@ -281,7 +260,7 @@ const AdminTable = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-1">
               <button
-                onClick={() => setCurrentPage(1)}
+                onClick={goToFirstPage}
                 disabled={currentPage === 1}
                 className={`rounded-full text-gray-600 ${
                   currentPage === 1 ? 'opacity-50' : ''
@@ -290,7 +269,7 @@ const AdminTable = ({
                 <ChevronFirst className="size-5" />
               </button>
               <button
-                onClick={handlePrevPage}
+                onClick={goToPreviousPage}
                 disabled={currentPage === 1}
                 className={`rounded-full text-gray-600 ${
                   currentPage === 1 ? 'opacity-50' : ''
@@ -302,7 +281,7 @@ const AdminTable = ({
                 {currentPage}
               </div>
               <button
-                onClick={handleNextPage}
+                onClick={goToNextPage}
                 disabled={currentPage === totalPages}
                 className={`rounded-full text-gray-600 ${
                   currentPage === totalPages ? 'opacity-50' : ''
@@ -311,7 +290,7 @@ const AdminTable = ({
                 <ChevronRight className="size-5" />
               </button>
               <button
-                onClick={() => setCurrentPage(totalPages)}
+                onClick={goToLastPage}
                 disabled={currentPage === totalPages}
                 className={`rounded-full text-gray-600 ${
                   currentPage === totalPages ? 'opacity-50' : ''
@@ -342,8 +321,8 @@ const AdminTable = ({
               </tr>
             </thead>
             <tbody>
-              {currentUsers && currentUsers.length > 0 ? (
-                currentUsers.map((admin) => (
+              {adminUsers && adminUsers.length > 0 ? (
+                adminUsers.map((admin) => (
                   <tr
                     onClick={onDetailClick}
                     key={admin.user_id}
@@ -354,7 +333,9 @@ const AdminTable = ({
                     </td>
                     <td className="p-4 text-black">{`${admin.first_name} ${admin.last_name}`}</td>
                     <td className="p-4 text-black">{admin.email}</td>
-                    <td className="p-4 text-black">4</td>
+                    <td className="p-4 text-black">
+                      {admin.roleCategories.length}
+                    </td>
                     <td className="p-4 text-black">
                       {formatDate(admin.created_at)}
                     </td>
