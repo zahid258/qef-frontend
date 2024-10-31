@@ -53,7 +53,12 @@ const AdminTable = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { mutate: deleteUser, isPending: isDeleting } = useDeleteAdminUser();
+  const {
+    mutate: deleteUser,
+    isPending: isDeleting,
+    isError: deleteError,
+    isSuccess: deleteSuccess
+  } = useDeleteAdminUser();
 
   const { data: adminsNew, error } = useGetAllAdmins({
     token,
@@ -237,6 +242,16 @@ const AdminTable = ({
   const handleDeleteAdmin = () => {
     deleteUser({ token, userId: selectedUserId });
   };
+
+  useEffect(() => {
+    if (deleteError) {
+      toast.error('Failed to delete admin.');
+    }
+
+    if (deleteSuccess) {
+      toast.success('Delete admin successfully.');
+    }
+  }, [deleteError, deleteSuccess]);
 
   return (
     <div>
