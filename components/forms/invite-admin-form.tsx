@@ -1,0 +1,148 @@
+'use client';
+import { CustomUser } from '@/auth.config';
+import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
+import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import ButtonLoader from '../loaders/ButtonLoader';
+import DiscardInviteModal from '../modal/discard-invite-modal';
+import InviteAdminModal from '../modal/invite-admin-modal';
+import { Input } from '../ui/input';
+
+interface InviteAdminFormProps {
+  onClose: () => void;
+}
+
+const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
+  const [fullName, setFullName] = useState('Tiffany Dibbert');
+  const [email, setEmail] = useState('tiffany_dibbert@gmail.com');
+  const [assignedRoles, setAssignedRoles] = useState([
+    'Cafe',
+    'Restaurants',
+    'Tournament Catering'
+  ]);
+  const [isInviteModalOpen, setInviteModalOpen] = useState(false);
+  const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
+  const {
+    mutate: inviteAdmin,
+    isPending,
+    isError,
+    isSuccess
+  } = useInviteNewAdmin();
+
+  const handleSendInvite = (e: React.FormEvent) => {
+    e.preventDefault();
+    setInviteModalOpen(true);
+  };
+
+  const handleDiscard = () => {
+    setDiscardModalOpen(true);
+  };
+
+  useEffect(() => {
+    if (isSuccess) {
+      toast.success('Invite sent successfully');
+      setFullName('');
+      setEmail('');
+      onClose();
+      setInviteModalOpen(false);
+    }
+    if (isError) {
+      toast.error('Failed to send invite. Please try again.');
+    }
+  }, [isSuccess, isError, onClose]);
+
+  return (
+    <div className="w-full px-5 pb-5 md:w-2/4">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-lg font-normal text-black">Invite New Admin</h2>
+        <button className="focus:outline-none" onClick={onClose}>
+          <X className="text-black" />
+        </button>
+      </div>
+
+      <p className="mb-5 text-gray-600">
+        Admins have limited control over the system, including the ability to
+        manage all existing accounts, invite new users, and remove or edit
+        users.
+      </p>
+
+      <form onSubmit={handleSendInvite} className="space-y-4">
+        <div>
+          <Input
+            label="Full Name"
+            type="text"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Full Name"
+            className="w-full rounded-md border-gray-300 bg-white text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+          />
+        </div>
+        <div>
+          <Input
+            label="Email Address"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="Email Address"
+            className="mt-1 w-full rounded-md border-gray-300 bg-white text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+          />
+        </div>
+        <div className="rounded-lg bg-white p-4">
+          <label className="block text-sm font-medium text-gray-700">
+            Assigned Role Categories
+          </label>
+          <div className="mt-1 flex flex-wrap gap-2">
+            {assignedRoles.map((role, index) => (
+              <span
+                key={index}
+                className="inline-flex items-center rounded-full bg-gray-200 px-3 py-1 text-sm font-medium text-gray-700"
+              >
+                {role}
+              </span>
+            ))}
+            {/* Dropdown or input for selecting additional roles can be added here */}
+          </div>
+        </div>
+
+        <div className="mt-6 flex items-center justify-end space-x-4">
+          <button
+            type="button"
+            className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
+            onClick={handleDiscard}
+          >
+            Discard
+          </button>
+          <button
+            type="submit"
+            className="flex items-center rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+            disabled={isPending}
+          >
+            {isPending ? <ButtonLoader /> : 'Send Invite'}
+          </button>
+        </div>
+      </form>
+
+      {/* Invite Super Admin Modal */}
+      <InviteAdminModal
+        isModalOpen={isInviteModalOpen}
+        closeModal={() => setInviteModalOpen(false)}
+        onInvite={() => inviteAdmin({ token, fullName, email })}
+      />
+
+      {/* Discard Invite Modal */}
+      <DiscardInviteModal
+        isModalOpen={isDiscardModalOpen}
+        closeModal={() => setDiscardModalOpen(false)}
+      />
+    </div>
+  );
+};
+
+export default InviteAdminForm;
