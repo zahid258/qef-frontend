@@ -22,7 +22,6 @@ const authConfig: NextAuthConfig = {
       credentials: {
         email: { type: 'email' },
         password: { type: 'password' },
-        role: { type: 'text' },
         reg_num: { type: 'text' }
       },
       async authorize(credentials, req) {
@@ -35,7 +34,6 @@ const authConfig: NextAuthConfig = {
             {
               email: credentials?.email,
               password: credentials?.password,
-              role: credentials?.role,
               reg_num: credentials?.reg_num
             }
           );
