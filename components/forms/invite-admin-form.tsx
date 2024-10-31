@@ -9,6 +9,7 @@ import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardInviteModal from '../modal/discard-invite-modal';
 import InviteAdminModal from '../modal/invite-admin-modal';
 import { Input } from '../ui/input';
+import { useInviteAdmin } from '@/react-query/hooks/admin/useInviteAdmin';
 
 interface InviteAdminFormProps {
   onClose: () => void;
@@ -34,7 +35,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     isPending,
     isError,
     isSuccess
-  } = useInviteNewAdmin();
+  } = useInviteAdmin();
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();

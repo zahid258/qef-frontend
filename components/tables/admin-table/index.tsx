@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 import { formatDate } from '@/utils/formateDate';
 import {
   BanIcon,
@@ -26,6 +25,7 @@ import {
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
 
 interface AdminTableProps {
   onInviteClick: () => void;
@@ -80,6 +80,13 @@ const AdminTable = ({
   const goToNextPage = () =>
     setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   const goToLastPage = () => setCurrentPage(totalPages);
+
+  const sortedAdmins = adminsNew?.adminUsers.data
+    .slice()
+    .sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
 
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
@@ -167,7 +174,7 @@ const AdminTable = ({
     mutate: inviteAdmin,
     isSuccess: inviteSuccess,
     isError: inviteError
-  } = useInviteNewAdmin();
+  } = useInviteAdmin();
 
   const handleResendInvite = (
     email: string,
@@ -322,7 +329,7 @@ const AdminTable = ({
             </thead>
             <tbody>
               {adminUsers && adminUsers.length > 0 ? (
-                adminUsers.map((admin) => (
+                sortedAdmins?.map((admin) => (
                   <tr
                     onClick={onDetailClick}
                     key={admin.user_id}
