@@ -27,6 +27,7 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
 import { IAdminUser } from '@/interface/admin/getAllAdmins';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 
 interface AdminTableProps {
   onInviteClick: () => void;
@@ -51,6 +52,8 @@ const AdminTable = ({
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+
+  const { mutate: deleteUser, isPending: isDeleting } = useDeleteAdminUser();
 
   const { data: adminsNew, error } = useGetAllAdmins({
     token,
@@ -163,7 +166,8 @@ const AdminTable = ({
     }
   };
 
-  const openVerifyIdentityModal = () => {
+  const openVerifyIdentityModal = (userId: number) => {
+    setSelectedUserId(userId);
     setIsVerifyModalOpen(true);
   };
 
@@ -229,6 +233,10 @@ const AdminTable = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  const handleDeleteAdmin = () => {
+    deleteUser({ token, userId: selectedUserId });
+  };
 
   return (
     <div>
@@ -380,6 +388,7 @@ const AdminTable = ({
                                 <button
                                   onClick={() => {
                                     // onEditClick(admin.user_id);
+                                    onEditClick();
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -430,7 +439,7 @@ const AdminTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    openVerifyIdentityModal();
+                                    openVerifyIdentityModal(admin.user_id);
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -462,7 +471,7 @@ const AdminTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={closeVerifyIdentityModal}
         entityName="Admin"
-        onDelete={() => console.log('clicked')}
+        onDelete={handleDeleteAdmin}
       />
       <EnableAdminModal
         isModalOpen={isEnableModalOpen}
