@@ -1,27 +1,15 @@
 'use client';
-import { CustomUser } from '@/auth.config';
+import { IAdminUser } from '@/interface/admin/getAllAdmins';
+import { formatDate } from '@/utils/formateDate';
 import { Edit3, Trash2, X } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import React, { useState } from 'react';
+import React from 'react';
 
 interface AdminDetailsProps {
+  admin: IAdminUser;
   onClose: () => void;
 }
 
-const AdminDetails = ({ onClose }: AdminDetailsProps) => {
-  const [fullName, setFullName] = useState('Tiffany Dibbert');
-  const [email, setEmail] = useState('tiffany_dibbert@gmail.com');
-  const [createdOn] = useState('Sep 02, 2024');
-  const [status] = useState('Active');
-  const [assignedRoles] = useState([
-    { category: 'Restaurants', subCategories: 2 },
-    { category: 'Tournament Catering', subCategories: 2 }
-  ]);
-
-  const { data: session } = useSession();
-  const user = session?.user as CustomUser;
-  const token = user?.token;
-
+const AdminDetails = ({ admin, onClose }: AdminDetailsProps) => {
   return (
     <div className="w-full rounded-lg px-3 pb-5 md:w-2/4">
       <div className="mb-6 flex items-center justify-between">
@@ -43,19 +31,19 @@ const AdminDetails = ({ onClose }: AdminDetailsProps) => {
           <div className="mt-2 text-gray-700">
             <p className="text-sm">
               <span className="text-sm">Full Name: </span>
-              {fullName}
+              {`${admin.first_name} ${admin.last_name}`}
             </p>
             <p className="text-sm">
               <span className="text-sm">Email Address: </span>
-              {email}
+              {admin.email}
             </p>
             <p className="text-sm">
               <span className="text-sm">Created On: </span>
-              {createdOn}
+              {formatDate(admin.created_at)}
             </p>
             <p className="text-sm">
               <span className="text-sm">Status: </span>
-              {status}
+              {admin.status}
             </p>
           </div>
         </div>
@@ -65,12 +53,10 @@ const AdminDetails = ({ onClose }: AdminDetailsProps) => {
           <div className="mt-2 grid grid-cols-2 gap-4">
             <div className="text-sm text-gray-700">Role Category</div>
             <div className="text-sm text-gray-700">Sub-Role Categories</div>
-            {assignedRoles.map((role, index) => (
+            {admin.roleCategories.map((role, index) => (
               <React.Fragment key={index}>
-                <div className="text-sm text-gray-700">{role.category}</div>
-                <div className="text-sm text-gray-700">
-                  {role.subCategories}
-                </div>
+                <div className="text-sm text-gray-700">{role.name}</div>
+                <div className="text-sm text-gray-700">{role.subRoleCount}</div>
               </React.Fragment>
             ))}
           </div>

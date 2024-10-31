@@ -26,10 +26,11 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
+import { IAdminUser } from '@/interface/admin/getAllAdmins';
 
 interface AdminTableProps {
   onInviteClick: () => void;
-  onDetailClick: () => void;
+  onDetailClick: (admin: IAdminUser) => void;
   onEditClick: () => void;
 }
 
@@ -331,7 +332,7 @@ const AdminTable = ({
               {adminUsers && adminUsers.length > 0 ? (
                 sortedAdmins?.map((admin) => (
                   <tr
-                    onClick={onDetailClick}
+                    onClick={() => onDetailClick(admin)}
                     key={admin.user_id}
                     className="border-t border-gray-300 hover:cursor-pointer hover:bg-gray-200"
                   >
