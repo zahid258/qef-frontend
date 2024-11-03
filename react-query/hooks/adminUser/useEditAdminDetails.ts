@@ -35,6 +35,7 @@ interface UpdateAdminUserProfileVariables {
   phone_number?: string;
   national_id?: string;
   occupation?: string;
+  assignedCategories?: string[];
 }
 
 export const useUpdateAdminUserProfile = ({

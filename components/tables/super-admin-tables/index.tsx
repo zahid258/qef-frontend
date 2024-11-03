@@ -367,6 +367,15 @@ const SuperAdminTable = ({
                           (dropdownRefs.current[admin.user_id] = ref)
                         }
                       >
+                        <button
+                          className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleDropdown(admin.user_id);
+                          }}
+                        >
+                          ...
+                        </button>
                         {dropdownStates[admin.user_id] && (
                           <div className="absolute right-0 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                             <ul className="flex flex-col">

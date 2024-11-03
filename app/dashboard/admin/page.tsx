@@ -1,29 +1,29 @@
 'use client';
 import AdminDetails from '@/components/admin-details';
+import EditAdminForm from '@/components/forms/edit-admin-form';
 import InviteAdminForm from '@/components/forms/invite-admin-form';
 import AdminTable from '@/components/tables/admin-table';
 import { useState } from 'react';
-import { IAdminUser } from '@/interface/admin/getAllAdmins';
 
 export default function Admin() {
-  const [activeModal, setActiveModal] = useState<'invite' | 'details' | null>(
-    null
-  );
-  const [selectedAdmin, setSelectedAdmin] = useState<IAdminUser | null>(null);
+  const [activeModal, setActiveModal] = useState<
+    'invite' | 'details' | 'edit' | null
+  >(null);
+  const [editingUserId, setEditingUserId] = useState<number | null>(null);
 
   const handleModalOpen = (
-    modalType: 'invite' | 'details',
-    admin?: IAdminUser
+    modalType: 'invite' | 'details' | 'edit',
+    userId?: number
   ) => {
     setActiveModal(modalType);
-    if (modalType === 'details' && admin) {
-      setSelectedAdmin(admin);
+    if ((modalType === 'details' || modalType === 'edit') && userId) {
+      setEditingUserId(userId);
     }
   };
 
   const handleModalClose = () => {
     setActiveModal(null);
-    setSelectedAdmin(null);
+    setEditingUserId(null);
   };
 
   return (
@@ -31,8 +31,8 @@ export default function Admin() {
       <div className="flex-grow">
         <AdminTable
           onInviteClick={() => handleModalOpen('invite')}
-          onDetailClick={(admin) => handleModalOpen('details', admin)}
-          onEditClick={() => handleModalOpen('details')}
+          onDetailClick={(userId) => handleModalOpen('details', userId)}
+          onEditClick={(userId) => handleModalOpen('edit', userId)}
         />
       </div>
 
@@ -40,8 +40,16 @@ export default function Admin() {
         <InviteAdminForm onClose={handleModalClose} />
       )}
 
-      {activeModal === 'details' && selectedAdmin && (
-        <AdminDetails admin={selectedAdmin} onClose={handleModalClose} />
+      {activeModal === 'details' && editingUserId !== null && (
+        <AdminDetails
+          onClose={handleModalClose}
+          onEditClick={() => handleModalOpen('edit')}
+          userId={editingUserId}
+        />
+      )}
+
+      {activeModal === 'edit' && editingUserId !== null && (
+        <EditAdminForm userId={editingUserId} onClose={handleModalClose} />
       )}
     </div>
   );

@@ -114,12 +114,14 @@ const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
         isModalOpen={isInviteModalOpen}
         closeModal={() => setInviteModalOpen(false)}
         handleSave={handleSave}
+        entityName="Super Admin"
       />
 
       {/* Discard Invite Modal */}
       <DiscardChangesModal
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setDiscardModalOpen(false)}
+        entityName="Super Admin"
       />
     </div>
   );

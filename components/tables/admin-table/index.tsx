@@ -31,8 +31,8 @@ import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 
 interface AdminTableProps {
   onInviteClick: () => void;
-  onDetailClick: (admin: IAdminUser) => void;
-  onEditClick: () => void;
+  onDetailClick: (admin: number) => void;
+  onEditClick: (userId: number) => void;
 }
 
 const AdminTable = ({
@@ -355,7 +355,7 @@ const AdminTable = ({
               {adminUsers && adminUsers.length > 0 ? (
                 sortedAdmins?.map((admin) => (
                   <tr
-                    onClick={() => onDetailClick(admin)}
+                    onClick={() => onDetailClick(admin.user_id)}
                     key={admin.user_id}
                     className="border-t border-gray-300 hover:cursor-pointer hover:bg-gray-200"
                   >
@@ -402,8 +402,7 @@ const AdminTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    // onEditClick(admin.user_id);
-                                    onEditClick();
+                                    onEditClick(admin.user_id);
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
