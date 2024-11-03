@@ -1,6 +1,5 @@
 'use client';
 import { CustomUser } from '@/auth.config';
-import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
@@ -10,6 +9,8 @@ import DiscardInviteModal from '../modal/discard-invite-modal';
 import InviteAdminModal from '../modal/invite-admin-modal';
 import { Input } from '../ui/input';
 import { useInviteAdmin } from '@/react-query/hooks/admin/useInviteAdmin';
+import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { useTournament } from '@/context/TournamentContext';
 
 interface InviteAdminFormProps {
   onClose: () => void;
@@ -18,11 +19,7 @@ interface InviteAdminFormProps {
 const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
   const [fullName, setFullName] = useState('Tiffany Dibbert');
   const [email, setEmail] = useState('tiffany_dibbert@gmail.com');
-  const [assignedRoles, setAssignedRoles] = useState([
-    'Cafe',
-    'Restaurants',
-    'Tournament Catering'
-  ]);
+  const [assignedRoles, setAssignedRoles] = useState<string[]>([]);
   const [isInviteModalOpen, setInviteModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
 
@@ -30,12 +27,25 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
+  const { tournamentId } = useTournament();
+
+  const { data: roleCategories } = useGetRoleCategories({
+    token,
+    tournamentId: String(tournamentId)
+  });
+
   const {
     mutate: inviteAdmin,
     isPending,
     isError,
     isSuccess
   } = useInviteAdmin();
+
+  useEffect(() => {
+    if (roleCategories) {
+      setAssignedRoles([]);
+    }
+  }, [roleCategories]);
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,11 +56,22 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     setDiscardModalOpen(true);
   };
 
+  const handleRoleToggle = (role: string) => {
+    setAssignedRoles((prevRoles) => {
+      if (prevRoles.includes(role)) {
+        return prevRoles.filter((r) => r !== role);
+      } else {
+        return [...prevRoles, role];
+      }
+    });
+  };
+
   useEffect(() => {
     if (isSuccess) {
       toast.success('Invite sent successfully');
       setFullName('');
       setEmail('');
+      setAssignedRoles([]);
       onClose();
       setInviteModalOpen(false);
     }
@@ -99,16 +120,27 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
           <label className="block text-sm font-medium text-gray-700">
             Assigned Role Categories
           </label>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {assignedRoles.map((role, index) => (
-              <span
-                key={index}
-                className="inline-flex items-center rounded-full bg-gray-200 px-3 py-1 text-sm font-medium text-gray-700"
+          <div className="mt-1 flex flex-col gap-2">
+            {roleCategories?.data?.map((category) => (
+              <div
+                key={category.role_category_id}
+                className="flex items-center"
               >
-                {role}
-              </span>
+                <input
+                  type="checkbox"
+                  id={String(category.role_category_id)}
+                  checked={assignedRoles.includes(category.eng_name)}
+                  onChange={() => handleRoleToggle(category.eng_name)}
+                  className="mr-2 h-4 w-4"
+                />
+                <label
+                  htmlFor={String(category.role_category_id)}
+                  className="text-sm text-gray-700"
+                >
+                  {category.eng_name}
+                </label>
+              </div>
             ))}
-            {/* Dropdown or input for selecting additional roles can be added here */}
           </div>
         </div>
 
