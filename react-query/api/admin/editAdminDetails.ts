@@ -6,10 +6,18 @@ interface IEditAdminUserRequest {
   firstName?: string;
   lastName?: string;
   status?: string;
+  assignedCategories?: number[];
 }
 
 export const editAdminUser = async (
-  { userId, email, firstName, lastName, status }: IEditAdminUserRequest,
+  {
+    userId,
+    email,
+    firstName,
+    lastName,
+    status,
+    assignedCategories
+  }: IEditAdminUserRequest,
   token: string
 ) => {
   try {
@@ -19,7 +27,8 @@ export const editAdminUser = async (
         email,
         firstName,
         lastName,
-        status
+        status,
+        assignedCategories
       },
       {
         headers: {

@@ -9,6 +9,8 @@ import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveChangesModal from '../modal/save-changes-modal';
 import { IAdminUser } from '@/interface/admin/getAllAdmins';
 import { useEditAdminUser } from '@/react-query/hooks/admin/useEditAdminDetails';
+import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { useTournament } from '@/context/TournamentContext';
 
 interface EditAdminFormProps {
   onClose: () => void;
@@ -18,7 +20,9 @@ interface EditAdminFormProps {
 const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [assignedCategories, setAssignedCategories] = useState<string[]>([]);
+  const [assignedCategories, setAssignedCategories] = useState<
+    { id: number; name: string }[]
+  >([]);
   const [isSaveModalOpen, setSaveModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
 
@@ -26,7 +30,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const [firstName, lastName] = fullName.split(' ');
+  const { tournamentId } = useTournament();
 
   const {
     mutate: editAdminUserDetails,
@@ -35,13 +39,21 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
     isSuccess
   } = useEditAdminUser({ token });
 
+  const { data: roleCategories } = useGetRoleCategories({
+    token,
+    tournamentId: String(tournamentId)
+  });
+
   const handleSave = () => {
     if (admin.user_id) {
+      const categoryIds = assignedCategories.map((category) => category.id);
+
       editAdminUserDetails({
         userId: admin.user_id,
-        firstName,
-        lastName,
-        email
+        firstName: fullName.split(' ')[0],
+        lastName: fullName.split(' ')[1],
+        email,
+        assignedCategories: categoryIds
       });
 
       setSaveModalOpen(false);
@@ -59,8 +71,10 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
     setDiscardModalOpen(true);
   };
 
-  const removeCategory = (category: string) => {
-    setAssignedCategories((prev) => prev.filter((item) => item !== category));
+  const removeCategory = (id: number) => {
+    setAssignedCategories((prev) =>
+      prev.filter((category) => category.id !== id)
+    );
   };
 
   useEffect(() => {
@@ -68,7 +82,10 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
       setFullName(`${admin.first_name} ${admin.last_name}`);
       setEmail(admin.email);
       setAssignedCategories(
-        admin.roleCategories.map((category) => category.name)
+        admin.roleCategories.map((category) => ({
+          id: category.id,
+          name: category.name
+        }))
       );
     }
   }, [admin]);
@@ -126,15 +143,15 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
           </label>
           <div className="relative mt-2 flex w-full items-center gap-2 rounded-md border border-gray-300 bg-white p-2">
             <div className="flex flex-grow flex-wrap gap-2">
-              {assignedCategories.map((category, index) => (
+              {assignedCategories.map((category) => (
                 <div
-                  key={index}
+                  key={category.id}
                   className="flex items-center space-x-2 rounded-full bg-gray-200 px-3 py-1 text-sm font-medium text-gray-700"
                 >
-                  <span>{category}</span>
+                  <span>{category.name}</span>
                   <button
                     type="button"
-                    onClick={() => removeCategory(category)}
+                    onClick={() => removeCategory(category.id)}
                     className="focus:outline-none"
                   >
                     <X className="h-4 w-4 text-gray-500" />

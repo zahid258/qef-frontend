@@ -6,6 +6,7 @@ export interface IAdminUser {
   status: string;
   created_at: string;
   roleCategories: Array<{
+    id: number;
     name: string;
     subRoleCount: number;
   }>;

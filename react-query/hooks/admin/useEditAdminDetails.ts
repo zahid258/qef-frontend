@@ -26,6 +26,7 @@ interface EditAdminUserVariables {
   firstName?: string;
   lastName?: string;
   status?: string;
+  assignedCategories?: number[];
 }
 
 export const useEditAdminUser = ({
@@ -39,14 +40,22 @@ export const useEditAdminUser = ({
 
   return useMutation({
     mutationKey: ['editAdminUser'],
-    mutationFn: ({ userId, email, firstName, lastName, status }) =>
+    mutationFn: ({
+      userId,
+      email,
+      firstName,
+      lastName,
+      status,
+      assignedCategories
+    }) =>
       editAdminUser(
         {
           userId,
           email,
           firstName,
           lastName,
-          status
+          status,
+          assignedCategories
         },
         token
       ),
