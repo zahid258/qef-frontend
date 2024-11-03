@@ -1,6 +1,5 @@
 'use client';
 import { CustomUser } from '@/auth.config';
-import { useUpdateAdminUserProfile } from '@/react-query/hooks/adminUser/useEditAdminDetails';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
@@ -8,19 +7,18 @@ import toast from 'react-hot-toast';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveChangesModal from '../modal/save-changes-modal';
+import { IAdminUser } from '@/interface/admin/getAllAdmins';
+import { useEditAdminUser } from '@/react-query/hooks/admin/useEditAdminDetails';
 
 interface EditAdminFormProps {
   onClose: () => void;
-  userId: number | null;
+  admin: IAdminUser;
 }
 
-const EditAdminForm = ({ onClose, userId }: EditAdminFormProps) => {
+const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [assignedCategories, setAssignedCategories] = useState<string[]>([
-    'Restaurants',
-    'Tournament Catering'
-  ]);
+  const [assignedCategories, setAssignedCategories] = useState<string[]>([]);
   const [isSaveModalOpen, setSaveModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
 
@@ -31,20 +29,19 @@ const EditAdminForm = ({ onClose, userId }: EditAdminFormProps) => {
   const [firstName, lastName] = fullName.split(' ');
 
   const {
-    mutate: updateAdminUserProfile,
+    mutate: editAdminUserDetails,
     isPending,
     isError,
     isSuccess
-  } = useUpdateAdminUserProfile({ token });
+  } = useEditAdminUser({ token });
 
   const handleSave = () => {
-    if (userId) {
-      updateAdminUserProfile({
-        userId,
-        first_name: firstName,
-        last_name: lastName,
-        email,
-        assignedCategories
+    if (admin.user_id) {
+      editAdminUserDetails({
+        userId: admin.user_id,
+        firstName,
+        lastName,
+        email
       });
 
       setSaveModalOpen(false);
@@ -65,6 +62,16 @@ const EditAdminForm = ({ onClose, userId }: EditAdminFormProps) => {
   const removeCategory = (category: string) => {
     setAssignedCategories((prev) => prev.filter((item) => item !== category));
   };
+
+  useEffect(() => {
+    if (admin) {
+      setFullName(`${admin.first_name} ${admin.last_name}`);
+      setEmail(admin.email);
+      setAssignedCategories(
+        admin.roleCategories.map((category) => category.name)
+      );
+    }
+  }, [admin]);
 
   useEffect(() => {
     if (isError) {

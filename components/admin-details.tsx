@@ -5,22 +5,12 @@ import { Edit3, Trash2, X } from 'lucide-react';
 import React from 'react';
 
 interface AdminDetailsProps {
-  userId: number;
+  admin: IAdminUser;
   onClose: () => void;
   onEditClick: () => void;
 }
 
-const admin: IAdminUser = {
-  user_id: 1,
-  first_name: 'John',
-  last_name: 'Doe',
-  email: 'john@example.com',
-  created_at: '2024-09-02',
-  status: 'Active',
-  roleCategories: [{ name: 'Finance', subRoleCount: 2 }]
-};
-
-const AdminDetails = ({ userId, onClose, onEditClick }: AdminDetailsProps) => {
+const AdminDetails = ({ admin, onClose, onEditClick }: AdminDetailsProps) => {
   return (
     <div className="w-full rounded-lg px-3 pb-5 md:w-2/4">
       <div className="mb-6 flex items-center justify-between">
