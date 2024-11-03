@@ -1,6 +1,6 @@
 'use client';
 import { CustomUser } from '@/auth.config';
-import { X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -71,11 +71,11 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
     setDiscardModalOpen(true);
   };
 
-  const removeCategory = (id: number) => {
-    setAssignedCategories((prev) =>
-      prev.filter((category) => category.id !== id)
-    );
-  };
+  // const removeCategory = (id: number) => {
+  //   setAssignedCategories((prev) =>
+  //     prev.filter((category) => category.id !== id)
+  //   );
+  // };
 
   useEffect(() => {
     if (admin) {
@@ -100,6 +100,24 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
       onClose();
     }
   }, [isError, isSuccess]);
+
+  const assignCategory = (id: number) => {
+    const categoryToAdd = roleCategories?.data?.find(
+      (category) => category.role_category_id === id
+    );
+    if (categoryToAdd) {
+      setAssignedCategories((prev) => [
+        ...prev,
+        { id: categoryToAdd.role_category_id, name: categoryToAdd.eng_name }
+      ]);
+    }
+  };
+
+  const removeCategory = (id: number) => {
+    setAssignedCategories((prev) =>
+      prev.filter((category) => category.id !== id)
+    );
+  };
 
   return (
     <div className="p-5 md:w-2/5">
@@ -143,6 +161,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
           </label>
           <div className="relative mt-2 flex w-full items-center gap-2 rounded-md border border-gray-300 bg-white p-2">
             <div className="flex flex-grow flex-wrap gap-2">
+              {/* Render assigned categories */}
               {assignedCategories.map((category) => (
                 <div
                   key={category.id}
@@ -158,8 +177,31 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
                   </button>
                 </div>
               ))}
+
+              {/* Render unselected role categories */}
+              {roleCategories?.data?.map((category) => {
+                const isAssigned = assignedCategories.some(
+                  (assigned) => assigned.id === category.role_category_id
+                );
+
+                return (
+                  !isAssigned && (
+                    <div
+                      key={category.role_category_id}
+                      className="flex cursor-pointer items-center space-x-2 rounded-full border border-gray-300 bg-white px-3 py-1 text-sm font-medium text-gray-700"
+                      onClick={() => assignCategory(category.role_category_id)}
+                    >
+                      <span>{category.eng_name}</span>
+                      <button type="button" className="focus:outline-none">
+                        <Plus className="h-4 w-4 text-gray-500" />
+                      </button>
+                    </div>
+                  )
+                );
+              })}
             </div>
-            <button
+
+            {/* <button
               type="button"
               className="text-gray-500 focus:outline-none"
               onClick={() => {
@@ -180,7 +222,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
                   d="M19 9l-7 7-7-7"
                 />
               </svg>
-            </button>
+            </button> */}
           </div>
         </div>
 
