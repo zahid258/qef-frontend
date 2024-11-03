@@ -106,24 +106,32 @@ const Header = ({ pageTitle }: HeaderProps) => {
             ref={dropdownRef}
           >
             <ul className="py-1">
-              <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                <Home className="mr-2 text-gray-600" />
-                <Link href="/portal">
+              <Link href="/portal">
+                <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                  <Home className="mr-2 text-gray-600" />
                   <span className="text-black">Home</span>
-                </Link>
-              </li>
-              <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                <User className="mr-2 text-gray-600" />
+                </li>
+              </Link>
+              {role === 'Super Admin' && (
                 <Link href="/super-admin">
-                  <span className="text-black">Super Admin Management</span>
+                  <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                    <User className="mr-2 text-gray-600" />
+                    <span className="text-black">Super Admin Management</span>
+                  </li>
                 </Link>
-              </li>
-              <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                <Key className="mr-2 text-gray-600" />
-                <Link href="/super-admin-profile">
+              )}
+              <Link
+                href={
+                  role === 'Super Admin'
+                    ? '/super-admin-profile'
+                    : '/admin-profile'
+                }
+              >
+                <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                  <Key className="mr-2 text-gray-600" />
                   <span className="text-black">Profile</span>
-                </Link>
-              </li>
+                </li>
+              </Link>
               {/* <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
                 <ClipboardEdit className="mr-2 text-gray-600" />
                 <Link href="/create">

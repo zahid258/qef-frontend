@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 
-const SuperAdminProfile = () => {
+const AdminProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
@@ -92,7 +92,7 @@ const SuperAdminProfile = () => {
     <div className="relative min-h-screen bg-gray-100 p-4 md:p-8">
       <Banner />
       <div className="rounded-xl bg-white/50 p-4 backdrop-blur-md md:p-8">
-        <Header pageTitle={'Profile'} />
+        <Header pageTitle={'Admin Profile'} />
         <div className="mt-4 md:flex md:space-x-4">
           <div className="flex-none md:w-1/2">
             {/* General Information Section */}
@@ -293,4 +293,4 @@ const SuperAdminProfile = () => {
   );
 };
 
-export default SuperAdminProfile;
+export default AdminProfile;
