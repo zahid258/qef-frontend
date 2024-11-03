@@ -1,16 +1,13 @@
 'use client';
 import { CustomUser } from '@/auth.config';
 import DisableAdminModal from '@/components/modal/disable-admin-modal';
-import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
 import EnableAdminModal from '@/components/modal/enable-admin-modal';
-import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
-import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 import { formatDate } from '@/utils/formateDate';
 import {
   BanIcon,
@@ -28,19 +25,14 @@ import {
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
+import { IAdminUser } from '@/interface/admin/getAllAdmins';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 
 interface AdminTableProps {
   onInviteClick: () => void;
-  onDetailClick: () => void;
+  onDetailClick: (admin: IAdminUser) => void;
   onEditClick: () => void;
-}
-
-interface Admin {
-  id: number;
-  fullName: string;
-  email: string;
-  createdOn: string;
-  status: string;
 }
 
 const AdminTable = ({
@@ -51,7 +43,9 @@ const AdminTable = ({
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const usersPerPage = 10;
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+
+  const limit = 10;
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -59,17 +53,50 @@ const AdminTable = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { data: admins, error } = useGetAdminUsers({ token });
+  const {
+    mutate: deleteUser,
+    isPending: isDeleting,
+    isError: deleteError,
+    isSuccess: deleteSuccess
+  } = useDeleteAdminUser();
 
-  const filteredUsers = admins?.adminUsers?.filter(
-    (admin) =>
-      `${admin.first_name} ${admin.last_name}`
-        .toLowerCase()
-        .includes(searchText.toLowerCase()) ||
-      admin.email.toLowerCase().includes(searchText.toLowerCase())
-  );
+  const { data: adminsNew, error } = useGetAllAdmins({
+    token,
+    page: currentPage,
+    limit,
+    search: debouncedSearchText
+  });
 
-  const totalPages = Math.ceil((filteredUsers?.length || 0) / usersPerPage);
+  //debounce the search query
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
+
+  const adminUsers = adminsNew?.adminUsers.data;
+
+  const totalPages = Math.ceil((adminsNew?.adminUsers.total || 0) / limit);
+
+  //move between the pagination
+  const goToFirstPage = () => setCurrentPage(1);
+  const goToPreviousPage = () =>
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
+  const goToNextPage = () =>
+    setCurrentPage((prev) => Math.min(prev + 1, totalPages));
+  const goToLastPage = () => setCurrentPage(totalPages);
+
+  const sortedAdmins = adminsNew?.adminUsers.data
+    .slice()
+    .sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
@@ -98,9 +125,7 @@ const AdminTable = ({
   const toggleSearch = () => {
     setSearchActive((prev) => !prev);
     setSearchText('');
-    setCurrentPage(1);
 
-    // Focus on the search input when search is activated
     if (!searchActive) {
       setTimeout(() => {
         searchInputRef.current?.focus();
@@ -146,7 +171,8 @@ const AdminTable = ({
     }
   };
 
-  const openVerifyIdentityModal = () => {
+  const openVerifyIdentityModal = (userId: number) => {
+    setSelectedUserId(userId);
     setIsVerifyModalOpen(true);
   };
 
@@ -154,41 +180,11 @@ const AdminTable = ({
     setIsVerifyModalOpen(false);
   };
 
-  // const openEnableModal = () => {
-  //   setIsEnableModalOpen(true);
-  // };
-
-  // const closeEnableModal = () => {
-  //   setIsEnableModalOpen(false);
-  // };
-
-  // const openDisableModal = () => {
-  //   setIsDisableModalOpen(true);
-  // };
-
-  // const closeDisableModal = () => {
-  //   setIsDisableModalOpen(false);
-  // };
-
-  const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
-  };
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
-  };
-
-  const startIndex = (currentPage - 1) * usersPerPage;
-  const currentUsers = filteredUsers?.slice(
-    startIndex,
-    startIndex + usersPerPage
-  );
-
   const {
     mutate: inviteAdmin,
     isSuccess: inviteSuccess,
     isError: inviteError
-  } = useInviteNewAdmin();
+  } = useInviteAdmin();
 
   const handleResendInvite = (
     email: string,
@@ -243,6 +239,20 @@ const AdminTable = ({
     };
   }, []);
 
+  const handleDeleteAdmin = () => {
+    deleteUser({ token, userId: selectedUserId });
+  };
+
+  useEffect(() => {
+    if (deleteError) {
+      toast.error('Failed to delete admin.');
+    }
+
+    if (deleteSuccess) {
+      toast.success('Delete admin successfully.');
+    }
+  }, [deleteError, deleteSuccess]);
+
   return (
     <div>
       <div className="mb-4 flex flex-col justify-between md:flex-row md:items-center">
@@ -281,7 +291,7 @@ const AdminTable = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-1">
               <button
-                onClick={() => setCurrentPage(1)}
+                onClick={goToFirstPage}
                 disabled={currentPage === 1}
                 className={`rounded-full text-gray-600 ${
                   currentPage === 1 ? 'opacity-50' : ''
@@ -290,7 +300,7 @@ const AdminTable = ({
                 <ChevronFirst className="size-5" />
               </button>
               <button
-                onClick={handlePrevPage}
+                onClick={goToPreviousPage}
                 disabled={currentPage === 1}
                 className={`rounded-full text-gray-600 ${
                   currentPage === 1 ? 'opacity-50' : ''
@@ -302,7 +312,7 @@ const AdminTable = ({
                 {currentPage}
               </div>
               <button
-                onClick={handleNextPage}
+                onClick={goToNextPage}
                 disabled={currentPage === totalPages}
                 className={`rounded-full text-gray-600 ${
                   currentPage === totalPages ? 'opacity-50' : ''
@@ -311,7 +321,7 @@ const AdminTable = ({
                 <ChevronRight className="size-5" />
               </button>
               <button
-                onClick={() => setCurrentPage(totalPages)}
+                onClick={goToLastPage}
                 disabled={currentPage === totalPages}
                 className={`rounded-full text-gray-600 ${
                   currentPage === totalPages ? 'opacity-50' : ''
@@ -342,10 +352,10 @@ const AdminTable = ({
               </tr>
             </thead>
             <tbody>
-              {currentUsers && currentUsers.length > 0 ? (
-                currentUsers.map((admin) => (
+              {adminUsers && adminUsers.length > 0 ? (
+                sortedAdmins?.map((admin) => (
                   <tr
-                    onClick={onDetailClick}
+                    onClick={() => onDetailClick(admin)}
                     key={admin.user_id}
                     className="border-t border-gray-300 hover:cursor-pointer hover:bg-gray-200"
                   >
@@ -354,7 +364,9 @@ const AdminTable = ({
                     </td>
                     <td className="p-4 text-black">{`${admin.first_name} ${admin.last_name}`}</td>
                     <td className="p-4 text-black">{admin.email}</td>
-                    <td className="p-4 text-black">4</td>
+                    <td className="p-4 text-black">
+                      {admin.roleCategories.length}
+                    </td>
                     <td className="p-4 text-black">
                       {formatDate(admin.created_at)}
                     </td>
@@ -391,6 +403,7 @@ const AdminTable = ({
                                 <button
                                   onClick={() => {
                                     // onEditClick(admin.user_id);
+                                    onEditClick();
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -441,7 +454,7 @@ const AdminTable = ({
                               <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    openVerifyIdentityModal();
+                                    openVerifyIdentityModal(admin.user_id);
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -473,7 +486,7 @@ const AdminTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={closeVerifyIdentityModal}
         entityName="Admin"
-        onDelete={() => console.log('clicked')}
+        onDelete={handleDeleteAdmin}
       />
       <EnableAdminModal
         isModalOpen={isEnableModalOpen}
