@@ -150,11 +150,10 @@ export const navItems: NavItem[] = [
     disabled: true
   },
   {
-    title: 'Badge Confirmation',
-    href: '/',
+    title: 'Badge Configuration',
+    href: '/dashboard/badges',
     icon: 'login',
-    label: 'login',
-    disabled: true
+    label: 'login'
   },
   {
     title: 'Registration Requests',

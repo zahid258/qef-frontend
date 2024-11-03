@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
+import SlashIcon from '@/public/slash.svg';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import { useUpdateForm } from '@/react-query/hooks/form/useUpdateForm';
@@ -29,6 +30,7 @@ import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEd
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import { useSession } from 'next-auth/react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Cropper from 'react-easy-crop';
@@ -469,22 +471,13 @@ export const EditRoleCategory: React.FC = () => {
           {currentStep === 1 && (
             <div className="text-center">
               {fields.length === 0 ? (
-                <div className="flex flex-col items-center justify-center space-y-6">
-                  <div className="rounded-full bg-gray-200 p-10">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth="1.5"
-                      stroke="currentColor"
+                <div className="flex flex-col items-center space-y-6 p-10 text-center">
+                  <div className="flex items-center justify-center rounded-full bg-gray-200 p-10">
+                    <Image
+                      src={SlashIcon}
+                      alt="No sub-role categories"
                       className="h-16 w-16 text-gray-400"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M12 4.5v15m7.5-7.5h-15"
-                      />
-                    </svg>
+                    />
                   </div>
                   <p className="text-lg font-semibold text-gray-700">
                     There are no Sub-Role Categories
