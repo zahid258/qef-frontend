@@ -1,6 +1,8 @@
 'use client';
 import DisableBadgeModal from '@/components/modal/disable-badge-modal';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import EnableBadgeModal from '@/components/modal/enable-badge-modal';
+import SaveChangesModal from '@/components/modal/save-changes-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Button } from '@/components/ui/button';
 import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
@@ -32,6 +34,10 @@ export default function BadgeConfigurationPreview() {
   const [isActive, setIsActive] = useState(true);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
+  const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const toggleDropdown = () => {
@@ -75,11 +81,31 @@ export default function BadgeConfigurationPreview() {
     }
   };
 
-  const handleCreateClick = () => {
-    if (Object.values(badgeFiles).some((file) => file)) {
-      setIsCreated(true);
-      toast.success('New badge configuration has been successfully created.');
-    }
+  const handleDiscardClick = () => {
+    setIsDiscardModalOpen(true);
+  };
+
+  const handleConfirmDiscard = () => {
+    setIsEditing(false);
+    setIsCreated(true);
+    setIsDiscardModalOpen(false);
+    toast.success('Changes discarded.');
+  };
+
+  const handleSaveClick = () => {
+    setIsSaveModalOpen(true);
+  };
+
+  const handleConfirmSave = () => {
+    setIsEditing(false);
+    setIsCreated(true);
+    setIsSaveModalOpen(false);
+    toast.success('Changes saved.');
+  };
+
+  const handleEditClick = () => {
+    setIsEditing(true);
+    setIsCreated(false);
   };
 
   const handleDisableClick = () => {
@@ -113,7 +139,8 @@ export default function BadgeConfigurationPreview() {
 
   return (
     <div className="flex h-full w-full space-x-6 overflow-hidden">
-      {!isCreated ? (
+      {/* Show editing form only if in edit mode or not created yet */}
+      {!isCreated || isEditing ? (
         <div className="no-scrollbar flex w-1/4 flex-col space-y-4 overflow-y-scroll">
           {Object.keys(badgeFiles).map((size) => (
             <div
@@ -146,19 +173,38 @@ export default function BadgeConfigurationPreview() {
               </Button>
             </div>
           ))}
-          <div className="mt-6 flex space-x-4">
-            <Button className="bg-gray-300 text-black">Discard</Button>
-            <Button
-              className="bg-maroon text-white"
-              onClick={handleCreateClick}
-              disabled={!Object.values(badgeFiles).some((file) => file)}
-            >
-              Create
-            </Button>
-          </div>
+          {isEditing && (
+            <div className="mt-6 flex justify-end space-x-4">
+              <Button
+                className="bg-gray-300 text-black"
+                onClick={handleDiscardClick}
+              >
+                Discard
+              </Button>
+              <Button
+                className="bg-maroon text-white"
+                onClick={handleSaveClick}
+                disabled={!Object.values(badgeFiles).some((file) => file)}
+              >
+                Save
+              </Button>
+            </div>
+          )}
+          {!isEditing && (
+            <div className="mt-6 flex justify-end space-x-4">
+              <Button
+                className="bg-maroon text-white"
+                onClick={() => setIsCreated(true)}
+                disabled={!Object.values(badgeFiles).some((file) => file)}
+              >
+                Create
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="flex w-1/4 flex-col space-y-4 rounded-md border bg-gray-50 p-4">
+          {/* Display badge information */}
           <div className="flex items-center justify-between">
             <h3 className="text-md font-normal text-black">
               Badge Information
@@ -181,7 +227,7 @@ export default function BadgeConfigurationPreview() {
                         <li className="hover:bg-gray-100">
                           <button
                             onClick={() => {
-                              console.log(`Edit clicked`);
+                              handleEditClick();
                               toggleDropdown();
                             }}
                             className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -205,15 +251,6 @@ export default function BadgeConfigurationPreview() {
                       </>
                     ) : (
                       <>
-                        <li className="hover:bg-gray-100">
-                          <button
-                            disabled
-                            className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-400"
-                          >
-                            <Edit className="h-4 w-4" />
-                            <span>Edit (Disabled)</span>
-                          </button>
-                        </li>
                         <li className="hover:bg-gray-100">
                           <button
                             onClick={() => {
@@ -275,8 +312,11 @@ export default function BadgeConfigurationPreview() {
         </div>
       )}
 
-      {/* Right side - preview display with responsive black background */}
-      <div className="flex h-full w-full items-center justify-center rounded-md bg-black text-white">
+      <div
+        className={`flex h-full w-full items-center justify-center rounded-md ${
+          isEditing ? 'bg-maroon' : 'bg-black'
+        } text-white`}
+      >
         {previewImage ? (
           <img
             src={previewImage}
@@ -298,26 +338,33 @@ export default function BadgeConfigurationPreview() {
         )}
       </div>
 
-      {/* Disable Badge Modal */}
+      {/* Modals */}
       <DisableBadgeModal
         isModalOpen={isModalOpen}
         closeModal={() => setIsModalOpen(false)}
         onConfirm={handleConfirmDisable}
       />
-
-      {/* Enable Badge Modal */}
       <EnableBadgeModal
         isModalOpen={isEnableModalOpen}
         closeModal={() => setIsEnableModalOpen(false)}
         onConfirm={handleConfirmEnable}
       />
-
-      {/* Verify Identity Modal for Deletion */}
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Badge Configuration"
         onDelete={handleConfirmDelete}
+      />
+      <DiscardChangesModal
+        isModalOpen={isDiscardModalOpen}
+        closeModal={() => setIsDiscardModalOpen(false)}
+        entityName="Badge Configuration"
+      />
+      <SaveChangesModal
+        isModalOpen={isSaveModalOpen}
+        closeModal={() => setIsSaveModalOpen(false)}
+        handleSave={handleConfirmSave}
+        entityName="Badge Configuration"
       />
     </div>
   );
