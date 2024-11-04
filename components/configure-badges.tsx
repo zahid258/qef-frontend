@@ -1,9 +1,12 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import DisableBadgeModal from '@/components/modal/disable-badge-modal';
 import EnableBadgeModal from '@/components/modal/enable-badge-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Button } from '@/components/ui/button';
+import { useCreateBadgeTemplate } from '@/react-query/hooks/badges/useCreateBadgeTemplate';
 import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 
@@ -34,9 +37,15 @@ export default function BadgeConfigurationPreview() {
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
   const toggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
   };
+
+  const { mutateAsync: createBadgeTemplate } = useCreateBadgeTemplate();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -75,12 +84,38 @@ export default function BadgeConfigurationPreview() {
     }
   };
 
-  const handleCreateClick = () => {
+  const handleCreateClick = async () => {
     if (Object.values(badgeFiles).some((file) => file)) {
+      for (const [size, file] of Object.entries(badgeFiles)) {
+        if (file) {
+          const formData = new FormData();
+
+          formData.append('template_name', `Badge Template ${size}`);
+          formData.append('fields[color]', 'orange');
+          formData.append('fields[size]', size);
+          formData.append('fields[logo]', file.name);
+
+          try {
+            await createBadgeTemplate({ token: 'your_token_here', formData });
+            toast.success(
+              `New badge configuration for ${size} has been successfully created.`
+            );
+          } catch (error) {
+            toast.error(`Failed to create badge configuration for ${size}.`);
+          }
+        }
+      }
+
       setIsCreated(true);
-      toast.success('New badge configuration has been successfully created.');
     }
   };
+
+  // const handleCreateClick = () => {
+  //   if (Object.values(badgeFiles).some((file) => file)) {
+  //     setIsCreated(true);
+  //     toast.success('New badge configuration has been successfully created.');
+  //   }
+  // };
 
   const handleDisableClick = () => {
     setIsModalOpen(true);
