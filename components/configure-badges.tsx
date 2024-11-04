@@ -5,6 +5,7 @@ import EnableBadgeModal from '@/components/modal/enable-badge-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Button } from '@/components/ui/button';
 import { useCreateBadgeTemplate } from '@/react-query/hooks/badges/useCreateBadgeTemplate';
+import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
@@ -46,6 +47,8 @@ export default function BadgeConfigurationPreview() {
   };
 
   const { mutateAsync: createBadgeTemplate } = useCreateBadgeTemplate();
+
+  const { data: templates, error, isLoading } = useGetAllBadgeTemplates();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -96,7 +99,7 @@ export default function BadgeConfigurationPreview() {
           formData.append('fields[logo]', file.name);
 
           try {
-            await createBadgeTemplate({ token: 'your_token_here', formData });
+            await createBadgeTemplate({ token, formData });
             toast.success(
               `New badge configuration for ${size} has been successfully created.`
             );
@@ -294,7 +297,20 @@ export default function BadgeConfigurationPreview() {
             </span>
           </div>
 
-          {Object.keys(badgeFiles).map((size) => (
+          {templates?.templates.map((template) => (
+            <div
+              key={template.badge_template_id}
+              className="relative cursor-pointer rounded-md bg-white p-3 shadow-sm"
+              // onClick={() => handlePreviewClick(size as BadgeSize)}
+            >
+              <h4 className="font-medium text-gray-500">{`${template.fields.size} Sized Badge`}</h4>
+              <p className="text-sm text-black">
+                File Name: {template.fields.logo || 'No File Uploaded'}
+              </p>
+            </div>
+          ))}
+
+          {/* {Object.keys(badgeFiles).map((size) => (
             <div
               key={size}
               className="relative cursor-pointer rounded-md bg-white p-3 shadow-sm"
@@ -306,7 +322,7 @@ export default function BadgeConfigurationPreview() {
                 {badgeFiles[size as BadgeSize]?.name || 'No File Uploaded'}
               </p>
             </div>
-          ))}
+          ))} */}
         </div>
       )}
 
