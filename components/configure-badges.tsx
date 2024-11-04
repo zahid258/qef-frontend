@@ -1,9 +1,12 @@
 'use client';
+import DisableBadgeModal from '@/components/modal/disable-badge-modal';
+import EnableBadgeModal from '@/components/modal/enable-badge-modal';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 
-// Define possible badge sizes and their dimensions
 type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
 const badgeDimensions: Record<BadgeSize, { width: string; height: string }> = {
@@ -24,6 +27,31 @@ export default function BadgeConfigurationPreview() {
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<BadgeSize | null>(null);
   const [isCreated, setIsCreated] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isActive, setIsActive] = useState(true);
+  const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
+  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const toggleDropdown = () => {
+    setDropdownOpen((prev) => !prev);
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   const handleFileChange = (
     e: React.ChangeEvent<HTMLInputElement>,
@@ -33,27 +61,60 @@ export default function BadgeConfigurationPreview() {
     if (file) {
       setBadgeFiles((prev) => ({ ...prev, [size]: file }));
       setSelectedSize(size);
+      const imageUrl = URL.createObjectURL(file);
+      setPreviewImage(imageUrl);
     }
   };
 
   const handlePreviewClick = (size: BadgeSize) => {
-    if (badgeFiles[size]) {
-      const imageUrl = URL.createObjectURL(badgeFiles[size] as File);
+    const file = badgeFiles[size];
+    if (file) {
+      const imageUrl = URL.createObjectURL(file);
       setPreviewImage(imageUrl);
       setSelectedSize(size);
     }
   };
 
   const handleCreateClick = () => {
-    setIsCreated(true);
-    toast.success('New badge configuration has been successfully created.');
+    if (Object.values(badgeFiles).some((file) => file)) {
+      setIsCreated(true);
+      toast.success('New badge configuration has been successfully created.');
+    }
+  };
+
+  const handleDisableClick = () => {
+    setIsModalOpen(true);
+  };
+
+  const handleConfirmDisable = () => {
+    setIsModalOpen(false);
+    setIsActive(false);
+    toast.success('Badge configuration has been disabled.');
+  };
+
+  const handleEnableClick = () => {
+    setIsEnableModalOpen(true);
+  };
+
+  const handleConfirmEnable = () => {
+    setIsEnableModalOpen(false);
+    setIsActive(true);
+    toast.success('Badge configuration has been enabled.');
+  };
+
+  const handleDeleteClick = () => {
+    setIsVerifyModalOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    setIsVerifyModalOpen(false);
+    toast.success('Badge configuration has been deleted.');
   };
 
   return (
     <div className="flex h-full w-full space-x-6 overflow-hidden">
-      {/* Left side - Condition to show upload options or badge information */}
       {!isCreated ? (
-        <div className="no-scrollbar max-w-1/3 flex flex-col space-y-4 overflow-y-scroll">
+        <div className="no-scrollbar flex w-1/4 flex-col space-y-4 overflow-y-scroll">
           {Object.keys(badgeFiles).map((size) => (
             <div
               key={size}
@@ -72,12 +133,7 @@ export default function BadgeConfigurationPreview() {
                     {badgeFiles[size as BadgeSize]?.name}
                   </p>
                 ) : (
-                  <p
-                    className="text-sm text-gray-500"
-                    style={{ height: '1.25rem' }}
-                  >
-                    No File Chosen
-                  </p>
+                  <p className="text-sm text-gray-500">No File Chosen</p>
                 )}
               </div>
               <Button className="bg-maroon text-white">Upload</Button>
@@ -95,25 +151,120 @@ export default function BadgeConfigurationPreview() {
             <Button
               className="bg-maroon text-white"
               onClick={handleCreateClick}
+              disabled={!Object.values(badgeFiles).some((file) => file)}
             >
               Create
             </Button>
           </div>
         </div>
       ) : (
-        // Saved Configuration Section
-        <div className="flex w-1/3 flex-col space-y-4 rounded-md border bg-gray-50 p-4">
-          <h3 className="text-lg font-semibold text-black">
-            Badge Information
-          </h3>
+        <div className="flex w-1/4 flex-col space-y-4 rounded-md border bg-gray-50 p-4">
           <div className="flex items-center justify-between">
+            <h3 className="text-md font-normal text-black">
+              Badge Information
+            </h3>
+            <div className="relative" ref={dropdownRef}>
+              <button
+                className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  toggleDropdown();
+                }}
+              >
+                ...
+              </button>
+              {dropdownOpen && (
+                <div className="absolute right-0 z-10 mt-2 w-32 rounded-lg border border-gray-300 bg-white shadow-md">
+                  <ul className="flex flex-col">
+                    {isActive ? (
+                      <>
+                        <li className="hover:bg-gray-100">
+                          <button
+                            onClick={() => {
+                              console.log(`Edit clicked`);
+                              toggleDropdown();
+                            }}
+                            className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                          >
+                            <Edit className="h-4 w-4" />
+                            <span>Edit</span>
+                          </button>
+                        </li>
+                        <li className="hover:bg-gray-100">
+                          <button
+                            onClick={() => {
+                              handleDisableClick();
+                              toggleDropdown();
+                            }}
+                            className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                          >
+                            <BanIcon className="h-4 w-4" />
+                            <span>Disable</span>
+                          </button>
+                        </li>
+                      </>
+                    ) : (
+                      <>
+                        <li className="hover:bg-gray-100">
+                          <button
+                            disabled
+                            className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-400"
+                          >
+                            <Edit className="h-4 w-4" />
+                            <span>Edit (Disabled)</span>
+                          </button>
+                        </li>
+                        <li className="hover:bg-gray-100">
+                          <button
+                            onClick={() => {
+                              handleEnableClick();
+                              toggleDropdown();
+                            }}
+                            className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                          >
+                            <CheckCircle className="h-4 w-4" />
+                            <span>Enable</span>
+                          </button>
+                        </li>
+                        <li className="hover:bg-gray-100">
+                          <button
+                            onClick={() => {
+                              handleDeleteClick();
+                              toggleDropdown();
+                            }}
+                            className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                          >
+                            <Trash className="h-4 w-4" />
+                            <span>Delete</span>
+                          </button>
+                        </li>
+                      </>
+                    )}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-2 flex items-center justify-between">
             <p className="text-gray-600">Badge Status</p>
-            <span className="rounded-full bg-green-200 px-3 py-1 text-sm text-green-700">
-              Active
+            <span
+              className={`rounded-full px-3 py-1 text-sm ${
+                isActive
+                  ? 'bg-green-200 text-green-700'
+                  : 'bg-gray-300 text-[#6C757D]'
+              }`}
+            >
+              {isActive ? 'Active' : 'Inactive'}
             </span>
           </div>
+
           {Object.keys(badgeFiles).map((size) => (
-            <div key={size} className="rounded-md bg-white p-3 shadow-sm">
+            <div
+              key={size}
+              className="relative cursor-pointer rounded-md bg-white p-3 shadow-sm"
+              onClick={() => handlePreviewClick(size as BadgeSize)}
+            >
               <h4 className="font-medium text-gray-500">{`${size} Sized Badge`}</h4>
               <p className="text-sm text-black">
                 File Name:{' '}
@@ -124,18 +275,8 @@ export default function BadgeConfigurationPreview() {
         </div>
       )}
 
-      {/* Right side - preview display */}
-      <div
-        className="flex items-center justify-center rounded-md bg-black text-white"
-        style={{
-          width: selectedSize ? badgeDimensions[selectedSize].width : '100%',
-          height: selectedSize ? badgeDimensions[selectedSize].height : '100%',
-          backgroundImage: previewImage ? `url(${previewImage})` : 'none',
-          backgroundSize: 'contain',
-          backgroundRepeat: 'no-repeat',
-          backgroundPosition: 'center'
-        }}
-      >
+      {/* Right side - preview display with responsive black background */}
+      <div className="flex h-full w-full items-center justify-center rounded-md bg-black text-white">
         {previewImage ? (
           <img
             src={previewImage}
@@ -156,6 +297,28 @@ export default function BadgeConfigurationPreview() {
           </p>
         )}
       </div>
+
+      {/* Disable Badge Modal */}
+      <DisableBadgeModal
+        isModalOpen={isModalOpen}
+        closeModal={() => setIsModalOpen(false)}
+        onConfirm={handleConfirmDisable}
+      />
+
+      {/* Enable Badge Modal */}
+      <EnableBadgeModal
+        isModalOpen={isEnableModalOpen}
+        closeModal={() => setIsEnableModalOpen(false)}
+        onConfirm={handleConfirmEnable}
+      />
+
+      {/* Verify Identity Modal for Deletion */}
+      <VerifyIdentityModal
+        isModalOpen={isVerifyModalOpen}
+        closeModal={() => setIsVerifyModalOpen(false)}
+        entityName="Badge Configuration"
+        onDelete={handleConfirmDelete}
+      />
     </div>
   );
 }

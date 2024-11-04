@@ -367,6 +367,7 @@ const SuperAdminTable = ({
                           (dropdownRefs.current[admin.user_id] = ref)
                         }
                       >
+                        {/* three dots button */}
                         <button
                           className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
                           onClick={(e) => {
