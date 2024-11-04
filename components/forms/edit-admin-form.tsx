@@ -1,26 +1,28 @@
 'use client';
 import { CustomUser } from '@/auth.config';
-import { useUpdateAdminUserProfile } from '@/react-query/hooks/adminUser/useEditAdminDetails';
-import { X } from 'lucide-react';
+import { Plus, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveChangesModal from '../modal/save-changes-modal';
+import { IAdminUser } from '@/interface/admin/getAllAdmins';
+import { useEditAdminUser } from '@/react-query/hooks/admin/useEditAdminDetails';
+import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { useTournament } from '@/context/TournamentContext';
 
 interface EditAdminFormProps {
   onClose: () => void;
-  userId: number | null;
+  admin: IAdminUser;
 }
 
-const EditAdminForm = ({ onClose, userId }: EditAdminFormProps) => {
+const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
-  const [assignedCategories, setAssignedCategories] = useState<string[]>([
-    'Restaurants',
-    'Tournament Catering'
-  ]);
+  const [assignedCategories, setAssignedCategories] = useState<
+    { id: number; name: string }[]
+  >([]);
   const [isSaveModalOpen, setSaveModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
 
@@ -28,23 +30,30 @@ const EditAdminForm = ({ onClose, userId }: EditAdminFormProps) => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const [firstName, lastName] = fullName.split(' ');
+  const { tournamentId } = useTournament();
 
   const {
-    mutate: updateAdminUserProfile,
+    mutate: editAdminUserDetails,
     isPending,
     isError,
     isSuccess
-  } = useUpdateAdminUserProfile({ token });
+  } = useEditAdminUser({ token });
+
+  const { data: roleCategories } = useGetRoleCategories({
+    token,
+    tournamentId: String(tournamentId)
+  });
 
   const handleSave = () => {
-    if (userId) {
-      updateAdminUserProfile({
-        userId,
-        first_name: firstName,
-        last_name: lastName,
+    if (admin.user_id) {
+      const categoryIds = assignedCategories.map((category) => category.id);
+
+      editAdminUserDetails({
+        userId: admin.user_id,
+        firstName: fullName.split(' ')[0],
+        lastName: fullName.split(' ')[1],
         email,
-        assignedCategories
+        assignedCategories: categoryIds
       });
 
       setSaveModalOpen(false);
@@ -62,9 +71,24 @@ const EditAdminForm = ({ onClose, userId }: EditAdminFormProps) => {
     setDiscardModalOpen(true);
   };
 
-  const removeCategory = (category: string) => {
-    setAssignedCategories((prev) => prev.filter((item) => item !== category));
-  };
+  // const removeCategory = (id: number) => {
+  //   setAssignedCategories((prev) =>
+  //     prev.filter((category) => category.id !== id)
+  //   );
+  // };
+
+  useEffect(() => {
+    if (admin) {
+      setFullName(`${admin.first_name} ${admin.last_name}`);
+      setEmail(admin.email);
+      setAssignedCategories(
+        admin.roleCategories.map((category) => ({
+          id: category.id,
+          name: category.name
+        }))
+      );
+    }
+  }, [admin]);
 
   useEffect(() => {
     if (isError) {
@@ -76,6 +100,24 @@ const EditAdminForm = ({ onClose, userId }: EditAdminFormProps) => {
       onClose();
     }
   }, [isError, isSuccess]);
+
+  const assignCategory = (id: number) => {
+    const categoryToAdd = roleCategories?.data?.find(
+      (category) => category.role_category_id === id
+    );
+    if (categoryToAdd) {
+      setAssignedCategories((prev) => [
+        ...prev,
+        { id: categoryToAdd.role_category_id, name: categoryToAdd.eng_name }
+      ]);
+    }
+  };
+
+  const removeCategory = (id: number) => {
+    setAssignedCategories((prev) =>
+      prev.filter((category) => category.id !== id)
+    );
+  };
 
   return (
     <div className="p-5 md:w-2/5">
@@ -119,23 +161,47 @@ const EditAdminForm = ({ onClose, userId }: EditAdminFormProps) => {
           </label>
           <div className="relative mt-2 flex w-full items-center gap-2 rounded-md border border-gray-300 bg-white p-2">
             <div className="flex flex-grow flex-wrap gap-2">
-              {assignedCategories.map((category, index) => (
+              {/* Render assigned categories */}
+              {assignedCategories.map((category) => (
                 <div
-                  key={index}
+                  key={category.id}
                   className="flex items-center space-x-2 rounded-full bg-gray-200 px-3 py-1 text-sm font-medium text-gray-700"
                 >
-                  <span>{category}</span>
+                  <span>{category.name}</span>
                   <button
                     type="button"
-                    onClick={() => removeCategory(category)}
+                    onClick={() => removeCategory(category.id)}
                     className="focus:outline-none"
                   >
                     <X className="h-4 w-4 text-gray-500" />
                   </button>
                 </div>
               ))}
+
+              {/* Render unselected role categories */}
+              {roleCategories?.data?.map((category) => {
+                const isAssigned = assignedCategories.some(
+                  (assigned) => assigned.id === category.role_category_id
+                );
+
+                return (
+                  !isAssigned && (
+                    <div
+                      key={category.role_category_id}
+                      className="flex cursor-pointer items-center space-x-2 rounded-full border border-gray-300 bg-white px-3 py-1 text-sm font-medium text-gray-700"
+                      onClick={() => assignCategory(category.role_category_id)}
+                    >
+                      <span>{category.eng_name}</span>
+                      <button type="button" className="focus:outline-none">
+                        <Plus className="h-4 w-4 text-gray-500" />
+                      </button>
+                    </div>
+                  )
+                );
+              })}
             </div>
-            <button
+
+            {/* <button
               type="button"
               className="text-gray-500 focus:outline-none"
               onClick={() => {
@@ -156,7 +222,7 @@ const EditAdminForm = ({ onClose, userId }: EditAdminFormProps) => {
                   d="M19 9l-7 7-7-7"
                 />
               </svg>
-            </button>
+            </button> */}
           </div>
         </div>
 

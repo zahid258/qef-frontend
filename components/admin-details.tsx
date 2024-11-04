@@ -2,25 +2,45 @@
 import { IAdminUser } from '@/interface/admin/getAllAdmins';
 import { formatDate } from '@/utils/formateDate';
 import { Edit3, Trash2, X } from 'lucide-react';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
+import toast from 'react-hot-toast';
 
 interface AdminDetailsProps {
-  userId: number;
+  admin: IAdminUser;
   onClose: () => void;
   onEditClick: () => void;
 }
 
-const admin: IAdminUser = {
-  user_id: 1,
-  first_name: 'John',
-  last_name: 'Doe',
-  email: 'john@example.com',
-  created_at: '2024-09-02',
-  status: 'Active',
-  roleCategories: [{ name: 'Finance', subRoleCount: 2 }]
-};
+const AdminDetails = ({ admin, onClose, onEditClick }: AdminDetailsProps) => {
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
 
-const AdminDetails = ({ userId, onClose, onEditClick }: AdminDetailsProps) => {
+  const {
+    mutate: deleteUser,
+    isPending: isDeleting,
+    isError: deleteError,
+    isSuccess: deleteSuccess
+  } = useDeleteAdminUser();
+
+  const handleDeleteAdmin = () => {
+    deleteUser({ token, userId: admin.user_id });
+    onClose();
+  };
+
+  useEffect(() => {
+    if (deleteError) {
+      toast.error('Failed to delete admin.');
+    }
+
+    if (deleteSuccess) {
+      toast.success('Delete admin successfully.');
+    }
+  }, [deleteError, deleteSuccess]);
+
   return (
     <div className="w-full rounded-lg px-3 pb-5 md:w-2/4">
       <div className="mb-6 flex items-center justify-between">
@@ -35,8 +55,14 @@ const AdminDetails = ({ userId, onClose, onEditClick }: AdminDetailsProps) => {
           <div className="flex items-center justify-between">
             <h3 className="text-xs text-gray-600">PERSONAL INFORMATION</h3>
             <div className="flex gap-2">
-              <Edit3 className="size-4 cursor-pointer text-gray-500" />
-              <Trash2 className="size-4 cursor-pointer text-gray-500" />
+              <Edit3
+                className="size-4 cursor-pointer text-gray-500"
+                onClick={onEditClick}
+              />
+              <Trash2
+                className="size-4 cursor-pointer text-gray-500"
+                onClick={handleDeleteAdmin}
+              />
             </div>
           </div>
           <div className="mt-2 text-gray-700">
