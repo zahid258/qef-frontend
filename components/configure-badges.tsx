@@ -17,6 +17,7 @@ import { useTournament } from '@/context/TournamentContext';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableBadgeTemplate';
 import { useSetBadgeTemplateInactive } from '@/react-query/hooks/badges/useDisableBadgeTemplate';
+import { useDeleteBadgeTemplate } from '@/react-query/hooks/badges/useDeleteBadgeTemplate';
 
 type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
@@ -69,6 +70,8 @@ export default function BadgeConfigurationPreview() {
   const { mutate: disableBadgeTemplate } = useSetBadgeTemplateInactive();
 
   const { mutate: enableBadgeTemplate } = useSetBadgeTemplateActive();
+
+  const { mutate: deleteBadgeTemplate } = useDeleteBadgeTemplate();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -184,7 +187,6 @@ export default function BadgeConfigurationPreview() {
       setIsModalOpen(false);
       const templateId = String(selectedTemplate.badge_template_id);
       disableBadgeTemplate({ token, templateId });
-      setIsModalOpen(true);
     } else {
       console.error('No template selected for disable.');
     }
@@ -199,24 +201,23 @@ export default function BadgeConfigurationPreview() {
       setIsEnableModalOpen(false);
       const templateId = String(selectedTemplate.badge_template_id);
       enableBadgeTemplate({ token, templateId });
-      setIsEnableModalOpen(true);
     } else {
       console.error('No template selected for enable.');
     }
   };
 
   const handleDeleteClick = () => {
-    if (selectedTemplate) {
-      console.log('Deleting template:', selectedTemplate.badge_template_id);
-      setIsVerifyModalOpen(true);
-    } else {
-      console.error('No template selected for deletion.');
-    }
+    setIsVerifyModalOpen(true);
   };
 
   const handleConfirmDelete = () => {
-    setIsVerifyModalOpen(false);
-    toast.success('Badge configuration has been deleted.');
+    if (selectedTemplate) {
+      setIsVerifyModalOpen(false);
+      const templateId = String(selectedTemplate.badge_template_id);
+      deleteBadgeTemplate({ token, templateId });
+    } else {
+      console.error('No template selected for delete.');
+    }
   };
 
   return (
