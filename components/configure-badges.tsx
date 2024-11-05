@@ -13,6 +13,7 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import ButtonLoader from './loaders/ButtonLoader';
+import { useTournament } from '@/context/TournamentContext';
 
 type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
@@ -44,6 +45,8 @@ export default function BadgeConfigurationPreview() {
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const { tournamentId } = useTournament();
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -112,6 +115,8 @@ export default function BadgeConfigurationPreview() {
           formData.append('fields[color]', 'orange');
           formData.append('fields[size]', size);
           formData.append('fields[logo]', file);
+          formData.append('fields[tournamentId]', String(tournamentId));
+          formData.append('fields[status]', 'active');
 
           try {
             await createBadgeTemplate({ token, formData });
