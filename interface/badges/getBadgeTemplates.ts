@@ -2,6 +2,8 @@ export interface BadgeTemplateFields {
   logo: string;
   size: string;
   color: string;
+  status: string;
+  tournamentId: string;
 }
 
 export interface BadgeTemplate {
