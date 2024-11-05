@@ -221,23 +221,18 @@ export const CreateRoleCategory: React.FC = () => {
         }
       }
 
-      // Proceed with creating the first supervisor
-      const firstSupervisor = {
-        firstName: subRoleCategories[0].supervisorName.split(' ')[0],
-        lastName: subRoleCategories[0].supervisorName.split(' ')[1] || '',
-        email: subRoleCategories[0].supervisorEmail
-      };
-
       // Map through each subRoleCategory and adjust accordingly
       const subRoleData = subRoleCategories.map((subRole) => {
+        const supervisorNameParts = subRole.supervisorName.split(' ');
+
         return {
           engName: subRole.subRoleCategoryName,
           arbName: subRole.arabicSubRoleCategoryName,
           maxUsers: Number(subRole.maxIndividuals), // Ensure maxUsers is a number
           supervisor: {
-            firstName: firstSupervisor.firstName,
-            lastName: firstSupervisor.lastName,
-            email: firstSupervisor.email
+            firstName: supervisorNameParts[0], // Get first name
+            lastName: supervisorNameParts[1] || '', // Get last name or empty string if not available
+            email: subRole.supervisorEmail // Use email from current sub-role
           },
           accessZones: subRole.assignedZones // Access zones remains unchanged
         };
@@ -255,7 +250,7 @@ export const CreateRoleCategory: React.FC = () => {
             engName: subRole.engName,
             arbName: subRole.arbName,
             maxUsers: subRole.maxUsers,
-            supervisor: subRole.supervisor, // Split supervisor's name
+            supervisor: subRole.supervisor, // Use specific supervisor details for each sub-role
             accessZones: subRole.accessZones
           });
         }
@@ -642,103 +637,56 @@ export const CreateRoleCategory: React.FC = () => {
                         )}
                       />
 
-                      {/* Supervisor Name - Only for the first sub-role category */}
-                      {index === 0 && (
-                        <FormField
-                          control={control}
-                          name={`subRoleCategories.${index}.supervisorName`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormControl>
-                                <Input
-                                  required
-                                  className="mt-1"
-                                  label="Name of Supervisor"
-                                  placeholder="Jason Stephen"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage>
-                                {
-                                  errors.subRoleCategories?.[index]
-                                    ?.supervisorName?.message
-                                }
-                              </FormMessage>
-                            </FormItem>
-                          )}
-                        />
-                      )}
-                      {index === 0 && (
-                        <FormField
-                          control={control}
-                          name={`subRoleCategories.${index}.supervisorEmail`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormControl>
-                                <Input
-                                  required
-                                  type="email"
-                                  className="mt-1"
-                                  label="Email Address of Supervisor"
-                                  placeholder="jstephen@novalabs-qa.com"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage>
-                                {
-                                  errors.subRoleCategories?.[index]
-                                    ?.supervisorEmail?.message
-                                }
-                              </FormMessage>
-                            </FormItem>
-                          )}
-                        />
-                      )}
-                      {index > 0 && (
-                        <>
-                          <FormField
-                            control={control}
-                            name={`subRoleCategories.${index}.supervisorName`}
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormControl>
-                                  <Input
-                                    required
-                                    className="mt-1"
-                                    label="Name of Supervisor"
-                                    placeholder="Jason Stephen"
-                                    value={form.getValues(
-                                      `subRoleCategories.0.supervisorName`
-                                    )}
-                                    disabled
-                                  />
-                                </FormControl>
-                              </FormItem>
-                            )}
-                          />
-                          <FormField
-                            control={control}
-                            name={`subRoleCategories.${index}.supervisorEmail`}
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormControl>
-                                  <Input
-                                    required
-                                    type="email"
-                                    className="mt-1"
-                                    label="Email Address of Supervisor"
-                                    placeholder="jstephen@novalabs-qa.com"
-                                    value={form.getValues(
-                                      `subRoleCategories.0.supervisorEmail`
-                                    )}
-                                    disabled
-                                  />
-                                </FormControl>
-                              </FormItem>
-                            )}
-                          />
-                        </>
-                      )}
+                      {/* Supervisor Name */}
+                      <FormField
+                        control={control}
+                        name={`subRoleCategories.${index}.supervisorName`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input
+                                required
+                                className="mt-1"
+                                label="Name of Supervisor"
+                                placeholder="Jason Stephen"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage>
+                              {
+                                errors.subRoleCategories?.[index]
+                                  ?.supervisorName?.message
+                              }
+                            </FormMessage>
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* Supervisor Email */}
+                      <FormField
+                        control={control}
+                        name={`subRoleCategories.${index}.supervisorEmail`}
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input
+                                required
+                                type="email"
+                                className="mt-1"
+                                label="Email Address of Supervisor"
+                                placeholder="jstephen@novalabs-qa.com"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage>
+                              {
+                                errors.subRoleCategories?.[index]
+                                  ?.supervisorEmail?.message
+                              }
+                            </FormMessage>
+                          </FormItem>
+                        )}
+                      />
                     </div>
                   ))}
                   {/* Add and Remove Buttons */}
