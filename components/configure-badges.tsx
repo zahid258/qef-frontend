@@ -243,7 +243,6 @@ export default function BadgeConfigurationPreview() {
   const handleConfirmSave = async () => {
     if (selectedTemplate) {
       setIsEditing(false);
-      setIsCreated(true);
 
       const templateId = String(selectedTemplate.badge_template_id);
       const size = selectedTemplate.fields.size as BadgeSize;
@@ -270,6 +269,7 @@ export default function BadgeConfigurationPreview() {
       }
 
       setIsSaveModalOpen(false);
+      setIsCreated(true);
     } else {
       console.error('No template selected for update.');
     }
