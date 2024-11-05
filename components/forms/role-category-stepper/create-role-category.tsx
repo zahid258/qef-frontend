@@ -173,6 +173,11 @@ export const CreateRoleCategory: React.FC = () => {
       const { englishRoleName, arabicRoleName, assignedAdmins } =
         form.getValues();
 
+      if (!englishRoleName) {
+        toast.error('English Role Category Name is required');
+        return;
+      }
+
       // Call createRoleCategory and wait for it to complete
       try {
         // Use await to wait for the promise to resolve
@@ -196,6 +201,27 @@ export const CreateRoleCategory: React.FC = () => {
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues(); // Get all subRoleCategories from form
 
+      // Validate subRoleCategories to ensure required fields are present
+      for (const subRole of subRoleCategories) {
+        if (!subRole.subRoleCategoryName) {
+          toast.error('English name is required for all sub-role categories');
+          return;
+        }
+        if (!subRole.supervisorName) {
+          toast.error(
+            'Supervisor name is required for all sub-role categories'
+          );
+          return;
+        }
+        if (!subRole.supervisorEmail) {
+          toast.error(
+            'Supervisor email is required for all sub-role categories'
+          );
+          return;
+        }
+      }
+
+      // Proceed with creating the first supervisor
       const firstSupervisor = {
         firstName: subRoleCategories[0].supervisorName.split(' ')[0],
         lastName: subRoleCategories[0].supervisorName.split(' ')[1] || '',
