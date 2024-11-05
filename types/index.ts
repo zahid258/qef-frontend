@@ -1,4 +1,4 @@
-import { Icons } from '@/components/icons';
+import { StaticImport } from 'next/dist/shared/lib/get-img-props';
 import { StaticImageData } from 'next/image';
 
 export interface NavItem {
@@ -6,7 +6,7 @@ export interface NavItem {
   href?: string;
   disabled?: boolean;
   external?: boolean;
-  icon?: keyof typeof Icons;
+  icon: StaticImport | string;
   label?: string;
   description?: string;
 }

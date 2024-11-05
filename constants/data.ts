@@ -1,3 +1,14 @@
+import dashboardIcon from '@/public/sidebar/dashboard.svg';
+import documentTextIcon from '@/public/sidebar/document-text.svg';
+import historyIcon from '@/public/sidebar/history.svg';
+import homeIcon from '@/public/sidebar/home-2.svg';
+import horseshoeIcon from '@/public/sidebar/horseshoe.svg';
+import locationIcon from '@/public/sidebar/location.svg';
+import messageTextIcon from '@/public/sidebar/message-text.svg';
+import peopleIcon from '@/public/sidebar/people.svg';
+import personalcardIcon from '@/public/sidebar/personalcard.svg';
+import securityUserIcon from '@/public/sidebar/security-user.svg';
+import shieldSecurityIcon from '@/public/sidebar/shield-security.svg';
 import { NavItem } from '@/types';
 
 export type User = {
@@ -114,51 +125,51 @@ export const navItems: NavItem[] = [
   {
     title: 'Home',
     href: '/portal',
-    icon: 'home',
+    icon: homeIcon,
     label: 'Home'
   },
   {
     title: 'Dashboard',
     href: '/dashboard',
-    icon: 'dashboard',
+    icon: dashboardIcon,
     label: 'Dashboard'
   },
   {
     title: 'Access Zones',
     href: '/dashboard/access-zones',
-    icon: 'user',
-    label: 'user'
+    icon: locationIcon,
+    label: 'Access Zones'
   },
   {
     title: 'Role Categories',
     href: '/dashboard/role-categories',
-    icon: 'employee',
-    label: 'employee'
+    icon: securityUserIcon,
+    label: 'Role Categories'
   },
   {
     title: 'Rider Settings',
     href: '/',
-    icon: 'profile',
-    label: 'profile',
+    icon: horseshoeIcon,
+    label: 'Rider Settings',
     disabled: true
   },
   {
     title: 'Users',
     href: '/dashboard/users',
-    icon: 'kanban',
-    label: 'kanban'
+    icon: peopleIcon,
+    label: 'Users'
   },
   {
     title: 'Badge Configuration',
     href: '/dashboard/badges',
-    icon: 'login',
-    label: 'login'
+    icon: personalcardIcon,
+    label: 'Badge Configuration'
   },
   {
     title: 'Registration Requests',
     href: '/',
-    icon: 'login',
-    label: 'login',
+    icon: documentTextIcon,
+    label: 'Registration Requests',
     disabled: true
   }
 ];
@@ -167,21 +178,21 @@ export const bottomNavItems: NavItem[] = [
   {
     title: 'Admin Management',
     href: '/dashboard/admin',
-    icon: 'key',
-    label: 'admin'
+    icon: shieldSecurityIcon,
+    label: 'Admin Management'
   },
   {
     title: 'Communications',
     href: '/',
-    icon: 'login',
-    label: 'login',
+    icon: messageTextIcon,
+    label: 'Communications',
     disabled: true
   },
   {
     title: 'Activity Logs',
     href: '/',
-    icon: 'login',
-    label: 'login',
+    icon: historyIcon,
+    label: 'Activity Logs',
     disabled: true
   }
 ];

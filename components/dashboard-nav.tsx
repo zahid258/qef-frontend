@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { Icons } from '@/components/icons';
 import { useSidebar } from '@/hooks/useSidebar';
 import { cn } from '@/lib/utils';
 import { NavItem } from '@/types';
+import Image from 'next/image';
 import { Dispatch, SetStateAction } from 'react';
 import {
   Tooltip,
@@ -36,9 +36,8 @@ export function DashboardNav({
   return (
     <nav className="grid items-start gap-2">
       <TooltipProvider>
-        {items.map((item, index) => {
-          const Icon = Icons[item.icon || 'arrowRight'];
-          return (
+        {items.map(
+          (item, index) =>
             item.href && (
               <Tooltip key={index}>
                 <TooltipTrigger asChild>
@@ -49,12 +48,16 @@ export function DashboardNav({
                         path === item.href ? 'bg-accent' : 'transparent'
                       )}
                     >
-                      <Icon className={`ml-3 size-5 flex-none`} />
+                      <Image
+                        src={item.icon}
+                        alt={`${item.title} icon`}
+                        width={4}
+                        height={4}
+                        className="ml-3 h-5 w-5"
+                      />
                       {isMobileNav || (!isMinimized && !isMobileNav) ? (
                         <span className="mr-2 truncate">{item.title}</span>
-                      ) : (
-                        ''
-                      )}
+                      ) : null}
                     </div>
                   ) : (
                     <Link
@@ -67,12 +70,16 @@ export function DashboardNav({
                         if (setOpen) setOpen(false);
                       }}
                     >
-                      <Icon className={`ml-3 size-5 flex-none`} />
+                      <Image
+                        src={item.icon}
+                        width={4}
+                        height={4}
+                        alt={`${item.title} icon`}
+                        className="ml-3 h-5 w-5"
+                      />
                       {isMobileNav || (!isMinimized && !isMobileNav) ? (
                         <span className="mr-2 truncate">{item.title}</span>
-                      ) : (
-                        ''
-                      )}
+                      ) : null}
                     </Link>
                   )}
                 </TooltipTrigger>
@@ -86,8 +93,7 @@ export function DashboardNav({
                 </TooltipContent>
               </Tooltip>
             )
-          );
-        })}
+        )}
       </TooltipProvider>
     </nav>
   );
