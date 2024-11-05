@@ -62,9 +62,6 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
 
     if (file) {
       formData.append('icon', file);
-    } else {
-      toast.error('Please upload an icon file.');
-      return;
     }
 
     createZone({
