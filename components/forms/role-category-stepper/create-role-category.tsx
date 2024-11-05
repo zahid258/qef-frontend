@@ -94,10 +94,6 @@ export const CreateRoleCategory: React.FC = () => {
   const { data: adminsData } = useGetAdminUsers({ token });
   const admins = adminsData?.adminUsers;
 
-  const filteredAdmins = admins?.filter(
-    (admin) => admin.email !== loggedInUserEmail
-  );
-
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
     token
@@ -398,7 +394,7 @@ export const CreateRoleCategory: React.FC = () => {
                     </FormLabel>
                     <FormControl>
                       <div className="flex flex-wrap gap-2">
-                        {filteredAdmins?.map((admin) => {
+                        {admins?.map((admin) => {
                           const fullName = `${admin.first_name} ${admin.last_name}`; // Combine first and last name
 
                           return (

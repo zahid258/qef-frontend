@@ -5,14 +5,11 @@ export const getAdminUsers = async (
   token: string
 ): Promise<IAdminUserResponse> => {
   try {
-    const response = await fetcher.get<IAdminUserResponse>(
-      '/api/v1/super-admin/admin-users',
-      {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
+    const response = await fetcher.get<IAdminUserResponse>('/api/v1/admin', {
+      headers: {
+        Authorization: `Bearer ${token}`
       }
-    );
+    });
 
     if (response.status !== 200) {
       throw new Error('Failed to fetch admin users');
