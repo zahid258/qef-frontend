@@ -325,7 +325,7 @@ export default function BadgeConfigurationPreview() {
   return (
     <div className="flex h-full w-full space-x-6 overflow-hidden">
       {/* Show editing form only if in edit mode or not created yet */}
-      {!isCreated || !isEditing ? (
+      {!isCreated ? (
         <div className="no-scrollbar flex w-1/4 flex-col space-y-4 overflow-y-scroll">
           {isEditing ? (
             // Show only one field in editing mode
