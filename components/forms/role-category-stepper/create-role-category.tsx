@@ -375,7 +375,6 @@ export const CreateRoleCategory: React.FC = () => {
                     <FormControl>
                       <Input
                         arabic
-                        required
                         className="mt-1"
                         label="Arabic Role Category Name"
                         placeholder="دعم تكنولوجيا المعلومات"
@@ -516,7 +515,6 @@ export const CreateRoleCategory: React.FC = () => {
                             <FormControl>
                               <Input
                                 arabic
-                                required
                                 className="mt-1"
                                 label="Arabic Sub-Role Category Name"
                                 placeholder="دعم تكنولوجيا المعلومات"
