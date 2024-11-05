@@ -68,13 +68,69 @@ export default function BadgeConfigurationPreview() {
 
   const { data: templates, error, isLoading } = useGetAllBadgeTemplates();
 
-  const { mutate: disableBadgeTemplate } = useSetBadgeTemplateInactive();
+  const {
+    mutate: disableBadgeTemplate,
+    isError: disableError,
+    isSuccess: disableSuccess
+  } = useSetBadgeTemplateInactive();
 
-  const { mutate: enableBadgeTemplate } = useSetBadgeTemplateActive();
+  const {
+    mutate: enableBadgeTemplate,
+    isError: enableError,
+    isSuccess: enableSuccess
+  } = useSetBadgeTemplateActive();
 
-  const { mutate: deleteBadgeTemplate } = useDeleteBadgeTemplate();
+  const {
+    mutate: deleteBadgeTemplate,
+    isError: deleteError,
+    isSuccess: deleteSuccess
+  } = useDeleteBadgeTemplate();
 
-  const { mutate: updateBadgeTemplate } = useUpdateBadgeTemplate();
+  const {
+    mutate: updateBadgeTemplate,
+    isError: updateError,
+    isSuccess: updateSuccess
+  } = useUpdateBadgeTemplate();
+
+  useEffect(() => {
+    if (disableSuccess) {
+      toast.success('Badge template disabled successfully.');
+    }
+
+    if (disableError) {
+      toast.error('Failed to disable badge template.');
+    }
+  }, [disableSuccess, disableError]);
+
+  useEffect(() => {
+    if (enableSuccess) {
+      toast.success('Badge template enabled successfully.');
+    }
+
+    if (enableError) {
+      toast.error('Failed to enable badge template.');
+    }
+  }, [enableSuccess, enableError]);
+
+  useEffect(() => {
+    if (deleteSuccess) {
+      toast.success('Badge template deleted successfully.');
+    }
+
+    if (deleteError) {
+      toast.error('Failed to delete badge template.');
+    }
+  }, [deleteSuccess, deleteError]);
+
+  useEffect(() => {
+    if (updateSuccess) {
+      toast.success('Badge template update successfully.');
+    }
+
+    if (updateError) {
+      toast.error('Failed to update badge template.');
+    }
+  }, [updateSuccess, updateError]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
