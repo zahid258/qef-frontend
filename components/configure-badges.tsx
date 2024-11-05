@@ -18,6 +18,7 @@ import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableBadgeTemplate';
 import { useSetBadgeTemplateInactive } from '@/react-query/hooks/badges/useDisableBadgeTemplate';
 import { useDeleteBadgeTemplate } from '@/react-query/hooks/badges/useDeleteBadgeTemplate';
+import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadgeTemplate';
 
 type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
@@ -73,6 +74,8 @@ export default function BadgeConfigurationPreview() {
 
   const { mutate: deleteBadgeTemplate } = useDeleteBadgeTemplate();
 
+  const { mutate: updateBadgeTemplate } = useUpdateBadgeTemplate();
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -123,18 +126,32 @@ export default function BadgeConfigurationPreview() {
     }
   };
 
+  const prepareFormData = (
+    size: string,
+    file: File,
+    tournamentId: string,
+    templateName: string
+  ): FormData => {
+    const formData = new FormData();
+    formData.append('template_name', templateName);
+    formData.append('fields[color]', 'orange');
+    formData.append('fields[size]', size);
+    formData.append('fields[logo]', file);
+    formData.append('fields[tournamentId]', tournamentId);
+    formData.append('fields[status]', 'active');
+    return formData;
+  };
+
   const handleCreateClick = async () => {
     if (Object.values(badgeFiles).some((file) => file)) {
       for (const [size, file] of Object.entries(badgeFiles)) {
         if (file) {
-          const formData = new FormData();
-
-          formData.append('template_name', `Badge Template ${size}`);
-          formData.append('fields[color]', 'orange');
-          formData.append('fields[size]', size);
-          formData.append('fields[logo]', file);
-          formData.append('fields[tournamentId]', String(tournamentId));
-          formData.append('fields[status]', 'active');
+          const formData = prepareFormData(
+            size,
+            file,
+            String(tournamentId),
+            `Badge Template ${size}`
+          );
 
           try {
             await createBadgeTemplate({ token, formData });
@@ -162,15 +179,44 @@ export default function BadgeConfigurationPreview() {
     toast.success('Changes discarded.');
   };
 
+  //save updated information
   const handleSaveClick = () => {
     setIsSaveModalOpen(true);
   };
 
-  const handleConfirmSave = () => {
-    setIsEditing(false);
-    setIsCreated(true);
-    setIsSaveModalOpen(false);
-    toast.success('Changes saved.');
+  const handleConfirmSave = async () => {
+    if (selectedTemplate) {
+      setIsEditing(false);
+      setIsCreated(true);
+
+      const templateId = String(selectedTemplate.badge_template_id);
+      const size = selectedTemplate.fields.size as BadgeSize;
+      const file = badgeFiles[size];
+
+      if (!file) {
+        toast.error('Please select a file to upload.');
+        return;
+      }
+
+      // Prepare FormData with updated file and other existing fields
+      const formData = new FormData();
+      formData.append('template_name', selectedTemplate.template_name);
+      formData.append('fields[size]', size);
+      formData.append('fields[logo]', file);
+      formData.append('fields[tournamentId]', String(tournamentId));
+      formData.append('fields[status]', 'active');
+
+      try {
+        await updateBadgeTemplate({ token, templateId, formData });
+        toast.success('Badge template updated successfully.');
+      } catch (error) {
+        toast.error('Failed to update badge template.');
+      }
+
+      setIsSaveModalOpen(false);
+    } else {
+      console.error('No template selected for update.');
+    }
   };
 
   const handleEditClick = () => {
@@ -223,24 +269,27 @@ export default function BadgeConfigurationPreview() {
   return (
     <div className="flex h-full w-full space-x-6 overflow-hidden">
       {/* Show editing form only if in edit mode or not created yet */}
-      {isCreated || isEditing ? (
+      {!isCreated || !isEditing ? (
         <div className="no-scrollbar flex w-1/4 flex-col space-y-4 overflow-y-scroll">
-          {Object.keys(badgeFiles).map((size) => (
-            <div
-              key={size}
-              className="flex flex-col space-y-2 rounded-md border bg-gray-50 p-4"
-            >
-              <h3 className="font-medium text-gray-400">{`Upload ${size} Background`}</h3>
+          {isEditing ? (
+            // Show only one field in editing mode
+            <div className="flex flex-col space-y-2 rounded-md border bg-gray-50 p-4">
+              <h3 className="font-medium text-gray-400">{`Update Badge Background`}</h3>
               <input
                 type="file"
                 accept=".jpg, .png"
-                onChange={(e) => handleFileChange(e, size as BadgeSize)}
+                onChange={(e) =>
+                  handleFileChange(
+                    e,
+                    selectedTemplate?.fields.size as BadgeSize
+                  )
+                }
                 className="mb-2"
               />
               <div className="h-5 w-full overflow-hidden">
-                {badgeFiles[size as BadgeSize] ? (
+                {selectedTemplate?.fields.logo ? (
                   <p className="max-w-full truncate text-sm text-black">
-                    {badgeFiles[size as BadgeSize]?.name}
+                    {selectedTemplate.fields.logo}
                   </p>
                 ) : (
                   <p className="text-sm text-gray-500">No File Chosen</p>
@@ -249,14 +298,50 @@ export default function BadgeConfigurationPreview() {
               <Button className="bg-maroon text-white">Upload</Button>
               <Button
                 className="mt-2 bg-gray-200 text-gray-700"
-                onClick={() => handlePreview(size as BadgeSize)}
-                disabled={!badgeFiles[size as BadgeSize]}
+                onClick={() =>
+                  handlePreview(selectedTemplate?.fields.size as BadgeSize)
+                }
+                disabled={!selectedTemplate?.fields.logo}
               >
                 Preview
               </Button>
             </div>
-          ))}
-          {isEditing && (
+          ) : (
+            // Show multiple fields when not editing (creating new badges)
+            Object.keys(badgeFiles).map((size) => (
+              <div
+                key={size}
+                className="flex flex-col space-y-2 rounded-md border bg-gray-50 p-4"
+              >
+                <h3 className="font-medium text-gray-400">{`Upload ${size} Background`}</h3>
+                <input
+                  type="file"
+                  accept=".jpg, .png"
+                  onChange={(e) => handleFileChange(e, size as BadgeSize)}
+                  className="mb-2"
+                />
+                <div className="h-5 w-full overflow-hidden">
+                  {badgeFiles[size as BadgeSize] ? (
+                    <p className="max-w-full truncate text-sm text-black">
+                      {badgeFiles[size as BadgeSize]?.name}
+                    </p>
+                  ) : (
+                    <p className="text-sm text-gray-500">No File Chosen</p>
+                  )}
+                </div>
+                <Button className="bg-maroon text-white">Upload</Button>
+                <Button
+                  className="mt-2 bg-gray-200 text-gray-700"
+                  onClick={() => handlePreview(size as BadgeSize)}
+                  disabled={!badgeFiles[size as BadgeSize]}
+                >
+                  Preview
+                </Button>
+              </div>
+            ))
+          )}
+
+          {isEditing ? (
             <div className="mt-6 flex justify-end space-x-4">
               <Button
                 className="bg-gray-300 text-black"
@@ -267,13 +352,12 @@ export default function BadgeConfigurationPreview() {
               <Button
                 className="bg-maroon text-white"
                 onClick={handleSaveClick}
-                disabled={!Object.values(badgeFiles).some((file) => file)}
+                disabled={!selectedTemplate?.fields.logo}
               >
                 Save
               </Button>
             </div>
-          )}
-          {!isEditing && (
+          ) : (
             <div className="mt-6 flex justify-end space-x-4">
               <Button
                 className="bg-maroon text-white"
