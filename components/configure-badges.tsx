@@ -1,11 +1,15 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import DisableBadgeModal from '@/components/modal/disable-badge-modal';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import EnableBadgeModal from '@/components/modal/enable-badge-modal';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Button } from '@/components/ui/button';
+import { useCreateBadgeTemplate } from '@/react-query/hooks/badges/useCreateBadgeTemplate';
+import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 
@@ -40,9 +44,17 @@ export default function BadgeConfigurationPreview() {
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
   const toggleDropdown = () => {
     setDropdownOpen((prev) => !prev);
   };
+
+  const { mutateAsync: createBadgeTemplate } = useCreateBadgeTemplate();
+
+  const { data: templates, error, isLoading } = useGetAllBadgeTemplates();
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -81,6 +93,30 @@ export default function BadgeConfigurationPreview() {
     }
   };
 
+  const handleCreateClick = async () => {
+    if (Object.values(badgeFiles).some((file) => file)) {
+      for (const [size, file] of Object.entries(badgeFiles)) {
+        if (file) {
+          const formData = new FormData();
+
+          formData.append('template_name', `Badge Template ${size}`);
+          formData.append('fields[color]', 'orange');
+          formData.append('fields[size]', size);
+          formData.append('fields[logo]', file.name);
+
+          try {
+            await createBadgeTemplate({ token, formData });
+            toast.success(
+              `New badge configuration for ${size} has been successfully created.`
+            );
+          } catch (error) {
+            toast.error(`Failed to create badge configuration for ${size}.`);
+          }
+        }
+      }
+
+      setIsCreated(true);
+    }
   const handleDiscardClick = () => {
     setIsDiscardModalOpen(true);
   };
@@ -107,6 +143,13 @@ export default function BadgeConfigurationPreview() {
     setIsEditing(true);
     setIsCreated(false);
   };
+
+  // const handleCreateClick = () => {
+  //   if (Object.values(badgeFiles).some((file) => file)) {
+  //     setIsCreated(true);
+  //     toast.success('New badge configuration has been successfully created.');
+  //   }
+  // };
 
   const handleDisableClick = () => {
     setIsModalOpen(true);
@@ -296,7 +339,20 @@ export default function BadgeConfigurationPreview() {
             </span>
           </div>
 
-          {Object.keys(badgeFiles).map((size) => (
+          {templates?.templates.map((template) => (
+            <div
+              key={template.badge_template_id}
+              className="relative cursor-pointer rounded-md bg-white p-3 shadow-sm"
+              // onClick={() => handlePreviewClick(size as BadgeSize)}
+            >
+              <h4 className="font-medium text-gray-500">{`${template.fields.size} Sized Badge`}</h4>
+              <p className="text-sm text-black">
+                File Name: {template.fields.logo || 'No File Uploaded'}
+              </p>
+            </div>
+          ))}
+
+          {/* {Object.keys(badgeFiles).map((size) => (
             <div
               key={size}
               className="relative cursor-pointer rounded-md bg-white p-3 shadow-sm"
@@ -308,7 +364,7 @@ export default function BadgeConfigurationPreview() {
                 {badgeFiles[size as BadgeSize]?.name || 'No File Uploaded'}
               </p>
             </div>
-          ))}
+          ))} */}
         </div>
       )}
 
