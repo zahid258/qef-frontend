@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import ButtonLoader from './loaders/ButtonLoader';
 import { useTournament } from '@/context/TournamentContext';
+import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 
 type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
@@ -43,6 +44,8 @@ export default function BadgeConfigurationPreview() {
   const [isEditing, setIsEditing] = useState(false);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] =
+    useState<BadgeTemplate | null>(null);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -98,7 +101,13 @@ export default function BadgeConfigurationPreview() {
     }
   };
 
-  const handlePreviewClick = (logoUrl: string, size: BadgeSize) => {
+  const handlePreviewClick = (template: BadgeTemplate) => {
+    setSelectedTemplate(template);
+    setIsActive(template.fields.status === 'active' ? true : false);
+
+    const logoUrl = template.fields.logo;
+    const size = template.fields.size as BadgeSize;
+
     if (logoUrl) {
       setPreviewImage(logoUrl);
       setSelectedSize(size);
@@ -181,7 +190,12 @@ export default function BadgeConfigurationPreview() {
   };
 
   const handleDeleteClick = () => {
-    setIsVerifyModalOpen(true);
+    if (selectedTemplate) {
+      console.log('Deleting template:', selectedTemplate.badge_template_id);
+      setIsVerifyModalOpen(true);
+    } else {
+      console.error('No template selected for deletion.');
+    }
   };
 
   const handleConfirmDelete = () => {
@@ -192,7 +206,7 @@ export default function BadgeConfigurationPreview() {
   return (
     <div className="flex h-full w-full space-x-6 overflow-hidden">
       {/* Show editing form only if in edit mode or not created yet */}
-      {!isCreated || isEditing ? (
+      {isCreated || isEditing ? (
         <div className="no-scrollbar flex w-1/4 flex-col space-y-4 overflow-y-scroll">
           {Object.keys(badgeFiles).map((size) => (
             <div
@@ -256,12 +270,11 @@ export default function BadgeConfigurationPreview() {
         </div>
       ) : (
         <div className="flex w-1/4 flex-col space-y-4 rounded-md border bg-gray-50 p-4">
-          {/* Display badge information */}
           <div className="flex items-center justify-between">
             <h3 className="text-md font-normal text-black">
               Badge Information
             </h3>
-            <div className="relative" ref={dropdownRef}>
+            <div className="relative">
               <button
                 className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
                 onClick={(e) => {
@@ -271,7 +284,7 @@ export default function BadgeConfigurationPreview() {
               >
                 ...
               </button>
-              {dropdownOpen && (
+              {dropdownOpen && selectedTemplate && (
                 <div className="absolute right-0 z-10 mt-2 w-32 rounded-lg border border-gray-300 bg-white shadow-md">
                   <ul className="flex flex-col">
                     {isActive ? (
@@ -352,12 +365,7 @@ export default function BadgeConfigurationPreview() {
             <div
               key={template.badge_template_id}
               className="relative cursor-pointer rounded-md bg-white p-3 shadow-sm"
-              onClick={() =>
-                handlePreviewClick(
-                  template.fields.logo,
-                  template.fields.size as BadgeSize
-                )
-              }
+              onClick={() => handlePreviewClick(template)}
             >
               <h4 className="font-medium text-gray-500">{`${template.fields.size} Sized Badge`}</h4>
               <p className="text-sm text-black">
@@ -366,6 +374,117 @@ export default function BadgeConfigurationPreview() {
             </div>
           ))}
         </div>
+        // <div className="flex w-1/4 flex-col space-y-4 rounded-md border bg-gray-50 p-4">
+        //   {/* Display badge information */}
+        //   <div className="flex items-center justify-between">
+        //     <h3 className="text-md font-normal text-black">
+        //       Badge Information
+        //     </h3>
+        //     <div className="relative" ref={dropdownRef}>
+        //       <button
+        //         className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+        //         onClick={(e) => {
+        //           e.stopPropagation();
+        //           toggleDropdown();
+        //         }}
+        //       >
+        //         ...
+        //       </button>
+        //       {dropdownOpen && (
+        //         <div className="absolute right-0 z-10 mt-2 w-32 rounded-lg border border-gray-300 bg-white shadow-md">
+        //           <ul className="flex flex-col">
+        //             {isActive ? (
+        //               <>
+        //                 <li className="hover:bg-gray-100">
+        //                   <button
+        //                     onClick={() => {
+        //                       handleEditClick();
+        //                       toggleDropdown();
+        //                     }}
+        //                     className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+        //                   >
+        //                     <Edit className="h-4 w-4" />
+        //                     <span>Edit</span>
+        //                   </button>
+        //                 </li>
+        //                 <li className="hover:bg-gray-100">
+        //                   <button
+        //                     onClick={() => {
+        //                       handleDisableClick();
+        //                       toggleDropdown();
+        //                     }}
+        //                     className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+        //                   >
+        //                     <BanIcon className="h-4 w-4" />
+        //                     <span>Disable</span>
+        //                   </button>
+        //                 </li>
+        //               </>
+        //             ) : (
+        //               <>
+        //                 <li className="hover:bg-gray-100">
+        //                   <button
+        //                     onClick={() => {
+        //                       handleEnableClick();
+        //                       toggleDropdown();
+        //                     }}
+        //                     className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+        //                   >
+        //                     <CheckCircle className="h-4 w-4" />
+        //                     <span>Enable</span>
+        //                   </button>
+        //                 </li>
+        //                 <li className="hover:bg-gray-100">
+        //                   <button
+        //                     onClick={() => {
+        //                       handleDeleteClick();
+        //                       toggleDropdown();
+        //                     }}
+        //                     className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+        //                   >
+        //                     <Trash className="h-4 w-4" />
+        //                     <span>Delete</span>
+        //                   </button>
+        //                 </li>
+        //               </>
+        //             )}
+        //           </ul>
+        //         </div>
+        //       )}
+        //     </div>
+        //   </div>
+
+        //   <div className="mt-2 flex items-center justify-between">
+        //     <p className="text-gray-600">Badge Status</p>
+        //     <span
+        //       className={`rounded-full px-3 py-1 text-sm ${
+        //         isActive
+        //           ? 'bg-green-200 text-green-700'
+        //           : 'bg-gray-300 text-[#6C757D]'
+        //       }`}
+        //     >
+        //       {isActive ? 'Active' : 'Inactive'}
+        //     </span>
+        //   </div>
+
+        //   {templates?.templates.map((template) => (
+        //     <div
+        //       key={template.badge_template_id}
+        //       className="relative cursor-pointer rounded-md bg-white p-3 shadow-sm"
+        //       onClick={() =>
+        //         handlePreviewClick(
+        //           template.fields.logo,
+        //           template.fields.size as BadgeSize
+        //         )
+        //       }
+        //     >
+        //       <h4 className="font-medium text-gray-500">{`${template.fields.size} Sized Badge`}</h4>
+        //       <p className="text-sm text-black">
+        //         File Name: {template.fields.logo || 'No File Uploaded'}
+        //       </p>
+        //     </div>
+        //   ))}
+        // </div>
       )}
 
       <div
