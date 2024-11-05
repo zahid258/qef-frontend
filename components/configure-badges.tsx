@@ -12,6 +12,7 @@ import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
+import ButtonLoader from './loaders/ButtonLoader';
 
 type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
@@ -52,7 +53,8 @@ export default function BadgeConfigurationPreview() {
     setDropdownOpen((prev) => !prev);
   };
 
-  const { mutateAsync: createBadgeTemplate } = useCreateBadgeTemplate();
+  const { mutateAsync: createBadgeTemplate, isPending } =
+    useCreateBadgeTemplate();
 
   const { data: templates, error, isLoading } = useGetAllBadgeTemplates();
 
@@ -84,11 +86,18 @@ export default function BadgeConfigurationPreview() {
     }
   };
 
-  const handlePreviewClick = (size: BadgeSize) => {
+  const handlePreview = (size: BadgeSize) => {
     const file = badgeFiles[size];
     if (file) {
       const imageUrl = URL.createObjectURL(file);
       setPreviewImage(imageUrl);
+      setSelectedSize(size);
+    }
+  };
+
+  const handlePreviewClick = (logoUrl: string, size: BadgeSize) => {
+    if (logoUrl) {
+      setPreviewImage(logoUrl);
       setSelectedSize(size);
     }
   };
@@ -102,7 +111,7 @@ export default function BadgeConfigurationPreview() {
           formData.append('template_name', `Badge Template ${size}`);
           formData.append('fields[color]', 'orange');
           formData.append('fields[size]', size);
-          formData.append('fields[logo]', file.name);
+          formData.append('fields[logo]', file);
 
           try {
             await createBadgeTemplate({ token, formData });
@@ -117,6 +126,8 @@ export default function BadgeConfigurationPreview() {
 
       setIsCreated(true);
     }
+  };
+
   const handleDiscardClick = () => {
     setIsDiscardModalOpen(true);
   };
@@ -143,13 +154,6 @@ export default function BadgeConfigurationPreview() {
     setIsEditing(true);
     setIsCreated(false);
   };
-
-  // const handleCreateClick = () => {
-  //   if (Object.values(badgeFiles).some((file) => file)) {
-  //     setIsCreated(true);
-  //     toast.success('New badge configuration has been successfully created.');
-  //   }
-  // };
 
   const handleDisableClick = () => {
     setIsModalOpen(true);
@@ -209,7 +213,7 @@ export default function BadgeConfigurationPreview() {
               <Button className="bg-maroon text-white">Upload</Button>
               <Button
                 className="mt-2 bg-gray-200 text-gray-700"
-                onClick={() => handlePreviewClick(size as BadgeSize)}
+                onClick={() => handlePreview(size as BadgeSize)}
                 disabled={!badgeFiles[size as BadgeSize]}
               >
                 Preview
@@ -237,10 +241,10 @@ export default function BadgeConfigurationPreview() {
             <div className="mt-6 flex justify-end space-x-4">
               <Button
                 className="bg-maroon text-white"
-                onClick={() => setIsCreated(true)}
+                onClick={handleCreateClick}
                 disabled={!Object.values(badgeFiles).some((file) => file)}
               >
-                Create
+                {isPending ? <ButtonLoader /> : 'Create'}
               </Button>
             </div>
           )}
@@ -343,7 +347,12 @@ export default function BadgeConfigurationPreview() {
             <div
               key={template.badge_template_id}
               className="relative cursor-pointer rounded-md bg-white p-3 shadow-sm"
-              // onClick={() => handlePreviewClick(size as BadgeSize)}
+              onClick={() =>
+                handlePreviewClick(
+                  template.fields.logo,
+                  template.fields.size as BadgeSize
+                )
+              }
             >
               <h4 className="font-medium text-gray-500">{`${template.fields.size} Sized Badge`}</h4>
               <p className="text-sm text-black">
@@ -351,20 +360,6 @@ export default function BadgeConfigurationPreview() {
               </p>
             </div>
           ))}
-
-          {/* {Object.keys(badgeFiles).map((size) => (
-            <div
-              key={size}
-              className="relative cursor-pointer rounded-md bg-white p-3 shadow-sm"
-              onClick={() => handlePreviewClick(size as BadgeSize)}
-            >
-              <h4 className="font-medium text-gray-500">{`${size} Sized Badge`}</h4>
-              <p className="text-sm text-black">
-                File Name:{' '}
-                {badgeFiles[size as BadgeSize]?.name || 'No File Uploaded'}
-              </p>
-            </div>
-          ))} */}
         </div>
       )}
 
