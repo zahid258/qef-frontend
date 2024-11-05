@@ -144,10 +144,9 @@ export const navItems: NavItem[] = [
   },
   {
     title: 'Users',
-    href: '/',
+    href: '/dashboard/users',
     icon: 'kanban',
-    label: 'kanban',
-    disabled: true
+    label: 'kanban'
   },
   {
     title: 'Badge Configuration',

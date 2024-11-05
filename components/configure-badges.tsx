@@ -117,6 +117,7 @@ export default function BadgeConfigurationPreview() {
 
       setIsCreated(true);
     }
+  };
   const handleDiscardClick = () => {
     setIsDiscardModalOpen(true);
   };
