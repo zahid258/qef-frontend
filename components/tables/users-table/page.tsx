@@ -2,6 +2,7 @@
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import ThreeDotsButton from '@/components/ui/three-dots-button';
 import {
   ChevronFirst,
   ChevronLast,
@@ -156,7 +157,7 @@ const UserTable = ({
         </p>
       </div>
 
-      <div className="mt-6 overflow-x-auto rounded-xl border border-gray-300 bg-white">
+      <div className="mt-6 rounded-xl border border-gray-300 bg-white">
         <table className="min-w-full bg-white">
           <thead>
             <tr className="font-medium uppercase text-gray-400">
@@ -214,17 +215,9 @@ const UserTable = ({
                       className="text-maroon"
                     />
                   </td>
-                  <td className="p-4 text-right">
-                    <div
-                      ref={(ref) => (dropdownRefs.current[index] = ref)}
-                      className="relative"
-                    >
-                      <button
-                        className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
-                        onClick={() => toggleDropdown(index)}
-                      >
-                        ...
-                      </button>
+                  <td className="relative p-4 text-right">
+                    <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                      <ThreeDotsButton onClick={() => toggleDropdown(index)} />
                       {dropdownStates[index] && (
                         <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
                           <ul className="flex flex-col">

@@ -6,6 +6,9 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import ThreeDotsButton from '@/components/ui/three-dots-button';
+import { IAdminUser } from '@/interface/admin/getAllAdmins';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { formatDate } from '@/utils/formateDate';
@@ -26,8 +29,6 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
-import { IAdminUser } from '@/interface/admin/getAllAdmins';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 
 interface AdminTableProps {
   onInviteClick: () => void;
@@ -336,7 +337,7 @@ const AdminTable = ({
           </p>
         </div>
 
-        <div className="mt-6 overflow-x-auto rounded-xl border border-gray-300 bg-white">
+        <div className="mt-6 rounded-xl border border-gray-300 bg-white">
           <table className="w-full bg-white">
             <thead>
               <tr className="font-medium uppercase text-gray-400">
@@ -381,23 +382,19 @@ const AdminTable = ({
                         {admin.status.toUpperCase()}
                       </Badge>
                     </td>
-                    <td className="p-4 text-right">
+                    <td className="relative p-4 text-right">
                       <div
                         ref={(ref) =>
                           (dropdownRefs.current[admin.user_id] = ref)
                         }
                       >
-                        <button
-                          className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
-                          onClick={(e) => {
-                            e.stopPropagation();
+                        <ThreeDotsButton
+                          onClick={() => {
                             toggleDropdown(admin.user_id);
                           }}
-                        >
-                          <span className="text-xl font-bold">...</span>
-                        </button>
+                        />
                         {dropdownStates[admin.user_id] && (
-                          <div className="absolute right-0 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
+                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                             <ul className="flex flex-col">
                               <li className="hover:bg-gray-100">
                                 <button

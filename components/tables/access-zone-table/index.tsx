@@ -6,9 +6,9 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { useTournament } from '@/context/TournamentContext';
 import { useDeleteAccessZone } from '@/react-query/hooks/accessZone/useDeleteAccessZone';
-import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
 import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
 import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
 import {
@@ -174,29 +174,6 @@ const AccessZoneTable = ({
     setIsVerifyModalOpen(true);
   };
 
-  const {
-    mutate: mutateAccessZone,
-    isPending,
-    isError: accessZoneError,
-    isSuccess: accessZoneSuccess
-  } = useEditAccessZone();
-
-  const handleCheckboxChange = (index: number) => {
-    const zone = data?.accessZones.accessZones[index];
-    if (zone) {
-      const newProtectedStatus = !zone.is_protected;
-      mutateAccessZone({
-        token,
-        id: String(zone.zone_id),
-        tournamentId: String(zone.tournament_id),
-        name: zone.name,
-        abbreviation: zone.abbreviation,
-        isProtected: newProtectedStatus,
-        color: zone.access_zone_color || ''
-      });
-    }
-  };
-
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       Object.keys(dropdownRefs.current).forEach((key) => {
@@ -237,16 +214,6 @@ const AccessZoneTable = ({
       setIsEnableModalOpen(false);
     }
   }, [statusSuccess, statusError]);
-
-  useEffect(() => {
-    if (accessZoneError) {
-      toast.error('Failed to update access zone protected status.');
-    }
-
-    if (accessZoneSuccess) {
-      toast.success('Access zone protected status updated successfully.');
-    }
-  }, [accessZoneError, accessZoneSuccess]);
 
   return (
     <div>
@@ -355,13 +322,11 @@ const AccessZoneTable = ({
                     <tr key={zone.zone_id} className="border-t border-gray-300">
                       <td className="p-4 text-black">
                         {zone.icon ? (
-                          <>
-                            <img
-                              src={`http://localhost:3001/uploads/icon-1730102202700-453791557.jpg`}
-                              alt="Zone Icon"
-                              className="rounded-full object-cover"
-                            />
-                          </>
+                          <img
+                            src={`http://localhost:3001/uploads/${zone.icon}`}
+                            alt="Zone Icon"
+                            className="h-10 w-10 rounded-full object-cover"
+                          />
                         ) : (
                           'N/A'
                         )}
@@ -369,12 +334,11 @@ const AccessZoneTable = ({
                       <td className="p-4 text-black">{zone.abbreviation}</td>
                       <td className="p-4 text-black">{zone.name}</td>
                       <td className="w-32 p-4 text-center">
-                        <td className="w-32 p-4 text-center">
-                          <Checkbox
-                            checked={zone.is_protected}
-                            onCheckedChange={() => handleCheckboxChange(index)}
-                          />
-                        </td>
+                        <Checkbox
+                          checked={zone.is_protected}
+                          onCheckedChange={() => {}}
+                          disabled={true} //TODO: this should be dynamic
+                        />
                       </td>
                       <td className="w-32 p-4 text-center">
                         <Badge
@@ -387,12 +351,9 @@ const AccessZoneTable = ({
                       </td>
                       <td className="relative p-4 text-right">
                         <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                          <button
-                            className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+                          <ThreeDotsButton
                             onClick={() => toggleDropdown(index)}
-                          >
-                            <span className="text-xl font-bold">...</span>
-                          </button>
+                          />
                           {dropdownStates[index] && (
                             <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
                               <ul className="flex flex-col">

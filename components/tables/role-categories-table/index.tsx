@@ -4,6 +4,7 @@ import DisableRoleCategoryModal from '@/components/modal/disable-role-catergory-
 import Spinner from '@/components/spinner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { useTournament } from '@/context/TournamentContext';
 import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteRoleCategory';
 import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
@@ -351,12 +352,9 @@ const RoleCategoryTable = ({
                     </td>
                     <td className="relative p-4 text-right">
                       <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                        <button
-                          className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+                        <ThreeDotsButton
                           onClick={() => toggleDropdown(index)}
-                        >
-                          <span className="text-xl font-bold">...</span>
-                        </button>
+                        />
 
                         {dropdownStates[index] && (
                           <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">

@@ -150,7 +150,7 @@ const AccreditationTable = ({ onStatusClick }: AccreditationTableProps) => {
           </p>
         </div>
 
-        <div className="mt-6 overflow-x-auto rounded-xl border border-gray-300 bg-white">
+        <div className="mt-6 rounded-xl border border-gray-300 bg-white">
           <table className="min-w-full bg-white">
             <thead>
               <tr className="font-medium uppercase text-gray-400">

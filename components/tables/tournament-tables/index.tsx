@@ -201,7 +201,7 @@ const TournamentTable = ({
         </p>
       </div>
 
-      <div className="mt-6 overflow-x-auto rounded-xl border border-gray-300 bg-white">
+      <div className="mt-6 rounded-xl border border-gray-300 bg-white">
         <table className="min-w-full bg-white">
           <thead>
             <tr className="font-medium uppercase text-gray-400">
@@ -286,7 +286,7 @@ const TournamentTable = ({
                         )}
                       </td>
                     )}
-                    <td className="p-4 text-right">
+                    <td className="relative p-4 text-right">
                       <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
                         <button
                           className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
