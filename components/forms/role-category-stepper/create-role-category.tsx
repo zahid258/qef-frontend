@@ -272,6 +272,12 @@ export const CreateRoleCategory: React.FC = () => {
     }
   };
 
+  const handleSkip = () => {
+    if (currentStep < 3) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
   // Handle file selection
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -902,16 +908,25 @@ export const CreateRoleCategory: React.FC = () => {
             >
               {currentStep === 0 ? 'Discard' : 'Back'}
             </Button>
-            {currentStep < steps.length - 1 && (
-              <Button
-                className="bg-maroon text-white"
-                onClick={nextStep}
-                disabled={isPending || isCreatingSubRole}
-              >
-                Next
-                {/* {currentStep === 1 ? 'Skip' : 'Next'} */}
-              </Button>
+
+            {currentStep !== steps.length - 1 && (
+              <div>
+                <Button
+                  className="mr-2 bg-maroon text-white"
+                  onClick={handleSkip}
+                >
+                  Skip
+                </Button>
+                <Button
+                  className="bg-maroon text-white"
+                  onClick={nextStep}
+                  disabled={isPending || isCreatingSubRole}
+                >
+                  Create
+                </Button>
+              </div>
             )}
+
             {currentStep === steps.length - 1 && (
               <Button className="bg-maroon text-white" onClick={handleCreate}>
                 Create
