@@ -8,6 +8,7 @@ import { inviteAdmin } from '@/react-query/api/admin/inviteAdmin';
 interface IInviteAdminRequest {
   email: string;
   fullName: string;
+  assignedRoles: number[];
 }
 
 interface IAdminUserResponse {
@@ -26,8 +27,13 @@ export const useInviteAdmin = (): UseMutationResult<
 > => {
   const queryClient = useQueryClient();
   return useMutation<IAdminUserResponse, Error, InviteAdminVariables>({
-    mutationFn: ({ token, fullName, email }: InviteAdminVariables) =>
-      inviteAdmin(token, fullName, email),
+    mutationFn: ({
+      token,
+      fullName,
+      email,
+      assignedRoles
+    }: InviteAdminVariables) =>
+      inviteAdmin(token, fullName, email, assignedRoles),
     onSuccess: () => {
       queryClient.refetchQueries({ queryKey: ['adminUsers'] });
     }

@@ -8,11 +8,12 @@ interface IAdminUserResponse {
 export const inviteAdmin = async (
   token: string,
   fullName: string,
-  email: string
+  email: string,
+  assignedRoles: number[]
 ): Promise<IAdminUserResponse> => {
   const response = await fetcher.post(
     '/api/v1/admin/invite',
-    { fullName, email },
+    { fullName, email, assignedRoles },
     {
       headers: {
         Authorization: `Bearer ${token}`
