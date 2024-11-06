@@ -1,7 +1,23 @@
 export interface IUser {
+  profileImage: string;
+  phoneNumber: string;
+  passportNumber: string;
+  nationality: string;
+  gender: string;
+  supervisor: string;
+  affiliation: string;
+  designation: string;
+  id: string;
   first_name: string;
   last_name: string;
+  name: string;
   email: string;
+  roleCategory: string;
+  subRoleCategory: string;
+  status: string;
+  printStatus: boolean;
+  printCount: number;
+  collected: boolean;
 }
 
 export interface ISubRoleCategory {

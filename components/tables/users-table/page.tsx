@@ -3,6 +3,7 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
 import {
   ChevronFirst,
   ChevronLast,
@@ -11,15 +12,15 @@ import {
   EyeOff,
   Printer
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 
-const UserTable = ({
-  searchText: initialSearchText
-}: {
+interface UserTableProps {
   searchText: string;
-}) => {
-  const [searchText, setSearchText] = useState(initialSearchText);
+  onRowClick: (user: IUser) => void;
+}
+
+const UserTable: React.FC<UserTableProps> = ({ searchText, onRowClick }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -28,67 +29,134 @@ const UserTable = ({
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
-  const dummyUsers = [
-    {
-      id: '5496510181',
-      name: 'Janette Benoix',
-      roleCategory: 'Restaurants',
-      subRoleCategory: 'Ajijatic',
-      status: 'Active',
-      printStatus: true,
-      printCount: 3,
-      collected: false
-    },
-    {
-      id: '5115944511',
-      name: 'Broderick Lutty',
-      roleCategory: 'Restaurants',
-      subRoleCategory: 'Ajijatic',
-      status: 'Active',
-      printStatus: false,
-      printCount: 0,
-      collected: false
-    },
-    {
-      id: '0123456789',
-      name: 'Iggy Penney',
-      roleCategory: 'International News',
-      subRoleCategory: 'ESPN',
-      status: 'Active',
-      printStatus: true,
-      printCount: 3,
-      collected: false
-    },
-    {
-      id: '0123456789',
-      name: 'Walther McElree',
-      roleCategory: 'Local News',
-      subRoleCategory: 'Al Jazeera',
-      status: 'Active',
-      printStatus: true,
-      printCount: 8,
-      collected: false
-    },
-    {
-      id: '0123456789',
-      name: 'Dulcea Janouch',
-      roleCategory: 'International News',
-      subRoleCategory: 'BBC',
-      status: 'Active',
-      printStatus: true,
-      printCount: 7,
-      collected: false
-    }
-  ];
+  const [users, setUsers] = useState<IUser[]>([]);
 
-  const totalPages = Math.ceil(dummyUsers.length / 10);
+  useEffect(() => {
+    const fetchUsers = async () => {
+      setUsers([
+        {
+          id: '5496510181',
+          name: 'Janette Benoix',
+          roleCategory: 'Restaurants',
+          subRoleCategory: 'Ajijatic',
+          status: 'Active',
+          printStatus: true,
+          printCount: 3,
+          collected: false,
+          first_name: '',
+          last_name: '',
+          email: '',
+          profileImage: '',
+          phoneNumber: '',
+          passportNumber: '',
+          nationality: '',
+          gender: '',
+          supervisor: '',
+          affiliation: '',
+          designation: ''
+        },
+        {
+          id: '5115944511',
+          name: 'Broderick Lutty',
+          roleCategory: 'Restaurants',
+          subRoleCategory: 'Ajijatic',
+          status: 'Active',
+          printStatus: false,
+          printCount: 0,
+          collected: false,
+          first_name: '',
+          last_name: '',
+          email: '',
+          profileImage: '',
+          phoneNumber: '',
+          passportNumber: '',
+          nationality: '',
+          gender: '',
+          supervisor: '',
+          affiliation: '',
+          designation: ''
+        },
+        {
+          id: '0123456789',
+          name: 'Iggy Penney',
+          roleCategory: 'International News',
+          subRoleCategory: 'ESPN',
+          status: 'Active',
+          printStatus: true,
+          printCount: 3,
+          collected: false,
+          first_name: '',
+          last_name: '',
+          email: '',
+          profileImage: '',
+          phoneNumber: '',
+          passportNumber: '',
+          nationality: '',
+          gender: '',
+          supervisor: '',
+          affiliation: '',
+          designation: ''
+        },
+        {
+          id: '1122334455',
+          name: 'Walther McElree',
+          roleCategory: 'Local News',
+          subRoleCategory: 'Al Jazeera',
+          status: 'Active',
+          printStatus: true,
+          printCount: 8,
+          collected: false,
+          first_name: '',
+          last_name: '',
+          email: '',
+          profileImage: '',
+          phoneNumber: '',
+          passportNumber: '',
+          nationality: '',
+          gender: '',
+          supervisor: '',
+          affiliation: '',
+          designation: ''
+        },
+        {
+          id: '2233445566',
+          name: 'Dulcea Janouch',
+          roleCategory: 'International News',
+          subRoleCategory: 'BBC',
+          status: 'Active',
+          printStatus: true,
+          printCount: 7,
+          collected: false,
+          first_name: '',
+          last_name: '',
+          email: '',
+          profileImage: '',
+          phoneNumber: '',
+          passportNumber: '',
+          nationality: '',
+          gender: '',
+          supervisor: '',
+          affiliation: '',
+          designation: ''
+        }
+      ]);
+    };
+
+    fetchUsers();
+  }, []);
+
+  const itemsPerPage = 10;
+  const filteredUsers = users.filter((user) =>
+    user.name.toLowerCase().includes(searchText.toLowerCase())
+  );
+  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
 
   const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
+    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
 
   const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
 
   const toggleDropdown = (id: number) => {
@@ -107,13 +175,9 @@ const UserTable = ({
     setIsVerifyModalOpen(true);
   };
 
-  const filteredUsers = dummyUsers.filter((user) =>
-    user.name.toLowerCase().includes(searchText.toLowerCase())
-  );
-
   const usersToDisplay = filteredUsers.slice(
-    (currentPage - 1) * 10,
-    currentPage * 10
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
   );
 
   return (
@@ -153,7 +217,7 @@ const UserTable = ({
           </button>
         </div>
         <p className="text-black">
-          {currentPage}-{totalPages} of {dummyUsers.length}
+          Page {currentPage} of {totalPages}
         </p>
       </div>
 
@@ -180,7 +244,11 @@ const UserTable = ({
               </tr>
             ) : (
               usersToDisplay.map((user, index) => (
-                <tr key={user.id} className="border-t border-gray-300">
+                <tr
+                  key={user.id}
+                  className="cursor-pointer border-t border-gray-300 hover:bg-gray-100"
+                  onClick={() => onRowClick(user)}
+                >
                   <td className="p-4 text-gray-800">
                     <div>{user.id}</div>
                     <div>{user.name}</div>

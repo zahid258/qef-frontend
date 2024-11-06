@@ -1,28 +1,42 @@
-import { Breadcrumbs } from '@/components/breadcrumbs';
-import { ProductForm } from '@/components/forms/product-form';
-import PageContainer from '@/components/layout/page-container';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import React from 'react';
+'use client';
 
-const breadcrumbItems = [
-  { title: 'Dashboard', link: '/dashboard' },
-  { title: 'User', link: '/dashboard/user' },
-  { title: 'Create', link: '/dashboard/user/create' }
-];
-export default function Page() {
+import UserFullDetails from '@/components/user-details';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import { useRouter } from 'next/navigation';
+
+const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
+  const router = useRouter();
+  const { userId } = params;
+
+  const user: IUser = {
+    id: userId,
+    first_name: 'Example',
+    last_name: 'User',
+    profileImage: '/default-avatar.png',
+    roleCategory: 'Al Jazeera',
+    subRoleCategory: 'Local News',
+    printStatus: true,
+    printCount: 8,
+    collected: true,
+    email: 'example@domain.com',
+    phoneNumber: '+123456789',
+    passportNumber: 'QID123456',
+    nationality: 'Country',
+    gender: 'Male',
+    supervisor: 'Supervisor Name',
+    affiliation: 'Company Name',
+    designation: 'Designation',
+    name: '',
+    status: 'Active'
+  };
+
   return (
-    <PageContainer scrollable={true}>
-      <div className="space-y-4">
-        <Breadcrumbs items={breadcrumbItems} />
-        <ProductForm
-          categories={[
-            { _id: 'shirts', name: 'shirts' },
-            { _id: 'pants', name: 'pants' }
-          ]}
-          initialData={null}
-          key={null}
-        />
-      </div>
-    </PageContainer>
+    <UserFullDetails
+      user={user}
+      onClose={() => router.back()}
+      onEditClick={() => console.log('Edit user clicked')}
+    />
   );
-}
+};
+
+export default UserFullDetailsPage;
