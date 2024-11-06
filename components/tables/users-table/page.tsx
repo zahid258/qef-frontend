@@ -11,18 +11,13 @@ import {
   EyeOff,
   Printer
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 
-const UserTable = ({
-  searchText: initialSearchText
-}: {
-  searchText: string;
-}) => {
-  const [searchText, setSearchText] = useState(initialSearchText);
+const UserTable = ({ searchText }: { searchText: string }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -30,16 +25,27 @@ const UserTable = ({
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
 
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
+
   // Fetch users using the custom hook
   const { data, isLoading, isError, error } = useGetAllUsers({
     token,
     page: currentPage,
-    search: searchText
+    search: debouncedSearchText
   });
 
   // Handle pagination
@@ -69,18 +75,9 @@ const UserTable = ({
     setIsVerifyModalOpen(true);
   };
 
-  // Handle filtered users
-  const filteredUsers = data
-    ? data.data.filter((user) => {
-        const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
-        return fullName.includes(searchText.toLowerCase());
-      })
+  const usersToDisplay = data
+    ? data.data.slice((currentPage - 1) * 10, currentPage * 10)
     : [];
-
-  const usersToDisplay = filteredUsers.slice(
-    (currentPage - 1) * 10,
-    currentPage * 10
-  );
 
   return (
     <div className="rounded-xl bg-white p-5">
