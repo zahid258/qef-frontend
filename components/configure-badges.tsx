@@ -22,6 +22,11 @@ import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadg
 
 type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
+interface BadgeConfigurationPreviewProps {
+  isCreated: boolean;
+  setIsCreated: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
 const badgeDimensions: Record<BadgeSize, { width: string; height: string }> = {
   A4: { width: '210mm', height: '297mm' },
   A5: { width: '148mm', height: '210mm' },
@@ -29,7 +34,10 @@ const badgeDimensions: Record<BadgeSize, { width: string; height: string }> = {
   A7: { width: '74mm', height: '105mm' }
 };
 
-export default function BadgeConfigurationPreview() {
+export default function BadgeConfigurationPreview({
+  isCreated,
+  setIsCreated
+}: BadgeConfigurationPreviewProps) {
   const [badgeFiles, setBadgeFiles] = useState<Record<BadgeSize, File | null>>({
     A4: null,
     A5: null,
@@ -39,7 +47,6 @@ export default function BadgeConfigurationPreview() {
 
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<BadgeSize | null>(null);
-  const [isCreated, setIsCreated] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isActive, setIsActive] = useState(true);
@@ -66,7 +73,11 @@ export default function BadgeConfigurationPreview() {
   const { mutateAsync: createBadgeTemplate, isPending } =
     useCreateBadgeTemplate();
 
-  const { data: templates, error, isLoading } = useGetAllBadgeTemplates();
+  const {
+    data: templates,
+    error,
+    isLoading
+  } = useGetAllBadgeTemplates(tournamentId);
 
   const {
     mutate: disableBadgeTemplate,
@@ -526,7 +537,8 @@ export default function BadgeConfigurationPreview() {
             >
               <h4 className="font-medium text-gray-500">{`${template.fields.size} Sized Badge`}</h4>
               <p className="text-sm text-black">
-                File Name: {template.fields.logo || 'No File Uploaded'}
+                File Name:{' '}
+                {`${template.template_name} Image` || 'No File Uploaded'}
               </p>
             </div>
           ))}
