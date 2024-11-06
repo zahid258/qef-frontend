@@ -9,12 +9,14 @@ import {
 } from '@radix-ui/react-dropdown-menu';
 import { Filter, Search, X } from 'lucide-react';
 import { useRef, useState } from 'react';
+import CreateUserStepper from './forms/create-user-stepper';
 import UserTable from './tables/users-table/page';
 
 const SearchAndFilter = () => {
   const [searchText, setSearchText] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
+  const [showNewUserModal, setShowNewUserModal] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -23,6 +25,10 @@ const SearchAndFilter = () => {
     subRoleCategory: 'All',
     badgeStatus: 'All'
   });
+
+  const handleShowNewUserModal = () => {
+    setShowNewUserModal(true);
+  };
 
   const handleRowClick = (user: IUser) => {
     setSelectedUser(user);
@@ -44,9 +50,9 @@ const SearchAndFilter = () => {
     <div className="flex h-full">
       <div className={`${selectedUser ? 'w-2/3' : 'w-full'}`}>
         <div className="items-center justify-between md:flex">
-          <div className="my-6 flex space-x-6 text-lg text-black">Users</div>
+          <div className="mb-6 flex space-x-6 text-lg text-black">Users</div>
 
-          <div className="flex items-center space-x-4">
+          <div className="mb-6 flex items-center space-x-4">
             {/* Filter Dropdown */}
             <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
               <DropdownMenuTrigger asChild>
@@ -167,9 +173,7 @@ const SearchAndFilter = () => {
 
             {/* Create New Button */}
             <Button
-              onClick={() => {
-                /* Implement modal opening logic here */
-              }}
+              onClick={handleShowNewUserModal}
               className="bg-maroon text-white"
             >
               Create New
@@ -182,6 +186,7 @@ const SearchAndFilter = () => {
           searchText={searchText}
           onRowClick={handleRowClick}
           selectedUser={selectedUser}
+          newUserModalOpen={showNewUserModal}
         />
       </div>
 
@@ -191,10 +196,14 @@ const SearchAndFilter = () => {
           <UserDetails
             user={selectedUser}
             onClose={() => setSelectedUser(null)}
-            onEditClick={() => {
-              // Implement edit logic
-            }}
+            onEditClick={() => {}}
           />
+        </div>
+      )}
+
+      {showNewUserModal && (
+        <div className="w-1/3">
+          <CreateUserStepper onClose={() => setShowNewUserModal(false)} />
         </div>
       )}
     </div>

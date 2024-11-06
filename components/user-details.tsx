@@ -1,6 +1,7 @@
 'use client';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
-import { Edit3, Eye, Lock, Trash2, X } from 'lucide-react';
+import { Edit3, Eye, Lock, X } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 interface UserDetailsProps {
@@ -14,7 +15,7 @@ const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
     <div className="w-full rounded-lg px-3 pb-5">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-xl text-gray-800">User Details</h2>
+        <h2 className="mb-2 text-xl text-gray-800">User Details</h2>
         <button className="focus:outline-none" onClick={onClose}>
           <X className="text-gray-600" />
         </button>
@@ -23,9 +24,11 @@ const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
       {/* Profile Section with Icons */}
       <div className="h-full w-full rounded-lg bg-white p-3">
         <div className="mb-6 flex items-center">
-          <img
-            src={user.profileImage || '/default-avatar.png'} // Placeholder image
-            alt={`${user.first_name} ${user.last_name}`}
+          <Image
+            width={64}
+            height={64}
+            src={user?.profileImage || '/default-avatar.png'} // Placeholder image
+            alt={`${user?.first_name} ${user?.last_name}`}
             className="mr-4 h-16 w-16 rounded-full"
           />
           <div className="flex-grow">

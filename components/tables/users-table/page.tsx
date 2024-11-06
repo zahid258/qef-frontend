@@ -19,12 +19,14 @@ interface UserTableProps {
   searchText: string;
   onRowClick: (user: IUser) => void;
   selectedUser: IUser | null;
+  newUserModalOpen: boolean;
 }
 
 const UserTable: React.FC<UserTableProps> = ({
   searchText,
   onRowClick,
-  selectedUser
+  selectedUser,
+  newUserModalOpen
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [dropdownStates, setDropdownStates] = useState<{
@@ -234,7 +236,7 @@ const UserTable: React.FC<UserTableProps> = ({
             <tr className="font-medium uppercase text-gray-400">
               <th className="p-4 text-left">Registration ID & Name</th>
               <th className="p-4 text-center">Status</th>
-              {!isUserDetailsOpen && (
+              {!(isUserDetailsOpen || newUserModalOpen) && (
                 <>
                   <th className="p-4 text-left">Role Category</th>
                   <th className="p-4 text-left">Sub-Role Category</th>
@@ -273,7 +275,7 @@ const UserTable: React.FC<UserTableProps> = ({
                       {user.status}
                     </Badge>
                   </td>
-                  {!isUserDetailsOpen && (
+                  {!(isUserDetailsOpen || newUserModalOpen) && (
                     <>
                       <td className="p-4 text-gray-800">{user.roleCategory}</td>
                       <td className="p-4 text-gray-800">
