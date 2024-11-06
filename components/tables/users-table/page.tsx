@@ -18,9 +18,14 @@ import toast from 'react-hot-toast';
 interface UserTableProps {
   searchText: string;
   onRowClick: (user: IUser) => void;
+  selectedUser: IUser | null;
 }
 
-const UserTable: React.FC<UserTableProps> = ({ searchText, onRowClick }) => {
+const UserTable: React.FC<UserTableProps> = ({
+  searchText,
+  onRowClick,
+  selectedUser
+}) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -30,6 +35,8 @@ const UserTable: React.FC<UserTableProps> = ({ searchText, onRowClick }) => {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
 
   const [users, setUsers] = useState<IUser[]>([]);
+
+  const isUserDetailsOpen = selectedUser !== null;
 
   useEffect(() => {
     const fetchUsers = async () => {
@@ -226,12 +233,16 @@ const UserTable: React.FC<UserTableProps> = ({ searchText, onRowClick }) => {
           <thead>
             <tr className="font-medium uppercase text-gray-400">
               <th className="p-4 text-left">Registration ID & Name</th>
-              <th className="p-4 text-left">Role Category</th>
-              <th className="p-4 text-left">Sub-Role Category</th>
               <th className="p-4 text-center">Status</th>
-              <th className="p-4 text-center">Print Status</th>
-              <th className="p-4 text-center">Print Count</th>
-              <th className="p-4 text-center">Collected</th>
+              {!isUserDetailsOpen && (
+                <>
+                  <th className="p-4 text-left">Role Category</th>
+                  <th className="p-4 text-left">Sub-Role Category</th>
+                  <th className="p-4 text-center">Print Status</th>
+                  <th className="p-4 text-center">Print Count</th>
+                  <th className="p-4 text-center">Collected</th>
+                </>
+              )}
               <th className="p-4 text-right"></th>
             </tr>
           </thead>
@@ -253,8 +264,6 @@ const UserTable: React.FC<UserTableProps> = ({ searchText, onRowClick }) => {
                     <div>{user.id}</div>
                     <div>{user.name}</div>
                   </td>
-                  <td className="p-4 text-gray-800">{user.roleCategory}</td>
-                  <td className="p-4 text-gray-800">{user.subRoleCategory}</td>
                   <td className="p-4 text-center">
                     <Badge
                       variant={
@@ -264,25 +273,33 @@ const UserTable: React.FC<UserTableProps> = ({ searchText, onRowClick }) => {
                       {user.status}
                     </Badge>
                   </td>
-                  <td className="p-4 text-center">
-                    <div className="flex items-center justify-center">
-                      {user.printStatus ? (
-                        <Printer className="text-green-500" />
-                      ) : (
-                        <EyeOff className="text-gray-500" />
-                      )}
-                    </div>
-                  </td>
-                  <td className="p-4 text-center text-black">
-                    {user.printCount}
-                  </td>
-                  <td className="p-4 text-center">
-                    <Checkbox
-                      checked={user.collected}
-                      onCheckedChange={() => {}}
-                      className="text-maroon"
-                    />
-                  </td>
+                  {!isUserDetailsOpen && (
+                    <>
+                      <td className="p-4 text-gray-800">{user.roleCategory}</td>
+                      <td className="p-4 text-gray-800">
+                        {user.subRoleCategory}
+                      </td>
+                      <td className="p-4 text-center">
+                        <div className="flex items-center justify-center">
+                          {user.printStatus ? (
+                            <Printer className="text-green-500" />
+                          ) : (
+                            <EyeOff className="text-gray-500" />
+                          )}
+                        </div>
+                      </td>
+                      <td className="p-4 text-center text-black">
+                        {user.printCount}
+                      </td>
+                      <td className="p-4 text-center">
+                        <Checkbox
+                          checked={user.collected}
+                          onCheckedChange={() => {}}
+                          className="text-maroon"
+                        />
+                      </td>
+                    </>
+                  )}
                   <td className="relative p-4 text-right">
                     <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
                       <ThreeDotsButton onClick={() => toggleDropdown(index)} />

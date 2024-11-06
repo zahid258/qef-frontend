@@ -1,6 +1,6 @@
 'use client';
 
-import UserFullDetails from '@/components/user-details';
+import UserFullDetails from '@/components/user-full-details';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useRouter } from 'next/navigation';
 

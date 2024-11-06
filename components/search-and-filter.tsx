@@ -12,37 +12,11 @@ import { useRef, useState } from 'react';
 import UserTable from './tables/users-table/page';
 
 const SearchAndFilter = () => {
-  const [activeTab, setActiveTab] = useState('all');
-  const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
-
-  const toggleSearch = () => {
-    setSearchActive((prev) => !prev);
-    setSearchText('');
-
-    if (!searchActive) {
-      setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 0);
-    }
-  };
-
-  const openModal = () => {
-    setIsModalOpen(true);
-  };
-
-  const closeModal = () => {
-    setIsModalOpen(false);
-  };
-
-  const toggleFilter = () => {
-    setIsFilterOpen((prev) => !prev);
-  };
 
   const [filters, setFilters] = useState({
     roleCategory: 'All',
@@ -68,9 +42,9 @@ const SearchAndFilter = () => {
 
   return (
     <div className="flex h-full">
-      <div className="flex-grow">
+      <div className={`${selectedUser ? 'w-2/3' : 'w-full'}`}>
         <div className="items-center justify-between md:flex">
-          <div className="my-6 flex space-x-6"></div>
+          <div className="my-6 flex space-x-6 text-lg text-black">Users</div>
 
           <div className="flex items-center space-x-4">
             {/* Filter Dropdown */}
@@ -204,15 +178,22 @@ const SearchAndFilter = () => {
         </div>
 
         {/* User Table */}
-        <UserTable searchText={searchText} onRowClick={handleRowClick} />
+        <UserTable
+          searchText={searchText}
+          onRowClick={handleRowClick}
+          selectedUser={selectedUser}
+        />
       </div>
 
       {/* Right Side: User Details */}
       {selectedUser && (
-        <div className="w-1/3 border-l border-gray-200">
+        <div className="w-1/3">
           <UserDetails
             user={selectedUser}
             onClose={() => setSelectedUser(null)}
+            onEditClick={() => {
+              // Implement edit logic
+            }}
           />
         </div>
       )}
