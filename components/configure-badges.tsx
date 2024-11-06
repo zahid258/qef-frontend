@@ -49,7 +49,7 @@ export default function BadgeConfigurationPreview({
   const [selectedSize, setSelectedSize] = useState<BadgeSize | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isActive, setIsActive] = useState(true);
+  const [isActive, setIsActive] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -79,26 +79,35 @@ export default function BadgeConfigurationPreview({
     isLoading
   } = useGetAllBadgeTemplates(tournamentId);
 
+  useEffect(() => {
+    if (templates && templates?.templates.length > 0) {
+      const activeTemplate = templates?.templates.find(
+        (template) => template.fields.status === 'active'
+      );
+      setIsActive(!!activeTemplate); // Set true if there's an active template, otherwise false
+    }
+  }, [templates]);
+
   const {
-    mutate: disableBadgeTemplate,
+    mutateAsync: disableBadgeTemplate,
     isError: disableError,
     isSuccess: disableSuccess
   } = useSetBadgeTemplateInactive();
 
   const {
-    mutate: enableBadgeTemplate,
+    mutateAsync: enableBadgeTemplate,
     isError: enableError,
     isSuccess: enableSuccess
   } = useSetBadgeTemplateActive();
 
   const {
-    mutate: deleteBadgeTemplate,
+    mutateAsync: deleteBadgeTemplate,
     isError: deleteError,
     isSuccess: deleteSuccess
   } = useDeleteBadgeTemplate();
 
   const {
-    mutate: updateBadgeTemplate,
+    mutateAsync: updateBadgeTemplate,
     isError: updateError,
     isSuccess: updateSuccess
   } = useUpdateBadgeTemplate();
@@ -158,25 +167,54 @@ export default function BadgeConfigurationPreview({
     };
   }, []);
 
+  // const handleFileChange = (
+  //   e: React.ChangeEvent<HTMLInputElement>,
+  //   size: BadgeSize
+  // ) => {
+  //   const file = e.target.files?.[0];
+  //   if (file) {
+  //     setBadgeFiles((prev) => ({ ...prev, [size]: file }));
+  //     setSelectedSize(size);
+  //     const imageUrl = URL.createObjectURL(file);
+  //     setPreviewImage(imageUrl);
+  //   }
+  // };
+
   const handleFileChange = (
     e: React.ChangeEvent<HTMLInputElement>,
-    size: BadgeSize
+    size: BadgeSize,
+    template?: BadgeTemplate
   ) => {
     const file = e.target.files?.[0];
     if (file) {
-      setBadgeFiles((prev) => ({ ...prev, [size]: file }));
-      setSelectedSize(size);
-      const imageUrl = URL.createObjectURL(file);
-      setPreviewImage(imageUrl);
+      if (template) {
+        const previewUrl = template.fields.logo;
+        setPreviewImage(previewUrl);
+        setSelectedSize(size);
+      } else {
+        setBadgeFiles((prev) => ({ ...prev, [size]: file }));
+        setSelectedSize(size);
+
+        const imageUrl = URL.createObjectURL(file);
+        setPreviewImage(imageUrl);
+      }
     }
   };
 
-  const handlePreview = (size: BadgeSize) => {
-    const file = badgeFiles[size];
-    if (file) {
-      const imageUrl = URL.createObjectURL(file);
-      setPreviewImage(imageUrl);
+  const handlePreview = (size: BadgeSize, template?: BadgeTemplate) => {
+    if (template) {
+      // Editing an existing template: generate a preview URL based on templateId
+      const previewUrl = template.fields.logo;
+      setPreviewImage(previewUrl);
       setSelectedSize(size);
+    } else {
+      // Uploading a new file: create an object URL for the file
+      const file = badgeFiles[size];
+      if (file) {
+        const imageUrl = URL.createObjectURL(file);
+        setPreviewImage(imageUrl);
+        setSelectedSize(size);
+      }
     }
   };
 
@@ -295,41 +333,77 @@ export default function BadgeConfigurationPreview({
     setIsModalOpen(true);
   };
 
-  const handleConfirmDisable = () => {
-    if (selectedTemplate) {
-      setIsModalOpen(false);
-      const templateId = String(selectedTemplate.badge_template_id);
-      disableBadgeTemplate({ token, templateId });
-    } else {
-      console.error('No template selected for disable.');
-    }
-  };
+  // const handleConfirmDisable = () => {
+  //   if (selectedTemplate) {
+  //     setIsModalOpen(false);
+  //     const templateId = String(selectedTemplate.badge_template_id);
+  //     disableBadgeTemplate({ token, templateId });
+  //   } else {
+  //     console.error('No template selected for disable.');
+  //   }
+  // };
 
   const handleEnableClick = () => {
     setIsEnableModalOpen(true);
   };
 
-  const handleConfirmEnable = () => {
-    if (selectedTemplate) {
-      setIsEnableModalOpen(false);
-      const templateId = String(selectedTemplate.badge_template_id);
-      enableBadgeTemplate({ token, templateId });
-    } else {
-      console.error('No template selected for enable.');
-    }
-  };
+  // const handleConfirmEnable = () => {
+  //   if (selectedTemplate) {
+  //     setIsEnableModalOpen(false);
+  //     const templateId = String(selectedTemplate.badge_template_id);
+  //     enableBadgeTemplate({ token, templateId });
+  //   } else {
+  //     console.error('No template selected for enable.');
+  //   }
+  // };
 
   const handleDeleteClick = () => {
     setIsVerifyModalOpen(true);
   };
 
-  const handleConfirmDelete = () => {
-    if (selectedTemplate) {
+  // const handleConfirmDelete = () => {
+  //   if (selectedTemplate) {
+  //     setIsVerifyModalOpen(false);
+  //     const templateId = String(selectedTemplate.badge_template_id);
+  //     deleteBadgeTemplate({ token, templateId });
+  //   } else {
+  //     console.error('No template selected for delete.');
+  //   }
+  // };
+
+  const handleConfirmDeleteAll = async () => {
+    if (templates) {
       setIsVerifyModalOpen(false);
-      const templateId = String(selectedTemplate.badge_template_id);
-      deleteBadgeTemplate({ token, templateId });
+      for (const template of templates?.templates) {
+        const templateId = String(template.badge_template_id);
+        await deleteBadgeTemplate({ token, templateId });
+      }
     } else {
-      console.error('No template selected for delete.');
+      console.error('No templates to delete.');
+    }
+  };
+
+  const handleConfirmEnableAll = async () => {
+    if (templates) {
+      setIsEnableModalOpen(false);
+      for (const template of templates?.templates) {
+        const templateId = String(template.badge_template_id);
+        await enableBadgeTemplate({ token, templateId });
+      }
+    } else {
+      console.error('No templates to enable.');
+    }
+  };
+
+  const handleConfirmDisableAll = async () => {
+    if (templates) {
+      setIsModalOpen(false);
+      for (const template of templates?.templates) {
+        const templateId = String(template.badge_template_id);
+        await disableBadgeTemplate({ token, templateId });
+      }
+    } else {
+      console.error('No templates to disable.');
     }
   };
 
@@ -338,75 +412,79 @@ export default function BadgeConfigurationPreview({
       {/* Show editing form only if in edit mode or not created yet */}
       {!isCreated ? (
         <div className="no-scrollbar flex w-1/4 flex-col space-y-4 overflow-y-scroll">
-          {isEditing ? (
-            // Show only one field in editing mode
-            <div className="flex flex-col space-y-2 rounded-md border bg-gray-50 p-4">
-              <h3 className="font-medium text-gray-400">{`Update Badge Background`}</h3>
-              <input
-                type="file"
-                accept=".jpg, .png"
-                onChange={(e) =>
-                  handleFileChange(
-                    e,
-                    selectedTemplate?.fields.size as BadgeSize
-                  )
-                }
-                className="mb-2"
-              />
-              <div className="h-5 w-full overflow-hidden">
-                {selectedTemplate?.fields.logo ? (
-                  <p className="max-w-full truncate text-sm text-black">
-                    {selectedTemplate.fields.logo}
-                  </p>
-                ) : (
-                  <p className="text-sm text-gray-500">No File Chosen</p>
-                )}
-              </div>
-              <Button className="bg-maroon text-white">Upload</Button>
-              <Button
-                className="mt-2 bg-gray-200 text-gray-700"
-                onClick={() =>
-                  handlePreview(selectedTemplate?.fields.size as BadgeSize)
-                }
-                disabled={!selectedTemplate?.fields.logo}
-              >
-                Preview
-              </Button>
-            </div>
-          ) : (
-            // Show multiple fields when not editing (creating new badges)
-            Object.keys(badgeFiles).map((size) => (
-              <div
-                key={size}
-                className="flex flex-col space-y-2 rounded-md border bg-gray-50 p-4"
-              >
-                <h3 className="font-medium text-gray-400">{`Upload ${size} Background`}</h3>
-                <input
-                  type="file"
-                  accept=".jpg, .png"
-                  onChange={(e) => handleFileChange(e, size as BadgeSize)}
-                  className="mb-2"
-                />
-                <div className="h-5 w-full overflow-hidden">
-                  {badgeFiles[size as BadgeSize] ? (
-                    <p className="max-w-full truncate text-sm text-black">
-                      {badgeFiles[size as BadgeSize]?.name}
-                    </p>
-                  ) : (
-                    <p className="text-sm text-gray-500">No File Chosen</p>
-                  )}
-                </div>
-                <Button className="bg-maroon text-white">Upload</Button>
-                <Button
-                  className="mt-2 bg-gray-200 text-gray-700"
-                  onClick={() => handlePreview(size as BadgeSize)}
-                  disabled={!badgeFiles[size as BadgeSize]}
+          {isEditing
+            ? // Show multiple fields in editing mode (one for each template)
+              templates?.templates.map((template) => (
+                <div
+                  key={template.badge_template_id}
+                  className="flex flex-col space-y-2 rounded-md border bg-gray-50 p-4"
                 >
-                  Preview
-                </Button>
-              </div>
-            ))
-          )}
+                  <h3 className="font-medium text-gray-400">{`Update Badge Background for ${template.fields.size} Badge`}</h3>
+                  <input
+                    type="file"
+                    accept=".jpg, .png"
+                    onChange={(e) =>
+                      handleFileChange(
+                        e,
+                        template.fields.size as BadgeSize,
+                        template
+                      )
+                    }
+                    className="mb-2"
+                  />
+                  <div className="h-5 w-full overflow-hidden">
+                    {template.fields.logo ? (
+                      <p className="max-w-full truncate text-sm text-black">
+                        {template.fields.logo}
+                      </p>
+                    ) : (
+                      <p className="text-sm text-gray-500">No File Chosen</p>
+                    )}
+                  </div>
+                  <Button className="bg-maroon text-white">Upload</Button>
+                  <Button
+                    className="mt-2 bg-gray-200 text-gray-700"
+                    onClick={() =>
+                      handlePreview(template.fields.size as BadgeSize, template)
+                    }
+                    disabled={!template.fields.logo}
+                  >
+                    Preview
+                  </Button>
+                </div>
+              ))
+            : // Show multiple fields when not editing (creating new badges)
+              Object.keys(badgeFiles).map((size) => (
+                <div
+                  key={size}
+                  className="flex flex-col space-y-2 rounded-md border bg-gray-50 p-4"
+                >
+                  <h3 className="font-medium text-gray-400">{`Upload ${size} Background`}</h3>
+                  <input
+                    type="file"
+                    accept=".jpg, .png"
+                    onChange={(e) => handleFileChange(e, size as BadgeSize)}
+                    className="mb-2"
+                  />
+                  <div className="h-5 w-full overflow-hidden">
+                    {badgeFiles[size as BadgeSize] ? (
+                      <p className="max-w-full truncate text-sm text-black">
+                        {badgeFiles[size as BadgeSize]?.name}
+                      </p>
+                    ) : (
+                      <p className="text-sm text-gray-500">No File Chosen</p>
+                    )}
+                  </div>
+                  <Button className="bg-maroon text-white">Upload</Button>
+                  <Button
+                    className="mt-2 bg-gray-200 text-gray-700"
+                    onClick={() => handlePreview(size as BadgeSize)}
+                    disabled={!badgeFiles[size as BadgeSize]}
+                  >
+                    Preview
+                  </Button>
+                </div>
+              ))}
 
           {isEditing ? (
             <div className="mt-6 flex justify-end space-x-4">
@@ -452,7 +530,7 @@ export default function BadgeConfigurationPreview({
               >
                 ...
               </button>
-              {dropdownOpen && selectedTemplate && (
+              {dropdownOpen && (
                 <div className="absolute right-0 z-10 mt-2 w-32 rounded-lg border border-gray-300 bg-white shadow-md">
                   <ul className="flex flex-col">
                     {isActive ? (
@@ -575,18 +653,18 @@ export default function BadgeConfigurationPreview({
       <DisableBadgeModal
         isModalOpen={isModalOpen}
         closeModal={() => setIsModalOpen(false)}
-        onConfirm={handleConfirmDisable}
+        onConfirm={handleConfirmDisableAll}
       />
       <EnableBadgeModal
         isModalOpen={isEnableModalOpen}
         closeModal={() => setIsEnableModalOpen(false)}
-        onConfirm={handleConfirmEnable}
+        onConfirm={handleConfirmEnableAll}
       />
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Badge Configuration"
-        onDelete={handleConfirmDelete}
+        onDelete={handleConfirmDeleteAll}
       />
       <DiscardChangesModal
         isModalOpen={isDiscardModalOpen}
