@@ -313,38 +313,96 @@ export default function BadgeConfigurationPreview({
     setIsSaveModalOpen(true);
   };
 
+  // const handleConfirmSave = async () => {
+  //   if (selectedTemplate) {
+  //     setIsEditing(false);
+
+  //     const templateId = String(selectedTemplate.badge_template_id);
+  //     const size = selectedTemplate.fields.size as BadgeSize;
+  //     const file = badgeFiles[size];
+
+  //     if (!file) {
+  //       toast.error('Please select a file to upload.');
+  //       return;
+  //     }
+
+  //     // Prepare FormData with updated file and other existing fields
+  //     const formData = new FormData();
+  //     formData.append('template_name', selectedTemplate.template_name);
+  //     formData.append('fields[size]', size);
+  //     formData.append('fields[logo]', file);
+  //     formData.append('fields[tournamentId]', String(tournamentId));
+  //     formData.append('fields[status]', 'active');
+
+  //     try {
+  //       await updateBadgeTemplate({ token, templateId, formData });
+  //       toast.success('Badge template updated successfully.');
+  //     } catch (error) {
+  //       toast.error('Failed to update badge template.');
+  //     }
+
+  //     setIsSaveModalOpen(false);
+  //     setIsCreated(true);
+  //   } else {
+  //     console.error('No template selected for update.');
+  //   }
+  // };
+
   const handleConfirmSave = async () => {
-    if (selectedTemplate) {
+    if (templates?.templates) {
       setIsEditing(false);
 
-      const templateId = String(selectedTemplate.badge_template_id);
-      const size = selectedTemplate.fields.size as BadgeSize;
-      const file = badgeFiles[size];
+      // Create an array of promises for each template update
+      const updatePromises = templates.templates.map(async (template) => {
+        const templateId = String(template.badge_template_id);
+        const size = template.fields.size as BadgeSize;
+        const file = badgeFiles[size]; // Check for new file upload
 
-      if (!file) {
-        toast.error('Please select a file to upload.');
-        return;
-      }
+        // Prepare FormData and add existing fields
+        const formData = new FormData();
+        formData.append('template_name', template.template_name);
+        formData.append('fields[size]', size);
+        formData.append('fields[tournamentId]', String(tournamentId));
+        formData.append('fields[status]', 'active');
 
-      // Prepare FormData with updated file and other existing fields
-      const formData = new FormData();
-      formData.append('template_name', selectedTemplate.template_name);
-      formData.append('fields[size]', size);
-      formData.append('fields[logo]', file);
-      formData.append('fields[tournamentId]', String(tournamentId));
-      formData.append('fields[status]', 'active');
+        if (file) {
+          // If a new file is provided, add it as a file
+          formData.append('fields[logo]', file);
+        } else if (template.fields.logo) {
+          // If no new file, add the existing URL directly as a form field
+          formData.append('fields[logo]', template.fields.logo);
+        } else {
+          toast.error(`No logo provided for the ${size} template.`);
+          return { success: false, templateId };
+        }
 
-      try {
-        await updateBadgeTemplate({ token, templateId, formData });
-        toast.success('Badge template updated successfully.');
-      } catch (error) {
-        toast.error('Failed to update badge template.');
+        try {
+          await updateBadgeTemplate({ token, templateId, formData });
+          return { success: true, templateId };
+        } catch (error) {
+          console.error(`Failed to update template ${templateId}`, error);
+          return { success: false, templateId };
+        }
+      });
+
+      // Execute all update promises and handle results
+      const updateResults = await Promise.all(updatePromises);
+
+      // Filter for any failed updates
+      const failedUpdates = updateResults.filter((result) => !result.success);
+
+      if (failedUpdates.length === 0) {
+        toast.success('All badge templates updated successfully.');
+      } else {
+        toast.error(
+          `${failedUpdates.length} template(s) failed to update. Please try again.`
+        );
       }
 
       setIsSaveModalOpen(false);
       setIsCreated(true);
     } else {
-      console.error('No template selected for update.');
+      console.error('No templates available for update.');
     }
   };
 
@@ -499,7 +557,7 @@ export default function BadgeConfigurationPreview({
               <Button
                 className="bg-maroon text-white"
                 onClick={handleSaveClick}
-                disabled={!selectedTemplate?.fields.logo}
+                // disabled={!selectedTemplate?.fields.logo}
               >
                 Save
               </Button>
