@@ -1,0 +1,44 @@
+import fetcher from '@/lib/axios/axiosFetcher';
+import { IUsersResponse } from '@/interface/users/getUsers';
+
+export const getAllUsers = async (
+  token: string,
+  page: number = 1,
+  limit: number = 10,
+  search: string = ''
+): Promise<IUsersResponse> => {
+  try {
+    const requestPayload = {
+      page,
+      limit,
+      search
+    };
+
+    const response = await fetcher.post<IUsersResponse>(
+      `/api/v1/users`,
+      requestPayload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    if (response.status !== 200) {
+      throw new Error('Failed to fetch users');
+    }
+
+    const { total, data, ok } = response.data;
+
+    return {
+      total,
+      page,
+      limit,
+      data,
+      ok
+    };
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    throw new Error('Failed to fetch users');
+  }
+};
