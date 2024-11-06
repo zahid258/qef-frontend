@@ -45,15 +45,26 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
   });
 
   const handleSave = () => {
+    if (!email.trim()) {
+      toast.error('Email is required');
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)) {
+      toast.error('Please enter a valid email address');
+      return;
+    }
+
     if (admin.user_id) {
       const categoryIds = assignedCategories.map((category) => category.id);
 
       editAdminUserDetails({
         userId: admin.user_id,
         firstName: fullName.split(' ')[0],
-        lastName: fullName.split(' ')[1],
+        lastName: fullName.split(' ')[1] || '',
         email,
-        assignedCategories: categoryIds
+        roleCategoryIds: categoryIds
       });
 
       setSaveModalOpen(false);
@@ -70,12 +81,6 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
   const handleDiscard = () => {
     setDiscardModalOpen(true);
   };
-
-  // const removeCategory = (id: number) => {
-  //   setAssignedCategories((prev) =>
-  //     prev.filter((category) => category.id !== id)
-  //   );
-  // };
 
   useEffect(() => {
     if (admin) {
@@ -99,7 +104,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
       toast.success('User profile updated successfully');
       onClose();
     }
-  }, [isError, isSuccess]);
+  }, [isError, isSuccess, onClose]);
 
   const assignCategory = (id: number) => {
     const categoryToAdd = roleCategories?.data?.find(
@@ -137,7 +142,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
             type="text"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            placeholder="Tiffany Dibbert"
+            placeholder="Full Name"
             className="mt-1 block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
           />
         </div>
@@ -150,7 +155,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="tiffany_dibbert@gmail.com"
+            placeholder="Email Address"
             className="mt-1 block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
           />
         </div>
@@ -161,7 +166,6 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
           </label>
           <div className="relative mt-2 flex w-full items-center gap-2 rounded-md border border-gray-300 bg-white p-2">
             <div className="flex flex-grow flex-wrap gap-2">
-              {/* Render assigned categories */}
               {assignedCategories.map((category) => (
                 <div
                   key={category.id}
@@ -178,7 +182,6 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
                 </div>
               ))}
 
-              {/* Render unselected role categories */}
               {roleCategories?.data?.map((category) => {
                 const isAssigned = assignedCategories.some(
                   (assigned) => assigned.id === category.role_category_id

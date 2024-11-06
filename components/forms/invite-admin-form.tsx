@@ -49,6 +49,20 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Check if email is empty
+    if (!email.trim()) {
+      toast.error('Email is required');
+      return;
+    }
+
+    // Check for valid email format
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)) {
+      toast.error('Please enter a valid email address');
+      return;
+    }
+
     setInviteModalOpen(true);
   };
 
