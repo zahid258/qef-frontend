@@ -186,35 +186,59 @@ export default function BadgeConfigurationPreview({
     template?: BadgeTemplate
   ) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (template) {
-        const previewUrl = template.fields.logo;
-        setPreviewImage(previewUrl);
-        setSelectedSize(size);
-      } else {
-        setBadgeFiles((prev) => ({ ...prev, [size]: file }));
-        setSelectedSize(size);
 
-        const imageUrl = URL.createObjectURL(file);
-        setPreviewImage(imageUrl);
-      }
+    if (file) {
+      // New file uploaded: show preview of new file
+      setBadgeFiles((prev) => ({ ...prev, [size]: file }));
+      setSelectedSize(size);
+
+      const imageUrl = URL.createObjectURL(file);
+      setPreviewImage(imageUrl);
+    } else if (template) {
+      // No new file uploaded: show existing image from database
+      const previewUrl = template.fields.logo;
+      setPreviewImage(previewUrl);
+      setSelectedSize(size);
     }
   };
 
+  // const handleFileChange = (
+  //   e: React.ChangeEvent<HTMLInputElement>,
+  //   size: BadgeSize,
+  //   template?: BadgeTemplate
+  // ) => {
+  //   const file = e.target.files?.[0];
+  //   if (file) {
+  //     if (template) {
+  //       const previewUrl = template.fields.logo;
+  //       setPreviewImage(previewUrl);
+  //       setSelectedSize(size);
+  //     } else {
+  //       setBadgeFiles((prev) => ({ ...prev, [size]: file }));
+  //       setSelectedSize(size);
+
+  //       const imageUrl = URL.createObjectURL(file);
+  //       setPreviewImage(imageUrl);
+  //     }
+  //   }
+  // };
+
   const handlePreview = (size: BadgeSize, template?: BadgeTemplate) => {
-    if (template) {
-      // Editing an existing template: generate a preview URL based on templateId
+    // Check if a new file has been uploaded for this size
+    const file = badgeFiles[size];
+
+    if (file) {
+      // If a new file is available, create a preview URL from it
+      const imageUrl = URL.createObjectURL(file);
+      setPreviewImage(imageUrl);
+      setSelectedSize(size);
+    } else if (template) {
+      // Otherwise, fall back to the existing image in the template
       const previewUrl = template.fields.logo;
       setPreviewImage(previewUrl);
       setSelectedSize(size);
     } else {
-      // Uploading a new file: create an object URL for the file
-      const file = badgeFiles[size];
-      if (file) {
-        const imageUrl = URL.createObjectURL(file);
-        setPreviewImage(imageUrl);
-        setSelectedSize(size);
-      }
+      console.error('No file or template available for preview.');
     }
   };
 
@@ -333,43 +357,13 @@ export default function BadgeConfigurationPreview({
     setIsModalOpen(true);
   };
 
-  // const handleConfirmDisable = () => {
-  //   if (selectedTemplate) {
-  //     setIsModalOpen(false);
-  //     const templateId = String(selectedTemplate.badge_template_id);
-  //     disableBadgeTemplate({ token, templateId });
-  //   } else {
-  //     console.error('No template selected for disable.');
-  //   }
-  // };
-
   const handleEnableClick = () => {
     setIsEnableModalOpen(true);
   };
 
-  // const handleConfirmEnable = () => {
-  //   if (selectedTemplate) {
-  //     setIsEnableModalOpen(false);
-  //     const templateId = String(selectedTemplate.badge_template_id);
-  //     enableBadgeTemplate({ token, templateId });
-  //   } else {
-  //     console.error('No template selected for enable.');
-  //   }
-  // };
-
   const handleDeleteClick = () => {
     setIsVerifyModalOpen(true);
   };
-
-  // const handleConfirmDelete = () => {
-  //   if (selectedTemplate) {
-  //     setIsVerifyModalOpen(false);
-  //     const templateId = String(selectedTemplate.badge_template_id);
-  //     deleteBadgeTemplate({ token, templateId });
-  //   } else {
-  //     console.error('No template selected for delete.');
-  //   }
-  // };
 
   const handleConfirmDeleteAll = async () => {
     if (templates) {
@@ -378,6 +372,14 @@ export default function BadgeConfigurationPreview({
         const templateId = String(template.badge_template_id);
         await deleteBadgeTemplate({ token, templateId });
       }
+      setIsCreated(false);
+      setBadgeFiles({
+        A4: null,
+        A5: null,
+        A6: null,
+        A7: null
+      });
+      setPreviewImage(null);
     } else {
       console.error('No templates to delete.');
     }

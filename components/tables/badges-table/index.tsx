@@ -30,7 +30,7 @@ export default function BadgeConfigurationTable({
   } = useGetAllBadgeTemplates(tournamentId);
 
   useEffect(() => {
-    if (templates && templates?.templates.length > 1) {
+    if (templates && templates?.templates.length === 4) {
       setShowPreview(true);
       setIsCreated(true);
     }
