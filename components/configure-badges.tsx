@@ -612,6 +612,7 @@ export default function BadgeConfigurationPreview({
                   </div>
                   <Button
                     className="bg-maroon text-white"
+                    disabled={isPending}
                     onClick={() => handleCreateSingleClick(size as BadgeSize)}
                   >
                     Upload
