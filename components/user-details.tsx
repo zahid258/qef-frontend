@@ -10,10 +10,16 @@ import Link from 'next/link';
 interface UserDetailsProps {
   user: IUser;
   onClose: () => void;
-  onEditClick: () => void;
+  onUpdate: (updatedUser: IUser) => void;
+  onEditUser: (user: IUser) => void;
 }
 
-const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
+const UserDetails = ({
+  user,
+  onClose,
+  onUpdate,
+  onEditUser
+}: UserDetailsProps) => {
   return (
     <div className="w-full rounded-lg px-3 pb-5">
       {/* Header */}
@@ -32,7 +38,7 @@ const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
             width={64}
             height={64}
             src={user?.profileImage || '/default-avatar.png'}
-            alt={`${user?.first_name} ${user?.last_name}`}
+            alt={`${user?.firstName} ${user?.lastName}`}
             className="mr-4 h-16 w-16 rounded-full"
           />
 
@@ -40,20 +46,20 @@ const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
           <div className="flex-grow">
             {/* User ID and Status */}
             <div className="flex items-center space-x-2 text-xs text-gray-500">
-              <span>{user.id}</span>
-              <span className="text-green-500">● Active</span>
+              <span>{user.userId.toString()}</span>
+              <span className="text-green-500">● {user.status}</span>
             </div>
 
             {/* User Name */}
             <h3 className="text-lg font-semibold text-gray-800">
-              {user.first_name} {user.last_name}
+              {user.firstName} {user.lastName}
             </h3>
 
             {/* Sub Role Category */}
-            <p className="text-sm text-gray-500">{user.subRoleCategory}</p>
+            <p className="text-sm text-gray-500">{user.subRoleName}</p>
 
             {/* Role Category */}
-            <p className="text-xs text-gray-400">{user.roleCategory}</p>
+            <p className="text-xs text-gray-400">{user.roleCategoryName}</p>
           </div>
 
           {/* Action Icons */}
@@ -61,7 +67,7 @@ const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
             {/* Preview Badge */}
             <Link
               className="hover:text-gray-700"
-              href={`/dashboard/users/${user.id}`}
+              href={`/dashboard/users/${user.userId}`}
             >
               <Image
                 src={PreviewBadges}
@@ -79,7 +85,10 @@ const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
             </button>
 
             {/* Edit */}
-            <button onClick={onEditClick} className="hover:text-gray-700">
+            <button
+              onClick={() => onEditUser(user)}
+              className="hover:text-gray-700"
+            >
               <Image src={Edit} alt="Edit" className="h-5 w-5" />
             </button>
           </div>

@@ -1,3 +1,4 @@
+// UserTable.tsx
 'use client';
 import { CustomUser } from '@/auth.config';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
@@ -27,14 +28,18 @@ import { Key } from 'readline';
 interface UserTableProps {
   searchText: string;
   onRowClick: (user: IUser) => void;
+  onEditUser: (user: IUser) => void;
   selectedUser: IUser | null;
+  editingUser: IUser | null; // Add this prop
   newUserModalOpen: boolean;
 }
 
 const UserTable: React.FC<UserTableProps> = ({
   searchText,
   onRowClick,
+  onEditUser,
   selectedUser,
+  editingUser,
   newUserModalOpen
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -46,9 +51,8 @@ const UserTable: React.FC<UserTableProps> = ({
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
 
-  const [users, setUsers] = useState<IUser[]>([]);
-
   const isUserDetailsOpen = selectedUser !== null;
+  const isEditUserOpen = editingUser !== null;
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -107,7 +111,8 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   const onEditClick = (user: IUser) => {
-    toast.success('Edit user clicked.');
+    onEditUser(user); // Use the prop to set the editing user
+    closeAllDropdowns();
   };
 
   return (
@@ -156,7 +161,8 @@ const UserTable: React.FC<UserTableProps> = ({
           <thead>
             <tr className="font-medium uppercase text-gray-400">
               <th className="p-4 text-left">Registration ID & Name</th>
-              {!(isUserDetailsOpen || newUserModalOpen) && (
+              {/* Only show extra columns when the right panel is not open */}
+              {!(isUserDetailsOpen || newUserModalOpen || isEditUserOpen) && (
                 <>
                   <th className="p-4 text-left">Role Category</th>
                   <th className="p-4 text-left">Sub-Role Category</th>
@@ -181,15 +187,22 @@ const UserTable: React.FC<UserTableProps> = ({
                 <tr
                   key={String(user.userId)}
                   className="border-t border-gray-300"
-                  onClick={() => onRowClick(user)}
                 >
-                  <td className="p-4 text-gray-800">
+                  <td
+                    className="cursor-pointer p-4 text-gray-800"
+                    onClick={() => onRowClick(user)}
+                  >
                     <div>{user.regNumber}</div>
                     <div>
                       {user.firstName} {user.lastName}
                     </div>
                   </td>
-                  {!(isUserDetailsOpen || newUserModalOpen) && (
+                  {/* Only show extra columns when the right panel is not open */}
+                  {!(
+                    isUserDetailsOpen ||
+                    newUserModalOpen ||
+                    isEditUserOpen
+                  ) && (
                     <>
                       <td className="p-4 text-gray-800">
                         {user.roleCategoryName || 'N/A'}
@@ -199,29 +212,25 @@ const UserTable: React.FC<UserTableProps> = ({
                       </td>
                       <td className="p-4 text-center">
                         <div className="flex items-center justify-center">
-                          {true ? (
+                          {user.printStatus ? (
                             <Printer className="text-green-500" />
                           ) : (
                             <EyeOff className="text-gray-500" />
                           )}
                         </div>
                       </td>
-                      <td className="p-4 text-center text-black">10</td>
+                      <td className="p-4 text-center text-black">
+                        {user.printCount}
+                      </td>
                       <td className="p-4 text-center">
                         <Checkbox
-                          checked={true}
+                          checked={user.collected}
                           onCheckedChange={() => {}}
                           className="text-maroon"
                         />
                       </td>
                     </>
                   )}
-                  {/* <td className="p-4 text-gray-800">
-                    {user.roleCategoryName || 'N/A'}
-                  </td>
-                  <td className="p-4 text-gray-800">
-                    {user.subRoleName || 'N/A'}
-                  </td> */}
                   <td className="p-4 text-center">
                     <Badge
                       variant={
@@ -231,23 +240,6 @@ const UserTable: React.FC<UserTableProps> = ({
                       {user.status}
                     </Badge>
                   </td>
-                  {/* <td className="p-4 text-center">
-                    <div className="flex items-center justify-center">
-                      {true ? (
-                        <Printer className="text-green-500" />
-                      ) : (
-                        <EyeOff className="text-gray-500" />
-                      )}
-                    </div>
-                  </td> */}
-                  {/* <td className="p-4 text-center text-black">10</td>
-                  <td className="p-4 text-center">
-                    <Checkbox
-                      checked={true}
-                      onCheckedChange={() => {}}
-                      className="text-maroon"
-                    />
-                  </td> */}
                   <td className="relative p-4 text-right">
                     <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
                       <ThreeDotsButton onClick={() => toggleDropdown(index)} />
@@ -285,10 +277,7 @@ const UserTable: React.FC<UserTableProps> = ({
                             </li>
                             <li className="hover:bg-gray-100">
                               <button
-                                onClick={() => {
-                                  onEditClick(user);
-                                  closeAllDropdowns();
-                                }}
+                                onClick={() => onEditClick(user)}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
                                 <Image src={Edit} alt="Edit" />

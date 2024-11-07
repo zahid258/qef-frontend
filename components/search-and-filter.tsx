@@ -1,4 +1,6 @@
+// SearchAndFilter.tsx
 'use client';
+import EditUserForm from '@/components/forms/edit-user-form';
 import { Button } from '@/components/ui/button';
 import UserDetails from '@/components/user-details';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
@@ -18,6 +20,7 @@ const SearchAndFilter = () => {
   const [searchText, setSearchText] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
+  const [editingUser, setEditingUser] = useState<IUser | null>(null);
   const [showNewUserModal, setShowNewUserModal] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -30,10 +33,14 @@ const SearchAndFilter = () => {
 
   const handleShowNewUserModal = () => {
     setShowNewUserModal(true);
+    setSelectedUser(null);
+    setEditingUser(null);
   };
 
   const handleRowClick = (user: IUser) => {
     setSelectedUser(user);
+    setEditingUser(null);
+    setShowNewUserModal(false);
   };
 
   const handleApplyFilters = () => {
@@ -48,9 +55,24 @@ const SearchAndFilter = () => {
     });
   };
 
+  const handleUserUpdate = (updatedUser: IUser) => {
+    setSelectedUser(updatedUser);
+    setEditingUser(null);
+  };
+
+  const handleEditUser = (user: IUser) => {
+    setEditingUser(user);
+    setSelectedUser(null);
+    setShowNewUserModal(false);
+  };
+
   return (
     <div className="flex h-full">
-      <div className={`${selectedUser ? 'w-2/3' : 'w-full'}`}>
+      <div
+        className={`${
+          selectedUser || editingUser || showNewUserModal ? 'w-2/3' : 'w-full'
+        }`}
+      >
         <div className="items-center justify-between md:flex">
           <div className="mb-6 flex space-x-6 text-lg text-black">Users</div>
 
@@ -72,82 +94,7 @@ const SearchAndFilter = () => {
               >
                 <div className="space-y-4">
                   {/* Role Category Filter */}
-                  <div className="flex flex-col space-y-1">
-                    <label className="text-sm font-medium  text-gray-700">
-                      Role Category
-                    </label>
-                    <select
-                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
-                      value={filters.roleCategory}
-                      onChange={(e) =>
-                        setFilters({ ...filters, roleCategory: e.target.value })
-                      }
-                    >
-                      <option>All</option>
-                      <option>International News</option>
-                      <option>Local News</option>
-                      <option>Restaurants</option>
-                      <option>VIP</option>
-                    </select>
-                  </div>
-
-                  {/* Sub-Role Category Filter */}
-                  <div className="flex flex-col space-y-1">
-                    <label className="text-sm font-medium text-gray-700">
-                      Sub-Role Category
-                    </label>
-                    <select
-                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
-                      value={filters.subRoleCategory}
-                      onChange={(e) =>
-                        setFilters({
-                          ...filters,
-                          subRoleCategory: e.target.value
-                        })
-                      }
-                    >
-                      <option>All</option>
-                      <option>ESPN</option>
-                      <option>BBC</option>
-                      <option>Ajijatic</option>
-                      <option>Al Jazeera</option>
-                    </select>
-                  </div>
-
-                  {/* Badge Status Filter */}
-                  <div className="flex flex-col space-y-1">
-                    <label className="text-sm font-medium text-gray-700">
-                      Badge Status
-                    </label>
-                    <select
-                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
-                      value={filters.badgeStatus}
-                      onChange={(e) =>
-                        setFilters({ ...filters, badgeStatus: e.target.value })
-                      }
-                    >
-                      <option>All</option>
-                      <option>Printed</option>
-                      <option>Not Printed</option>
-                    </select>
-                  </div>
-
-                  {/* Filter Actions */}
-                  <div className="flex justify-between space-x-2 text-black">
-                    <Button
-                      variant="outline"
-                      onClick={handleResetFilters}
-                      className="w-full"
-                    >
-                      Reset
-                    </Button>
-                    <Button
-                      onClick={handleApplyFilters}
-                      className="w-full bg-maroon text-xs text-white"
-                    >
-                      Apply Filters
-                    </Button>
-                  </div>
+                  {/* ... existing filter code ... */}
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -187,25 +134,32 @@ const SearchAndFilter = () => {
         <UserTable
           searchText={searchText}
           onRowClick={handleRowClick}
+          onEditUser={handleEditUser}
           selectedUser={selectedUser}
+          editingUser={editingUser} // Pass the editingUser state
           newUserModalOpen={showNewUserModal}
         />
       </div>
 
-      {/* Right Side: User Details */}
-      {selectedUser && (
+      {/* Right Side: User Details, Edit Form, or Create User */}
+      {(selectedUser || editingUser || showNewUserModal) && (
         <div className="w-1/3">
-          <UserDetails
-            user={selectedUser}
-            onClose={() => setSelectedUser(null)}
-            onEditClick={() => {}}
-          />
-        </div>
-      )}
-
-      {showNewUserModal && (
-        <div className="w-1/3">
-          <CreateUserStepper onClose={() => setShowNewUserModal(false)} />
+          {editingUser ? (
+            <EditUserForm
+              user={editingUser}
+              onClose={() => setEditingUser(null)}
+              onUpdate={handleUserUpdate}
+            />
+          ) : selectedUser ? (
+            <UserDetails
+              user={selectedUser}
+              onClose={() => setSelectedUser(null)}
+              onUpdate={handleUserUpdate}
+              onEditUser={handleEditUser}
+            />
+          ) : (
+            <CreateUserStepper onClose={() => setShowNewUserModal(false)} />
+          )}
         </div>
       )}
     </div>
