@@ -192,7 +192,12 @@ const AdminTable = ({
     fullName: string,
     token: string
   ) => {
-    inviteAdmin({ email, fullName, token });
+    inviteAdmin({
+      email,
+      fullName,
+      token,
+      assignedRoles: []
+    });
   };
 
   useEffect(() => {

@@ -3,6 +3,7 @@
 import UserFullDetails from '@/components/user-full-details';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useRouter } from 'next/navigation';
+import { Key } from 'readline';
 
 const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
   const router = useRouter();
@@ -27,7 +28,13 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     affiliation: 'Company Name',
     designation: 'Designation',
     name: '',
-    status: 'Active'
+    status: 'Active',
+    userId: userId as Key,
+    regNumber: '',
+    firstName: '',
+    lastName: '',
+    roleCategoryName: '',
+    subRoleName: ''
   };
 
   return (

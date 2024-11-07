@@ -1,22 +1,27 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import {
+  Ban,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
+  Edit,
+  Trash,
   EyeOff,
   Printer
 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
+import { Key } from 'readline';
 
 interface UserTableProps {
   searchText: string;
@@ -96,6 +101,14 @@ const UserTable: React.FC<UserTableProps> = ({
     ? data.data.slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
+  const handleDisableUser = (userId: Key) => {
+    toast.success('User disabled successfully.');
+  };
+
+  const onEditClick = (user: IUser) => {
+    toast.success('Edit user clicked.');
+  };
+
   return (
     <div className="rounded-xl bg-white p-5">
       <div className="flex items-center justify-between">
@@ -165,7 +178,7 @@ const UserTable: React.FC<UserTableProps> = ({
             ) : (
               usersToDisplay.map((user, index) => (
                 <tr
-                  key={user.userId}
+                  key={String(user.userId)}
                   className="border-t border-gray-300"
                   // onClick={() => onRowClick(user)}
                 >
@@ -238,7 +251,7 @@ const UserTable: React.FC<UserTableProps> = ({
                     <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
                       <ThreeDotsButton onClick={() => toggleDropdown(index)} />
                       {dropdownStates[index] && (
-                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                           <ul className="flex flex-col">
                             <li className="hover:bg-gray-100">
                               <button
@@ -250,6 +263,7 @@ const UserTable: React.FC<UserTableProps> = ({
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
+                                <CreditCard className="h-4 w-4" />
                                 <span>Duplicate</span>
                               </button>
                             </li>
@@ -261,7 +275,30 @@ const UserTable: React.FC<UserTableProps> = ({
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
+                                <Trash className="h-4 w-4" />
                                 <span>Delete</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => {
+                                  onEditClick(user);
+                                  closeAllDropdowns();
+                                }}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <Edit className="h-4 w-4" /> <span>Edit</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => {
+                                  handleDisableUser(user.userId);
+                                  closeAllDropdowns();
+                                }}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <Ban className="h-4 w-4" /> <span>Disable</span>
                               </button>
                             </li>
                           </ul>
