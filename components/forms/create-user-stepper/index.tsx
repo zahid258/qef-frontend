@@ -7,10 +7,11 @@ import { cn } from '@/lib/utils';
 import ImportSVG from '@/public/import-user.svg';
 import ManualSVG from '@/public/profile-add.svg';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
@@ -28,6 +29,7 @@ const steps = [
 
 const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
   const [currentStep, setCurrentStep] = useState(0);
+  const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -40,7 +42,16 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
     tournamentId: String(tournamentId)
   });
 
-  console.log('role categories', roleCategories?.data);
+  const { data: subroleCategories } = useGetSubrolesByRole({
+    token,
+    roleId: selectedRoleCategory
+  });
+
+  const handleRoleCategoryChange = (
+    event: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    setSelectedRoleCategory(event.target.value);
+  };
 
   const handleUserCreate = () => {
     toast.success('User successfully created');
@@ -137,7 +148,11 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <label className="block text-sm text-gray-500">
                 Role Category
               </label>
-              <select className="w-full rounded-lg border border-none bg-white text-gray-700">
+              <select
+                className="w-full rounded-lg border border-none bg-white text-gray-700"
+                onChange={handleRoleCategoryChange}
+                value={selectedRoleCategory}
+              >
                 {roleCategories?.data?.map((category) => (
                   <option
                     key={category.role_category_id}
@@ -255,8 +270,15 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
                 Sub-Role Category
               </label>
               <select className="w-full rounded-lg border border-none bg-white text-gray-700">
-                <option>NovaLabs</option>
-                {/* Add more options as needed */}
+                <option value="">Select a sub-role category</option>
+                {subroleCategories?.data?.map((subrole) => (
+                  <option
+                    key={subrole.sub_role_category_id}
+                    value={subrole.sub_role_category_id}
+                  >
+                    {subrole.eng_name}
+                  </option>
+                ))}
               </select>
             </div>
 
