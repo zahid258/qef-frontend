@@ -69,7 +69,7 @@ const UserTable: React.FC<UserTableProps> = ({
   }, [searchText]);
 
   // Fetch users using the custom hook
-  const { data, isLoading, isError, error } = useGetAllUsers({
+  const { data, isLoading, isError, isSuccess, error } = useGetAllUsers({
     token,
     page: currentPage,
     search: debouncedSearchText
@@ -103,7 +103,13 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   const usersToDisplay = data
-    ? data.data.slice((currentPage - 1) * 10, currentPage * 10)
+    ? data.data
+        .slice()
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+        .slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
   const handleDisableUser = (userId: Key) => {
@@ -114,6 +120,16 @@ const UserTable: React.FC<UserTableProps> = ({
     onEditUser(user); // Use the prop to set the editing user
     closeAllDropdowns();
   };
+
+  useEffect(() => {
+    if (isError) {
+      toast.error('Failed to fetch users.');
+    }
+
+    if (isSuccess) {
+      toast.success('Users fetched successfully.');
+    }
+  }, [isSuccess, isError]);
 
   return (
     <div className="rounded-xl bg-charcoal p-5">
