@@ -272,7 +272,15 @@ export default function BadgeConfigurationPreview({
   };
 
   const handleCreateClick = async () => {
-    if (Object.values(badgeFiles).some((file) => file)) {
+    let allFilesPresent = true;
+    for (const [size, file] of Object.entries(badgeFiles)) {
+      if (!file) {
+        toast.error(`Image is required for the ${size} badge.`);
+        allFilesPresent = false;
+      }
+    }
+
+    if (allFilesPresent) {
       for (const [size, file] of Object.entries(badgeFiles)) {
         if (file) {
           const formData = prepareFormData(
@@ -469,22 +477,26 @@ export default function BadgeConfigurationPreview({
 
   const handleCreateSingleClick = async (size: BadgeSize) => {
     const file = badgeFiles[size];
-    if (file) {
-      const formData = prepareFormData(
-        size,
-        file,
-        String(tournamentId),
-        `Badge Template ${size}`
-      );
 
-      try {
-        await createBadgeTemplate({ token, formData });
-        toast.success(
-          `New badge configuration for ${size} has been successfully created.`
-        );
-      } catch (error) {
-        toast.error(`Failed to create badge configuration for ${size}.`);
-      }
+    if (!file) {
+      toast.error(`Image is required for the ${size} badge.`);
+      return;
+    }
+
+    const formData = prepareFormData(
+      size,
+      file,
+      String(tournamentId),
+      `Badge Template ${size}`
+    );
+
+    try {
+      await createBadgeTemplate({ token, formData });
+      toast.success(
+        `New badge configuration for ${size} has been successfully created.`
+      );
+    } catch (error) {
+      toast.error(`Failed to create badge configuration for ${size}.`);
     }
   };
 
