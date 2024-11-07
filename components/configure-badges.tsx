@@ -467,6 +467,27 @@ export default function BadgeConfigurationPreview({
     }
   };
 
+  const handleCreateSingleClick = async (size: BadgeSize) => {
+    const file = badgeFiles[size];
+    if (file) {
+      const formData = prepareFormData(
+        size,
+        file,
+        String(tournamentId),
+        `Badge Template ${size}`
+      );
+
+      try {
+        await createBadgeTemplate({ token, formData });
+        toast.success(
+          `New badge configuration for ${size} has been successfully created.`
+        );
+      } catch (error) {
+        toast.error(`Failed to create badge configuration for ${size}.`);
+      }
+    }
+  };
+
   return (
     <div className="flex h-full w-full space-x-6 overflow-hidden">
       {/* Show editing form only if in edit mode or not created yet */}
@@ -535,7 +556,12 @@ export default function BadgeConfigurationPreview({
                       <p className="text-sm text-gray-500">No File Chosen</p>
                     )}
                   </div>
-                  <Button className="bg-maroon text-white">Upload</Button>
+                  <Button
+                    className="bg-maroon text-white"
+                    onClick={() => handleCreateSingleClick(size as BadgeSize)}
+                  >
+                    Upload
+                  </Button>
                   <Button
                     className="mt-2 bg-gray-200 text-gray-700"
                     onClick={() => handlePreview(size as BadgeSize)}
@@ -567,7 +593,7 @@ export default function BadgeConfigurationPreview({
               <Button
                 className="bg-maroon text-white"
                 onClick={handleCreateClick}
-                disabled={!Object.values(badgeFiles).some((file) => file)}
+                // disabled={!Object.values(badgeFiles).some((file) => file)}
               >
                 {isPending ? <ButtonLoader /> : 'Create'}
               </Button>
