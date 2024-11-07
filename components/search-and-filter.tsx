@@ -2,12 +2,14 @@
 import { Button } from '@/components/ui/button';
 import UserDetails from '@/components/user-details';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import Filter from '@/public/filter.svg';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@radix-ui/react-dropdown-menu';
-import { Filter, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
+import Image from 'next/image';
 import { useRef, useState } from 'react';
 import CreateUserStepper from './forms/create-user-stepper';
 import UserTable from './tables/users-table/page';
@@ -60,7 +62,7 @@ const SearchAndFilter = () => {
                   variant="outline"
                   className="flex items-center space-x-2 rounded-lg border-2 border-gray-800 px-4 py-2 text-gray-800"
                 >
-                  <Filter className="mr-1 text-gray-600" />
+                  <Image src={Filter} alt="Filter" />
                   <span>Filter</span>
                 </Button>
               </DropdownMenuTrigger>
@@ -71,11 +73,11 @@ const SearchAndFilter = () => {
                 <div className="space-y-4">
                   {/* Role Category Filter */}
                   <div className="flex flex-col space-y-1">
-                    <label className="text-sm font-medium text-gray-700">
+                    <label className="text-sm font-medium  text-gray-700">
                       Role Category
                     </label>
                     <select
-                      className="w-full rounded-md border border-gray-300 p-2 text-sm"
+                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
                       value={filters.roleCategory}
                       onChange={(e) =>
                         setFilters({ ...filters, roleCategory: e.target.value })
@@ -95,7 +97,7 @@ const SearchAndFilter = () => {
                       Sub-Role Category
                     </label>
                     <select
-                      className="w-full rounded-md border border-gray-300 p-2 text-sm"
+                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
                       value={filters.subRoleCategory}
                       onChange={(e) =>
                         setFilters({
@@ -118,7 +120,7 @@ const SearchAndFilter = () => {
                       Badge Status
                     </label>
                     <select
-                      className="w-full rounded-md border border-gray-300 p-2 text-sm"
+                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
                       value={filters.badgeStatus}
                       onChange={(e) =>
                         setFilters({ ...filters, badgeStatus: e.target.value })
@@ -131,7 +133,7 @@ const SearchAndFilter = () => {
                   </div>
 
                   {/* Filter Actions */}
-                  <div className="flex justify-between space-x-2">
+                  <div className="flex justify-between space-x-2 text-black">
                     <Button
                       variant="outline"
                       onClick={handleResetFilters}
@@ -141,7 +143,7 @@ const SearchAndFilter = () => {
                     </Button>
                     <Button
                       onClick={handleApplyFilters}
-                      className="w-full bg-maroon text-white"
+                      className="w-full bg-maroon text-xs text-white"
                     >
                       Apply Filters
                     </Button>
