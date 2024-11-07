@@ -12,7 +12,7 @@ import { Search, X } from 'lucide-react';
 import Image from 'next/image';
 import { useRef, useState } from 'react';
 import CreateUserStepper from './forms/create-user-stepper';
-import UserTable from './tables/users-table/page';
+import UserTable from './tables/users-table';
 
 const SearchAndFilter = () => {
   const [searchText, setSearchText] = useState('');

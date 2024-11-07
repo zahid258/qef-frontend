@@ -325,7 +325,7 @@ const SuperAdminTable = ({
           </p>
         </div>
 
-        <div className="mt-6 rounded-xl border border-gray-300 bg-white">
+        <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
           <table className="w-full bg-white">
             <thead>
               <tr className="font-medium uppercase text-gray-400">

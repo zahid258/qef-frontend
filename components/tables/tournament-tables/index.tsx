@@ -1,8 +1,10 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import Spinner from '@/components/spinner';
 import { Badge } from '@/components/ui/badge';
 import { useTournament } from '@/context/TournamentContext';
+import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import {
@@ -11,12 +13,10 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
 
 const TournamentTable = ({
   activeTab,
@@ -201,8 +201,8 @@ const TournamentTable = ({
         </p>
       </div>
 
-      <div className="mt-6 rounded-xl border border-gray-300 bg-white">
-        <table className="min-w-full bg-white">
+      <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
+        <table className="min-w-full bg-charcoal">
           <thead>
             <tr className="font-medium uppercase text-gray-400">
               {activeTab === 'current' ? (

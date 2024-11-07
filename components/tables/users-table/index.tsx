@@ -5,20 +5,21 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import Edit from '@/public/edit.svg';
+import Disable from '@/public/lock-slash.svg';
+import PreviewBadges from '@/public/personalcard.svg';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import {
-  Ban,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
   ChevronRight,
-  CreditCard,
-  Edit,
-  Trash,
   EyeOff,
-  Printer
+  Printer,
+  Trash
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Key } from 'readline';
@@ -110,7 +111,7 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   return (
-    <div className="rounded-xl bg-white p-5">
+    <div className="rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -150,8 +151,8 @@ const UserTable: React.FC<UserTableProps> = ({
         </p>
       </div>
 
-      <div className="mt-6 rounded-xl border border-gray-300 bg-white">
-        <table className="min-w-full bg-white">
+      <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
+        <table className="min-w-full bg-charcoal">
           <thead>
             <tr className="font-medium uppercase text-gray-400">
               <th className="p-4 text-left">Registration ID & Name</th>
@@ -180,7 +181,7 @@ const UserTable: React.FC<UserTableProps> = ({
                 <tr
                   key={String(user.userId)}
                   className="border-t border-gray-300"
-                  // onClick={() => onRowClick(user)}
+                  onClick={() => onRowClick(user)}
                 >
                   <td className="p-4 text-gray-800">
                     <div>{user.regNumber}</div>
@@ -263,8 +264,11 @@ const UserTable: React.FC<UserTableProps> = ({
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
-                                <CreditCard className="h-4 w-4" />
-                                <span>Duplicate</span>
+                                <Image
+                                  src={PreviewBadges}
+                                  alt="Preview Badges"
+                                />
+                                <span>Preview Badges</span>
                               </button>
                             </li>
                             <li className="hover:bg-gray-100">
@@ -287,10 +291,11 @@ const UserTable: React.FC<UserTableProps> = ({
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
-                                <Edit className="h-4 w-4" /> <span>Edit</span>
+                                <Image src={Edit} alt="Edit" />
+                                <span>Edit</span>
                               </button>
                             </li>
-                            <li className="hover:bg-gray-100">
+                            <li className="rounded-lg hover:bg-gray-100">
                               <button
                                 onClick={() => {
                                   handleDisableUser(user.userId);
@@ -298,7 +303,8 @@ const UserTable: React.FC<UserTableProps> = ({
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
-                                <Ban className="h-4 w-4" /> <span>Disable</span>
+                                <Image src={Disable} alt="Disable" />
+                                <span>Disable</span>
                               </button>
                             </li>
                           </ul>
