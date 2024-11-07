@@ -1,10 +1,14 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import { Input } from '@/components/ui/input';
+import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { cn } from '@/lib/utils';
 import ImportSVG from '@/public/import-user.svg';
 import ManualSVG from '@/public/profile-add.svg';
+import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
@@ -24,6 +28,19 @@ const steps = [
 
 const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
   const [currentStep, setCurrentStep] = useState(0);
+
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
+
+  const { tournamentId } = useTournament();
+
+  const { data: roleCategories } = useGetRoleCategories({
+    token,
+    tournamentId: String(tournamentId)
+  });
+
+  console.log('role categories', roleCategories?.data);
 
   const handleUserCreate = () => {
     toast.success('User successfully created');
@@ -121,8 +138,14 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
                 Role Category
               </label>
               <select className="w-full rounded-lg border border-none bg-white text-gray-700">
-                <option>IT Support</option>
-                {/* Add more options as needed */}
+                {roleCategories?.data?.map((category) => (
+                  <option
+                    key={category.role_category_id}
+                    value={category.role_category_id}
+                  >
+                    {category.eng_name}
+                  </option>
+                ))}
               </select>
             </div>
 
