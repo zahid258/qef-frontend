@@ -3,10 +3,10 @@ export interface ICreateUserPayload {
   first_name: string;
   last_name: string;
   phone_number?: string;
+  designation?: string;
   national_id?: string;
-  role_name?: string;
-  occupation: string;
-  subRoleCategoryId: number;
+  affiliation?: string;
+  subRoleCategoryId: string;
 }
 
 export interface ICreateUserResponse {

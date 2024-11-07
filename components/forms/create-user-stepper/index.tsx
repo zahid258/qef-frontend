@@ -1,5 +1,6 @@
 'use client';
 import { CustomUser } from '@/auth.config';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
 import { Input } from '@/components/ui/input';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
@@ -8,6 +9,7 @@ import ImportSVG from '@/public/import-user.svg';
 import ManualSVG from '@/public/profile-add.svg';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
+import { useCreateUser } from '@/react-query/hooks/users/useCreateUser';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -30,6 +32,14 @@ const steps = [
 const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
+  const [email, setEmail] = useState<string>('');
+  const [firstName, setFirstName] = useState<string>('');
+  const [lastName, setLastName] = useState<string>('');
+  const [phoneNumber, setPhoneNumber] = useState<string>('');
+  const [designation, setDesignation] = useState<string>('');
+  const [subRoleCategory, setSubRoleCategory] = useState<string>('');
+  const [qidPassport, setQidPassport] = useState<string>('');
+  const [affiliation, setAffiliation] = useState<string>('');
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -47,14 +57,39 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
     roleId: selectedRoleCategory
   });
 
+  const { mutateAsync: createUser, isPending } = useCreateUser({ token });
+
   const handleRoleCategoryChange = (
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
     setSelectedRoleCategory(event.target.value);
   };
 
-  const handleUserCreate = () => {
-    toast.success('User successfully created');
+  const handleCreateUser = async () => {
+    try {
+      const payload = {
+        email,
+        first_name: firstName,
+        last_name: lastName,
+        phone_number: phoneNumber,
+        designation,
+        subRoleCategoryId: subRoleCategory,
+        national_id: qidPassport,
+        affiliation
+      };
+      await createUser(payload);
+
+      toast.success('User successfully created');
+      onClose();
+    } catch (error) {
+      toast.error('Error creating user');
+    }
+  };
+
+  const handleSubRoleCategoryChange = (
+    event: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    setSubRoleCategory(event.target.value);
   };
 
   return (
@@ -98,6 +133,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
         ))}
       </div>
 
+      {/* Step 0: Creation Options */}
       {currentStep === 0 && (
         <div className="flex min-h-[520px] flex-col py-4">
           <p className="mb-3 text-sm text-gray-600">
@@ -136,6 +172,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
         </div>
       )}
 
+      {/* Step 1: Role Categories */}
       {currentStep === 1 && (
         <div className="flex min-h-[520px] flex-col">
           <p className="mb-3 text-sm text-gray-600">
@@ -168,9 +205,9 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <Input
                 label="Email Address"
                 type="email"
-                value="dvirgoe@novalabs-qa.com"
+                placeholder="dvirgoe@novalabs-qa.com"
                 className="border-gray w-full rounded-lg border text-gray-700"
-                readOnly
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
           </div>
@@ -199,6 +236,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
         </div>
       )}
 
+      {/* Step 2: User Information */}
       {currentStep === 2 && (
         <div className="flex h-[520px] flex-col overflow-hidden">
           <div className="no-scrollbar flex-grow overflow-y-auto">
@@ -212,9 +250,9 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <Input
                 label="English First Name"
                 type="text"
-                value="Demetria"
+                placeholder="Demetria"
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
-                readOnly
+                onChange={(e) => setFirstName(e.target.value)}
               />
               <p className="text-xs text-gray-800">As per QID/Passport</p>
             </div>
@@ -223,9 +261,9 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <Input
                 label="English Last Name"
                 type="text"
-                value="Virgoe"
+                placeholder="Virgoe"
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
-                readOnly
+                onChange={(e) => setLastName(e.target.value)}
               />
               <p className="text-xs text-gray-800">As per QID/Passport</p>
             </div>
@@ -234,8 +272,8 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <Input
                 label="Email Address"
                 type="email"
-                value="dvirgoe@novalabs-qa.com"
-                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                value={email}
+                className="border-gray w-full rounded-lg border text-gray-700"
                 readOnly
               />
             </div>
@@ -244,7 +282,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <PhoneInput
                 country={'qa'}
                 placeholder="Phone Number"
-                onChange={(value: string) => console.log('Phone Number')}
+                onChange={(value) => setPhoneNumber(value)}
                 inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
                 buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"
                 containerClass="phone-input-container !rounded-lg"
@@ -259,9 +297,9 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <Input
                 label="Designation"
                 type="text"
-                value="Senior IT Technician"
+                placeholder="Senior IT Technician"
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
-                readOnly
+                onChange={(e) => setDesignation(e.target.value)}
               />
             </div>
 
@@ -269,7 +307,11 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <label className="block text-sm text-gray-500">
                 Sub-Role Category
               </label>
-              <select className="w-full rounded-lg border border-none bg-white text-gray-700">
+              <select
+                className="w-full rounded-lg border border-none bg-white text-gray-700"
+                value={subRoleCategory}
+                onChange={handleSubRoleCategoryChange}
+              >
                 <option value="">Select a sub-role category</option>
                 {subroleCategories?.data?.map((subrole) => (
                   <option
@@ -286,9 +328,9 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <Input
                 label="QID/Passport No."
                 type="text"
-                value="G61E74U52"
+                placeholder="G61E74U52"
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
-                readOnly
+                onChange={(e) => setQidPassport(e.target.value)}
               />
             </div>
 
@@ -296,9 +338,9 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <Input
                 label="Affiliation"
                 type="text"
-                value="NovaLabs"
+                placeholder="NovaLabs"
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
-                readOnly
+                onChange={(e) => setAffiliation(e.target.value)}
               />
             </div>
           </div>
@@ -319,9 +361,10 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
             </button>
             <button
               className="w-1/3 rounded-lg bg-maroon py-2 text-white"
-              onClick={handleUserCreate}
+              onClick={handleCreateUser}
+              disabled={isPending}
             >
-              Create
+              {isPending ? <ButtonLoader /> : 'Create'}
             </button>
           </div>
         </div>
