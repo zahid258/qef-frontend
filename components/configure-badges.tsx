@@ -109,7 +109,8 @@ export default function BadgeConfigurationPreview({
   const {
     mutateAsync: updateBadgeTemplate,
     isError: updateError,
-    isSuccess: updateSuccess
+    isSuccess: updateSuccess,
+    isPending: updating
   } = useUpdateBadgeTemplate();
 
   useEffect(() => {
@@ -573,6 +574,7 @@ export default function BadgeConfigurationPreview({
                   </div>
                   <Button
                     className="bg-maroon text-white"
+                    disabled={updating}
                     onClick={() => handleSaveSingleTemplate(template)}
                   >
                     Upload
