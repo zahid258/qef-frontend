@@ -26,6 +26,7 @@ export interface IUser {
   printStatus: boolean;
   printCount: number;
   collected: boolean;
+  createdAt: Date;
 }
 
 export interface ISubRoleCategory {

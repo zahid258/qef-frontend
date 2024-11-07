@@ -99,7 +99,13 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   const usersToDisplay = data
-    ? data.data.slice((currentPage - 1) * 10, currentPage * 10)
+    ? data.data
+        .slice()
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+        .slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
   const handleDisableUser = (userId: Key) => {
