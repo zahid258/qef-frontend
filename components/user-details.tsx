@@ -41,7 +41,7 @@ const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
             {/* User ID and Status */}
             <div className="flex items-center space-x-2 text-xs text-gray-500">
               <span>{user.id}</span>
-              <span className="text-green-500">● Active</span>
+              <span className="text-green-500">{user.status}</span>
             </div>
 
             {/* User Name */}
