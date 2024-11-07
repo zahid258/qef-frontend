@@ -34,7 +34,8 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     firstName: '',
     lastName: '',
     roleCategoryName: '',
-    subRoleName: ''
+    subRoleName: '',
+    createdAt: new Date()
   };
 
   return (
