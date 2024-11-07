@@ -298,8 +298,8 @@ const AccessZoneTable = ({
             {currentPage} of {totalPages}
           </p>
         </div>
-        <div className="mt-6 rounded-xl border border-gray-300 bg-white">
-          <table className="w-full bg-white">
+        <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
+          <table className="w-full bg-charcoal">
             <thead>
               <tr className="font-medium uppercase text-gray-400">
                 <th className="p-4 text-left">ICON</th>

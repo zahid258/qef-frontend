@@ -1,22 +1,28 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import Edit from '@/public/edit.svg';
+import Disable from '@/public/lock-slash.svg';
+import PreviewBadges from '@/public/personalcard.svg';
+import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import {
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
   ChevronRight,
   EyeOff,
-  Printer
+  Printer,
+  Trash
 } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
+import { Key } from 'readline';
 
 interface UserTableProps {
   searchText: string;
@@ -96,8 +102,16 @@ const UserTable: React.FC<UserTableProps> = ({
     ? data.data.slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
+  const handleDisableUser = (userId: Key) => {
+    toast.success('User disabled successfully.');
+  };
+
+  const onEditClick = (user: IUser) => {
+    toast.success('Edit user clicked.');
+  };
+
   return (
-    <div className="rounded-xl bg-white p-5">
+    <div className="rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -137,8 +151,8 @@ const UserTable: React.FC<UserTableProps> = ({
         </p>
       </div>
 
-      <div className="mt-6 rounded-xl border border-gray-300 bg-white">
-        <table className="min-w-full bg-white">
+      <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
+        <table className="min-w-full bg-charcoal">
           <thead>
             <tr className="font-medium uppercase text-gray-400">
               <th className="p-4 text-left">Registration ID & Name</th>
@@ -165,9 +179,9 @@ const UserTable: React.FC<UserTableProps> = ({
             ) : (
               usersToDisplay.map((user, index) => (
                 <tr
-                  key={user.userId}
+                  key={String(user.userId)}
                   className="border-t border-gray-300"
-                  // onClick={() => onRowClick(user)}
+                  onClick={() => onRowClick(user)}
                 >
                   <td className="p-4 text-gray-800">
                     <div>{user.regNumber}</div>
@@ -238,7 +252,7 @@ const UserTable: React.FC<UserTableProps> = ({
                     <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
                       <ThreeDotsButton onClick={() => toggleDropdown(index)} />
                       {dropdownStates[index] && (
-                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                           <ul className="flex flex-col">
                             <li className="hover:bg-gray-100">
                               <button
@@ -250,7 +264,11 @@ const UserTable: React.FC<UserTableProps> = ({
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
-                                <span>Duplicate</span>
+                                <Image
+                                  src={PreviewBadges}
+                                  alt="Preview Badges"
+                                />
+                                <span>Preview Badges</span>
                               </button>
                             </li>
                             <li className="hover:bg-gray-100">
@@ -261,7 +279,32 @@ const UserTable: React.FC<UserTableProps> = ({
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
+                                <Trash className="h-4 w-4" />
                                 <span>Delete</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => {
+                                  onEditClick(user);
+                                  closeAllDropdowns();
+                                }}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <Image src={Edit} alt="Edit" />
+                                <span>Edit</span>
+                              </button>
+                            </li>
+                            <li className="rounded-lg hover:bg-gray-100">
+                              <button
+                                onClick={() => {
+                                  handleDisableUser(user.userId);
+                                  closeAllDropdowns();
+                                }}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <Image src={Disable} alt="Disable" />
+                                <span>Disable</span>
                               </button>
                             </li>
                           </ul>

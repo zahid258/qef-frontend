@@ -1,4 +1,12 @@
+import { Key } from 'readline';
+
 export interface IUser {
+  userId: Key;
+  regNumber: string;
+  firstName: string;
+  lastName: string;
+  roleCategoryName: string;
+  subRoleName: string;
   profileImage: string;
   phoneNumber: string;
   passportNumber: string;

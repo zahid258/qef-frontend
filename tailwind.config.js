@@ -20,6 +20,7 @@ module.exports = {
       colors: {
         maroon: '#881439',
         darkmaroon: '#6D102E',
+        charcoal: '#F8F9FA',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

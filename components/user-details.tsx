@@ -1,6 +1,9 @@
 'use client';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
-import { Edit3, Eye, Lock, X } from 'lucide-react';
+import Edit from '@/public/edit.svg';
+import Disable from '@/public/lock-slash.svg';
+import PreviewBadges from '@/public/personalcard.svg';
+import { X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -22,46 +25,68 @@ const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
       </div>
 
       {/* Profile Section with Icons */}
-      <div className="h-full w-full rounded-lg bg-white p-3">
+      <div className="h-full w-full rounded-lg bg-charcoal p-3">
         <div className="mb-6 flex items-center">
+          {/* Profile Image */}
           <Image
             width={64}
             height={64}
-            src={user?.profileImage || '/default-avatar.png'} // Placeholder image
+            src={user?.profileImage || '/default-avatar.png'}
             alt={`${user?.first_name} ${user?.last_name}`}
             className="mr-4 h-16 w-16 rounded-full"
           />
+
+          {/* User Info */}
           <div className="flex-grow">
+            {/* User ID and Status */}
+            <div className="flex items-center space-x-2 text-xs text-gray-500">
+              <span>{user.id}</span>
+              <span className="text-green-500">● Active</span>
+            </div>
+
+            {/* User Name */}
             <h3 className="text-lg font-semibold text-gray-800">
               {user.first_name} {user.last_name}
             </h3>
+
+            {/* Sub Role Category */}
             <p className="text-sm text-gray-500">{user.subRoleCategory}</p>
+
+            {/* Role Category */}
             <p className="text-xs text-gray-400">{user.roleCategory}</p>
           </div>
+
           {/* Action Icons */}
-          <div className="flex space-x-3">
-            <button
-              onClick={onEditClick}
-              className="text-gray-500 hover:text-gray-700"
+          <div className="flex space-x-3 text-gray-500">
+            {/* Preview Badge */}
+            <Link
+              className="hover:text-gray-700"
+              href={`/dashboard/users/${user.id}`}
             >
-              <Edit3 className="h-5 w-5" />
-            </button>
+              <Image
+                src={PreviewBadges}
+                alt="Preview Badge"
+                className="h-5 w-5"
+              />
+            </Link>
+
+            {/* Disable */}
             <button
               onClick={() => console.log('Disable action')}
-              className="text-gray-500 hover:text-gray-700"
+              className="hover:text-gray-700"
             >
-              <Lock className="h-5 w-5" />
+              <Image src={Disable} alt="Disable" className="h-5 w-5" />
             </button>
-            <Link href={`/dashboard/users/${user.id}`} passHref>
-              <button className="text-gray-500 hover:text-gray-700">
-                <Eye className="h-5 w-5" />
-              </button>
-            </Link>
+
+            {/* Edit */}
+            <button onClick={onEditClick} className="hover:text-gray-700">
+              <Image src={Edit} alt="Edit" className="h-5 w-5" />
+            </button>
           </div>
         </div>
 
         {/* Badge Information */}
-        <div className="mb-6 rounded-lg bg-gray-50 p-4 shadow-sm">
+        <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
           <h3 className="text-xs font-semibold text-gray-600">
             BADGE INFORMATION
           </h3>
@@ -76,7 +101,7 @@ const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
         </div>
 
         {/* Contact Information */}
-        <div className="mb-6 rounded-lg bg-gray-50 p-4 shadow-sm">
+        <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
           <h3 className="text-xs font-semibold text-gray-600">
             CONTACT INFORMATION
           </h3>
@@ -87,7 +112,7 @@ const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
         </div>
 
         {/* Personal Information */}
-        <div className="mb-6 rounded-lg bg-gray-50 p-4 shadow-sm">
+        <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
           <h3 className="text-xs font-semibold text-gray-600">
             PERSONAL INFORMATION
           </h3>
@@ -102,7 +127,7 @@ const UserDetails = ({ user, onClose, onEditClick }: UserDetailsProps) => {
         </div>
 
         {/* Professional Information */}
-        <div className="mb-6 rounded-lg bg-gray-50 p-4 shadow-sm">
+        <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
           <h3 className="text-xs font-semibold text-gray-600">
             PROFESSIONAL INFORMATION
           </h3>
