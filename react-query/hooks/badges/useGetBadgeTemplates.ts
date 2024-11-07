@@ -2,12 +2,11 @@ import { useQuery, UseQueryResult } from '@tanstack/react-query';
 import { getAllBadgeTemplates } from '@/react-query/api/badges/getBadgeTemplates';
 import { GetBadgeTemplatesResponse } from '@/interface/badges/getBadgeTemplates';
 
-export const useGetAllBadgeTemplates = (): UseQueryResult<
-  GetBadgeTemplatesResponse,
-  Error
-> => {
+export const useGetAllBadgeTemplates = (
+  tournamentId: number | null
+): UseQueryResult<GetBadgeTemplatesResponse, Error> => {
   return useQuery({
-    queryKey: ['badgeTemplates'],
-    queryFn: getAllBadgeTemplates
+    queryKey: ['badgeTemplates', tournamentId],
+    queryFn: () => getAllBadgeTemplates(tournamentId)
   });
 };

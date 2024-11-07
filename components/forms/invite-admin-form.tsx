@@ -19,7 +19,7 @@ interface InviteAdminFormProps {
 const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
   const [fullName, setFullName] = useState('Tiffany Dibbert');
   const [email, setEmail] = useState('tiffany_dibbert@gmail.com');
-  const [assignedRoles, setAssignedRoles] = useState<string[]>([]);
+  const [assignedRoles, setAssignedRoles] = useState<number[]>([]);
   const [isInviteModalOpen, setInviteModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
 
@@ -49,6 +49,20 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Check if email is empty
+    if (!email.trim()) {
+      toast.error('Email is required');
+      return;
+    }
+
+    // Check for valid email format
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(email)) {
+      toast.error('Please enter a valid email address');
+      return;
+    }
+
     setInviteModalOpen(true);
   };
 
@@ -56,12 +70,12 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     setDiscardModalOpen(true);
   };
 
-  const handleRoleToggle = (role: string) => {
+  const handleRoleToggle = (roleId: number) => {
     setAssignedRoles((prevRoles) => {
-      if (prevRoles.includes(role)) {
-        return prevRoles.filter((r) => r !== role);
+      if (prevRoles.includes(roleId)) {
+        return prevRoles.filter((id) => id !== roleId);
       } else {
-        return [...prevRoles, role];
+        return [...prevRoles, roleId];
       }
     });
   };
@@ -129,8 +143,8 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
                 <input
                   type="checkbox"
                   id={String(category.role_category_id)}
-                  checked={assignedRoles.includes(category.eng_name)}
-                  onChange={() => handleRoleToggle(category.eng_name)}
+                  checked={assignedRoles.includes(category.role_category_id)}
+                  onChange={() => handleRoleToggle(category.role_category_id)}
                   className="mr-2 h-4 w-4"
                 />
                 <label
@@ -166,7 +180,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
       <InviteAdminModal
         isModalOpen={isInviteModalOpen}
         closeModal={() => setInviteModalOpen(false)}
-        onInvite={() => inviteAdmin({ token, fullName, email })}
+        onInvite={() => inviteAdmin({ token, fullName, email, assignedRoles })}
       />
 
       {/* Discard Invite Modal */}

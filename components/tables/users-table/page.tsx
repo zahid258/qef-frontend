@@ -14,6 +14,9 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 interface UserTableProps {
   searchText: string;
@@ -35,130 +38,35 @@ const UserTable: React.FC<UserTableProps> = ({
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
 
   const [users, setUsers] = useState<IUser[]>([]);
 
   const isUserDetailsOpen = selectedUser !== null;
 
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
   useEffect(() => {
-    const fetchUsers = async () => {
-      setUsers([
-        {
-          id: '5496510181',
-          name: 'Janette Benoix',
-          roleCategory: 'Restaurants',
-          subRoleCategory: 'Ajijatic',
-          status: 'Active',
-          printStatus: true,
-          printCount: 3,
-          collected: false,
-          first_name: '',
-          last_name: '',
-          email: '',
-          profileImage: '',
-          phoneNumber: '',
-          passportNumber: '',
-          nationality: '',
-          gender: '',
-          supervisor: '',
-          affiliation: '',
-          designation: ''
-        },
-        {
-          id: '5115944511',
-          name: 'Broderick Lutty',
-          roleCategory: 'Restaurants',
-          subRoleCategory: 'Ajijatic',
-          status: 'Active',
-          printStatus: false,
-          printCount: 0,
-          collected: false,
-          first_name: '',
-          last_name: '',
-          email: '',
-          profileImage: '',
-          phoneNumber: '',
-          passportNumber: '',
-          nationality: '',
-          gender: '',
-          supervisor: '',
-          affiliation: '',
-          designation: ''
-        },
-        {
-          id: '0123456789',
-          name: 'Iggy Penney',
-          roleCategory: 'International News',
-          subRoleCategory: 'ESPN',
-          status: 'Active',
-          printStatus: true,
-          printCount: 3,
-          collected: false,
-          first_name: '',
-          last_name: '',
-          email: '',
-          profileImage: '',
-          phoneNumber: '',
-          passportNumber: '',
-          nationality: '',
-          gender: '',
-          supervisor: '',
-          affiliation: '',
-          designation: ''
-        },
-        {
-          id: '1122334455',
-          name: 'Walther McElree',
-          roleCategory: 'Local News',
-          subRoleCategory: 'Al Jazeera',
-          status: 'Active',
-          printStatus: true,
-          printCount: 8,
-          collected: false,
-          first_name: '',
-          last_name: '',
-          email: '',
-          profileImage: '',
-          phoneNumber: '',
-          passportNumber: '',
-          nationality: '',
-          gender: '',
-          supervisor: '',
-          affiliation: '',
-          designation: ''
-        },
-        {
-          id: '2233445566',
-          name: 'Dulcea Janouch',
-          roleCategory: 'International News',
-          subRoleCategory: 'BBC',
-          status: 'Active',
-          printStatus: true,
-          printCount: 7,
-          collected: false,
-          first_name: '',
-          last_name: '',
-          email: '',
-          profileImage: '',
-          phoneNumber: '',
-          passportNumber: '',
-          nationality: '',
-          gender: '',
-          supervisor: '',
-          affiliation: '',
-          designation: ''
-        }
-      ]);
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
     };
+  }, [searchText]);
 
-    fetchUsers();
-  }, []);
+  // Fetch users using the custom hook
+  const { data, isLoading, isError, error } = useGetAllUsers({
+    token,
+    page: currentPage,
+    search: debouncedSearchText
+  });
 
-  const itemsPerPage = 10;
-  const filteredUsers = users.filter((user) =>
-    user.name.toLowerCase().includes(searchText.toLowerCase())
-  );
-  const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
+  // Handle pagination
+  const totalPages = data ? Math.ceil(data.total / data.limit) : 0;
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
@@ -184,10 +92,9 @@ const UserTable: React.FC<UserTableProps> = ({
     setIsVerifyModalOpen(true);
   };
 
-  const usersToDisplay = filteredUsers.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const usersToDisplay = data
+    ? data.data.slice((currentPage - 1) * 10, currentPage * 10)
+    : [];
 
   return (
     <div className="rounded-xl bg-white p-5">
@@ -226,7 +133,7 @@ const UserTable: React.FC<UserTableProps> = ({
           </button>
         </div>
         <p className="text-black">
-          Page {currentPage} of {totalPages}
+          {currentPage}-{totalPages} of {data?.total}
         </p>
       </div>
 
@@ -235,7 +142,6 @@ const UserTable: React.FC<UserTableProps> = ({
           <thead>
             <tr className="font-medium uppercase text-gray-400">
               <th className="p-4 text-left">Registration ID & Name</th>
-              <th className="p-4 text-center">Status</th>
               {!(isUserDetailsOpen || newUserModalOpen) && (
                 <>
                   <th className="p-4 text-left">Role Category</th>
@@ -245,6 +151,7 @@ const UserTable: React.FC<UserTableProps> = ({
                   <th className="p-4 text-center">Collected</th>
                 </>
               )}
+              <th className="p-4 text-center">Status</th>
               <th className="p-4 text-right"></th>
             </tr>
           </thead>
@@ -258,50 +165,75 @@ const UserTable: React.FC<UserTableProps> = ({
             ) : (
               usersToDisplay.map((user, index) => (
                 <tr
-                  key={user.id}
-                  className="cursor-pointer border-t border-gray-300 hover:bg-gray-100"
-                  onClick={() => onRowClick(user)}
+                  key={user.userId}
+                  className="border-t border-gray-300"
+                  // onClick={() => onRowClick(user)}
                 >
                   <td className="p-4 text-gray-800">
-                    <div>{user.id}</div>
-                    <div>{user.name}</div>
-                  </td>
-                  <td className="p-4 text-center">
-                    <Badge
-                      variant={
-                        user.status === 'Active' ? 'secondary' : 'inactive'
-                      }
-                    >
-                      {user.status}
-                    </Badge>
+                    <div>{user.regNumber}</div>
+                    <div>
+                      {user.firstName} {user.lastName}
+                    </div>
                   </td>
                   {!(isUserDetailsOpen || newUserModalOpen) && (
                     <>
-                      <td className="p-4 text-gray-800">{user.roleCategory}</td>
                       <td className="p-4 text-gray-800">
-                        {user.subRoleCategory}
+                        {user.roleCategoryName || 'N/A'}
+                      </td>
+                      <td className="p-4 text-gray-800">
+                        {user.subRoleName || 'N/A'}
                       </td>
                       <td className="p-4 text-center">
                         <div className="flex items-center justify-center">
-                          {user.printStatus ? (
+                          {true ? (
                             <Printer className="text-green-500" />
                           ) : (
                             <EyeOff className="text-gray-500" />
                           )}
                         </div>
                       </td>
-                      <td className="p-4 text-center text-black">
-                        {user.printCount}
-                      </td>
+                      <td className="p-4 text-center text-black">10</td>
                       <td className="p-4 text-center">
                         <Checkbox
-                          checked={user.collected}
+                          checked={true}
                           onCheckedChange={() => {}}
                           className="text-maroon"
                         />
                       </td>
                     </>
                   )}
+                  {/* <td className="p-4 text-gray-800">
+                    {user.roleCategoryName || 'N/A'}
+                  </td>
+                  <td className="p-4 text-gray-800">
+                    {user.subRoleName || 'N/A'}
+                  </td> */}
+                  <td className="p-4 text-center">
+                    <Badge
+                      variant={
+                        user.status === 'approved' ? 'secondary' : 'inactive'
+                      }
+                    >
+                      {user.status}
+                    </Badge>
+                  </td>
+                  {/* <td className="p-4 text-center">
+                    <div className="flex items-center justify-center">
+                      {true ? (
+                        <Printer className="text-green-500" />
+                      ) : (
+                        <EyeOff className="text-gray-500" />
+                      )}
+                    </div>
+                  </td> */}
+                  {/* <td className="p-4 text-center text-black">10</td>
+                  <td className="p-4 text-center">
+                    <Checkbox
+                      checked={true}
+                      onCheckedChange={() => {}}
+                      className="text-maroon"
+                    />
+                  </td> */}
                   <td className="relative p-4 text-right">
                     <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
                       <ThreeDotsButton onClick={() => toggleDropdown(index)} />
@@ -324,7 +256,7 @@ const UserTable: React.FC<UserTableProps> = ({
                             <li className="hover:bg-gray-100">
                               <button
                                 onClick={() => {
-                                  openVerifyIdentityModal(user.id);
+                                  openVerifyIdentityModal(String(user.userId));
                                   closeAllDropdowns();
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"

@@ -1,9 +1,11 @@
 'use client';
 import BadgeConfigurationPreview from '@/components/configure-badges';
 import { Button } from '@/components/ui/button';
+import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
+import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface BadgeConfigurationTableProps {
   onCreateClick: () => void;
@@ -13,10 +15,26 @@ export default function BadgeConfigurationTable({
   onCreateClick
 }: BadgeConfigurationTableProps) {
   const [showPreview, setShowPreview] = useState(false);
+  const [isCreated, setIsCreated] = useState(false);
 
   const handleCreateNewClick = () => {
     setShowPreview(true);
   };
+
+  const { tournamentId } = useTournament();
+
+  const {
+    data: templates,
+    error,
+    isLoading
+  } = useGetAllBadgeTemplates(tournamentId);
+
+  useEffect(() => {
+    if (templates && templates?.templates.length === 4) {
+      setShowPreview(true);
+      setIsCreated(true);
+    }
+  }, [templates]);
 
   return (
     <div className="flex h-full w-full items-center justify-center ps-3 md:flex">
@@ -26,7 +44,10 @@ export default function BadgeConfigurationTable({
         </h2>
         {showPreview ? (
           <div className="h-full">
-            <BadgeConfigurationPreview />
+            <BadgeConfigurationPreview
+              isCreated={isCreated}
+              setIsCreated={setIsCreated}
+            />
           </div>
         ) : (
           <div className="flex h-full flex-col items-center justify-center space-y-4 p-10 text-center">
