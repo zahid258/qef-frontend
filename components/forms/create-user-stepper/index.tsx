@@ -57,7 +57,22 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
     roleId: selectedRoleCategory
   });
 
-  const { mutateAsync: createUser, isPending } = useCreateUser({ token });
+  const {
+    mutateAsync: createUser,
+    isPending,
+    isSuccess,
+    isError
+  } = useCreateUser({ token });
+
+  useEffect(() => {
+    if (isError) {
+      toast.error('Failed to craete new user.');
+    }
+
+    if (isSuccess) {
+      toast.success('User created successfully.');
+    }
+  }, [isSuccess, isError]);
 
   const handleRoleCategoryChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -66,6 +81,11 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
   };
 
   const handleCreateUser = async () => {
+    if (!email || !subRoleCategory) {
+      toast.error('Email and Sub-Role Category are required');
+      return;
+    }
+
     try {
       const payload = {
         email,
