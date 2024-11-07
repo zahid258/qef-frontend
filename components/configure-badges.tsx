@@ -109,7 +109,8 @@ export default function BadgeConfigurationPreview({
   const {
     mutateAsync: updateBadgeTemplate,
     isError: updateError,
-    isSuccess: updateSuccess
+    isSuccess: updateSuccess,
+    isPending: updating
   } = useUpdateBadgeTemplate();
 
   useEffect(() => {
@@ -272,7 +273,15 @@ export default function BadgeConfigurationPreview({
   };
 
   const handleCreateClick = async () => {
-    if (Object.values(badgeFiles).some((file) => file)) {
+    let allFilesPresent = true;
+    for (const [size, file] of Object.entries(badgeFiles)) {
+      if (!file) {
+        toast.error(`Image is required for the ${size} badge.`);
+        allFilesPresent = false;
+      }
+    }
+
+    if (allFilesPresent) {
       for (const [size, file] of Object.entries(badgeFiles)) {
         if (file) {
           const formData = prepareFormData(
@@ -467,6 +476,68 @@ export default function BadgeConfigurationPreview({
     }
   };
 
+  const handleCreateSingleClick = async (size: BadgeSize) => {
+    const file = badgeFiles[size];
+
+    if (!file) {
+      toast.error(`Image is required for the ${size} badge.`);
+      return;
+    }
+
+    const formData = prepareFormData(
+      size,
+      file,
+      String(tournamentId),
+      `Badge Template ${size}`
+    );
+
+    try {
+      await createBadgeTemplate({ token, formData });
+      toast.success(
+        `New badge configuration for ${size} has been successfully created.`
+      );
+    } catch (error) {
+      toast.error(`Failed to create badge configuration for ${size}.`);
+    }
+  };
+
+  const handleSaveSingleTemplate = async (template: BadgeTemplate) => {
+    const size = template.fields.size as BadgeSize;
+    const file = badgeFiles[size];
+
+    const formData = new FormData();
+    formData.append('template_name', template.template_name);
+    formData.append('fields[size]', size);
+    formData.append('fields[tournamentId]', String(tournamentId));
+    formData.append('fields[status]', 'active');
+
+    if (file) {
+      formData.append('fields[logo]', file);
+    } else if (template.fields.logo) {
+      formData.append('fields[logo]', template.fields.logo);
+    } else {
+      toast.error(`No logo provided for the ${size} template.`);
+      return;
+    }
+
+    try {
+      await updateBadgeTemplate({
+        token,
+        templateId: String(template.badge_template_id),
+        formData
+      });
+      toast.success(
+        `Badge template for ${size} has been updated successfully.`
+      );
+    } catch (error) {
+      console.error(
+        `Failed to update template ${template.badge_template_id}`,
+        error
+      );
+      toast.error(`Failed to update badge template for ${size}.`);
+    }
+  };
+
   return (
     <div className="flex h-full w-full space-x-6 overflow-hidden">
       {/* Show editing form only if in edit mode or not created yet */}
@@ -501,7 +572,13 @@ export default function BadgeConfigurationPreview({
                       <p className="text-sm text-gray-500">No File Chosen</p>
                     )}
                   </div>
-                  <Button className="bg-maroon text-white">Upload</Button>
+                  <Button
+                    className="bg-maroon text-white"
+                    disabled={updating}
+                    onClick={() => handleSaveSingleTemplate(template)}
+                  >
+                    Upload
+                  </Button>
                   <Button
                     className="mt-2 bg-gray-200 text-gray-700"
                     onClick={() =>
@@ -535,7 +612,13 @@ export default function BadgeConfigurationPreview({
                       <p className="text-sm text-gray-500">No File Chosen</p>
                     )}
                   </div>
-                  <Button className="bg-maroon text-white">Upload</Button>
+                  <Button
+                    className="bg-maroon text-white"
+                    disabled={isPending}
+                    onClick={() => handleCreateSingleClick(size as BadgeSize)}
+                  >
+                    Upload
+                  </Button>
                   <Button
                     className="mt-2 bg-gray-200 text-gray-700"
                     onClick={() => handlePreview(size as BadgeSize)}
@@ -567,7 +650,7 @@ export default function BadgeConfigurationPreview({
               <Button
                 className="bg-maroon text-white"
                 onClick={handleCreateClick}
-                disabled={!Object.values(badgeFiles).some((file) => file)}
+                // disabled={!Object.values(badgeFiles).some((file) => file)}
               >
                 {isPending ? <ButtonLoader /> : 'Create'}
               </Button>
