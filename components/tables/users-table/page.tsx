@@ -3,6 +3,7 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
 import {
   ChevronFirst,
   ChevronLast,
@@ -17,7 +18,19 @@ import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 
-const UserTable = ({ searchText }: { searchText: string }) => {
+interface UserTableProps {
+  searchText: string;
+  onRowClick: (user: IUser) => void;
+  selectedUser: IUser | null;
+  newUserModalOpen: boolean;
+}
+
+const UserTable: React.FC<UserTableProps> = ({
+  searchText,
+  onRowClick,
+  selectedUser,
+  newUserModalOpen
+}) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -26,6 +39,10 @@ const UserTable = ({ searchText }: { searchText: string }) => {
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+
+  const [users, setUsers] = useState<IUser[]>([]);
+
+  const isUserDetailsOpen = selectedUser !== null;
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -52,11 +69,11 @@ const UserTable = ({ searchText }: { searchText: string }) => {
   const totalPages = data ? Math.ceil(data.total / data.limit) : 0;
 
   const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
+    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
 
   const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
 
   const toggleDropdown = (id: number) => {
@@ -125,12 +142,16 @@ const UserTable = ({ searchText }: { searchText: string }) => {
           <thead>
             <tr className="font-medium uppercase text-gray-400">
               <th className="p-4 text-left">Registration ID & Name</th>
-              <th className="p-4 text-left">Role Category</th>
-              <th className="p-4 text-left">Sub-Role Category</th>
+              {!(isUserDetailsOpen || newUserModalOpen) && (
+                <>
+                  <th className="p-4 text-left">Role Category</th>
+                  <th className="p-4 text-left">Sub-Role Category</th>
+                  <th className="p-4 text-center">Print Status</th>
+                  <th className="p-4 text-center">Print Count</th>
+                  <th className="p-4 text-center">Collected</th>
+                </>
+              )}
               <th className="p-4 text-center">Status</th>
-              <th className="p-4 text-center">Print Status</th>
-              <th className="p-4 text-center">Print Count</th>
-              <th className="p-4 text-center">Collected</th>
               <th className="p-4 text-right"></th>
             </tr>
           </thead>
@@ -143,19 +164,50 @@ const UserTable = ({ searchText }: { searchText: string }) => {
               </tr>
             ) : (
               usersToDisplay.map((user, index) => (
-                <tr key={user.userId} className="border-t border-gray-300">
+                <tr
+                  key={user.userId}
+                  className="border-t border-gray-300"
+                  // onClick={() => onRowClick(user)}
+                >
                   <td className="p-4 text-gray-800">
                     <div>{user.regNumber}</div>
                     <div>
                       {user.firstName} {user.lastName}
                     </div>
                   </td>
-                  <td className="p-4 text-gray-800">
+                  {!(isUserDetailsOpen || newUserModalOpen) && (
+                    <>
+                      <td className="p-4 text-gray-800">
+                        {user.roleCategoryName || 'N/A'}
+                      </td>
+                      <td className="p-4 text-gray-800">
+                        {user.subRoleName || 'N/A'}
+                      </td>
+                      <td className="p-4 text-center">
+                        <div className="flex items-center justify-center">
+                          {true ? (
+                            <Printer className="text-green-500" />
+                          ) : (
+                            <EyeOff className="text-gray-500" />
+                          )}
+                        </div>
+                      </td>
+                      <td className="p-4 text-center text-black">10</td>
+                      <td className="p-4 text-center">
+                        <Checkbox
+                          checked={true}
+                          onCheckedChange={() => {}}
+                          className="text-maroon"
+                        />
+                      </td>
+                    </>
+                  )}
+                  {/* <td className="p-4 text-gray-800">
                     {user.roleCategoryName || 'N/A'}
                   </td>
                   <td className="p-4 text-gray-800">
                     {user.subRoleName || 'N/A'}
-                  </td>
+                  </td> */}
                   <td className="p-4 text-center">
                     <Badge
                       variant={
@@ -165,7 +217,7 @@ const UserTable = ({ searchText }: { searchText: string }) => {
                       {user.status}
                     </Badge>
                   </td>
-                  <td className="p-4 text-center">
+                  {/* <td className="p-4 text-center">
                     <div className="flex items-center justify-center">
                       {true ? (
                         <Printer className="text-green-500" />
@@ -173,15 +225,15 @@ const UserTable = ({ searchText }: { searchText: string }) => {
                         <EyeOff className="text-gray-500" />
                       )}
                     </div>
-                  </td>
-                  <td className="p-4 text-center text-black">10</td>
+                  </td> */}
+                  {/* <td className="p-4 text-center text-black">10</td>
                   <td className="p-4 text-center">
                     <Checkbox
                       checked={true}
                       onCheckedChange={() => {}}
                       className="text-maroon"
                     />
-                  </td>
+                  </td> */}
                   <td className="relative p-4 text-right">
                     <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
                       <ThreeDotsButton onClick={() => toggleDropdown(index)} />

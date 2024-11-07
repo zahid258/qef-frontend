@@ -19,6 +19,7 @@ module.exports = {
     extend: {
       colors: {
         maroon: '#881439',
+        darkmaroon: '#6D102E',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

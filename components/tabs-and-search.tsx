@@ -55,26 +55,25 @@ const TabsAndSearch = () => {
           </button>
         </div>
         <div className="mb-3 flex items-center space-x-4 md:mb-0">
-          {searchActive && (
+          <div className="relative flex items-center">
+            <Search className="absolute left-3 text-gray-300" />
             <input
               ref={searchInputRef}
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white p-2.5 text-sm text-black outline-none"
               placeholder="Search"
+              className="w-32 rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-8 text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-maroon"
             />
-          )}
-          <button
-            onClick={toggleSearch}
-            className={`rounded-lg p-2 ${
-              searchActive
-                ? 'bg-maroon text-white'
-                : 'bg-transparent text-gray-500'
-            }`}
-          >
-            {searchActive ? <X /> : <Search />}
-          </button>
+            {searchText && (
+              <button
+                onClick={() => setSearchText('')}
+                className="absolute right-3 text-gray-500"
+              >
+                <X />
+              </button>
+            )}
+          </div>
           <Button onClick={openModal} className="bg-maroon text-white">
             Create new tournament
           </Button>

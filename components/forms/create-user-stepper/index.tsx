@@ -1,0 +1,288 @@
+'use client';
+import { Input } from '@/components/ui/input';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import { cn } from '@/lib/utils';
+import ImportSVG from '@/public/import-user.svg';
+import ManualSVG from '@/public/profile-add.svg';
+import { X } from 'lucide-react';
+import Image from 'next/image';
+import { useState } from 'react';
+import toast from 'react-hot-toast';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
+
+interface UserDetailsProps {
+  user?: IUser;
+  onClose: () => void;
+}
+
+const steps = [
+  'Creation Options',
+  'Sub-Role Categories',
+  'Fill out user information'
+];
+
+const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
+  const [currentStep, setCurrentStep] = useState(0);
+
+  const handleUserCreate = () => {
+    toast.success('User successfully created');
+  };
+
+  return (
+    <div className="w-full rounded-lg px-5 pb-5">
+      {/* Header */}
+      <div className="mb-6 flex items-center justify-between">
+        <h2 className="mb-2 text-xl text-gray-800">Create New User</h2>
+        <button className="focus:outline-none" onClick={onClose}>
+          <X className="text-gray-600" />
+        </button>
+      </div>
+
+      {/* Stepper */}
+      <div className="mb-3 flex items-center justify-between">
+        {steps.map((step, index) => (
+          <div key={index} className="flex items-center">
+            <div
+              className={cn(
+                'flex h-8 min-w-8 items-center justify-center rounded-full',
+                index < currentStep
+                  ? 'bg-maroon text-white'
+                  : currentStep === index
+                  ? 'bg-maroon text-white'
+                  : 'border border-gray-300 bg-white text-black'
+              )}
+            >
+              {index < currentStep ? (
+                <span className="text-sm font-bold">✓</span>
+              ) : (
+                index + 1
+              )}
+            </div>
+            {/* Show label only for the current step */}
+            {currentStep === index && (
+              <span className="ml-2 text-xs text-gray-700">{step}</span>
+            )}
+            {index < steps.length - 1 && (
+              <div className="mx-2 w-20 border-t-2 border-maroon" />
+            )}
+          </div>
+        ))}
+      </div>
+
+      {currentStep === 0 && (
+        <div className="flex min-h-[520px] flex-col py-4">
+          <p className="mb-3 text-sm text-gray-600">
+            Porem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
+            vulputate libero et velit interdum, ac aliquet odio mattis.
+          </p>
+
+          <div className="flex h-full flex-1 flex-col gap-y-3">
+            <button
+              onClick={() => setCurrentStep(1)}
+              className="flex flex-1 flex-col items-center justify-center rounded-lg border border-gray-200 bg-white p-4 hover:bg-gray-100"
+            >
+              <Image
+                src={ManualSVG}
+                className="size-16"
+                alt="Add User Manually"
+              />
+              <span className="text-gray-700">Manually create a new user</span>
+            </button>
+
+            <button
+              onClick={() => setCurrentStep(1)}
+              className="flex flex-1 flex-col items-center justify-center rounded-lg border border-gray-200 bg-white p-4 hover:bg-gray-100"
+            >
+              <Image src={ImportSVG} className="size-16" alt="Import Users" />
+              <span className="text-gray-700">Import users</span>
+            </button>
+          </div>
+
+          <button
+            className="hover:bg-maroon-dark mt-6 w-full rounded-lg bg-maroon py-2 text-white"
+            onClick={onClose}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
+      {currentStep === 1 && (
+        <div className="flex min-h-[520px] flex-col">
+          <p className="mb-3 text-sm text-gray-600">
+            Porem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
+            vulputate libero et velit interdum, ac aliquet odio mattis.
+          </p>
+
+          <div className="flex-grow">
+            <div className="mb-4 rounded-lg bg-white px-4 py-2">
+              <label className="block text-sm text-gray-500">
+                Role Category
+              </label>
+              <select className="w-full rounded-lg border border-none bg-white text-gray-700">
+                <option>IT Support</option>
+                {/* Add more options as needed */}
+              </select>
+            </div>
+
+            <div className="mb-4">
+              <Input
+                label="Email Address"
+                type="email"
+                value="dvirgoe@novalabs-qa.com"
+                className="border-gray w-full rounded-lg border text-gray-700"
+                readOnly
+              />
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="mt-auto flex justify-between">
+            <button
+              className="w-1/3 rounded-lg border border-gray-300 bg-gray-100 py-2 text-gray-600"
+              onClick={onClose}
+            >
+              Discard
+            </button>
+            <button
+              className="mx-2 w-1/3 rounded-lg border border-gray-300 bg-gray-100 py-2 text-gray-600"
+              onClick={() => setCurrentStep(0)}
+            >
+              Back
+            </button>
+            <button
+              className="w-1/3 rounded-lg bg-maroon py-2 text-white"
+              onClick={() => setCurrentStep(2)}
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
+
+      {currentStep === 2 && (
+        <div className="flex h-[520px] flex-col overflow-hidden">
+          <div className="no-scrollbar flex-grow overflow-y-auto">
+            <p className="mb-3 text-sm text-gray-600">
+              Porem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
+              vulputate libero et velit interdum, ac aliquet odio mattis.
+            </p>
+
+            {/* Form Fields */}
+            <div className="mb-2">
+              <Input
+                label="English First Name"
+                type="text"
+                value="Demetria"
+                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                readOnly
+              />
+              <p className="text-xs text-gray-800">As per QID/Passport</p>
+            </div>
+
+            <div className="mb-2">
+              <Input
+                label="English Last Name"
+                type="text"
+                value="Virgoe"
+                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                readOnly
+              />
+              <p className="text-xs text-gray-800">As per QID/Passport</p>
+            </div>
+
+            <div className="mb-2">
+              <Input
+                label="Email Address"
+                type="email"
+                value="dvirgoe@novalabs-qa.com"
+                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                readOnly
+              />
+            </div>
+
+            <div className="mb-2">
+              <PhoneInput
+                country={'qa'}
+                placeholder="Phone Number"
+                onChange={(value: string) => console.log('Phone Number')}
+                inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
+                buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"
+                containerClass="phone-input-container !rounded-lg"
+                dropdownStyle={{
+                  backgroundColor: 'white',
+                  color: 'black'
+                }}
+              />
+            </div>
+
+            <div className="mb-2">
+              <Input
+                label="Designation"
+                type="text"
+                value="Senior IT Technician"
+                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                readOnly
+              />
+            </div>
+
+            <div className="mb-2 rounded-lg bg-white px-3 py-2">
+              <label className="block text-sm text-gray-500">
+                Sub-Role Category
+              </label>
+              <select className="w-full rounded-lg border border-none bg-white text-gray-700">
+                <option>NovaLabs</option>
+                {/* Add more options as needed */}
+              </select>
+            </div>
+
+            <div className="mb-2">
+              <Input
+                label="QID/Passport No."
+                type="text"
+                value="G61E74U52"
+                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                readOnly
+              />
+            </div>
+
+            <div className="mb-2">
+              <Input
+                label="Affiliation"
+                type="text"
+                value="NovaLabs"
+                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                readOnly
+              />
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="mt-4 flex justify-between">
+            <button
+              className="w-1/3 rounded-lg border border-gray-300 bg-gray-100 py-2 text-gray-600"
+              onClick={onClose}
+            >
+              Discard
+            </button>
+            <button
+              className="mx-2 w-1/3 rounded-lg border border-gray-300 bg-gray-100 py-2 text-gray-600"
+              onClick={() => setCurrentStep(1)}
+            >
+              Back
+            </button>
+            <button
+              className="w-1/3 rounded-lg bg-maroon py-2 text-white"
+              onClick={handleUserCreate}
+            >
+              Create
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CreateUserStepper;

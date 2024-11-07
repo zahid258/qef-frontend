@@ -2,13 +2,13 @@ import { auth } from '@/auth';
 import Providers from '@/components/layout/providers';
 import QueryProvider from '@/components/QueryProvider';
 import { Toaster as ShadcnToast } from '@/components/ui/toaster';
+import { TournamentProvider } from '@/context/TournamentContext';
 import '@uploadthing/react/styles.css';
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
 import NextTopLoader from 'nextjs-toploader';
 import { Toaster } from 'react-hot-toast';
 import './globals.css';
-import { TournamentProvider } from '@/context/TournamentContext';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -34,7 +34,12 @@ export default async function RootLayout({
           <TournamentProvider>
             <QueryProvider>
               <ShadcnToast />
-              <Toaster position="top-right" />
+              <Toaster
+                position="top-right"
+                toastOptions={{
+                  duration: 5000
+                }}
+              />
               {children}
             </QueryProvider>
           </TournamentProvider>
