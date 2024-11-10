@@ -5,6 +5,7 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
+import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
@@ -58,6 +59,8 @@ const UserTable: React.FC<UserTableProps> = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
+  const { tournamentId } = useTournament();
+
   useEffect(() => {
     const handler = setTimeout(() => {
       setDebouncedSearchText(searchText);
@@ -72,7 +75,8 @@ const UserTable: React.FC<UserTableProps> = ({
   const { data, isLoading, isError, isSuccess, error } = useGetAllUsers({
     token,
     page: currentPage,
-    search: debouncedSearchText
+    search: debouncedSearchText,
+    tournamentId: String(tournamentId)
   });
 
   // Handle pagination
@@ -120,16 +124,6 @@ const UserTable: React.FC<UserTableProps> = ({
     onEditUser(user); // Use the prop to set the editing user
     closeAllDropdowns();
   };
-
-  useEffect(() => {
-    if (isError) {
-      toast.error('Failed to fetch users.');
-    }
-
-    if (isSuccess) {
-      toast.success('Users fetched successfully.');
-    }
-  }, [isSuccess, isError]);
 
   return (
     <div className="rounded-xl bg-charcoal p-5">

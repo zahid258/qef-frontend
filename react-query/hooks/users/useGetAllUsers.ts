@@ -11,17 +11,19 @@ interface UseGetAllUsersOptions {
   page?: number;
   limit?: number;
   search?: string;
+  tournamentId?: string;
 }
 
 export const useGetAllUsers = ({
   token,
   page = 1,
   limit = 10,
-  search
+  search,
+  tournamentId = ''
 }: UseGetAllUsersOptions): UseQueryResult<IUsersResponse, Error> => {
   return useQuery({
     queryKey: ['users', page, limit, search],
-    queryFn: () => getAllUsers(token, page, limit, search),
+    queryFn: () => getAllUsers(token, page, limit, search, tournamentId),
     enabled: !!token,
     placeholderData: keepPreviousData
   });
