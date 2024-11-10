@@ -39,8 +39,6 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
       }
     };
 
-    console.log('user', user);
-
     return (
       <div
         ref={ref}
@@ -86,7 +84,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                     width: '160px'
                   }}
                 >
-                  <img src={user.profileImage} alt="profile-image"></img>
+                  <img src="/profile-image.jpeg" alt="profile-image"></img>
                 </div>
                 <p className="mt-1 text-xs" style={{ fontSize: '0.75rem' }}>
                   ID: 000000000

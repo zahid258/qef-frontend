@@ -37,7 +37,7 @@ const UserDetails = ({
           <Image
             width={64}
             height={64}
-            src={user?.profileImage || '/default-avatar.png'}
+            src={'/profile-image.jpeg'}
             alt={`${user?.firstName} ${user?.lastName}`}
             className="mr-4 h-16 w-16 rounded-full"
           />

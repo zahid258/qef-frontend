@@ -48,7 +48,7 @@ const UserFullDetails = ({
             <Image
               width={80}
               height={80}
-              src={user.profileImage || '/default-avatar.png'}
+              src={'/profile-image.jpeg'}
               alt={user.name}
               className="mr-4 h-20 w-20 rounded-full"
             />
@@ -149,9 +149,9 @@ const UserFullDetails = ({
         {/* BadgePreview Component */}
         <BadgePreview
           ref={badgeRef}
-          previewImage={'/public/images.jpg'} // TODO: This should be the backend image URL
+          previewImage={user.badge.logo}
           isEditing={false}
-          selectedSize="A5"
+          selectedSize="A4"
           badgeDimensions={badgeDimensions}
           user={user}
         />

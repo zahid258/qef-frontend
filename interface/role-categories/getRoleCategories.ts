@@ -29,6 +29,7 @@ export interface IUser {
   collected: boolean;
   createdAt: Date;
   accessZones?: any[];
+  badge?: any;
 }
 
 export interface ISubRoleCategory {

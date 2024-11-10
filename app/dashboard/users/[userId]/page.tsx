@@ -41,6 +41,7 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     lastName: '',
     roleCategoryName: '',
     subRoleName: '',
+    badge: {} as any,
     createdAt: new Date()
   };
 
