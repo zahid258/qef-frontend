@@ -153,7 +153,6 @@ const UserFullDetails = ({
           isEditing={false}
           selectedSize="A4"
           badgeDimensions={badgeDimensions}
-          user={user}
         />
 
         <button

@@ -257,7 +257,7 @@ const UserTable: React.FC<UserTableProps> = ({
                         <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                           <ul className="flex flex-col">
                             <li className="hover:bg-gray-100">
-                              <button
+                              {/* <button
                                 onClick={() => {
                                   toast.success(
                                     'User duplicated successfully.'
@@ -271,7 +271,7 @@ const UserTable: React.FC<UserTableProps> = ({
                                   alt="Preview Badges"
                                 />
                                 <span>Preview Badges</span>
-                              </button>
+                              </button> */}
                             </li>
                             <li className="hover:bg-gray-100">
                               <button
