@@ -36,18 +36,18 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
 
     return (
       <>
-        <div className="flex w-full items-center justify-start px-4 py-2">
+        <div className="flex w-full items-center justify-start bg-black px-4 py-2">
           <span className="text-lg font-semibold">Design Preview</span>
         </div>
         <div
           ref={ref}
-          className={`flex h-full w-full flex-col items-center justify-center rounded-md ${
+          className={`flex h-full w-full flex-col items-center justify-center rounded-md rounded-t-none ${
             isEditing ? 'bg-maroon' : 'bg-black'
           } text-white`}
         >
           {previewImage || isEditing ? (
             <div
-              className="relative my-4 flex flex-col items-start justify-center"
+              className="relative my-4 flex flex-col items-center justify-center"
               style={{
                 backgroundImage: `url(${previewImage})`,
                 backgroundSize: 'cover',
