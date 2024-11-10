@@ -48,14 +48,16 @@ const UserFullDetails = ({
             <Image
               width={80}
               height={80}
-              src={user.profileImage || '/default-avatar.png'}
-              alt={`${user.first_name} ${user.last_name}`}
+              src={'/profile-image.jpeg'}
+              alt={user.name}
               className="mr-4 h-20 w-20 rounded-full"
             />
             <div className="flex-grow">
-              <p className="text-xs text-gray-400">{user.id}</p>
+              <p className="text-xs text-gray-400">{user.userId as string}</p>
               <p className="text-sm text-green-500">{user.status}</p>
-              <h3 className="text-xl font-semibold text-gray-800">{`${user.first_name} ${user.last_name}`}</h3>
+              <h3 className="text-xl font-semibold text-gray-800">
+                {user.name}
+              </h3>
               <p className="text-gray-600">{user.subRoleCategory}</p>
               <p className="text-gray-400">{user.roleCategory}</p>
             </div>
@@ -84,7 +86,7 @@ const UserFullDetails = ({
               <div>Print Status</div>
               <div>{user.printStatus ? 'Printed' : 'Not Printed'}</div>
               <div>Print Count</div>
-              <div>{user.printCount}</div>
+              <div>{user.printCount || '10'}</div>
               <div>Collection Status</div>
               <div>{user.collected ? 'Collected' : 'Not Collected'}</div>
             </div>
@@ -147,10 +149,11 @@ const UserFullDetails = ({
         {/* BadgePreview Component */}
         <BadgePreview
           ref={badgeRef}
-          previewImage={'/public/images.jpg'} // TODO: This should be the backend image URL
+          previewImage={user.badge.logo}
           isEditing={false}
-          selectedSize="A5"
+          selectedSize="A4"
           badgeDimensions={badgeDimensions}
+          user={user}
         />
 
         <button

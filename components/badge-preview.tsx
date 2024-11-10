@@ -1,3 +1,4 @@
+import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { forwardRef } from 'react';
 
 export type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
@@ -18,12 +19,13 @@ interface BadgePreviewProps {
   selectedSize: BadgeSize;
   badgeDimensions: Record<BadgeSize, { width: number; height: number }>;
   onPrint?: () => void;
+  user: IUser;
 }
 
 // Forward ref to BadgePreview component
 const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
   (
-    { previewImage, isEditing, selectedSize, badgeDimensions, onPrint },
+    { previewImage, isEditing, selectedSize, badgeDimensions, onPrint, user },
     ref
   ) => {
     const handlePrint = () => {
@@ -60,16 +62,17 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
             {/* Overlay Access Zones and Badge Information */}
             <div className="flex items-start space-x-4 px-4 text-black">
               <div className="grid grid-cols-2 gap-2">
-                {[...Array(8)].map((_, index) => (
+                {user?.accessZones?.map((zone, index) => (
                   <div
                     key={index}
                     className="flex items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
                     style={{
+                      color: zone.access_zone_color,
                       fontSize: selectedSize === 'A7' ? '0.6rem' : '0.75rem',
                       padding: selectedSize === 'A7' ? '4px' : '8px'
                     }}
                   >
-                    Access Zone
+                    {zone.name}
                   </div>
                 ))}
               </div>
@@ -81,7 +84,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                     width: '160px'
                   }}
                 >
-                  <span>Uploaded Image</span>
+                  <img src="/profile-image.jpeg" alt="profile-image"></img>
                 </div>
                 <p className="mt-1 text-xs" style={{ fontSize: '0.75rem' }}>
                   ID: 000000000
@@ -93,23 +96,32 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
             </div>
             <div className="mt-4 flex w-full flex-col items-start space-y-2 px-4 text-black">
               {[
-                'FULL NAME',
-                'AFFILIATION',
-                'DESIGNATION',
-                'Role Category',
-                'Sub-Role Category'
-              ].map((field, index) => (
-                <div
-                  key={index}
-                  className="w-1/2 rounded-md bg-gray-500 text-center"
-                  style={{
-                    padding: selectedSize === 'A7' ? '4px' : '8px',
-                    fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'
-                  }}
-                >
-                  <p className="font-bold">{field}</p>
-                </div>
-              ))}
+                {
+                  label: 'FULL NAME',
+                  value: user.name
+                },
+                { label: 'AFFILIATION', value: user.affiliation },
+                { label: 'DESIGNATION', value: user.designation },
+                { label: 'Role Category', value: user.roleCategory },
+                {
+                  label: 'Sub-Role Category',
+                  value: user.subRoleCategory
+                }
+              ].map(
+                (field, index) =>
+                  field.value && (
+                    <div
+                      key={index}
+                      className="w-1/2 rounded-md bg-gray-500 text-center"
+                      style={{
+                        padding: selectedSize === 'A7' ? '4px' : '8px',
+                        fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'
+                      }}
+                    >
+                      <p className="font-bold">{field.value}</p>
+                    </div>
+                  )
+              )}
             </div>
           </div>
         ) : (

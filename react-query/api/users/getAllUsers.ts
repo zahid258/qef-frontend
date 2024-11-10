@@ -5,13 +5,15 @@ export const getAllUsers = async (
   token: string,
   page: number = 1,
   limit: number = 10,
-  search: string = ''
+  search: string = '',
+  tournamentId: string
 ): Promise<IUsersResponse> => {
   try {
     const requestPayload = {
       page,
       limit,
-      search
+      search,
+      tournamentId
     };
 
     const response = await fetcher.post<IUsersResponse>(
