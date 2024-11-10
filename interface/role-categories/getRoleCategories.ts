@@ -1,6 +1,7 @@
 import { Key } from 'readline';
 
 export interface IUser {
+  phone_number: string;
   userId: Key;
   regNumber: string;
   firstName: string;
