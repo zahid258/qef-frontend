@@ -198,23 +198,32 @@ const UserFullDetails = ({
             {/* Bottom fields in separate boxes */}
             <div className="mt-4 flex w-full flex-col items-start space-y-2 px-4 text-white">
               {[
-                'FULL NAME',
-                'AFFILIATION',
-                'DESIGNATION',
-                'Role Category',
-                'Sub-Role Category'
-              ].map((field, index) => (
-                <div
-                  key={index}
-                  className="w-1/2 rounded-md bg-gray-500 text-center"
-                  style={{
-                    padding: '8px',
-                    fontSize: '1rem'
-                  }}
-                >
-                  <p className="font-bold">{field}</p>
-                </div>
-              ))}
+                {
+                  label: 'FULL NAME',
+                  value: `${user.first_name} ${user.last_name}`
+                },
+                { label: 'AFFILIATION', value: user.affiliation },
+                { label: 'DESIGNATION', value: user.designation },
+                { label: 'Role Category', value: user.roleCategory },
+                {
+                  label: 'Sub-Role Category',
+                  value: user.subRoleCategory || 'N/A'
+                }
+              ].map(
+                (field, index) =>
+                  field.value && (
+                    <div
+                      key={index}
+                      className="w-1/2 rounded-md bg-gray-500 text-center"
+                      style={{
+                        padding: '8px',
+                        fontSize: '1rem'
+                      }}
+                    >
+                      <p className="font-bold">{field.value}</p>
+                    </div>
+                  )
+              )}
             </div>
           </div>
         </div>
