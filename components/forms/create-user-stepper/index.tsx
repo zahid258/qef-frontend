@@ -10,6 +10,7 @@ import ManualSVG from '@/public/profile-add.svg';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { useCreateUser } from '@/react-query/hooks/users/useCreateUser';
+import { useCreateUsers } from '@/react-query/hooks/users/useCreateUsers';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -40,6 +41,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
   const [qidPassport, setQidPassport] = useState<string>('');
   const [affiliation, setAffiliation] = useState<string>('');
+  const [file, setFile] = useState(null);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -63,6 +65,13 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
     isSuccess,
     isError
   } = useCreateUser({ token });
+
+  const {
+    mutateAsync: createUsers,
+    isPending: createUsersPending,
+    isSuccess: createusersSuccess,
+    isError: createUsersError
+  } = useCreateUsers({ token });
 
   useEffect(() => {
     if (isError) {
@@ -110,6 +119,33 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
     setSubRoleCategory(event.target.value);
+  };
+
+  const handleFileChange = (event: any) => {
+    const file = event.target.files[0];
+
+    if (file) {
+      setFile(file);
+    }
+  };
+
+  const handleUpload = async () => {
+    if (!file) {
+      toast.error('Please select a csv file first!');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      await createUsers(formData);
+
+      toast.success('Users successfully created');
+      onClose();
+    } catch (error) {
+      toast.error('Error creating users');
+    }
   };
 
   return (
@@ -174,13 +210,19 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <span className="text-gray-700">Manually create a new user</span>
             </button>
 
-            <button
+            {/* <button
               onClick={() => setCurrentStep(1)}
               className="flex flex-1 flex-col items-center justify-center rounded-lg border border-gray-200 bg-white p-4 hover:bg-gray-100"
             >
               <Image src={ImportSVG} className="size-16" alt="Import Users" />
               <span className="text-gray-700">Import users</span>
-            </button>
+            </button> */}
+            <div>
+              <input type="file" accept=".csv" onChange={handleFileChange} />
+              <br />
+              <br />
+              <button onClick={handleUpload}>Import users</button>
+            </div>
           </div>
 
           <button
