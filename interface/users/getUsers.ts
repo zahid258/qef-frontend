@@ -7,3 +7,8 @@ export interface IUsersResponse {
   data: IUser[];
   ok: boolean;
 }
+
+export interface ISingleUserResponse {
+  user: IUser;
+  ok: boolean;
+}

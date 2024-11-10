@@ -2,6 +2,7 @@
 
 import UserFullDetails from '@/components/user-full-details';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { useRouter } from 'next/navigation';
 import { Key } from 'readline';
 
@@ -9,7 +10,12 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
   const router = useRouter();
   const { userId } = params;
 
-  const user: IUser = {
+  const { data, error, isLoading } = useGetUserById({
+    token: 'token',
+    userId: userId
+  });
+
+  const dummyUser: IUser = {
     id: userId,
     first_name: 'Example',
     last_name: 'User',
@@ -38,9 +44,11 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     createdAt: new Date()
   };
 
+  const user = data?.user || dummyUser;
+
   return (
     <UserFullDetails
-      user={user}
+      user={user as IUser}
       onClose={() => router.back()}
       onEditClick={() => console.log('Edit user clicked')}
     />

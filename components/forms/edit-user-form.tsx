@@ -10,6 +10,7 @@ import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 
 interface EditUserFormProps {
   user: IUser;
@@ -27,6 +28,14 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
 
+  const {
+    mutateAsync: updateUserProfile,
+    isPending: isUpdating,
+    isError
+  } = useUpdateUserProfile({
+    token: 'token'
+  });
+
   const handleInputChange = (field: keyof IUser, value: any) => {
     setFormData((prevData) => ({ ...prevData, [field]: value }));
   };
@@ -39,16 +48,23 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     setIsDiscardModalOpen(true);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setIsSubmitting(true);
     setIsSaveModalOpen(false);
 
-    setTimeout(() => {
+    try {
+      await updateUserProfile({
+        userId: Number(user.userId),
+        userData: formData
+      });
       toast.success('User updated successfully.');
       onUpdate(formData);
       setIsSubmitting(false);
       onClose();
-    }, 1000);
+    } catch (error) {
+      toast.error('Error updating user. Please try again.');
+      setIsSubmitting(false);
+    }
   };
 
   const handleDiscard = () => {
@@ -146,9 +162,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
         <Button
           onClick={handleSaveClick}
           className="rounded-md bg-maroon px-6 py-2 text-white hover:bg-darkmaroon"
-          disabled={isSubmitting}
+          disabled={isSubmitting || isUpdating}
         >
-          {isSubmitting ? <ButtonLoader /> : 'Save'}
+          {isSubmitting || isUpdating ? <ButtonLoader /> : 'Save'}
         </Button>
       </div>
 
