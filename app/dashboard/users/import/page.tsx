@@ -1,24 +1,17 @@
 'use client';
 import ImportUsers from '@/components/import-user';
-import { Button } from '@/components/ui/button';
-import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 const ImportUsersPage = () => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const router = useRouter();
 
-  const openModal = () => setIsModalOpen(true);
-  const closeModal = () => setIsModalOpen(false);
+  const handleBack = () => {
+    router.back();
+  };
 
   return (
-    <div className="p-6">
-      <h1 className="mb-4 text-2xl font-bold text-gray-800">Import Users</h1>
-      <Button onClick={openModal} className="bg-maroon text-white">
-        Open Import Users Modal
-      </Button>
-
-      {isModalOpen && (
-        <ImportUsers isModalOpen={isModalOpen} closeModal={closeModal} />
-      )}
+    <div className="h-full w-full">
+      <ImportUsers onBack={handleBack} />
     </div>
   );
 };
