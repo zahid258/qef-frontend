@@ -1,6 +1,7 @@
 // UserTable.tsx
 'use client';
 import { CustomUser } from '@/auth.config';
+import FloatingMenuUser from '@/components/floating-menu-user';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -51,6 +52,11 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+  const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
+  const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
+  const [selectedUserIds, setSelectedUserIds] = useState<Set<string>>(
+    new Set()
+  );
 
   const isUserDetailsOpen = selectedUser !== null;
   const isEditUserOpen = editingUser !== null;
@@ -70,6 +76,10 @@ const UserTable: React.FC<UserTableProps> = ({
       clearTimeout(handler);
     };
   }, [searchText]);
+
+  useEffect(() => {
+    setIsFloatingMenuVisible(selectedUserIds.size > 0);
+  }, [selectedUserIds]);
 
   // Fetch users using the custom hook
   const { data, isLoading, isError, isSuccess, error } = useGetAllUsers({
@@ -120,13 +130,66 @@ const UserTable: React.FC<UserTableProps> = ({
     toast.success('User disabled successfully.');
   };
 
+  const handlePrintBadges = () => {
+    toast.success('Printing selected badges...');
+  };
+
   const onEditClick = (user: IUser) => {
     onEditUser(user); // Use the prop to set the editing user
     closeAllDropdowns();
   };
 
+  const handleSelectAllChange = (checked: boolean) => {
+    setIsSelectAll(checked);
+    setSelectedUserIds(
+      new Set(checked ? usersToDisplay.map((user) => user.id) : [])
+    );
+  };
+
+  const handleCheckboxChange = (id: string, checked: boolean) => {
+    setSelectedUserIds((prev) => {
+      const updated = new Set(prev);
+      if (checked) {
+        updated.add(id);
+      } else {
+        updated.delete(id);
+      }
+
+      const allCurrentUsersSelected = usersToDisplay.every((user) =>
+        checked ? updated.has(user.id) : updated.has(user.id) && user.id !== id
+      );
+      setIsSelectAll(allCurrentUsersSelected);
+
+      return updated;
+    });
+  };
+
+  const handleIndividualCheckboxChange = (userId: string, checked: boolean) => {
+    setSelectedUserIds((prev) => {
+      const newSelected = new Set(prev);
+      if (checked) {
+        newSelected.add(userId);
+      } else {
+        newSelected.delete(userId);
+      }
+
+      // Update isSelectAll only if all current page users are selected
+      const allCurrentUsersSelected = usersToDisplay.every((user) =>
+        newSelected.has(user.id)
+      );
+      setIsSelectAll(allCurrentUsersSelected);
+
+      return newSelected;
+    });
+  };
+
+  const handleCloseFloatingMenu = () => {
+    setSelectedUserIds(new Set()); // Clear selections
+    setIsSelectAll(false);
+  };
+
   return (
-    <div className="rounded-xl bg-charcoal p-5">
+    <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -170,6 +233,16 @@ const UserTable: React.FC<UserTableProps> = ({
         <table className="min-w-full bg-charcoal">
           <thead>
             <tr className="font-medium uppercase text-gray-400">
+              <th className="p-4 text-left">
+                <div onClick={(e) => e.stopPropagation()}>
+                  <Checkbox
+                    checked={isSelectAll}
+                    onCheckedChange={handleSelectAllChange}
+                    aria-label="Select All Users"
+                  />
+                </div>
+              </th>
+
               <th className="p-4 text-left">Registration ID & Name</th>
               {/* Only show extra columns when the right panel is not open */}
               {!(isUserDetailsOpen || newUserModalOpen || isEditUserOpen) && (
@@ -198,6 +271,20 @@ const UserTable: React.FC<UserTableProps> = ({
                   key={String(user.userId)}
                   className="border-t border-gray-300"
                 >
+                  <td className="p-4 text-left">
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        checked={selectedUserIds.has(user.id)}
+                        onCheckedChange={(checked) =>
+                          handleIndividualCheckboxChange(
+                            user.id,
+                            checked as boolean
+                          )
+                        }
+                        aria-label={`Select user ${user.name}`}
+                      />
+                    </div>
+                  </td>
                   <td
                     className="cursor-pointer p-4 text-gray-800"
                     onClick={() => onRowClick(user)}
@@ -323,6 +410,13 @@ const UserTable: React.FC<UserTableProps> = ({
         entityName="User"
         onDelete={() => toast.success('User deleted successfully')}
       />
+      {isFloatingMenuVisible && (
+        <FloatingMenuUser
+          onClose={handleCloseFloatingMenu}
+          onPrint={handlePrintBadges}
+          onSelectAll={() => handleSelectAllChange(true)}
+        />
+      )}
     </div>
   );
 };

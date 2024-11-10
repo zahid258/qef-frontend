@@ -5,6 +5,7 @@ import PaperClipIcon from '@/public/paperclip.svg';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { errorToast, infoToast, successToast } from '../constants/toast-config';
 
 interface ImportUsersProps {
   onBack: () => void;
@@ -20,8 +21,17 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
 
   const handleImport = () => {
     if (file) {
-      console.log('Importing file...');
-      // Process the file upload logic here
+      const rows = 100;
+      infoToast(rows);
+
+      setTimeout(() => {
+        const isSuccess = Math.random() > 0.5;
+        if (isSuccess) {
+          successToast(rows);
+        } else {
+          errorToast(rows);
+        }
+      }, 3000);
     } else {
       console.warn('No file selected for import');
     }
