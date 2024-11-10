@@ -768,7 +768,6 @@ export default function BadgeConfigurationPreview({
           isEditing={isEditing}
           selectedSize={selectedSize || 'A4'}
           badgeDimensions={badgeDimensions}
-          user={user as unknown as IUser}
         />
       </div>
 
