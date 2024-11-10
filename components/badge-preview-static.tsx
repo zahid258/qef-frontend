@@ -135,6 +135,6 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
 );
 
 // Set display name for the component
-// BadgePreview.displayName = 'BadgePreview';
+BadgePreviewStatic.displayName = 'BadgePreview';
 
 export default BadgePreviewStatic;
