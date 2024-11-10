@@ -19,7 +19,7 @@ interface BadgePreviewProps {
   selectedSize: BadgeSize;
   badgeDimensions: Record<BadgeSize, { width: number; height: number }>;
   onPrint?: () => void;
-  user: IUser;
+  user?: IUser;
 }
 
 // Forward ref to BadgePreview component
@@ -98,14 +98,14 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
               {[
                 {
                   label: 'FULL NAME',
-                  value: user.name
+                  value: user?.name
                 },
-                { label: 'AFFILIATION', value: user.affiliation },
-                { label: 'DESIGNATION', value: user.designation },
-                { label: 'Role Category', value: user.roleCategory },
+                { label: 'AFFILIATION', value: user?.affiliation },
+                { label: 'DESIGNATION', value: user?.designation },
+                { label: 'Role Category', value: user?.roleCategory },
                 {
                   label: 'Sub-Role Category',
-                  value: user.subRoleCategory
+                  value: user?.subRoleCategory
                 }
               ].map(
                 (field, index) =>
