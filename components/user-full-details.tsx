@@ -1,10 +1,11 @@
 'use client';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
-import Edit from '@/public/edit.svg';
-import Badge from '@/public/example-badge.png';
-import Disable from '@/public/lock-slash.svg';
+import EditIcon from '@/public/edit.svg';
+import DisableIcon from '@/public/lock-slash.svg';
 import { X } from 'lucide-react';
 import Image from 'next/image';
+import { useRef } from 'react';
+import { badgeDimensions } from './badge-preview';
 
 interface UserFullDetailsProps {
   user: IUser;
@@ -17,10 +18,27 @@ const UserFullDetails = ({
   onClose,
   onEditClick
 }: UserFullDetailsProps) => {
+  const badgeRef = useRef<HTMLDivElement>(null);
+  const previewImage = '';
+
+  const handlePrint = () => {
+    if (badgeRef.current) {
+      const printContents = badgeRef.current.innerHTML;
+      const originalContents = document.body.innerHTML;
+
+      document.body.innerHTML = printContents;
+
+      window.print();
+
+      document.body.innerHTML = originalContents;
+      window.location.reload();
+    }
+  };
+
   return (
     <div className="flex h-full w-full space-x-4 p-6">
       {/* Left Side: User Details */}
-      <div className="w-[60%]">
+      <div className="flex w-[60%] flex-col">
         {/* Title and Close Button */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-semibold text-gray-800">User Details</h2>
@@ -33,7 +51,7 @@ const UserFullDetails = ({
         </div>
 
         {/* Main User Details Container */}
-        <div className="rounded-lg bg-charcoal p-6 shadow-lg">
+        <div className="flex-grow rounded-lg bg-charcoal p-6 shadow-lg">
           {/* Profile Information */}
           <div className="mb-6 flex items-center">
             <Image
@@ -55,13 +73,13 @@ const UserFullDetails = ({
                 className="text-gray-500 hover:text-gray-700"
                 onClick={() => console.log('Disable action')}
               >
-                <Image src={Disable} alt="Disable" className="h-5 w-5" />
+                <Image src={DisableIcon} alt="Disable" className="h-5 w-5" />
               </button>
               <button
                 className="text-gray-500 hover:text-gray-700"
                 onClick={onEditClick}
               >
-                <Image src={Edit} alt="Edit" className="h-5 w-5" />
+                <Image src={EditIcon} alt="Edit" className="h-5 w-5" />
               </button>
             </div>
           </div>
@@ -125,7 +143,7 @@ const UserFullDetails = ({
       </div>
 
       {/* Right Side: Badge Preview */}
-      <div className="w-[40%]">
+      <div className="flex w-[40%] flex-col">
         {/* Title for Badge Preview */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-800">Badge Preview</h2>
@@ -135,12 +153,78 @@ const UserFullDetails = ({
         </div>
 
         {/* Badge Image and Print Button */}
-        <div className="rounded-lg">
-          <Image src={Badge} alt="Badge Preview" width={720} height={1020} />
-          <button className="mt-10 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon">
-            Print Badge
-          </button>
+        <div className="flex flex-grow flex-col items-center justify-center bg-black">
+          <div
+            ref={badgeRef}
+            className="relative my-4 flex flex-col items-start justify-center"
+            style={{
+              backgroundImage: previewImage ? `url(${previewImage})` : 'none',
+              backgroundSize: 'cover',
+              backgroundPosition: 'center'
+            }}
+          >
+            {/* Overlay Access Zones and Badge Information */}
+            <div className="flex items-start space-x-4 px-4 text-white">
+              {/* Access Zones section */}
+              <div className="grid grid-cols-2 gap-2">
+                {[...Array(8)].map((_, index) => (
+                  <div
+                    key={index}
+                    className="flex items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
+                    style={{
+                      fontSize: '0.75rem',
+                      padding: '8px'
+                    }}
+                  >
+                    Access Zone
+                  </div>
+                ))}
+              </div>
+
+              {/* Badge Information */}
+              <div className="flex flex-col items-center text-white">
+                <div className="relative mb-1 flex h-full w-36 items-center justify-center text-gray-500">
+                  <span>Uploaded Image</span>
+                </div>
+                <p className="mt-1 text-xs" style={{ fontSize: '0.75rem' }}>
+                  ID: 000000000
+                </p>
+                <p className="text-xs" style={{ fontSize: '0.75rem' }}>
+                  Badge #000
+                </p>
+              </div>
+            </div>
+
+            {/* Bottom fields in separate boxes */}
+            <div className="mt-4 flex w-full flex-col items-start space-y-2 px-4 text-white">
+              {[
+                'FULL NAME',
+                'AFFILIATION',
+                'DESIGNATION',
+                'Role Category',
+                'Sub-Role Category'
+              ].map((field, index) => (
+                <div
+                  key={index}
+                  className="w-1/2 rounded-md bg-gray-500 text-center"
+                  style={{
+                    padding: '8px',
+                    fontSize: '1rem'
+                  }}
+                >
+                  <p className="font-bold">{field}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
+
+        <button
+          className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
+          onClick={handlePrint}
+        >
+          Print Badge
+        </button>
       </div>
     </div>
   );

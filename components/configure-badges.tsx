@@ -6,33 +6,25 @@ import EnableBadgeModal from '@/components/modal/enable-badge-modal';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Button } from '@/components/ui/button';
+import { useTournament } from '@/context/TournamentContext';
+import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { useCreateBadgeTemplate } from '@/react-query/hooks/badges/useCreateBadgeTemplate';
+import { useDeleteBadgeTemplate } from '@/react-query/hooks/badges/useDeleteBadgeTemplate';
+import { useSetBadgeTemplateInactive } from '@/react-query/hooks/badges/useDisableBadgeTemplate';
+import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableBadgeTemplate';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
+import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadgeTemplate';
 import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
+import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 import ButtonLoader from './loaders/ButtonLoader';
-import { useTournament } from '@/context/TournamentContext';
-import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
-import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableBadgeTemplate';
-import { useSetBadgeTemplateInactive } from '@/react-query/hooks/badges/useDisableBadgeTemplate';
-import { useDeleteBadgeTemplate } from '@/react-query/hooks/badges/useDeleteBadgeTemplate';
-import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadgeTemplate';
-
-type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
 interface BadgeConfigurationPreviewProps {
   isCreated: boolean;
   setIsCreated: React.Dispatch<React.SetStateAction<boolean>>;
 }
-
-const badgeDimensions: Record<BadgeSize, { width: string; height: string }> = {
-  A4: { width: '210mm', height: '297mm' },
-  A5: { width: '148mm', height: '210mm' },
-  A6: { width: '105mm', height: '148mm' },
-  A7: { width: '74mm', height: '105mm' }
-};
 
 export default function BadgeConfigurationPreview({
   isCreated,
@@ -145,7 +137,7 @@ export default function BadgeConfigurationPreview({
 
   useEffect(() => {
     if (updateSuccess) {
-      toast.success('Badge template update successfully.');
+      toast.success('Badge template updated successfully.');
     }
 
     if (updateError) {
@@ -766,30 +758,13 @@ export default function BadgeConfigurationPreview({
         </div>
       )}
 
-      <div
-        className={`flex h-full w-full items-center justify-center rounded-md ${
-          isEditing ? 'bg-maroon' : 'bg-black'
-        } text-white`}
-      >
-        {previewImage ? (
-          <img
-            src={previewImage}
-            alt="Badge Preview"
-            style={{
-              width: selectedSize
-                ? badgeDimensions[selectedSize].width
-                : 'auto',
-              height: selectedSize
-                ? badgeDimensions[selectedSize].height
-                : 'auto'
-            }}
-          />
-        ) : (
-          <p>
-            Please upload a background and click &quot;Preview&quot; to preview
-            the design.
-          </p>
-        )}
+      <div className="flex w-3/4 flex-col items-center rounded-md bg-black p-4 text-white">
+        <BadgePreview
+          previewImage={previewImage}
+          isEditing={isEditing}
+          selectedSize={selectedSize || 'A4'}
+          badgeDimensions={badgeDimensions}
+        />
       </div>
 
       {/* Modals */}
