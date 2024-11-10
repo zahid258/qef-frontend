@@ -534,6 +534,20 @@ export default function BadgeConfigurationPreview({
     }
   };
 
+  useEffect(() => {
+    if (templates?.templates && templates.templates.length > 0) {
+      setSelectedTemplate(templates.templates[0]);
+
+      const logoUrl = templates?.templates[0].fields.logo;
+      const size = templates.templates[0].fields.size as BadgeSize;
+
+      if (logoUrl) {
+        setPreviewImage(logoUrl);
+        setSelectedSize(size);
+      }
+    }
+  }, [templates]);
+
   return (
     <div className="flex h-full w-full space-x-6 overflow-hidden">
       {/* Show editing form only if in edit mode or not created yet */}
@@ -749,7 +763,12 @@ export default function BadgeConfigurationPreview({
           {templates?.templates.map((template) => (
             <div
               key={template.badge_template_id}
-              className="relative cursor-pointer rounded-md bg-white p-3 shadow-sm"
+              className={`relative cursor-pointer rounded-md bg-white p-3 shadow-sm ${
+                selectedTemplate?.badge_template_id ===
+                template.badge_template_id
+                  ? 'border border-blue-500'
+                  : ''
+              }`}
               onClick={() => handlePreviewClick(template)}
             >
               <h4 className="font-medium text-gray-500">{`${template.fields.size} Sized Badge`}</h4>
