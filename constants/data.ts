@@ -167,7 +167,7 @@ export const navItems: NavItem[] = [
   },
   {
     title: 'Reports',
-    href: '/reports',
+    href: '/dashboard/reports',
     icon: documentTextIcon,
     label: 'Reports'
   }

@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import Image from 'next/image';
 import { useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
+import BadgePreviewStatic from './badge-preview-static';
 
 interface UserFullDetailsProps {
   user: IUser;
@@ -147,13 +148,12 @@ const UserFullDetails = ({
         </div>
 
         {/* BadgePreview Component */}
-        <BadgePreview
+        <BadgePreviewStatic
           ref={badgeRef}
           previewImage={user.badge.logo}
           isEditing={false}
           selectedSize="A4"
           badgeDimensions={badgeDimensions}
-          user={user}
         />
 
         <button
