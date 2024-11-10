@@ -1,11 +1,11 @@
-'use client';
+import BadgePreview, { badgeDimensions } from '@/components/badge-preview';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import EditIcon from '@/public/edit.svg';
 import DisableIcon from '@/public/lock-slash.svg';
 import { X } from 'lucide-react';
 import Image from 'next/image';
 import { useRef } from 'react';
-import { badgeDimensions } from './badge-preview';
+import { useReactToPrint } from 'react-to-print';
 
 interface UserFullDetailsProps {
   user: IUser;
@@ -19,21 +19,12 @@ const UserFullDetails = ({
   onEditClick
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
-  const previewImage = '';
 
-  const handlePrint = () => {
-    if (badgeRef.current) {
-      const printContents = badgeRef.current.innerHTML;
-      const originalContents = document.body.innerHTML;
-
-      document.body.innerHTML = printContents;
-
-      window.print();
-
-      document.body.innerHTML = originalContents;
-      window.location.reload();
-    }
-  };
+  const handlePrint = useReactToPrint({
+    contentRef: badgeRef,
+    documentTitle: `${user.first_name}_${user.last_name}_Badge`,
+    onAfterPrint: () => console.log('Printed successfully!')
+  });
 
   return (
     <div className="flex h-full w-full space-x-4 p-6">
@@ -84,7 +75,7 @@ const UserFullDetails = ({
             </div>
           </div>
 
-          {/* Badge Information */}
+          {/* Additional Information Sections */}
           <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
             <h3 className="text-xs font-semibold text-gray-600">
               BADGE INFORMATION
@@ -99,6 +90,7 @@ const UserFullDetails = ({
             </div>
           </div>
 
+          {/* Contact, Personal, and Professional Information */}
           {/* Contact Information */}
           <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
             <h3 className="text-xs font-semibold text-gray-600">
@@ -152,85 +144,18 @@ const UserFullDetails = ({
           </button>
         </div>
 
-        {/* Badge Image and Print Button */}
-        <div className="flex flex-grow flex-col items-center justify-center bg-black">
-          <div
-            ref={badgeRef}
-            className="relative my-4 flex flex-col items-start justify-center"
-            style={{
-              backgroundImage: previewImage ? `url(${previewImage})` : 'none',
-              backgroundSize: 'cover',
-              backgroundPosition: 'center'
-            }}
-          >
-            {/* Overlay Access Zones and Badge Information */}
-            <div className="flex items-start space-x-4 px-4 text-white">
-              {/* Access Zones section */}
-              <div className="grid grid-cols-2 gap-2">
-                {[...Array(8)].map((_, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
-                    style={{
-                      fontSize: '0.75rem',
-                      padding: '8px'
-                    }}
-                  >
-                    Access Zone
-                  </div>
-                ))}
-              </div>
-
-              {/* Badge Information */}
-              <div className="flex flex-col items-center text-white">
-                <div className="relative mb-1 flex h-full w-36 items-center justify-center text-gray-500">
-                  <span>Uploaded Image</span>
-                </div>
-                <p className="mt-1 text-xs" style={{ fontSize: '0.75rem' }}>
-                  ID: 000000000
-                </p>
-                <p className="text-xs" style={{ fontSize: '0.75rem' }}>
-                  Badge #000
-                </p>
-              </div>
-            </div>
-
-            {/* Bottom fields in separate boxes */}
-            <div className="mt-4 flex w-full flex-col items-start space-y-2 px-4 text-white">
-              {[
-                {
-                  label: 'FULL NAME',
-                  value: `${user.first_name} ${user.last_name}`
-                },
-                { label: 'AFFILIATION', value: user.affiliation },
-                { label: 'DESIGNATION', value: user.designation },
-                { label: 'Role Category', value: user.roleCategory },
-                {
-                  label: 'Sub-Role Category',
-                  value: user.subRoleCategory || 'N/A'
-                }
-              ].map(
-                (field, index) =>
-                  field.value && (
-                    <div
-                      key={index}
-                      className="w-1/2 rounded-md bg-gray-500 text-center"
-                      style={{
-                        padding: '8px',
-                        fontSize: '1rem'
-                      }}
-                    >
-                      <p className="font-bold">{field.value}</p>
-                    </div>
-                  )
-              )}
-            </div>
-          </div>
-        </div>
+        {/* BadgePreview Component */}
+        <BadgePreview
+          ref={badgeRef}
+          previewImage={'/public/images.jpg'} // TODO: This should be the backend image URL
+          isEditing={false}
+          selectedSize="A5"
+          badgeDimensions={badgeDimensions}
+        />
 
         <button
           className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
-          onClick={handlePrint}
+          onClick={() => handlePrint()}
         >
           Print Badge
         </button>
