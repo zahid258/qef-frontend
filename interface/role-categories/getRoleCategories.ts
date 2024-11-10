@@ -28,6 +28,7 @@ export interface IUser {
   printCount: number;
   collected: boolean;
   createdAt: Date;
+  accessZones?: any[];
 }
 
 export interface ISubRoleCategory {
