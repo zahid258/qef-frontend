@@ -1,7 +1,8 @@
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
-import { useState } from 'react';
 
 type CreateUserModalProps = {
   isModalOpen: boolean;
@@ -10,6 +11,7 @@ type CreateUserModalProps = {
 
 const CreateUserModal = ({ isModalOpen, closeModal }: CreateUserModalProps) => {
   const [step, setStep] = useState(1);
+  const router = useRouter();
 
   const handleNextStep = () => {
     if (step < 3) {
@@ -21,6 +23,10 @@ const CreateUserModal = ({ isModalOpen, closeModal }: CreateUserModalProps) => {
     if (step > 1) {
       setStep(step - 1);
     }
+  };
+
+  const navigateToImport = () => {
+    router.push('/dashboard/users/import');
   };
 
   return (
@@ -62,7 +68,7 @@ const CreateUserModal = ({ isModalOpen, closeModal }: CreateUserModalProps) => {
             </Button>
           </Link>
           <Button
-            onClick={handleNextStep}
+            onClick={navigateToImport}
             className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300"
           >
             <div className="flex items-center justify-center space-x-2">

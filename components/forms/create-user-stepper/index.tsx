@@ -13,6 +13,7 @@ import { useCreateUser } from '@/react-query/hooks/users/useCreateUser';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
@@ -56,6 +57,12 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
     token,
     roleId: selectedRoleCategory
   });
+
+  const router = useRouter();
+
+  const handleImportUsers = () => {
+    router.push('/dashboard/users/import');
+  };
 
   const {
     mutateAsync: createUser,
@@ -175,7 +182,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
             </button>
 
             <button
-              onClick={() => setCurrentStep(1)}
+              onClick={handleImportUsers}
               className="flex flex-1 flex-col items-center justify-center rounded-lg border border-gray-200 bg-white p-4 hover:bg-gray-100"
             >
               <Image src={ImportSVG} className="size-16" alt="Import Users" />

@@ -20,6 +20,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 import ButtonLoader from './loaders/ButtonLoader';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
 
 interface BadgeConfigurationPreviewProps {
   isCreated: boolean;
@@ -764,6 +765,7 @@ export default function BadgeConfigurationPreview({
           isEditing={isEditing}
           selectedSize={selectedSize || 'A4'}
           badgeDimensions={badgeDimensions}
+          user={user as unknown as IUser}
         />
       </div>
 
