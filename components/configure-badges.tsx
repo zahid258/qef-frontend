@@ -20,6 +20,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 import ButtonLoader from './loaders/ButtonLoader';
+import BadgePreviewStatic from './badge-preview-static';
 
 interface BadgeConfigurationPreviewProps {
   isCreated: boolean;
@@ -759,7 +760,7 @@ export default function BadgeConfigurationPreview({
       )}
 
       <div className="flex w-3/4 flex-col items-center rounded-md bg-black p-4 text-white">
-        <BadgePreview
+        <BadgePreviewStatic
           previewImage={previewImage}
           isEditing={isEditing}
           selectedSize={selectedSize || 'A4'}
