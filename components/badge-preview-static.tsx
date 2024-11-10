@@ -22,10 +22,7 @@ interface BadgePreviewStaticProps {
 
 // Forward ref to BadgePreview component
 const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
-  (
-    { previewImage, isEditing, selectedSize, badgeDimensions, onPrint },
-    ref
-  ) => {
+  ({ previewImage, isEditing, selectedSize, onPrint }, ref) => {
     const handlePrint = () => {
       if (ref && typeof ref !== 'function' && ref.current) {
         const printContents = ref.current.innerHTML;
