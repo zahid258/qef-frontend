@@ -1,5 +1,9 @@
 // hooks/useRegisterUser.ts
-import { useMutation, UseMutationResult } from '@tanstack/react-query';
+import {
+  useMutation,
+  UseMutationResult,
+  useQueryClient
+} from '@tanstack/react-query';
 import { registerUser } from '@/react-query/api/form/registerUser';
 
 interface UseRegisterUserOptions {
@@ -11,6 +15,7 @@ interface UseRegisterUserOptions {
   phone_number?: string;
   occupation?: string;
   national_id?: string;
+  affiliation?: string;
   roleCategoryId: string;
   subRoleCategoryId: string;
 }
@@ -24,6 +29,7 @@ export const useRegisterUser = (): UseMutationResult<
   Error,
   UseRegisterUserOptions
 > => {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ['registerUser'],
     mutationFn: ({
@@ -49,6 +55,11 @@ export const useRegisterUser = (): UseMutationResult<
         national_id,
         roleCategoryId,
         subRoleCategoryId
-      })
+      }),
+    onSuccess: () => {
+      queryClient.refetchQueries({
+        queryKey: ['users']
+      });
+    }
   });
 };
