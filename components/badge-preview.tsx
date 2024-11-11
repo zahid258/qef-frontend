@@ -88,11 +88,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                       width: '160px'
                     }}
                   >
-                    <img
-                      src="/profile-image.jpeg"
-                      alt="profile-image"
-                      style={{ width: '160px', height: '160px' }}
-                    />
+                    <span>Uploaded Image</span>
                   </div>
                   <p className="mt-1 text-xs" style={{ fontSize: '0.75rem' }}>
                     ID: 000000000
