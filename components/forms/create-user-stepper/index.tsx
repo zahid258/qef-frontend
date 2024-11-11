@@ -217,6 +217,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
                 onChange={handleRoleCategoryChange}
                 value={selectedRoleCategory}
               >
+                <option value="">Select a role category</option>
                 {roleCategories?.data?.map((category) => (
                   <option
                     key={category.role_category_id}
