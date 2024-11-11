@@ -3,11 +3,12 @@ import { ISingleUserResponse } from '@/interface/users/getUsers';
 
 export const getUserById = async (
   token: string,
-  userId: string
+  userId: string,
+  tournamentId: string
 ): Promise<ISingleUserResponse> => {
   try {
     const response = await fetcher.get<ISingleUserResponse>(
-      `/api/v1/users/${userId}`,
+      `/api/v1/users/${userId}/tournament/${tournamentId}`,
       {
         headers: {
           Authorization: `Bearer ${token}`

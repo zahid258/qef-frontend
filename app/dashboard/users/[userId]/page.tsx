@@ -1,6 +1,7 @@
 'use client';
 
 import UserFullDetails from '@/components/user-full-details';
+import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { useRouter } from 'next/navigation';
@@ -10,9 +11,12 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
   const router = useRouter();
   const { userId } = params;
 
+  const { tournamentId } = useTournament();
+
   const { data, error, isLoading } = useGetUserById({
     token: 'token',
-    userId: userId
+    userId: userId,
+    tournamentId: String(tournamentId)
   });
 
   const dummyUser: IUser = {
