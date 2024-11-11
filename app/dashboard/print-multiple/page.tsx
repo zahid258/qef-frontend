@@ -47,7 +47,8 @@ const PrintMultipleBadges = () => {
           <select className="w-full rounded-lg border border-gray-300 bg-charcoal p-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300">
             <option value="A4">A4</option>
             <option value="A5">A5</option>
-            <option value="Letter">Letter</option>
+            <option value="A6">A6</option>
+            <option value="A7">A7</option>
           </select>
         </div>
         <PrintMultipleTable onRowClick={handleUserClick} />
