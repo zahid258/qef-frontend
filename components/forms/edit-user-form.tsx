@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
@@ -40,8 +40,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const token = person?.token;
 
   const { tournamentId } = useTournament();
-
-  console.log('user>>>', user);
 
   const {
     mutateAsync: updateUserProfile,
@@ -184,7 +182,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
             <select
               className="w-full rounded-lg border border-none bg-white text-gray-700"
               onChange={handleRoleCategoryChange}
-              value={formData.roleCategoryName}
+              // value={formData.roleCategoryName}
             >
               {/* <option value="">Select a role category</option> */}
               {roleCategories?.data?.map((category) => (
@@ -205,10 +203,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
             </label>
             <select
               className="w-full rounded-lg border border-none bg-white text-gray-700"
-              value={formData.subRoleCategory}
+              // value={formData.subRoleCategory}
               onChange={handleSubRoleCategoryChange}
             >
-              {/* <option value="">Select a sub-role category</option> */}
+              <option value="">{formData.subRoleCategory}</option>
               {subroleCategories?.data?.map((subrole) => (
                 <option
                   key={subrole.sub_role_category_id}
