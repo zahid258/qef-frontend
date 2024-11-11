@@ -93,6 +93,11 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
       return;
     }
 
+    if (!qidPassport) {
+      toast.error('Unique national id is required');
+      return;
+    }
+
     try {
       const payload = {
         email,
