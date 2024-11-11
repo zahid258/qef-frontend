@@ -148,12 +148,13 @@ const UserFullDetails = ({
         </div>
 
         {/* BadgePreview Component */}
-        <BadgePreviewStatic
+        <BadgePreview
           ref={badgeRef}
           previewImage={user.badge.logo}
           isEditing={false}
           selectedSize="A4"
           badgeDimensions={badgeDimensions}
+          user={user}
         />
 
         <button
