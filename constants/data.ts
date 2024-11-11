@@ -166,7 +166,7 @@ export const navItems: NavItem[] = [
     label: 'Badge Configuration'
   },
   {
-    title: 'Reports',
+    title: 'Generated Reports',
     href: '/dashboard/reports',
     icon: documentTextIcon,
     label: 'Reports'

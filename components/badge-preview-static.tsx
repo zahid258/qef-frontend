@@ -1,28 +1,18 @@
 import { forwardRef } from 'react';
-
-export type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
-
-export const badgeDimensions: Record<
-  BadgeSize,
-  { width: number; height: number }
-> = {
-  A4: { width: 794, height: 1123 },
-  A5: { width: 559, height: 794 },
-  A6: { width: 397, height: 559 },
-  A7: { width: 280, height: 397 }
-};
+import { BadgeSize, badgeDimensions } from './badge-preview';
 
 interface BadgePreviewStaticProps {
   previewImage: string | null;
   isEditing: boolean;
   selectedSize: BadgeSize;
   badgeDimensions: Record<BadgeSize, { width: number; height: number }>;
+  hide?: boolean;
   onPrint?: () => void;
 }
 
 // Forward ref to BadgePreview component
 const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
-  ({ previewImage, isEditing, selectedSize, onPrint }, ref) => {
+  ({ previewImage, isEditing, selectedSize, hide, onPrint }, ref) => {
     const handlePrint = () => {
       if (ref && typeof ref !== 'function' && ref.current) {
         const printContents = ref.current.innerHTML;
@@ -52,7 +42,7 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                 backgroundImage: `url(${previewImage})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
-                ...(selectedSize !== 'A4' && {
+                ...(hide !== true && {
                   width: `${badgeDimensions[selectedSize].width}px`,
                   height: `${badgeDimensions[selectedSize].height}px`
                 })

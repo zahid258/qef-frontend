@@ -24,6 +24,7 @@ import ButtonLoader from './loaders/ButtonLoader';
 import BadgePreviewStatic from './badge-preview-static';
 
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import ThreeDotsButton from './ui/three-dots-button';
 
 interface BadgeConfigurationPreviewProps {
   isCreated: boolean;
@@ -668,21 +669,13 @@ export default function BadgeConfigurationPreview({
           )}
         </div>
       ) : (
-        <div className="flex w-1/4 flex-col space-y-4 rounded-md border bg-gray-50 p-4">
+        <div className="no-scrollbar flex w-1/4 flex-col space-y-4 overflow-y-scroll rounded-md border bg-gray-50 p-4">
           <div className="flex items-center justify-between">
             <h3 className="text-md font-normal text-black">
               Badge Information
             </h3>
             <div className="relative">
-              <button
-                className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleDropdown();
-                }}
-              >
-                ...
-              </button>
+              <ThreeDotsButton onClick={() => toggleDropdown()} />
               {dropdownOpen && (
                 <div className="absolute right-0 z-10 mt-2 w-32 rounded-lg border border-gray-300 bg-white shadow-md">
                   <ul className="flex flex-col">

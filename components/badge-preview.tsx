@@ -13,11 +13,12 @@ export const badgeDimensions: Record<
   A7: { width: 280, height: 397 }
 };
 
-interface BadgePreviewProps {
+export interface BadgePreviewProps {
   previewImage: string | null;
   isEditing: boolean;
   selectedSize: BadgeSize;
   badgeDimensions: Record<BadgeSize, { width: number; height: number }>;
+  hide?: boolean;
   onPrint?: () => void;
   user: IUser;
 }
@@ -25,7 +26,15 @@ interface BadgePreviewProps {
 // Forward ref to BadgePreview component
 const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
   (
-    { previewImage, isEditing, selectedSize, badgeDimensions, onPrint, user },
+    {
+      previewImage,
+      isEditing,
+      selectedSize,
+      badgeDimensions,
+      hide,
+      onPrint,
+      user
+    },
     ref
   ) => {
     const handlePrint = () => {
@@ -57,7 +66,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                 backgroundImage: `url(${previewImage})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
-                ...(selectedSize !== 'A4' && {
+                ...(hide !== true && {
                   width: `${badgeDimensions[selectedSize].width}px`,
                   height: `${badgeDimensions[selectedSize].height}px`
                 })
