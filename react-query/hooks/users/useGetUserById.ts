@@ -5,15 +5,17 @@ import { ISingleUserResponse } from '@/interface/users/getUsers';
 interface UseGetUserByIdOptions {
   token: string;
   userId: string;
+  tournamentId: string;
 }
 
 export const useGetUserById = ({
   token,
-  userId
+  userId,
+  tournamentId
 }: UseGetUserByIdOptions): UseQueryResult<ISingleUserResponse, Error> => {
   return useQuery({
     queryKey: ['user', userId],
-    queryFn: () => getUserById(token, userId),
+    queryFn: () => getUserById(token, userId, tournamentId),
     enabled: !!token && !!userId
   });
 };
