@@ -1,7 +1,8 @@
 // UserTable.tsx
 'use client';
 import { CustomUser } from '@/auth.config';
-import FloatingMenuUser from '@/components/floating-menu-user';
+import FloatingMenuUser, { sampleUser } from '@/components/floating-menu-user';
+import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -10,7 +11,6 @@ import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
-import PreviewBadges from '@/public/personalcard.svg';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import {
   ChevronFirst,
@@ -51,12 +51,11 @@ const UserTable: React.FC<UserTableProps> = ({
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
   const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
-  const [selectedUserIds, setSelectedUserIds] = useState<Set<string>>(
-    new Set()
-  );
+  const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
 
   const isUserDetailsOpen = selectedUser !== null;
   const isEditUserOpen = editingUser !== null;
@@ -131,7 +130,11 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   const handlePrintBadges = () => {
-    toast.success('Printing selected badges...');
+    if (selectedUserIds.size > 1) {
+      window.location.href = '/dashboard/print-multiple';
+    } else if (selectedUserIds.size === 1) {
+      setIsPrintBadgeModalOpen(true);
+    }
   };
 
   const onEditClick = (user: IUser) => {
@@ -142,29 +145,11 @@ const UserTable: React.FC<UserTableProps> = ({
   const handleSelectAllChange = (checked: boolean) => {
     setIsSelectAll(checked);
     setSelectedUserIds(
-      new Set(checked ? usersToDisplay.map((user) => user.id) : [])
+      new Set(checked ? usersToDisplay.map((user) => user.userId) : [])
     );
   };
 
-  const handleCheckboxChange = (id: string, checked: boolean) => {
-    setSelectedUserIds((prev) => {
-      const updated = new Set(prev);
-      if (checked) {
-        updated.add(id);
-      } else {
-        updated.delete(id);
-      }
-
-      const allCurrentUsersSelected = usersToDisplay.every((user) =>
-        checked ? updated.has(user.id) : updated.has(user.id) && user.id !== id
-      );
-      setIsSelectAll(allCurrentUsersSelected);
-
-      return updated;
-    });
-  };
-
-  const handleIndividualCheckboxChange = (userId: string, checked: boolean) => {
+  const handleIndividualCheckboxChange = (userId: Key, checked: boolean) => {
     setSelectedUserIds((prev) => {
       const newSelected = new Set(prev);
       if (checked) {
@@ -173,9 +158,8 @@ const UserTable: React.FC<UserTableProps> = ({
         newSelected.delete(userId);
       }
 
-      // Update isSelectAll only if all current page users are selected
       const allCurrentUsersSelected = usersToDisplay.every((user) =>
-        newSelected.has(user.id)
+        newSelected.has(user.userId)
       );
       setIsSelectAll(allCurrentUsersSelected);
 
@@ -274,14 +258,14 @@ const UserTable: React.FC<UserTableProps> = ({
                   <td className="p-4 text-left">
                     <div onClick={(e) => e.stopPropagation()}>
                       <Checkbox
-                        checked={selectedUserIds.has(user.id)}
+                        checked={selectedUserIds.has(user.userId)}
                         onCheckedChange={(checked) =>
                           handleIndividualCheckboxChange(
-                            user.id,
+                            user.userId,
                             checked as boolean
                           )
                         }
-                        aria-label={`Select user ${user.name}`}
+                        aria-label={`Select user ${user.firstName} ${user.lastName}`}
                       />
                     </div>
                   </td>
@@ -417,6 +401,12 @@ const UserTable: React.FC<UserTableProps> = ({
           onSelectAll={() => handleSelectAllChange(true)}
         />
       )}
+      <PrintBadgeModal
+        isModalOpen={isPrintBadgeModalOpen}
+        onClose={() => setIsPrintBadgeModalOpen(false)}
+        onPrint={() => toast.success('Badge printed successfully')}
+        user={sampleUser}
+      />
     </div>
   );
 };

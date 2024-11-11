@@ -1,7 +1,6 @@
 import { X } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import PrintBadgeModal from './modal/print-badge-modal';
 
 interface FloatingMenuProps {
   onClose: () => void;
@@ -9,7 +8,7 @@ interface FloatingMenuProps {
   onSelectAll: () => void;
 }
 
-const sampleUser = {
+export const sampleUser = {
   registrationNo: 'REG123',
   name: 'John Doe',
   printCount: 2,
@@ -26,7 +25,6 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
   onPrint,
   onSelectAll
 }) => {
-  const [showPrintBadgeModal, setShowPrintBadgeModal] = useState(false);
   // Create portal container on mount
   useEffect(() => {
     const portalContainer = document.getElementById('floating-menu-portal');
@@ -54,7 +52,7 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
         Select All
       </button>
       <button
-        onClick={() => setShowPrintBadgeModal(true)}
+        onClick={onPrint}
         className="rounded-md px-4 text-xs font-medium text-gray-800 transition-colors hover:text-gray-600"
       >
         Print Badge/s
@@ -65,12 +63,6 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
       >
         <X className="size-4" />
       </button>
-      <PrintBadgeModal
-        isModalOpen={showPrintBadgeModal}
-        onClose={() => setShowPrintBadgeModal(false)}
-        onPrint={onPrint}
-        user={sampleUser}
-      />
     </div>
   );
 
