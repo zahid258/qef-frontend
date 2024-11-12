@@ -22,7 +22,8 @@ export const useEnableDisableAdminUser = ({
     mutationFn: ({ userId, status }) =>
       enableDisableAdminUser({ userId, status }, token),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
+      queryClient.refetchQueries({ queryKey: ['adminUsers'] });
+      queryClient.refetchQueries({ queryKey: ['users'] });
     }
   });
 };

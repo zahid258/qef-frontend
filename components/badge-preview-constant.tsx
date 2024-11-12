@@ -1,6 +1,6 @@
 const BadgePreviewConstant = () => {
   return (
-    <div className="flex h-[85vh] w-96 flex-col items-center justify-center space-y-4 rounded-lg bg-gray-800 p-6 text-center text-white">
+    <div className="flex h-full w-96 flex-col items-center justify-center space-y-4 rounded-lg bg-gray-800 p-6 text-center text-white">
       {/* Role/Category Buttons */}
       <div className="flex space-x-2">
         <button className="rounded-md bg-gray-400 px-4 py-2 text-black">
