@@ -1,28 +1,21 @@
 'use client';
 import BadgeContainer from '@/components/badge-container';
 import PrintMultipleTable from '@/components/tables/print-multiple-table';
+import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useState } from 'react';
 
-interface IUser {
-  userId: string;
-  regNumber: string;
-  firstName: string;
-  lastName: string;
-}
-
-const defaultUser: IUser = {
-  userId: 'default-id',
-  regNumber: 'REG123',
-  firstName: 'John',
-  lastName: 'Doe'
-};
+// const defaultUser: IUser = {
+//   userId: 'default-id',
+//   regNumber: 'REG123',
+//   firstName: 'John',
+//   lastName: 'Doe'
+// };
 
 const PrintMultipleBadges = () => {
   const [showBadgeContainer, setShowBadgeContainer] = useState(true);
+  const [selectedUser, setSelectedUser] = useState<IUserResponse | null>();
 
-  const [selectedUser, setSelectedUser] = useState<IUser | null>(defaultUser);
-
-  const handleUserClick = (user: IUser) => {
+  const handleUserClick = (user: IUserResponse) => {
     setSelectedUser(user);
     setShowBadgeContainer(true);
   };
@@ -56,7 +49,10 @@ const PrintMultipleBadges = () => {
 
       {/* Conditionally render BadgeContainer based on state */}
       {showBadgeContainer && selectedUser && (
-        <BadgeContainer onClose={handleCloseBadgeContainer} />
+        <BadgeContainer
+          onClose={handleCloseBadgeContainer}
+          user={selectedUser}
+        />
       )}
     </div>
   );

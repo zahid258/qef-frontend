@@ -4,12 +4,15 @@ import { X } from 'lucide-react';
 import Link from 'next/link';
 import BadgePreviewConstant from './badge-preview-constant';
 import { Button } from './ui/button';
+import { IUserResponse } from '@/interface/users/mutliUsers';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
 
 interface BadgeContainerProps {
   onClose: () => void;
+  user: IUserResponse;
 }
 
-const BadgeContainer: React.FC<BadgeContainerProps> = ({ onClose }) => {
+const BadgeContainer: React.FC<BadgeContainerProps> = ({ onClose, user }) => {
   const handlePrint = () => {
     infoToast(10);
     window.location.href = '/dashboard/users';
@@ -25,7 +28,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({ onClose }) => {
         <X className="cursor-pointer text-black" onClick={onClose} />
       </div>
       <div className="h-[85vh]">
-        <BadgePreviewConstant />
+        <BadgePreviewConstant user={user} />
       </div>
       <div className="mt-7 flex w-full justify-end space-x-3">
         <Link href="/dashboard/users">
