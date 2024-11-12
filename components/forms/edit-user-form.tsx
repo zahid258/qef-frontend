@@ -180,8 +180,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
           <div className="relative">
             <Input
               label="Role category"
-              type="email"
-              placeholder="Email Address"
+              type="text"
+              placeholder="Role category"
               value={formData.roleCategory || ''}
               className="text-gray-800"
               readOnly
@@ -193,8 +193,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
             <div className="relative">
               <Input
                 label="Sub role category"
-                type="email"
-                placeholder="Email Address"
+                type="text"
+                placeholder="Subrole Category"
                 value={formData.subRoleCategory || ''}
                 className="text-gray-800"
                 readOnly
