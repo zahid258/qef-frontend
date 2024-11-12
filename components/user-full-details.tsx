@@ -155,6 +155,7 @@ const UserFullDetails = ({
           selectedSize="A4"
           badgeDimensions={badgeDimensions}
           user={user}
+          hide={true}
         />
 
         <button
