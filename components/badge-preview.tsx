@@ -8,9 +8,9 @@ export const badgeDimensions: Record<
   { widthPercentage: number; heightPercentage: number }
 > = {
   A4: { widthPercentage: 100, heightPercentage: 70.45 },
-  A5: { widthPercentage: 70.65, heightPercentage: 49.88 },
-  A6: { widthPercentage: 49.88, heightPercentage: 35.25 },
-  A7: { widthPercentage: 35.25, heightPercentage: 24.93 }
+  A5: { widthPercentage: 70.65, heightPercentage: 50 },
+  A6: { widthPercentage: 50, heightPercentage: 35.225 },
+  A7: { widthPercentage: 35.325, heightPercentage: 25 }
 };
 
 export interface BadgePreviewProps {
