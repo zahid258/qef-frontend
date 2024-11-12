@@ -1,6 +1,7 @@
 import { Key } from 'readline';
 
 export interface IUser {
+  phone_number?: string;
   userId: Key;
   regNumber: string;
   firstName: string;
@@ -27,6 +28,8 @@ export interface IUser {
   printCount: number;
   collected: boolean;
   createdAt: Date;
+  accessZones?: any[];
+  badge?: any;
 }
 
 export interface ISubRoleCategory {

@@ -6,33 +6,30 @@ import EnableBadgeModal from '@/components/modal/enable-badge-modal';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Button } from '@/components/ui/button';
+import { useTournament } from '@/context/TournamentContext';
+import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { useCreateBadgeTemplate } from '@/react-query/hooks/badges/useCreateBadgeTemplate';
+import { useDeleteBadgeTemplate } from '@/react-query/hooks/badges/useDeleteBadgeTemplate';
+import { useSetBadgeTemplateInactive } from '@/react-query/hooks/badges/useDisableBadgeTemplate';
+import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableBadgeTemplate';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
+import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadgeTemplate';
 import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
+import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 import ButtonLoader from './loaders/ButtonLoader';
-import { useTournament } from '@/context/TournamentContext';
-import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
-import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableBadgeTemplate';
-import { useSetBadgeTemplateInactive } from '@/react-query/hooks/badges/useDisableBadgeTemplate';
-import { useDeleteBadgeTemplate } from '@/react-query/hooks/badges/useDeleteBadgeTemplate';
-import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadgeTemplate';
 
-type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
+import BadgePreviewStatic from './badge-preview-static';
+
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import ThreeDotsButton from './ui/three-dots-button';
 
 interface BadgeConfigurationPreviewProps {
   isCreated: boolean;
   setIsCreated: React.Dispatch<React.SetStateAction<boolean>>;
 }
-
-const badgeDimensions: Record<BadgeSize, { width: string; height: string }> = {
-  A4: { width: '210mm', height: '297mm' },
-  A5: { width: '148mm', height: '210mm' },
-  A6: { width: '105mm', height: '148mm' },
-  A7: { width: '74mm', height: '105mm' }
-};
 
 export default function BadgeConfigurationPreview({
   isCreated,
@@ -145,7 +142,7 @@ export default function BadgeConfigurationPreview({
 
   useEffect(() => {
     if (updateSuccess) {
-      toast.success('Badge template update successfully.');
+      toast.success('Badge template updated successfully.');
     }
 
     if (updateError) {
@@ -538,6 +535,20 @@ export default function BadgeConfigurationPreview({
     }
   };
 
+  useEffect(() => {
+    if (templates?.templates && templates.templates.length > 0) {
+      setSelectedTemplate(templates.templates[0]);
+
+      const logoUrl = templates?.templates[0].fields.logo;
+      const size = templates.templates[0].fields.size as BadgeSize;
+
+      if (logoUrl) {
+        setPreviewImage(logoUrl);
+        setSelectedSize(size);
+      }
+    }
+  }, [templates]);
+
   return (
     <div className="flex h-full w-full space-x-6 overflow-hidden">
       {/* Show editing form only if in edit mode or not created yet */}
@@ -658,21 +669,13 @@ export default function BadgeConfigurationPreview({
           )}
         </div>
       ) : (
-        <div className="flex w-1/4 flex-col space-y-4 rounded-md border bg-gray-50 p-4">
+        <div className="no-scrollbar flex w-1/4 flex-col space-y-4 overflow-y-scroll rounded-md border bg-gray-50 p-4">
           <div className="flex items-center justify-between">
             <h3 className="text-md font-normal text-black">
               Badge Information
             </h3>
             <div className="relative">
-              <button
-                className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  toggleDropdown();
-                }}
-              >
-                ...
-              </button>
+              <ThreeDotsButton onClick={() => toggleDropdown()} />
               {dropdownOpen && (
                 <div className="absolute right-0 z-10 mt-2 w-32 rounded-lg border border-gray-300 bg-white shadow-md">
                   <ul className="flex flex-col">
@@ -753,7 +756,12 @@ export default function BadgeConfigurationPreview({
           {templates?.templates.map((template) => (
             <div
               key={template.badge_template_id}
-              className="relative cursor-pointer rounded-md bg-white p-3 shadow-sm"
+              className={`relative cursor-pointer rounded-md bg-white p-3 shadow-sm ${
+                selectedTemplate?.badge_template_id ===
+                template.badge_template_id
+                  ? 'border border-blue-500'
+                  : ''
+              }`}
               onClick={() => handlePreviewClick(template)}
             >
               <h4 className="font-medium text-gray-500">{`${template.fields.size} Sized Badge`}</h4>
@@ -766,30 +774,13 @@ export default function BadgeConfigurationPreview({
         </div>
       )}
 
-      <div
-        className={`flex h-full w-full items-center justify-center rounded-md ${
-          isEditing ? 'bg-maroon' : 'bg-black'
-        } text-white`}
-      >
-        {previewImage ? (
-          <img
-            src={previewImage}
-            alt="Badge Preview"
-            style={{
-              width: selectedSize
-                ? badgeDimensions[selectedSize].width
-                : 'auto',
-              height: selectedSize
-                ? badgeDimensions[selectedSize].height
-                : 'auto'
-            }}
-          />
-        ) : (
-          <p>
-            Please upload a background and click &quot;Preview&quot; to preview
-            the design.
-          </p>
-        )}
+      <div className="flex w-3/4 flex-col items-center rounded-md bg-black p-4 text-white">
+        <BadgePreviewStatic
+          previewImage={previewImage}
+          isEditing={isEditing}
+          selectedSize={selectedSize || 'A4'}
+          badgeDimensions={badgeDimensions}
+        />
       </div>
 
       {/* Modals */}

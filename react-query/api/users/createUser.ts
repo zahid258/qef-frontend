@@ -19,7 +19,7 @@ export const createUser = async (
       }
     );
 
-    if (response.status !== 201) {
+    if (response.status !== 201 && response.status !== 200) {
       throw new Error('Failed to create new user.');
     }
 

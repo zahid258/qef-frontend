@@ -94,7 +94,82 @@ const SearchAndFilter = () => {
               >
                 <div className="space-y-4">
                   {/* Role Category Filter */}
-                  {/* ... existing filter code ... */}
+                  <div className="flex flex-col space-y-1">
+                    <label className="text-sm font-medium  text-gray-700">
+                      Role Category
+                    </label>
+                    <select
+                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
+                      value={filters.roleCategory}
+                      onChange={(e) =>
+                        setFilters({ ...filters, roleCategory: e.target.value })
+                      }
+                    >
+                      <option>All</option>
+                      <option>International News</option>
+                      <option>Local News</option>
+                      <option>Restaurants</option>
+                      <option>VIP</option>
+                    </select>
+                  </div>
+
+                  {/* Sub-Role Category Filter */}
+                  <div className="flex flex-col space-y-1">
+                    <label className="text-sm font-medium text-gray-700">
+                      Sub-Role Category
+                    </label>
+                    <select
+                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
+                      value={filters.subRoleCategory}
+                      onChange={(e) =>
+                        setFilters({
+                          ...filters,
+                          subRoleCategory: e.target.value
+                        })
+                      }
+                    >
+                      <option>All</option>
+                      <option>ESPN</option>
+                      <option>BBC</option>
+                      <option>Ajijatic</option>
+                      <option>Al Jazeera</option>
+                    </select>
+                  </div>
+
+                  {/* Badge Status Filter */}
+                  <div className="flex flex-col space-y-1">
+                    <label className="text-sm font-medium text-gray-700">
+                      Badge Status
+                    </label>
+                    <select
+                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
+                      value={filters.badgeStatus}
+                      onChange={(e) =>
+                        setFilters({ ...filters, badgeStatus: e.target.value })
+                      }
+                    >
+                      <option>All</option>
+                      <option>Printed</option>
+                      <option>Not Printed</option>
+                    </select>
+                  </div>
+
+                  {/* Filter Actions */}
+                  <div className="flex justify-between space-x-2 text-black">
+                    <Button
+                      variant="outline"
+                      onClick={handleResetFilters}
+                      className="w-full"
+                    >
+                      Reset
+                    </Button>
+                    <Button
+                      onClick={handleApplyFilters}
+                      className="w-full bg-maroon text-xs text-white"
+                    >
+                      Apply Filters
+                    </Button>
+                  </div>
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>

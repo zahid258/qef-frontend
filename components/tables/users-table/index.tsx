@@ -1,16 +1,21 @@
 // UserTable.tsx
 'use client';
 import { CustomUser } from '@/auth.config';
+import FloatingMenuUser, { sampleUser } from '@/components/floating-menu-user';
+import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
+import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
-import PreviewBadges from '@/public/personalcard.svg';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import {
+  CheckCircle,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
@@ -48,8 +53,12 @@ const UserTable: React.FC<UserTableProps> = ({
   }>({});
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string>('');
+  const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+  const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
+  const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
+  const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
 
   const isUserDetailsOpen = selectedUser !== null;
   const isEditUserOpen = editingUser !== null;
@@ -57,6 +66,17 @@ const UserTable: React.FC<UserTableProps> = ({
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+
+  const { tournamentId } = useTournament();
+
+  const {
+    mutate: deleteUser,
+    isPending: isDeleting,
+    isError: deleteError,
+    isSuccess: deleteSuccess
+  } = useDeleteAdminUser();
+
+  const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -68,11 +88,16 @@ const UserTable: React.FC<UserTableProps> = ({
     };
   }, [searchText]);
 
+  useEffect(() => {
+    setIsFloatingMenuVisible(selectedUserIds.size > 0);
+  }, [selectedUserIds]);
+
   // Fetch users using the custom hook
   const { data, isLoading, isError, isSuccess, error } = useGetAllUsers({
     token,
     page: currentPage,
-    search: debouncedSearchText
+    search: debouncedSearchText,
+    tournamentId: String(tournamentId)
   });
 
   // Handle pagination
@@ -113,7 +138,21 @@ const UserTable: React.FC<UserTableProps> = ({
     : [];
 
   const handleDisableUser = (userId: Key) => {
+    updateAdminStatus({ userId: +userId, status: 'pending' });
     toast.success('User disabled successfully.');
+  };
+
+  const handleDisableAdmin = (userId: number) => {
+    updateAdminStatus({ userId: +userId, status: 'approved' });
+    toast.success('User Enable successfully.');
+  };
+
+  const handlePrintBadges = () => {
+    if (selectedUserIds.size > 1) {
+      window.location.href = '/dashboard/print-multiple';
+    } else if (selectedUserIds.size === 1) {
+      setIsPrintBadgeModalOpen(true);
+    }
   };
 
   const onEditClick = (user: IUser) => {
@@ -121,18 +160,43 @@ const UserTable: React.FC<UserTableProps> = ({
     closeAllDropdowns();
   };
 
-  useEffect(() => {
-    if (isError) {
-      toast.error('Failed to fetch users.');
-    }
+  const handleSelectAllChange = (checked: boolean) => {
+    setIsSelectAll(checked);
+    setSelectedUserIds(
+      new Set(checked ? usersToDisplay.map((user) => user.userId) : [])
+    );
+  };
 
-    if (isSuccess) {
-      toast.success('Users fetched successfully.');
-    }
-  }, [isSuccess, isError]);
+  const handleUnselectAll = () => {
+    setSelectedUserIds(new Set());
+    setIsSelectAll(false);
+  };
+
+  const handleIndividualCheckboxChange = (userId: Key, checked: boolean) => {
+    setSelectedUserIds((prev) => {
+      const newSelected = new Set(prev);
+      if (checked) {
+        newSelected.add(userId);
+      } else {
+        newSelected.delete(userId);
+      }
+
+      const allCurrentUsersSelected = usersToDisplay.every((user) =>
+        newSelected.has(user.userId)
+      );
+      setIsSelectAll(allCurrentUsersSelected);
+
+      return newSelected;
+    });
+  };
+
+  const handleCloseFloatingMenu = () => {
+    setSelectedUserIds(new Set()); // Clear selections
+    setIsSelectAll(false);
+  };
 
   return (
-    <div className="rounded-xl bg-charcoal p-5">
+    <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -176,6 +240,16 @@ const UserTable: React.FC<UserTableProps> = ({
         <table className="min-w-full bg-charcoal">
           <thead>
             <tr className="font-medium uppercase text-gray-400">
+              <th className="p-4 text-left">
+                <div onClick={(e) => e.stopPropagation()}>
+                  <Checkbox
+                    checked={isSelectAll}
+                    onCheckedChange={handleSelectAllChange}
+                    aria-label="Select All Users"
+                  />
+                </div>
+              </th>
+
               <th className="p-4 text-left">Registration ID & Name</th>
               {/* Only show extra columns when the right panel is not open */}
               {!(isUserDetailsOpen || newUserModalOpen || isEditUserOpen) && (
@@ -204,6 +278,20 @@ const UserTable: React.FC<UserTableProps> = ({
                   key={String(user.userId)}
                   className="border-t border-gray-300"
                 >
+                  <td className="p-4 text-left">
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        checked={selectedUserIds.has(user.userId)}
+                        onCheckedChange={(checked) =>
+                          handleIndividualCheckboxChange(
+                            user.userId,
+                            checked as boolean
+                          )
+                        }
+                        aria-label={`Select user ${user.firstName} ${user.lastName}`}
+                      />
+                    </div>
+                  </td>
                   <td
                     className="cursor-pointer p-4 text-gray-800"
                     onClick={() => onRowClick(user)}
@@ -263,7 +351,7 @@ const UserTable: React.FC<UserTableProps> = ({
                         <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                           <ul className="flex flex-col">
                             <li className="hover:bg-gray-100">
-                              <button
+                              {/* <button
                                 onClick={() => {
                                   toast.success(
                                     'User duplicated successfully.'
@@ -277,7 +365,7 @@ const UserTable: React.FC<UserTableProps> = ({
                                   alt="Preview Badges"
                                 />
                                 <span>Preview Badges</span>
-                              </button>
+                              </button> */}
                             </li>
                             <li className="hover:bg-gray-100">
                               <button
@@ -300,18 +388,33 @@ const UserTable: React.FC<UserTableProps> = ({
                                 <span>Edit</span>
                               </button>
                             </li>
-                            <li className="rounded-lg hover:bg-gray-100">
-                              <button
-                                onClick={() => {
-                                  handleDisableUser(user.userId);
-                                  closeAllDropdowns();
-                                }}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Image src={Disable} alt="Disable" />
-                                <span>Disable</span>
-                              </button>
-                            </li>
+                            {user.status === 'approved' ? (
+                              <li className="rounded-lg hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleDisableUser(user.userId);
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Image src={Disable} alt="Disable" />
+                                  <span>Disable</span>
+                                </button>
+                              </li>
+                            ) : (
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleDisableAdmin(+user.userId);
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                  <span>Enable</span>
+                                </button>
+                              </li>
+                            )}
                           </ul>
                         </div>
                       )}
@@ -327,7 +430,25 @@ const UserTable: React.FC<UserTableProps> = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="User"
-        onDelete={() => toast.success('User deleted successfully')}
+        onDelete={() => {
+          deleteUser({ token, userId: +selectedUserId });
+          toast.success('User deleted successfully');
+        }}
+      />
+      {isFloatingMenuVisible && (
+        <FloatingMenuUser
+          onClose={handleCloseFloatingMenu}
+          onPrint={handlePrintBadges}
+          onSelectAll={() => handleSelectAllChange(true)}
+          onUnselectAll={handleUnselectAll}
+          isAllSelected={isSelectAll}
+        />
+      )}
+      <PrintBadgeModal
+        isModalOpen={isPrintBadgeModalOpen}
+        onClose={() => setIsPrintBadgeModalOpen(false)}
+        onPrint={() => toast.success('Badge printed successfully')}
+        user={sampleUser}
       />
     </div>
   );

@@ -7,6 +7,8 @@ import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { cn } from '@/lib/utils';
 import ImportSVG from '@/public/import-user.svg';
 import ManualSVG from '@/public/profile-add.svg';
+import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
+import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { useCreateUser } from '@/react-query/hooks/users/useCreateUser';
@@ -14,6 +16,7 @@ import { useCreateUsers } from '@/react-query/hooks/users/useCreateUsers';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
@@ -60,11 +63,35 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
   });
 
   const {
-    mutateAsync: createUser,
+    data: formFieldsData,
+    isLoading,
+    error
+  } = useGetFormFieldsForRoleCategory({
+    roleCategoryId: selectedRoleCategory || ''
+  });
+
+  const fieldNames: string[] =
+    formFieldsData?.formFields.map((field) => field.field_name) || [];
+
+  const router = useRouter();
+
+  const handleImportUsers = () => {
+    router.push('/dashboard/users/import');
+  };
+
+  const {
+    mutateAsync: registerUser,
     isPending,
-    isSuccess,
-    isError
-  } = useCreateUser({ token });
+    isError,
+    isSuccess
+  } = useRegisterUser();
+
+  // const {
+  //   mutateAsync: createUser,
+  //   isPending,
+  //   isSuccess,
+  //   isError
+  // } = useCreateUser({ token });
 
   const {
     mutateAsync: createUsers,
@@ -90,23 +117,24 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
   };
 
   const handleCreateUser = async () => {
+    // Required field validations
     if (!email || !subRoleCategory) {
       toast.error('Email and Sub-Role Category are required');
       return;
     }
 
     try {
-      const payload = {
+      await registerUser({
         email,
         first_name: firstName,
         last_name: lastName,
         phone_number: phoneNumber,
-        designation,
+        occupation: designation,
         subRoleCategoryId: subRoleCategory,
         national_id: qidPassport,
-        affiliation
-      };
-      await createUser(payload);
+        affiliation,
+        roleCategoryId: selectedRoleCategory
+      });
 
       toast.success('User successfully created');
       onClose();
@@ -212,6 +240,8 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
 
             {/* <button
               onClick={() => setCurrentStep(1)}
+            <button
+              onClick={handleImportUsers}
               className="flex flex-1 flex-col items-center justify-center rounded-lg border border-gray-200 bg-white p-4 hover:bg-gray-100"
             >
               <Image src={ImportSVG} className="size-16" alt="Import Users" />
@@ -252,6 +282,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
                 onChange={handleRoleCategoryChange}
                 value={selectedRoleCategory}
               >
+                <option value="">Select a role category</option>
                 {roleCategories?.data?.map((category) => (
                   <option
                     key={category.role_category_id}
@@ -268,6 +299,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
                 label="Email Address"
                 type="email"
                 placeholder="dvirgoe@novalabs-qa.com"
+                value={email}
                 className="border-gray w-full rounded-lg border text-gray-700"
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -308,103 +340,119 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
             </p>
 
             {/* Form Fields */}
-            <div className="mb-2">
-              <Input
-                label="English First Name"
-                type="text"
-                placeholder="Demetria"
-                className="w-full rounded-lg border border-gray-300 text-gray-700"
-                onChange={(e) => setFirstName(e.target.value)}
-              />
-              <p className="text-xs text-gray-800">As per QID/Passport</p>
-            </div>
+            {fieldNames.includes('First Name') && (
+              <div className="mb-2">
+                <Input
+                  label="English First Name"
+                  type="text"
+                  placeholder="Demetria"
+                  className="w-full rounded-lg border border-gray-300 text-gray-700"
+                  onChange={(e) => setFirstName(e.target.value)}
+                />
+                <p className="text-xs text-gray-800">As per QID/Passport</p>
+              </div>
+            )}
 
-            <div className="mb-2">
-              <Input
-                label="English Last Name"
-                type="text"
-                placeholder="Virgoe"
-                className="w-full rounded-lg border border-gray-300 text-gray-700"
-                onChange={(e) => setLastName(e.target.value)}
-              />
-              <p className="text-xs text-gray-800">As per QID/Passport</p>
-            </div>
+            {fieldNames.includes('Last Name') && (
+              <div className="mb-2">
+                <Input
+                  label="English Last Name"
+                  type="text"
+                  placeholder="Virgoe"
+                  className="w-full rounded-lg border border-gray-300 text-gray-700"
+                  onChange={(e) => setLastName(e.target.value)}
+                />
+                <p className="text-xs text-gray-800">As per QID/Passport</p>
+              </div>
+            )}
 
-            <div className="mb-2">
-              <Input
-                label="Email Address"
-                type="email"
-                value={email}
-                className="border-gray w-full rounded-lg border text-gray-700"
-                readOnly
-              />
-            </div>
+            {fieldNames.includes('Email Address') && (
+              <div className="mb-2">
+                <Input
+                  label="Email Address"
+                  type="email"
+                  value={email}
+                  className="border-gray w-full rounded-lg border text-gray-700"
+                  readOnly
+                />
+              </div>
+            )}
 
-            <div className="mb-2">
-              <PhoneInput
-                country={'qa'}
-                placeholder="Phone Number"
-                onChange={(value) => setPhoneNumber(value)}
-                inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
-                buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"
-                containerClass="phone-input-container !rounded-lg"
-                dropdownStyle={{
-                  backgroundColor: 'white',
-                  color: 'black'
-                }}
-              />
-            </div>
+            {fieldNames.includes('Phone Number') && (
+              <div className="mb-2">
+                <PhoneInput
+                  country={'qa'}
+                  placeholder="Phone Number"
+                  onChange={(value) => setPhoneNumber(value)}
+                  inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
+                  buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"
+                  containerClass="phone-input-container !rounded-lg"
+                  dropdownStyle={{
+                    backgroundColor: 'white',
+                    color: 'black'
+                  }}
+                />
+              </div>
+            )}
 
-            <div className="mb-2">
-              <Input
-                label="Designation"
-                type="text"
-                placeholder="Senior IT Technician"
-                className="w-full rounded-lg border border-gray-300 text-gray-700"
-                onChange={(e) => setDesignation(e.target.value)}
-              />
-            </div>
+            {fieldNames.includes('Designation') && (
+              <div className="mb-2">
+                <Input
+                  label="Designation"
+                  type="text"
+                  placeholder="Senior IT Technician"
+                  className="w-full rounded-lg border border-gray-300 text-gray-700"
+                  onChange={(e) => setDesignation(e.target.value)}
+                />
+              </div>
+            )}
 
-            <div className="mb-2 rounded-lg bg-white px-3 py-2">
-              <label className="block text-sm text-gray-500">
-                Sub-Role Category
-              </label>
-              <select
-                className="w-full rounded-lg border border-none bg-white text-gray-700"
-                value={subRoleCategory}
-                onChange={handleSubRoleCategoryChange}
-              >
-                <option value="">Select a sub-role category</option>
-                {subroleCategories?.data?.map((subrole) => (
-                  <option
-                    key={subrole.sub_role_category_id}
-                    value={subrole.sub_role_category_id}
-                  >
-                    {subrole.eng_name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {fieldNames.includes('Sub Role') && (
+              <div className="mb-2 rounded-lg bg-white px-3 py-2">
+                <label className="block text-sm text-gray-500">
+                  Sub-Role Category
+                </label>
+                <select
+                  className="w-full rounded-lg border border-none bg-white text-gray-700"
+                  value={subRoleCategory}
+                  onChange={handleSubRoleCategoryChange}
+                >
+                  <option value="">Select a sub-role category</option>
+                  {subroleCategories?.data?.map((subrole) => (
+                    <option
+                      key={subrole.sub_role_category_id}
+                      value={subrole.sub_role_category_id}
+                    >
+                      {subrole.eng_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
-            <div className="mb-2">
-              <Input
-                label="QID/Passport No."
-                type="text"
-                placeholder="G61E74U52"
-                className="w-full rounded-lg border border-gray-300 text-gray-700"
-                onChange={(e) => setQidPassport(e.target.value)}
-              />
-            </div>
+            {fieldNames.includes('QID/Passport Number') && (
+              <div className="mb-2">
+                <Input
+                  label="QID/Passport No."
+                  type="text"
+                  placeholder="G61E74U52"
+                  className="w-full rounded-lg border border-gray-300 text-gray-700"
+                  onChange={(e) => setQidPassport(e.target.value)}
+                />
+              </div>
+            )}
 
-            <div className="mb-2">
-              <Input
-                label="Affiliation"
-                type="text"
-                placeholder="NovaLabs"
-                className="w-full rounded-lg border border-gray-300 text-gray-700"
-                onChange={(e) => setAffiliation(e.target.value)}
-              />
-            </div>
+            {fieldNames.includes('Affiliation') && (
+              <div className="mb-2">
+                <Input
+                  label="Affiliation"
+                  type="text"
+                  placeholder="NovaLabs"
+                  className="w-full rounded-lg border border-gray-300 text-gray-700"
+                  onChange={(e) => setAffiliation(e.target.value)}
+                />
+              </div>
+            )}
           </div>
 
           {/* Action Buttons */}

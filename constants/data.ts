@@ -166,11 +166,10 @@ export const navItems: NavItem[] = [
     label: 'Badge Configuration'
   },
   {
-    title: 'Registration Requests',
-    href: '/',
+    title: 'Generated Reports',
+    href: '/dashboard/reports',
     icon: documentTextIcon,
-    label: 'Registration Requests',
-    disabled: true
+    label: 'Reports'
   }
 ];
 

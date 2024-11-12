@@ -1,0 +1,103 @@
+import { useEffect, useState } from 'react';
+import BadgePreviewConstant from '../badge-preview-constant';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+
+interface PrintUserBadgeModalProps {
+  isModalOpen: boolean;
+  onClose: () => void;
+  onPrint: () => void;
+  user: {
+    registrationNo: string;
+    name: string;
+    printCount: number;
+    roleCategory: string;
+    subRoleCategory: string;
+    supervisor: string;
+    accessZones: string[];
+    badgeId: string;
+    profileImageUrl: string;
+  };
+}
+
+const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
+  isModalOpen,
+  onClose,
+  onPrint,
+  user
+}) => {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return null;
+  }
+
+  return (
+    <Dialog open={isModalOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-3xl bg-white text-black">
+        <DialogHeader>
+          <DialogTitle className="text-xl font-medium text-black">
+            Print User Badge
+          </DialogTitle>
+        </DialogHeader>
+        <div className="flex flex-col space-x-0 lg:flex-row lg:space-x-4">
+          {/* Left Section */}
+          <div className="flex w-[40%] flex-col space-y-4 rounded-lg">
+            <div className="mb-5">
+              <label className="mb-1 block text-sm text-gray-400">
+                Badge Configuration
+              </label>
+              <select className="w-full rounded-lg border border-gray-300 bg-charcoal p-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300">
+                <option value="A4">A4</option>
+                <option value="A5">A5</option>
+                <option value="A6">A6</option>
+                <option value="A7">A7</option>
+              </select>
+            </div>
+            <div className="space-y-2 rounded-lg bg-charcoal p-4">
+              <h3 className="text-xs text-gray-500">USER DETAILS</h3>
+              <div>
+                <p>Registration No.: {user.registrationNo}</p>
+                <p>Name: {user.name}</p>
+                <p>Print Count: {user.printCount}</p>
+              </div>
+            </div>
+
+            <div className="space-y-2 rounded-lg bg-charcoal p-4">
+              <h3 className="text-xs text-gray-500">ROLE CATEGORY</h3>
+              <div>
+                <p>Role Category: {user.roleCategory}</p>
+                <p>Sub-Role Category: {user.subRoleCategory}</p>
+                <p>Supervisor: {user.supervisor}</p>
+              </div>
+            </div>
+
+            <div className="space-y-2 rounded-lg bg-charcoal p-4">
+              <h3 className="text-xs text-gray-500">ASSIGNED ACCESS ZONES</h3>
+              <div className="flex flex-wrap gap-2">
+                {user.accessZones.map((zone, index) => (
+                  <span
+                    key={index}
+                    className="rounded-full bg-green-200 px-4 py-1 text-gray-700"
+                  >
+                    {zone}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Section */}
+          <div className="flex w-[60%] flex-col items-center rounded-lg bg-gray-900 p-4 text-white">
+            <BadgePreviewConstant />
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default PrintBadgeModal;
