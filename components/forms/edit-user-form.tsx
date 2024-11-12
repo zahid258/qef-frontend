@@ -5,14 +5,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
-import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
-import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useTournament } from '@/context/TournamentContext';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
@@ -32,8 +30,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
-  const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
-  const [subRoleCategory, setSubRoleCategory] = useState<string>('');
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -47,16 +43,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     isError
   } = useUpdateUserProfile({
     token: 'token'
-  });
-
-  const { data: roleCategories } = useGetRoleCategories({
-    token,
-    tournamentId: String(tournamentId)
-  });
-
-  const { data: subroleCategories } = useGetSubrolesByRole({
-    token,
-    roleId: selectedRoleCategory
   });
 
   const handleInputChange = (field: keyof IUser, value: any) => {
@@ -93,18 +79,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const handleDiscard = () => {
     setIsDiscardModalOpen(false);
     onClose();
-  };
-
-  const handleRoleCategoryChange = (
-    event: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    setSelectedRoleCategory(event.target.value);
-  };
-
-  const handleSubRoleCategoryChange = (
-    event: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    setSubRoleCategory(event.target.value);
   };
 
   return (
@@ -176,51 +150,34 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
             />
           </div>
 
-          {/* Role categories */}
-          <div className="mb-4 rounded-lg bg-white px-4 py-2">
-            <label className="block text-sm text-gray-500">Role Category</label>
-            <select
-              className="w-full rounded-lg border border-none bg-white text-gray-700"
-              onChange={handleRoleCategoryChange}
-              // value={formData.roleCategoryName}
-            >
-              {/* <option value="">Select a role category</option> */}
-              {roleCategories?.data?.map((category) => (
-                <option
-                  key={category.role_category_id}
-                  value={category.role_category_id}
-                >
-                  {category.eng_name}
-                </option>
-              ))}
-            </select>
+          {/* Role category */}
+          <div className="relative">
+            <Input
+              label="Role category"
+              type="email"
+              placeholder="Email Address"
+              value={formData.roleCategory || ''}
+              className="text-gray-800"
+              readOnly
+            />
           </div>
 
-          {/* Sub role categories */}
-          <div className="mb-2 rounded-lg bg-white px-3 py-2">
-            <label className="block text-sm text-gray-500">
-              Sub-Role Category
-            </label>
-            <select
-              className="w-full rounded-lg border border-none bg-white text-gray-700"
-              // value={formData.subRoleCategory}
-              onChange={handleSubRoleCategoryChange}
-            >
-              <option value="">{formData.subRoleCategory}</option>
-              {subroleCategories?.data?.map((subrole) => (
-                <option
-                  key={subrole.sub_role_category_id}
-                  value={subrole.sub_role_category_id}
-                >
-                  {subrole.eng_name}
-                </option>
-              ))}
-            </select>
+          {/* Sub role category */}
+          <div className="relative">
+            <Input
+              label="Sub role category"
+              type="email"
+              placeholder="Email Address"
+              value={formData.subRoleCategory || ''}
+              className="text-gray-800"
+              readOnly
+            />
           </div>
 
           {/* Designation */}
           <div className="relative">
             <Input
+              label="Designation"
               type="text"
               placeholder="Designation"
               value={formData.designation || ''}
