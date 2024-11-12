@@ -1,37 +1,40 @@
 import { useEffect, useState } from 'react';
 import BadgePreviewConstant from '../badge-preview-constant';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { useTournament } from '@/context/TournamentContext';
+import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
+import { sampleUser } from '../floating-menu-user';
 
 interface PrintUserBadgeModalProps {
   isModalOpen: boolean;
   onClose: () => void;
   onPrint: () => void;
-  user: {
-    registrationNo: string;
-    name: string;
-    printCount: number;
-    roleCategory: string;
-    subRoleCategory: string;
-    supervisor: string;
-    accessZones: string[];
-    badgeId: string;
-    profileImageUrl: string;
-  };
+  userId: string;
 }
 
 const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
   isModalOpen,
   onClose,
   onPrint,
-  user
+  userId
 }) => {
   const [isMounted, setIsMounted] = useState(false);
+
+  const { tournamentId } = useTournament();
+
+  const { data, error, isLoading } = useGetUserById({
+    token: 'token',
+    userId: userId,
+    tournamentId: String(tournamentId)
+  });
+
+  const user = data?.user;
 
   useEffect(() => {
     setIsMounted(true);
   }, []);
 
-  if (!isMounted) {
+  if (!isMounted || isLoading || error || !user) {
     return null;
   }
 
@@ -60,30 +63,30 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
             <div className="space-y-2 rounded-lg bg-charcoal p-4">
               <h3 className="text-xs text-gray-500">USER DETAILS</h3>
               <div>
-                <p>Registration No.: {user.registrationNo}</p>
-                <p>Name: {user.name}</p>
-                <p>Print Count: {user.printCount}</p>
+                <p>Registration No.: {user?.regNumber || ''}</p>
+                <p>Name: {user?.name}</p>
+                <p>Print Count: {user?.printCount}</p>
               </div>
             </div>
 
             <div className="space-y-2 rounded-lg bg-charcoal p-4">
               <h3 className="text-xs text-gray-500">ROLE CATEGORY</h3>
               <div>
-                <p>Role Category: {user.roleCategory}</p>
-                <p>Sub-Role Category: {user.subRoleCategory}</p>
-                <p>Supervisor: {user.supervisor}</p>
+                <p>Role Category: {user?.roleCategory}</p>
+                <p>Sub-Role Category: {user?.subRoleCategory}</p>
+                <p>Supervisor: {user?.supervisor}</p>
               </div>
             </div>
 
             <div className="space-y-2 rounded-lg bg-charcoal p-4">
               <h3 className="text-xs text-gray-500">ASSIGNED ACCESS ZONES</h3>
               <div className="flex flex-wrap gap-2">
-                {user.accessZones.map((zone, index) => (
+                {user?.accessZones?.map((zone, index) => (
                   <span
                     key={index}
                     className="rounded-full bg-green-200 px-4 py-1 text-gray-700"
                   >
-                    {zone}
+                    {zone.name}
                   </span>
                 ))}
               </div>
@@ -92,7 +95,7 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
 
           {/* Right Section */}
           <div className="flex w-[60%] flex-col items-center rounded-lg bg-gray-900 p-4 text-white">
-            <BadgePreviewConstant />
+            <BadgePreviewConstant user={user} />
           </div>
         </div>
       </DialogContent>
