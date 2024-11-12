@@ -553,7 +553,7 @@ export default function BadgeConfigurationPreview({
     <div className="flex h-full w-full space-x-6 overflow-hidden">
       {/* Show editing form only if in edit mode or not created yet */}
       {!isCreated ? (
-        <div className="no-scrollbar flex w-1/4 flex-col space-y-4 overflow-y-scroll">
+        <div className="no-scrollbar max-w-1/4 flex w-1/4 flex-col space-y-4 overflow-y-scroll">
           {isEditing
             ? // Show multiple fields in editing mode (one for each template)
               templates?.templates.map((template) => (
@@ -669,7 +669,7 @@ export default function BadgeConfigurationPreview({
           )}
         </div>
       ) : (
-        <div className="no-scrollbar flex w-1/4 flex-col space-y-4 overflow-y-scroll rounded-md border bg-gray-50 p-4">
+        <div className="no-scrollbar max-w-1/4 flex w-1/4 flex-col space-y-4 overflow-y-scroll rounded-md border bg-gray-50 p-4">
           <div className="flex items-center justify-between">
             <h3 className="text-md font-normal text-black">
               Badge Information
@@ -774,7 +774,7 @@ export default function BadgeConfigurationPreview({
         </div>
       )}
 
-      <div className="flex w-3/4 flex-col items-center rounded-md bg-black p-4 text-white">
+      <div className="max-w-3/4 flex w-3/4 flex-col items-center rounded-md bg-black text-white">
         <BadgePreviewStatic
           previewImage={previewImage}
           isEditing={isEditing}
