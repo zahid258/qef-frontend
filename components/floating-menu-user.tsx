@@ -6,6 +6,8 @@ interface FloatingMenuProps {
   onClose: () => void;
   onPrint: () => void;
   onSelectAll: () => void;
+  onUnselectAll: () => void;
+  isAllSelected: boolean;
 }
 
 export const sampleUser = {
@@ -23,7 +25,9 @@ export const sampleUser = {
 const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
   onClose,
   onPrint,
-  onSelectAll
+  onSelectAll,
+  onUnselectAll,
+  isAllSelected
 }) => {
   // Create portal container on mount
   useEffect(() => {
@@ -43,13 +47,21 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
     };
   }, []);
 
+  const handleSelectToggle = () => {
+    if (isAllSelected) {
+      onUnselectAll();
+    } else {
+      onSelectAll();
+    }
+  };
+
   const menuContent = (
     <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 transform items-center justify-between rounded-lg bg-gray-300 px-3 py-2 shadow-2xl">
       <button
-        onClick={onSelectAll}
+        onClick={handleSelectToggle}
         className="text-xs font-medium text-gray-800 transition-colors hover:text-gray-600"
       >
-        Select All
+        {isAllSelected ? 'Unselect All' : 'Select All'}
       </button>
       <button
         onClick={onPrint}

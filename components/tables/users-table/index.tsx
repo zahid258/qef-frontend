@@ -167,6 +167,11 @@ const UserTable: React.FC<UserTableProps> = ({
     );
   };
 
+  const handleUnselectAll = () => {
+    setSelectedUserIds(new Set());
+    setIsSelectAll(false);
+  };
+
   const handleIndividualCheckboxChange = (userId: Key, checked: boolean) => {
     setSelectedUserIds((prev) => {
       const newSelected = new Set(prev);
@@ -435,6 +440,8 @@ const UserTable: React.FC<UserTableProps> = ({
           onClose={handleCloseFloatingMenu}
           onPrint={handlePrintBadges}
           onSelectAll={() => handleSelectAllChange(true)}
+          onUnselectAll={handleUnselectAll}
+          isAllSelected={isSelectAll}
         />
       )}
       <PrintBadgeModal

@@ -24,7 +24,9 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({ onClose }) => {
         {/* Add onClick handler to the X icon */}
         <X className="cursor-pointer text-black" onClick={onClose} />
       </div>
-      <BadgePreviewConstant />
+      <div className="h-[85vh]">
+        <BadgePreviewConstant />
+      </div>
       <div className="mt-7 flex w-full justify-end space-x-3">
         <Link href="/dashboard/users">
           <Button className="bg-gray-300 text-black hover:bg-gray-100">

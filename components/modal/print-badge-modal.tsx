@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button } from '../ui/button';
+import BadgePreviewConstant from '../badge-preview-constant';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
 interface PrintUserBadgeModalProps {
@@ -37,7 +37,7 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
 
   return (
     <Dialog open={isModalOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-white text-black">
+      <DialogContent className="max-w-3xl bg-white text-black">
         <DialogHeader>
           <DialogTitle className="text-xl font-medium text-black">
             Print User Badge
@@ -45,8 +45,19 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
         </DialogHeader>
         <div className="flex flex-col space-x-0 lg:flex-row lg:space-x-4">
           {/* Left Section */}
-          <div className="flex flex-col space-y-4 rounded-lg">
-            <div className="space-y-2 rounded-lg bg-gray-200 p-4">
+          <div className="flex w-[40%] flex-col space-y-4 rounded-lg">
+            <div className="mb-5">
+              <label className="mb-1 block text-sm text-gray-400">
+                Badge Configuration
+              </label>
+              <select className="w-full rounded-lg border border-gray-300 bg-charcoal p-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300">
+                <option value="A4">A4</option>
+                <option value="A5">A5</option>
+                <option value="A6">A6</option>
+                <option value="A7">A7</option>
+              </select>
+            </div>
+            <div className="space-y-2 rounded-lg bg-charcoal p-4">
               <h3 className="text-xs text-gray-500">USER DETAILS</h3>
               <div>
                 <p>Registration No.: {user.registrationNo}</p>
@@ -55,7 +66,7 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
               </div>
             </div>
 
-            <div className="space-y-2 rounded-lg bg-gray-200 p-4">
+            <div className="space-y-2 rounded-lg bg-charcoal p-4">
               <h3 className="text-xs text-gray-500">ROLE CATEGORY</h3>
               <div>
                 <p>Role Category: {user.roleCategory}</p>
@@ -64,7 +75,7 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
               </div>
             </div>
 
-            <div className="space-y-2 rounded-lg bg-gray-200 p-4">
+            <div className="space-y-2 rounded-lg bg-charcoal p-4">
               <h3 className="text-xs text-gray-500">ASSIGNED ACCESS ZONES</h3>
               <div className="flex flex-wrap gap-2">
                 {user.accessZones.map((zone, index) => (
@@ -80,40 +91,9 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
           </div>
 
           {/* Right Section */}
-          <div className="flex flex-col items-center rounded-lg bg-gray-900 p-4 text-white">
-            <div className="mb-4 flex space-x-2">
-              <span className="rounded bg-gray-500 px-2 py-1">SER</span>
-              <span className="rounded bg-green-500 px-2 py-1">CR</span>
-              <span className="rounded bg-teal-500 px-2 py-1">IT</span>
-            </div>
-            <img
-              src={user.profileImageUrl}
-              alt="Profile"
-              className="mb-4 h-24 w-24 rounded-full"
-            />
-            <div className="text-center">
-              <p className="text-lg font-bold">{user.name}</p>
-              <p className="text-sm">{user.subRoleCategory}</p>
-              <p className="text-xs">{user.roleCategory}</p>
-              <p className="text-xs">{user.supervisor}</p>
-              <p className="mt-2 text-xs">ID: {user.registrationNo}</p>
-              <p className="text-xs">Badge #{user.badgeId}</p>
-            </div>
+          <div className="flex w-[60%] flex-col items-center rounded-lg bg-gray-900 p-4 text-white">
+            <BadgePreviewConstant />
           </div>
-        </div>
-
-        {/* Footer Buttons */}
-        <div className="flex justify-end space-x-2 pt-6">
-          <Button onClick={onClose} className="bg-gray-300 text-black">
-            Close
-          </Button>
-          <Button
-            variant="default"
-            className="bg-maroon text-white"
-            onClick={onPrint}
-          >
-            Print Badge
-          </Button>
         </div>
       </DialogContent>
     </Dialog>
