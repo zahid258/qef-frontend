@@ -20,6 +20,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [userIds, setUserIds] = useState<string[]>([]);
+  const [fetchedUsers, setFetchedUsers] = useState<IUserResponse[]>([]); // Store the fetched user data
   const { tournamentId } = useTournament();
 
   // Fetch user IDs from sessionStorage on component mount
@@ -37,14 +38,17 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
     tournamentId: String(tournamentId)
   });
 
-  const usersDetails = data?.users || [];
-
-  console.log('data>>', usersDetails);
+  // When data is fetched, update the fetchedUsers state
+  useEffect(() => {
+    if (data?.users) {
+      setFetchedUsers(data.users);
+    }
+  }, [data]);
 
   // Pagination setup
   const itemsPerPage = 10;
-  const totalPages = Math.ceil((usersDetails.length || 0) / itemsPerPage);
-  const usersToDisplay = (usersDetails || []).slice(
+  const totalPages = Math.ceil((fetchedUsers.length || 0) / itemsPerPage);
+  const usersToDisplay = (fetchedUsers || []).slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
@@ -58,7 +62,10 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
   };
 
   const handleRemoveUser = (userId: string) => {
-    setUserIds((prevIds) => prevIds.filter((id) => id !== userId));
+    setFetchedUsers((prevUsers) =>
+      prevUsers.filter((user) => user.userId != userId)
+    );
+    setUserIds((prevIds) => prevIds.filter((id) => id != userId));
   };
 
   return (
@@ -98,7 +105,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
           </button>
         </div>
         <p className="text-black">
-          {currentPage} / {totalPages} ({usersDetails.length || 0} users)
+          {currentPage} / {totalPages} ({fetchedUsers.length || 0} users)
         </p>
       </div>
 
@@ -123,12 +130,14 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
                 <tr
                   key={user.userId as React.Key}
                   className="border-t border-gray-300 hover:cursor-pointer hover:bg-gray-100"
-                  onClick={(e) => {
-                    if ((e.target as HTMLElement).closest('button')) return;
-                    onRowClick(user);
-                  }}
                 >
-                  <td className="p-4 text-gray-800">
+                  <td
+                    className="p-4 text-gray-800"
+                    onClick={(e) => {
+                      if ((e.target as HTMLElement).closest('button')) return;
+                      onRowClick(user);
+                    }}
+                  >
                     <div>{user.regNumber}</div>
                     <div>{user.name}</div>
                   </td>
