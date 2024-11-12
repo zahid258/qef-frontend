@@ -11,8 +11,11 @@ import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import {
+  CheckCircle,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
@@ -50,7 +53,7 @@ const UserTable: React.FC<UserTableProps> = ({
   }>({});
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
-  const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
+  const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
   const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
@@ -65,6 +68,15 @@ const UserTable: React.FC<UserTableProps> = ({
   const token = user?.token;
 
   const { tournamentId } = useTournament();
+
+  const {
+    mutate: deleteUser,
+    isPending: isDeleting,
+    isError: deleteError,
+    isSuccess: deleteSuccess
+  } = useDeleteAdminUser();
+
+  const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -126,7 +138,13 @@ const UserTable: React.FC<UserTableProps> = ({
     : [];
 
   const handleDisableUser = (userId: Key) => {
+    updateAdminStatus({ userId: +userId, status: 'pending' });
     toast.success('User disabled successfully.');
+  };
+
+  const handleDisableAdmin = (userId: number) => {
+    updateAdminStatus({ userId: +userId, status: 'approved' });
+    toast.success('User Enable successfully.');
   };
 
   const handlePrintBadges = () => {
@@ -365,18 +383,33 @@ const UserTable: React.FC<UserTableProps> = ({
                                 <span>Edit</span>
                               </button>
                             </li>
-                            <li className="rounded-lg hover:bg-gray-100">
-                              <button
-                                onClick={() => {
-                                  handleDisableUser(user.userId);
-                                  closeAllDropdowns();
-                                }}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Image src={Disable} alt="Disable" />
-                                <span>Disable</span>
-                              </button>
-                            </li>
+                            {user.status === 'approved' ? (
+                              <li className="rounded-lg hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleDisableUser(user.userId);
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Image src={Disable} alt="Disable" />
+                                  <span>Disable</span>
+                                </button>
+                              </li>
+                            ) : (
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleDisableAdmin(+user.userId);
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                  <span>Enable</span>
+                                </button>
+                              </li>
+                            )}
                           </ul>
                         </div>
                       )}
@@ -392,7 +425,10 @@ const UserTable: React.FC<UserTableProps> = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="User"
-        onDelete={() => toast.success('User deleted successfully')}
+        onDelete={() => {
+          deleteUser({ token, userId: +selectedUserId });
+          toast.success('User deleted successfully');
+        }}
       />
       {isFloatingMenuVisible && (
         <FloatingMenuUser

@@ -22,7 +22,7 @@ export const useDeleteAdminUser = (): UseMutationResult<
     mutationFn: async ({ token, userId }: DeleteAdminUserOptions) =>
       deleteAdminUser(token, userId),
     onSuccess: (message) => {
-      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
+      queryClient.refetchQueries({ queryKey: ['adminUsers', 'users'] });
     }
   });
 };
