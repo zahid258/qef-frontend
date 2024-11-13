@@ -7,7 +7,6 @@ import { Button } from './ui/button';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useRef } from 'react';
-import { jsPDF } from 'jspdf';
 
 interface BadgeContainerProps {
   onClose: () => void;
@@ -22,49 +21,51 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 }) => {
   const printRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Function to handle PDF generation and printing
+  console.log('user count>>>>', users.length);
+
+  // Function to handle direct printing of badges
   const handlePrint = () => {
-    const doc = new jsPDF();
-    const pageWidth = doc.internal.pageSize.width; // Page width
-    const pageHeight = doc.internal.pageSize.height; // Page height
+    const printUserBadges = (index: number): Promise<void> => {
+      return new Promise((resolve) => {
+        const userCard = printRefs.current[index];
+        if (userCard) {
+          const printContents = userCard.innerHTML;
 
-    users.forEach((user, index) => {
-      const userCard = printRefs.current[index];
-      if (userCard) {
-        const printContents = userCard.innerHTML;
+          // Open a new window or iframe to print the badge
+          const printWindow = window.open('', '', 'width=600,height=400');
+          printWindow?.document.write(
+            '<html><head><title>Print Badge</title></head><body>'
+          );
+          printWindow?.document.write(printContents); // Write the badge content
+          printWindow?.document.write('</body></html>');
+          printWindow?.document.close(); // Necessary for the document to finish loading
 
-        // Use jsPDF to add HTML content to the PDF
-        doc.html(printContents, {
-          callback: () => {
-            // If there are more users, add a new page
-            if (index < users.length - 1) {
-              doc.addPage();
-            } else {
-              // When the last user is processed, save the PDF
-              doc.save('user-badges.pdf');
-            }
-          },
-          x: 10, // Left margin
-          y: 10, // Top margin
-          width: pageWidth - 20, // Page width minus left and right margins
-          windowWidth: 400, // This can help scale the content to fit
-          // Optional: scale content to fit within page dimensions
-          autoPaging: true, // Automatically manage page breaks if content overflows
-          html2canvas: {
-            scale: 0.5 // Scale the content to fit within the page size (adjust as necessary)
-          }
-        });
+          // Wait for the content to load before triggering print
+          printWindow?.setTimeout(() => {
+            printWindow?.print(); // Trigger print dialog
+            printWindow?.close(); // Close the print window after printing
+            resolve(); // Resolve the promise once printing is done
+          }, 500); // Timeout to ensure content is loaded before printing
+        } else {
+          resolve(); // Resolve if there's no content to print for this user
+        }
+      });
+    };
+
+    // Use a loop with async/await to ensure each badge is printed one by one
+    const printBadgesSequentially = async () => {
+      for (let i = 0; i < users.length; i++) {
+        await printUserBadges(i); // Wait for each badge to be printed before moving to the next
       }
-    });
+    };
+
+    printBadgesSequentially();
   };
 
   return (
     <div className="w-1/3">
-      {' '}
-      {/* Adjust width as needed */}
       <div className="mb-5 flex items-center justify-between">
         <h1 className="text-xl font-semibold text-gray-900">Badge Preview</h1>
-        {/* Add onClick handler to the X icon */}
         <X className="cursor-pointer text-black" onClick={onClose} />
       </div>
       {/* Hidden print content container */}
