@@ -38,11 +38,9 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
     setFile(selectedFile);
   };
 
-  console.log(tournamentId, 'zeeeeee');
-
   const handleImport = async () => {
     if (!file) {
-      toast.error('Please select a csv file first!');
+      toast.error('Please select a .csv file first!');
       return;
     }
 
@@ -61,7 +59,6 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
 
   return (
     <div className="flex min-h-screen w-full items-center space-x-4 px-6 pb-6">
-      {/* Left Side: File Upload Section */}
       <div className="flex h-full w-2/3 flex-col">
         <h2 className="text-xl font-semibold text-gray-800">Create New User</h2>
 
@@ -106,7 +103,6 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
         </div>
       </div>
 
-      {/* Right Side: Information Section */}
       <div className="flex w-1/3 flex-col p-6">
         <p className="mb-4 text-gray-600">
           Super Admins can upload users in bulk using an Excel or CSV file. The
