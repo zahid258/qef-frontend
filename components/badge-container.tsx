@@ -251,30 +251,27 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             hide={true}
           />
         )}
-        {user && (
-          <BadgePreview
-            ref={badgeRef}
-            previewImage={user.badge.logo}
-            isEditing={false}
-            selectedSize="A4"
-            badgeDimensions={badgeDimensions}
-            user={user}
-            hide={true}
-          />
-        )}
       </div>
       <div className="mt-7 flex w-full justify-end space-x-3">
-        <Link href="/dashboard/users">
-          <Button className="bg-gray-300 text-black hover:bg-gray-100">
-            Cancel
-          </Button>
-        </Link>
         {singleBadge ? (
-          <Button className="bg-maroon" onClick={handlePrint}>
-            Print Badge
-          </Button>
+          <>
+            <Button
+              onClick={onClose}
+              className="bg-gray-300 text-black hover:bg-gray-100"
+            >
+              Cancel
+            </Button>
+            <Button className="bg-maroon" onClick={handlePrint}>
+              Print Badge
+            </Button>
+          </>
         ) : (
           <>
+            <Link href="/dashboard/users">
+              <Button className="bg-gray-300 text-black hover:bg-gray-100">
+                Cancel
+              </Button>
+            </Link>
             <Link href="/dashboard/users">
               <Button className="bg-maroon">Add More</Button>
             </Link>
