@@ -4,36 +4,58 @@ import FolderIcon from '@/public/folder-open.svg';
 import PaperClipIcon from '@/public/paperclip.svg';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
 import { useState } from 'react';
 import { errorToast, infoToast, successToast } from '../constants/toast-config';
+import toast from 'react-hot-toast';
+import { useCreateUsers } from '@/react-query/hooks/users/useCreateUsers';
+import { CustomUser } from '@/auth.config';
+import ButtonLoader from './loaders/ButtonLoader';
+import { useTournament } from '@/context/TournamentContext';
 
 interface ImportUsersProps {
   onBack: () => void;
 }
 
 const ImportUsers = ({ onBack }: ImportUsersProps) => {
+  const { data: session } = useSession();
+  const { tournamentId } = useTournament();
+
+  const person = session?.user as CustomUser;
+  const token = person?.token;
+
   const [file, setFile] = useState<File | null>(null);
+
+  const {
+    mutateAsync: createUsers,
+    isPending: createUsersPending,
+    isSuccess: createusersSuccess,
+    isError: createUsersError
+  } = useCreateUsers({ token });
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files ? event.target.files[0] : null;
     setFile(selectedFile);
   };
 
-  const handleImport = () => {
-    if (file) {
-      const rows = 100;
-      infoToast(rows);
+  console.log(tournamentId, 'zeeeeee');
 
-      setTimeout(() => {
-        const isSuccess = Math.random() > 0.5;
-        if (isSuccess) {
-          successToast(rows);
-        } else {
-          errorToast(rows);
-        }
-      }, 3000);
-    } else {
-      console.warn('No file selected for import');
+  const handleImport = async () => {
+    if (!file) {
+      toast.error('Please select a csv file first!');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('tournamentId', tournamentId?.toString() ?? '');
+
+    try {
+      await createUsers(formData);
+
+      toast.success('Users successfully created');
+    } catch (error) {
+      toast.error('Error creating users');
     }
   };
 
@@ -46,7 +68,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
         <div className="mt-6 flex min-h-[85vh] flex-col items-center justify-center rounded-lg border-2 border-dashed bg-white p-6">
           <input
             type="file"
-            accept=".csv, .xls, .xlsx"
+            accept=".csv"
             onChange={handleFileChange}
             className="hidden"
             id="file-upload"
@@ -108,13 +130,17 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
         {/* Import Button */}
       </div>
       <div className="mt-auto flex justify-end">
-        <Button
-          className="bg-maroon text-white hover:bg-darkmaroon"
-          disabled={!file}
-          onClick={handleImport}
-        >
-          Import
-        </Button>
+        {createUsersPending ? (
+          <ButtonLoader />
+        ) : (
+          <Button
+            className="bg-maroon text-white hover:bg-darkmaroon"
+            disabled={!file}
+            onClick={handleImport}
+          >
+            Import
+          </Button>
+        )}
       </div>
     </div>
   );

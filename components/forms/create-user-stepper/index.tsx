@@ -238,21 +238,13 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
               <span className="text-gray-700">Manually create a new user</span>
             </button>
 
-            {/* <button
-              onClick={() => setCurrentStep(1)}
             <button
               onClick={handleImportUsers}
               className="flex flex-1 flex-col items-center justify-center rounded-lg border border-gray-200 bg-white p-4 hover:bg-gray-100"
             >
               <Image src={ImportSVG} className="size-16" alt="Import Users" />
               <span className="text-gray-700">Import users</span>
-            </button> */}
-            <div>
-              <input type="file" accept=".csv" onChange={handleFileChange} />
-              <br />
-              <br />
-              <button onClick={handleUpload}>Import users</button>
-            </div>
+            </button>
           </div>
 
           <button
