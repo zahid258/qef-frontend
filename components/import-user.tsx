@@ -10,6 +10,7 @@ import { errorToast, infoToast, successToast } from '../constants/toast-config';
 import toast from 'react-hot-toast';
 import { useCreateUsers } from '@/react-query/hooks/users/useCreateUsers';
 import { CustomUser } from '@/auth.config';
+import { useRouter } from 'next/navigation';
 import ButtonLoader from './loaders/ButtonLoader';
 import { useTournament } from '@/context/TournamentContext';
 
@@ -18,6 +19,7 @@ interface ImportUsersProps {
 }
 
 const ImportUsers = ({ onBack }: ImportUsersProps) => {
+  const router = useRouter();
   const { data: session } = useSession();
   const { tournamentId } = useTournament();
 
@@ -52,6 +54,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
       await createUsers(formData);
 
       toast.success('Users successfully created');
+      router.push('/dashboard/users');
     } catch (error) {
       toast.error('Error creating users');
     }

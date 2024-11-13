@@ -11,7 +11,7 @@ export const createUsers = async (
 ): Promise<ICreateUserResponse> => {
   try {
     const response = await fetcher.post<ICreateUserResponse>(
-      '/api/v1/users/creates',
+      '/api/v1/form/register-users',
       userData,
       {
         headers: {
