@@ -4,26 +4,40 @@ import PrintMultipleTable from '@/components/tables/print-multiple-table';
 import { useTournament } from '@/context/TournamentContext';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
-import { useState } from 'react';
-
-// const defaultUser: IUser = {
-//   userId: 'default-id',
-//   regNumber: 'REG123',
-//   firstName: 'John',
-//   lastName: 'Doe'
-// };
+import { useGetUsersByIds } from '@/react-query/hooks/users/useGetUsersByIds';
+import { useEffect, useState } from 'react';
 
 const PrintMultipleBadges = () => {
   const [showBadgeContainer, setShowBadgeContainer] = useState(true);
   const [selectedUser, setSelectedUser] = useState<IUserResponse | null>();
+  const [userIds, setUserIds] = useState<string[]>([]);
+  const [fetchedUsers, setFetchedUsers] = useState<IUserResponse[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const { tournamentId } = useTournament();
 
-  const {
-    data: templates,
-    error,
-    isLoading
-  } = useGetAllBadgeTemplates(tournamentId);
+  // Fetch user IDs from sessionStorage on component mount
+  useEffect(() => {
+    const storedUserIds = sessionStorage.getItem('selectedUserIds');
+    if (storedUserIds) {
+      setUserIds(JSON.parse(storedUserIds));
+    }
+  }, []);
+
+  // Fetch users by IDs
+  const { data, isLoading, error } = useGetUsersByIds({
+    token: 'token',
+    userIds,
+    tournamentId: String(tournamentId)
+  });
+
+  useEffect(() => {
+    if (data?.users) {
+      setFetchedUsers(data.users);
+    }
+  }, [data]);
+
+  const { data: templates } = useGetAllBadgeTemplates(tournamentId);
 
   const handleUserClick = (user: IUserResponse) => {
     setSelectedUser(user);
@@ -33,6 +47,17 @@ const PrintMultipleBadges = () => {
   const handleCloseBadgeContainer = () => {
     setShowBadgeContainer(false);
     setSelectedUser(null);
+  };
+
+  const handleRemoveUser = (userId: string) => {
+    setFetchedUsers((prevUsers) =>
+      prevUsers.filter((user) => user.userId != userId)
+    );
+    setUserIds((prevIds) => prevIds.filter((id) => id != userId));
+
+    if (selectedUser?.userId == userId) {
+      setShowBadgeContainer(false);
+    }
   };
 
   return (
@@ -55,7 +80,15 @@ const PrintMultipleBadges = () => {
             ))}
           </select>
         </div>
-        <PrintMultipleTable onRowClick={handleUserClick} />
+
+        {/* Pass fetched user data and handlers as props */}
+        <PrintMultipleTable
+          users={fetchedUsers}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          onRowClick={handleUserClick}
+          onRemoveUser={handleRemoveUser}
+        />
       </div>
 
       {/* Conditionally render BadgeContainer based on state */}

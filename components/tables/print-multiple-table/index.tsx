@@ -1,7 +1,5 @@
 'use client';
-import { useTournament } from '@/context/TournamentContext';
 import { IUserResponse } from '@/interface/users/mutliUsers';
-import { useGetUsersByIds } from '@/react-query/hooks/users/useGetUsersByIds';
 import {
   ChevronFirst,
   ChevronLast,
@@ -9,46 +7,26 @@ import {
   ChevronRight,
   MinusCircle
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 interface PrintMultipleTableProps {
+  users: IUserResponse[];
+  currentPage: number;
+  setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
   onRowClick: (user: IUserResponse) => void;
+  onRemoveUser: (userId: string) => void;
 }
 
 const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
-  onRowClick
+  users,
+  currentPage,
+  setCurrentPage,
+  onRowClick,
+  onRemoveUser
 }) => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [userIds, setUserIds] = useState<string[]>([]);
-  const [fetchedUsers, setFetchedUsers] = useState<IUserResponse[]>([]); // Store the fetched user data
-  const { tournamentId } = useTournament();
-
-  // Fetch user IDs from sessionStorage on component mount
-  useEffect(() => {
-    const storedUserIds = sessionStorage.getItem('selectedUserIds');
-    if (storedUserIds) {
-      setUserIds(JSON.parse(storedUserIds));
-    }
-  }, []);
-
-  // Use hook to fetch user data based on user IDs and tournament ID
-  const { data, isLoading, error } = useGetUsersByIds({
-    token: 'token',
-    userIds,
-    tournamentId: String(tournamentId)
-  });
-
-  // When data is fetched, update the fetchedUsers state
-  useEffect(() => {
-    if (data?.users) {
-      setFetchedUsers(data.users);
-    }
-  }, [data]);
-
-  // Pagination setup
   const itemsPerPage = 10;
-  const totalPages = Math.ceil((fetchedUsers.length || 0) / itemsPerPage);
-  const usersToDisplay = (fetchedUsers || []).slice(
+  const totalPages = Math.ceil(users.length / itemsPerPage);
+  const usersToDisplay = users.slice(
     (currentPage - 1) * itemsPerPage,
     currentPage * itemsPerPage
   );
@@ -59,13 +37,6 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
 
   const handleNextPage = () => {
     if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
-  };
-
-  const handleRemoveUser = (userId: string) => {
-    setFetchedUsers((prevUsers) =>
-      prevUsers.filter((user) => user.userId != userId)
-    );
-    setUserIds((prevIds) => prevIds.filter((id) => id != userId));
   };
 
   return (
@@ -105,7 +76,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
           </button>
         </div>
         <p className="text-black">
-          {currentPage} / {totalPages} ({fetchedUsers.length || 0} users)
+          {currentPage} / {totalPages} ({users.length} users)
         </p>
       </div>
 
@@ -133,10 +104,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
                 >
                   <td
                     className="p-4 text-gray-800"
-                    onClick={(e) => {
-                      if ((e.target as HTMLElement).closest('button')) return;
-                      onRowClick(user);
-                    }}
+                    onClick={() => onRowClick(user)}
                   >
                     <div>{user.regNumber}</div>
                     <div>{user.name}</div>
@@ -145,7 +113,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
                   <td className="p-4 text-center">
                     <MinusCircle
                       className="cursor-pointer rounded-full bg-red-500 text-white"
-                      onClick={() => handleRemoveUser(String(user.userId))}
+                      onClick={() => onRemoveUser(String(user.userId))}
                     />
                   </td>
                 </tr>
