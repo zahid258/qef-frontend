@@ -29,6 +29,7 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Key } from 'readline';
+import { useRouter } from 'next/navigation';
 
 interface UserTableProps {
   searchText: string;
@@ -68,6 +69,8 @@ const UserTable: React.FC<UserTableProps> = ({
   const token = user?.token;
 
   const { tournamentId } = useTournament();
+
+  const router = useRouter();
 
   const {
     mutate: deleteUser,
@@ -148,12 +151,24 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   const handlePrintBadges = () => {
+    const userIds = Array.from(selectedUserIds);
+
+    sessionStorage.setItem('selectedUserIds', JSON.stringify(userIds));
+
     if (selectedUserIds.size > 1) {
-      window.location.href = '/dashboard/print-multiple';
+      router.push('/dashboard/print-multiple');
     } else if (selectedUserIds.size === 1) {
       setIsPrintBadgeModalOpen(true);
     }
   };
+
+  // const handlePrintBadges = () => {
+  //   if (selectedUserIds.size > 1) {
+  //     window.location.href = '/dashboard/print-multiple';
+  //   } else if (selectedUserIds.size === 1) {
+  //     setIsPrintBadgeModalOpen(true);
+  //   }
+  // };
 
   const onEditClick = (user: IUser) => {
     onEditUser(user); // Use the prop to set the editing user
