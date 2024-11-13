@@ -71,13 +71,13 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
               : selectedSize == 'A7'
               ? 'scale-50'
               : null
-          }  mx-auto flex-col items-center justify-center rounded-md rounded-t-none ${
+          }  mx-auto flex-col items-center justify-center rounded-lg ${
             isEditing ? 'bg-maroon' : 'bg-black'
           } text-white`}
         >
           {previewImage || isEditing ? (
             <div
-              className="relative flex flex-col items-start justify-center"
+              className="relative flex flex-col items-start justify-center rounded-xl"
               style={{
                 backgroundImage: `url(${previewImage})`,
                 backgroundSize: 'cover',
@@ -92,7 +92,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
               }}
             >
               {/* Overlay Access Zones and Badge Information */}
-              <div className=" absolute  left-0 w-full max-w-[500px] flex-row">
+              <div className=" absolute left-0 w-full max-w-[500px] flex-row">
                 <div className="flex items-start space-x-4 px-4 text-black">
                   <div className="grid grid-cols-2 gap-2">
                     {user?.accessZones?.map((zone, index) => (
@@ -120,15 +120,23 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                     >
                       <span>Uploaded Image</span>
                     </div>
-                    <p className="mt-1 text-xs" style={{ fontSize: '0.75rem' }}>
-                      ID: 000000000
-                    </p>
-                    <p className="text-xs" style={{ fontSize: '0.75rem' }}>
-                      Badge #000
-                    </p>
+                    <span className="flex">
+                      <p
+                        className="text-xs text-gray-500 "
+                        style={{ fontSize: '0.75rem' }}
+                      >
+                        ID: 000000000
+                      </p>
+                      <p
+                        className="ml-1 text-xs text-gray-500"
+                        style={{ fontSize: '0.75rem' }}
+                      >
+                        Badge #000
+                      </p>
+                    </span>
                   </div>
                 </div>
-                <div className="mt-4 flex  w-full max-w-[80%] flex-col items-start space-y-2 px-4 text-black">
+                <div className="mt-4 flex w-full max-w-[80%] flex-col items-start space-y-2 px-4 text-black">
                   {[
                     { label: 'FULL NAME', value: user.name },
                     { label: 'AFFILIATION', value: user.affiliation },
@@ -140,7 +148,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                       field.value && (
                         <div
                           key={index}
-                          className="w-1/2 rounded-md bg-gray-500 text-center"
+                          className="w-full rounded-md bg-gray-500 text-center"
                           style={{
                             padding: selectedSize === 'A7' ? '4px' : '8px',
                             fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'

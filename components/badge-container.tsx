@@ -1,12 +1,10 @@
 'use client';
-import { infoToast } from '@/constants/toast-config';
+import { IUserResponse } from '@/interface/users/mutliUsers';
 import { X } from 'lucide-react';
 import Link from 'next/link';
-import BadgePreviewConstant from './badge-preview-constant';
-import { Button } from './ui/button';
-import { IUserResponse } from '@/interface/users/mutliUsers';
-import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useRef } from 'react';
+import BadgePreview, { badgeDimensions } from './badge-preview';
+import { Button } from './ui/button';
 
 interface BadgeContainerProps {
   onClose: () => void;
@@ -21,6 +19,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   user,
   previewImage
 }) => {
+  const badgeRef = useRef<HTMLDivElement>(null);
   // Function to handle direct printing of badges
   const handlePrint = () => {
     const printUserBadges = (index: number): Promise<void> => {
@@ -125,14 +124,24 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   };
 
   return (
-    <div className="w-1/3">
+    <div className="w-[40%] max-w-[40%]">
       <div className="mb-5 flex items-center justify-between">
         <h1 className="text-xl font-semibold text-gray-900">Badge Preview</h1>
         <X className="cursor-pointer text-black" onClick={onClose} />
       </div>
       {/* Badge preview for the selected user */}
       <div className="h-[85vh]">
-        <BadgePreviewConstant user={user} previewImage={previewImage} />
+        {user && (
+          <BadgePreview
+            ref={badgeRef}
+            previewImage={user.badge.logo}
+            isEditing={false}
+            selectedSize="A4"
+            badgeDimensions={badgeDimensions}
+            user={user}
+            hide={true}
+          />
+        )}
       </div>
       <div className="mt-7 flex w-full justify-end space-x-3">
         <Link href="/dashboard/users">

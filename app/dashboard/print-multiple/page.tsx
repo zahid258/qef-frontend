@@ -81,7 +81,7 @@ const PrintMultipleBadges = () => {
 
   return (
     <div className="flex h-screen w-full flex-grow space-x-4 ps-6">
-      <div className="flex-grow">
+      <div className="w-[60%] max-w-[60%] flex-grow">
         <h1 className="text-xl font-semibold text-gray-900">
           Print Multiple User Badges
         </h1>
