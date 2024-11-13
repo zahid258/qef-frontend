@@ -1,12 +1,14 @@
+import React from 'react';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 
 interface BadgePreviewConstantProps {
   user?: IUser;
 }
 
-const BadgePreviewConstant: React.FC<BadgePreviewConstantProps> = ({
-  user
-}) => {
+const BadgePreviewConstant = React.forwardRef<
+  HTMLDivElement,
+  BadgePreviewConstantProps
+>(({ user }, ref) => {
   const defaultUser = {
     name: 'DEMETRIA VIRGOE',
     supervisor: 'NOVALABS',
@@ -25,8 +27,10 @@ const BadgePreviewConstant: React.FC<BadgePreviewConstantProps> = ({
   const displayUser = user || defaultUser;
 
   return (
-    <div className="flex h-full w-96 flex-col items-center justify-center space-y-4 rounded-lg bg-gray-800 p-6 text-center text-white">
-      {/* Role/Category Buttons */}
+    <div
+      ref={ref}
+      className="flex h-full w-96 flex-col items-center justify-center space-y-4 rounded-lg bg-gray-800 p-6 text-center text-white"
+    >
       <div className="flex space-x-2">
         <div className="flex flex-wrap space-x-2">
           {displayUser?.accessZones?.map((zone, index) => (
@@ -65,6 +69,8 @@ const BadgePreviewConstant: React.FC<BadgePreviewConstantProps> = ({
       </div>
     </div>
   );
-};
+});
+
+BadgePreviewConstant.displayName = 'BadgePreviewConstant';
 
 export default BadgePreviewConstant;

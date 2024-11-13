@@ -95,6 +95,7 @@ const PrintMultipleBadges = () => {
       {showBadgeContainer && selectedUser && (
         <BadgeContainer
           onClose={handleCloseBadgeContainer}
+          users={fetchedUsers}
           user={selectedUser}
         />
       )}
