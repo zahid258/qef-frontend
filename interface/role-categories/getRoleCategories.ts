@@ -21,6 +21,7 @@ export interface IUser {
   last_name: string;
   name: string;
   email: string;
+  roleCategoryId: string;
   roleCategory: string;
   subRoleCategory: string;
   status: string;

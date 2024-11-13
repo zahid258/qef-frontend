@@ -18,6 +18,7 @@ module.exports = {
     },
     extend: {
       colors: {
+        gold: '#CF9517',
         maroon: '#881439',
         darkmaroon: '#6D102E',
         charcoal: '#F8F9FA',

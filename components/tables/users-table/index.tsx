@@ -448,7 +448,7 @@ const UserTable: React.FC<UserTableProps> = ({
         isModalOpen={isPrintBadgeModalOpen}
         onClose={() => setIsPrintBadgeModalOpen(false)}
         onPrint={() => toast.success('Badge printed successfully')}
-        user={sampleUser}
+        userId={String(Array.from(selectedUserIds)[0])}
       />
     </div>
   );

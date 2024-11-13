@@ -5,17 +5,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
-import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
-import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useTournament } from '@/context/TournamentContext';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
+import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 
 interface EditUserFormProps {
   user: IUser;
@@ -32,14 +31,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
-  const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
-  const [subRoleCategory, setSubRoleCategory] = useState<string>('');
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
-
-  const { tournamentId } = useTournament();
 
   const {
     mutateAsync: updateUserProfile,
@@ -49,15 +44,16 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     token: 'token'
   });
 
-  const { data: roleCategories } = useGetRoleCategories({
-    token,
-    tournamentId: String(tournamentId)
+  const {
+    data: formFieldsData,
+    isLoading,
+    error
+  } = useGetFormFieldsForRoleCategory({
+    roleCategoryId: user.roleCategoryId
   });
 
-  const { data: subroleCategories } = useGetSubrolesByRole({
-    token,
-    roleId: selectedRoleCategory
-  });
+  const fieldNames: string[] =
+    formFieldsData?.formFields.map((field) => field.field_name) || [];
 
   const handleInputChange = (field: keyof IUser, value: any) => {
     setFormData((prevData) => ({ ...prevData, [field]: value }));
@@ -95,18 +91,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     onClose();
   };
 
-  const handleRoleCategoryChange = (
-    event: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    setSelectedRoleCategory(event.target.value);
-  };
-
-  const handleSubRoleCategoryChange = (
-    event: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    setSubRoleCategory(event.target.value);
-  };
-
   return (
     <div className="mx-auto w-full max-w-md">
       {/* Header */}
@@ -124,110 +108,145 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
         <form className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* First Name */}
-            <div className="relative">
-              <Input
-                label="First Name"
-                type="text"
-                placeholder="First Name"
-                value={formData.firstName || ''}
-                onChange={(e) => handleInputChange('firstName', e.target.value)}
-                className="text-gray-800"
-              />
-              <p className="mt-1 text-xs text-gray-500">As per QID/Passport</p>
-            </div>
+            {fieldNames.includes('First Name') && (
+              <div className="relative">
+                <Input
+                  label="First Name"
+                  type="text"
+                  placeholder="First Name"
+                  value={formData.firstName || ''}
+                  onChange={(e) =>
+                    handleInputChange('firstName', e.target.value)
+                  }
+                  className="text-gray-800"
+                />
+                <p className="mt-1 text-xs text-gray-500">
+                  As per QID/Passport
+                </p>
+              </div>
+            )}
 
             {/* Last Name */}
-            <div className="relative">
-              <Input
-                label="Last Name"
-                type="text"
-                placeholder="Last Name"
-                value={formData.lastName || ''}
-                onChange={(e) => handleInputChange('lastName', e.target.value)}
-                className="text-gray-800"
-              />
-              <p className="mt-1 text-xs text-gray-500">As per QID/Passport</p>
-            </div>
+            {fieldNames.includes('Last Name') && (
+              <div className="relative">
+                <Input
+                  label="Last Name"
+                  type="text"
+                  placeholder="Last Name"
+                  value={formData.lastName || ''}
+                  onChange={(e) =>
+                    handleInputChange('lastName', e.target.value)
+                  }
+                  className="text-gray-800"
+                />
+                <p className="mt-1 text-xs text-gray-500">
+                  As per QID/Passport
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Phone Number */}
-          <div className="relative">
-            <PhoneInput
-              country={'qa'}
-              value={formData.phoneNumber || ''}
-              placeholder="Phone Number"
-              onChange={(value: string) =>
-                handleInputChange('phoneNumber', value)
-              }
-              inputClass="!h-12 !w-full !rounded-md !border !border-gray-300 !bg-white !text-gray-800"
-              buttonClass="!bg-white !border !border-gray-300 !h-12"
-            />
-          </div>
+          {fieldNames.includes('Phone Number') && (
+            <div className="relative">
+              <PhoneInput
+                country={'qa'}
+                value={formData.phoneNumber || ''}
+                placeholder="Phone Number"
+                onChange={(value: string) =>
+                  handleInputChange('phoneNumber', value)
+                }
+                inputClass="!h-12 !w-full !rounded-md !border !border-gray-300 !bg-white !text-gray-800"
+                buttonClass="!bg-white !border !border-gray-300 !h-12"
+              />
+            </div>
+          )}
 
           {/* Email Address */}
+          {fieldNames.includes('Email Address') && (
+            <div className="relative">
+              <Input
+                label="Email Address"
+                type="email"
+                placeholder="Email Address"
+                value={formData.email || ''}
+                onChange={(e) => handleInputChange('email', e.target.value)}
+                className="text-gray-800"
+              />
+            </div>
+          )}
+
+          {/* Role category */}
           <div className="relative">
             <Input
-              label="Email Address"
-              type="email"
-              placeholder="Email Address"
-              value={formData.email || ''}
-              onChange={(e) => handleInputChange('email', e.target.value)}
+              label="Role category"
+              type="text"
+              placeholder="Role category"
+              value={formData.roleCategory || ''}
               className="text-gray-800"
+              readOnly
             />
           </div>
 
-          {/* Role categories */}
-          <div className="mb-4 rounded-lg bg-white px-4 py-2">
-            <label className="block text-sm text-gray-500">Role Category</label>
-            <select
-              className="w-full rounded-lg border border-none bg-white text-gray-700"
-              onChange={handleRoleCategoryChange}
-              // value={formData.roleCategoryName}
-            >
-              {/* <option value="">Select a role category</option> */}
-              {roleCategories?.data?.map((category) => (
-                <option
-                  key={category.role_category_id}
-                  value={category.role_category_id}
-                >
-                  {category.eng_name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Sub role categories */}
-          <div className="mb-2 rounded-lg bg-white px-3 py-2">
-            <label className="block text-sm text-gray-500">
-              Sub-Role Category
-            </label>
-            <select
-              className="w-full rounded-lg border border-none bg-white text-gray-700"
-              // value={formData.subRoleCategory}
-              onChange={handleSubRoleCategoryChange}
-            >
-              <option value="">{formData.subRoleCategory}</option>
-              {subroleCategories?.data?.map((subrole) => (
-                <option
-                  key={subrole.sub_role_category_id}
-                  value={subrole.sub_role_category_id}
-                >
-                  {subrole.eng_name}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Sub role category */}
+          {fieldNames.includes('Sub Role') && (
+            <div className="relative">
+              <Input
+                label="Sub role category"
+                type="text"
+                placeholder="Subrole Category"
+                value={formData.subRoleCategory || ''}
+                className="text-gray-800"
+                readOnly
+              />
+            </div>
+          )}
 
           {/* Designation */}
-          <div className="relative">
-            <Input
-              type="text"
-              placeholder="Designation"
-              value={formData.designation || ''}
-              onChange={(e) => handleInputChange('designation', e.target.value)}
-              className="text-gray-800"
-            />
-          </div>
+          {fieldNames.includes('Designation') && (
+            <div className="relative">
+              <Input
+                label="Designation"
+                type="text"
+                placeholder="Designation"
+                value={formData.designation || ''}
+                onChange={(e) =>
+                  handleInputChange('designation', e.target.value)
+                }
+                className="text-gray-800"
+              />
+            </div>
+          )}
+
+          {fieldNames.includes('QID/Passport Number') && (
+            <div className="mb-2">
+              <Input
+                label="QID/Passport No."
+                type="text"
+                placeholder="G61E74U52"
+                value={formData.passportNumber || ''}
+                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                onChange={(e) =>
+                  handleInputChange('passportNumber', e.target.value)
+                }
+              />
+            </div>
+          )}
+
+          {fieldNames.includes('Affiliation') && (
+            <div className="mb-2">
+              <Input
+                label="Affiliation"
+                type="text"
+                placeholder="NovaLabs"
+                value={formData.affiliation || ''}
+                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                onChange={(e) =>
+                  handleInputChange('affiliation', e.target.value)
+                }
+              />
+            </div>
+          )}
         </form>
       </div>
 

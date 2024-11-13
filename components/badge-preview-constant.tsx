@@ -1,17 +1,44 @@
-const BadgePreviewConstant = () => {
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+
+interface BadgePreviewConstantProps {
+  user?: IUser;
+}
+
+const BadgePreviewConstant: React.FC<BadgePreviewConstantProps> = ({
+  user
+}) => {
+  const defaultUser = {
+    name: 'DEMETRIA VIRGOE',
+    supervisor: 'NOVALABS',
+    designation: 'JUNIOR IT TECHNICIAN',
+    roleCategory: 'IT Support',
+    subRoleCategory: 'NovaLabs',
+    affiliation: 'Affiliation',
+    accessZones: [
+      { name: 'Zone A', access_zone_color: '#4CAF50' },
+      { name: 'Zone B', access_zone_color: '#FFC107' }
+    ],
+    profileImageUrl: 'https://via.placeholder.com/150',
+    regNumber: '0123456789'
+  };
+
+  const displayUser = user || defaultUser;
+
   return (
     <div className="flex h-full w-96 flex-col items-center justify-center space-y-4 rounded-lg bg-gray-800 p-6 text-center text-white">
       {/* Role/Category Buttons */}
       <div className="flex space-x-2">
-        <button className="rounded-md bg-gray-400 px-4 py-2 text-black">
-          SER
-        </button>
-        <button className="rounded-md bg-teal-500 px-4 py-2 text-black">
-          IT
-        </button>
-        <button className="rounded-md bg-green-500 px-4 py-2 text-black">
-          CR
-        </button>
+        <div className="flex flex-wrap space-x-2">
+          {displayUser?.accessZones?.map((zone, index) => (
+            <button
+              key={index}
+              style={{ backgroundColor: zone.access_zone_color }}
+              className={`rounded-md px-4 py-2 text-white`}
+            >
+              {zone.name}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Profile Image with ID and Badge */}
@@ -29,11 +56,12 @@ const BadgePreviewConstant = () => {
 
       {/* User Details */}
       <div className="space-y-1">
-        <h1 className="text-lg font-bold">DEMETRIA VIRGOE</h1>
-        <p className="text-sm">NOVALABS</p>
-        <p className="text-sm font-semibold">JUNIOR IT TECHNICIAN</p>
-        <p className="text-xs text-gray-400">IT Support</p>
-        <p className="text-xs text-gray-400">NovaLabs</p>
+        <h1 className="text-lg font-bold">{displayUser.name}</h1>
+        <p className="text-sm">{displayUser.supervisor}</p>
+        <p className="text-sm font-semibold">{displayUser.designation}</p>
+        <p className="text-xs text-gray-400">{displayUser.roleCategory}</p>
+        <p className="text-xs text-gray-400">{displayUser.subRoleCategory}</p>
+        <p className="text-xs text-gray-400">{displayUser.affiliation}</p>
       </div>
     </div>
   );
