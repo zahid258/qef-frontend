@@ -1,7 +1,9 @@
 'use client';
 import BadgeContainer from '@/components/badge-container';
 import PrintMultipleTable from '@/components/tables/print-multiple-table';
+import { useTournament } from '@/context/TournamentContext';
 import { IUserResponse } from '@/interface/users/mutliUsers';
+import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useState } from 'react';
 
 // const defaultUser: IUser = {
@@ -14,6 +16,14 @@ import { useState } from 'react';
 const PrintMultipleBadges = () => {
   const [showBadgeContainer, setShowBadgeContainer] = useState(true);
   const [selectedUser, setSelectedUser] = useState<IUserResponse | null>();
+
+  const { tournamentId } = useTournament();
+
+  const {
+    data: templates,
+    error,
+    isLoading
+  } = useGetAllBadgeTemplates(tournamentId);
 
   const handleUserClick = (user: IUserResponse) => {
     setSelectedUser(user);
@@ -38,10 +48,11 @@ const PrintMultipleBadges = () => {
             Badge Configuration
           </label>
           <select className="w-full rounded-lg border border-gray-300 bg-charcoal p-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300">
-            <option value="A4">A4</option>
-            <option value="A5">A5</option>
-            <option value="A6">A6</option>
-            <option value="A7">A7</option>
+            {templates?.templates.map((template, index) => (
+              <option key={index} value={template.template_name}>
+                {template.template_name}
+              </option>
+            ))}
           </select>
         </div>
         <PrintMultipleTable onRowClick={handleUserClick} />
