@@ -107,9 +107,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           color: white;
           font-size: 12px;
         }
-       .page-break {
-          page-break-after: always; /* Force a new page after each badge */
-        }
       </style>
     `);
       printWindow.document.write('</head><body>');
@@ -243,6 +240,17 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
         </div>
       )}
       <div className="h-[85vh]">
+        {user && (
+          <BadgePreview
+            ref={badgeRef}
+            previewImage={user.badge.logo}
+            isEditing={false}
+            selectedSize="A4"
+            badgeDimensions={badgeDimensions}
+            user={user}
+            hide={true}
+          />
+        )}
         {user && (
           <BadgePreview
             ref={badgeRef}
