@@ -94,16 +94,6 @@ const TournamentTable = ({
     router.push(`/duplicate`);
   };
 
-  useEffect(() => {
-    if (isError) {
-      toast.error('Failed to get Tournaments.');
-    }
-
-    if (isSuccess) {
-      toast.success('Tournaments fetched successfully.');
-    }
-  }, [isError, isSuccess]);
-
   const sortedTournaments =
     data?.tournaments.sort(
       (a, b) =>

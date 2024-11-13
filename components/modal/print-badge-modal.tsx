@@ -3,7 +3,7 @@ import BadgePreviewConstant from '../badge-preview-constant';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { useTournament } from '@/context/TournamentContext';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
-import { sampleUser } from '../floating-menu-user';
+import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 
 interface PrintUserBadgeModalProps {
   isModalOpen: boolean;
@@ -21,6 +21,8 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
   const [isMounted, setIsMounted] = useState(false);
 
   const { tournamentId } = useTournament();
+
+  const { data: templates } = useGetAllBadgeTemplates(tournamentId);
 
   const { data, error, isLoading } = useGetUserById({
     token: 'token',
@@ -54,10 +56,11 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
                 Badge Configuration
               </label>
               <select className="w-full rounded-lg border border-gray-300 bg-charcoal p-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300">
-                <option value="A4">A4</option>
-                <option value="A5">A5</option>
-                <option value="A6">A6</option>
-                <option value="A7">A7</option>
+                {templates?.templates.map((template, index) => (
+                  <option key={index} value={template.template_name}>
+                    {template.template_name}
+                  </option>
+                ))}
               </select>
             </div>
             <div className="space-y-2 rounded-lg bg-charcoal p-4">
