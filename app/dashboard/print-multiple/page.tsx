@@ -34,6 +34,7 @@ const PrintMultipleBadges = () => {
   useEffect(() => {
     if (data?.users) {
       setFetchedUsers(data.users);
+      setSelectedUser(data.users[0]);
     }
   }, [data]);
 
