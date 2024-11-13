@@ -25,15 +25,79 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   const handlePrint = () => {
     const printUserBadges = (index: number): Promise<void> => {
       return new Promise((resolve) => {
-        const userCard = printRefs.current[index];
-        if (userCard) {
-          const printContents = userCard.innerHTML;
+        const user = users[index]; // Get user data here
+        if (user) {
+          const printContents = `
+          <div class="badge">
+           <div class="zone">
+              ${user?.accessZones
+                ?.map(
+                  (zone: any) => `
+                <button style="background-color: ${zone.access_zone_color}">
+                  ${zone.name}
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+            <img src="https://via.placeholder.com/150" alt="Profile" />
+            <div class="info">
+              <h3>${user.name}</h3>
+              <p>${user.designation}</p>
+              <p>${user.supervisor}</p>
+              <p>${user.roleCategory}</p>
+              <p>${user.subRoleCategory}</p>
+              <p>${user.affiliation}</p>
+            </div>
+          </div>
+        `;
 
           // Open a new window or iframe to print the badge
           const printWindow = window.open('', '', 'width=600,height=400');
-          printWindow?.document.write(
-            '<html><head><title>Print Badge</title></head><body>'
-          );
+          printWindow?.document.write('<html><head><title>Print Badge</title>');
+          printWindow?.document.write(`
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              padding: 20px;
+            }
+            .badge {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              background-color: #333;
+              color: white;
+              width: 250px;
+              padding: 20px;
+              border-radius: 10px;
+              text-align: center;
+            }
+            .badge img {
+              width: 100px;
+              height: 100px;
+            }
+            .badge .info {
+              margin-top: 10px;
+              font-size: 12px;
+            }
+            .badge .zone {
+              margin-top: 10px;
+              margin-bottom: 10px;
+              display: flex;
+              gap: 5px;
+            }
+            .badge .zone button {
+              background-color: #4CAF50;
+              border: none;
+              padding: 5px;
+              border-radius: 5px;
+              color: white;
+              font-size: 12px;
+            }
+          </style>
+        `);
+          printWindow?.document.write('</head><body>');
           printWindow?.document.write(printContents); // Write the badge content
           printWindow?.document.write('</body></html>');
           printWindow?.document.close(); // Necessary for the document to finish loading
