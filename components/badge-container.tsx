@@ -1,32 +1,32 @@
 'use client';
-import { infoToast } from '@/constants/toast-config';
+import { IUserResponse } from '@/interface/users/mutliUsers';
 import { X } from 'lucide-react';
 import Link from 'next/link';
-import BadgePreviewConstant from './badge-preview-constant';
-import { Button } from './ui/button';
-import { IUserResponse } from '@/interface/users/mutliUsers';
-import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useRef } from 'react';
+import BadgePreview, { badgeDimensions } from './badge-preview';
+import { Button } from './ui/button';
 
 interface BadgeContainerProps {
   onClose: () => void;
   users: IUserResponse[];
   user?: IUserResponse;
   previewImage?: string;
+  singleBadge: boolean;
 }
 
 const BadgeContainer: React.FC<BadgeContainerProps> = ({
   onClose,
   users,
   user,
-  previewImage
+  previewImage,
+  singleBadge
 }) => {
-  // Function to handle direct printing of badges
+  const badgeRef = useRef<HTMLDivElement>(null);
 
-  //function to print badges on different pages in same file
+  // Function to handle direct printing of badges
   const handlePrint = () => {
     const printUserBadges = (index: number): string => {
-      const user = users[index]; // Get user data here
+      const user = users[index];
       if (user) {
         return `
         <div class="badge">
@@ -229,14 +229,31 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   // };
 
   return (
-    <div className="w-1/3">
-      <div className="mb-5 flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-gray-900">Badge Preview</h1>
-        <X className="cursor-pointer text-black" onClick={onClose} />
-      </div>
-      {/* Badge preview for the selected user */}
+    <div
+      className={`${
+        singleBadge ? 'w-[60%] max-w-[60%]' : 'w-[40%] max-w-[40%]'
+      }`}
+    >
+      {singleBadge ? (
+        <></>
+      ) : (
+        <div className="mb-5 flex items-center justify-between">
+          <h1 className="text-xl font-semibold text-gray-900">Badge Preview</h1>
+          <X className="cursor-pointer text-black" onClick={onClose} />
+        </div>
+      )}
       <div className="h-[85vh]">
-        <BadgePreviewConstant user={user} previewImage={previewImage} />
+        {user && (
+          <BadgePreview
+            ref={badgeRef}
+            previewImage={user.badge.logo}
+            isEditing={false}
+            selectedSize="A4"
+            badgeDimensions={badgeDimensions}
+            user={user}
+            hide={true}
+          />
+        )}
       </div>
       <div className="mt-7 flex w-full justify-end space-x-3">
         <Link href="/dashboard/users">
@@ -244,12 +261,20 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             Cancel
           </Button>
         </Link>
-        <Link href={'/dashboard/users'}>
-          <Button className="bg-maroon">Add More</Button>
-        </Link>
-        <Button className="bg-maroon" onClick={handlePrint}>
-          Print Badges
-        </Button>
+        {singleBadge ? (
+          <Button className="bg-maroon" onClick={handlePrint}>
+            Print Badge
+          </Button>
+        ) : (
+          <>
+            <Link href="/dashboard/users">
+              <Button className="bg-maroon">Add More</Button>
+            </Link>
+            <Button className="bg-maroon" onClick={handlePrint}>
+              Print Badges
+            </Button>
+          </>
+        )}
       </div>
     </div>
   );

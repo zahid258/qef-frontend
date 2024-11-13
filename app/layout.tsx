@@ -29,7 +29,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={`${poppins.className}`} suppressHydrationWarning={true}>
-        <NextTopLoader showSpinner={false} />
+        <NextTopLoader color="#881439" showSpinner={false} />
         <Providers session={session}>
           <TournamentProvider>
             <QueryProvider>

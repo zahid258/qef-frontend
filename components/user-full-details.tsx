@@ -139,11 +139,14 @@ const UserFullDetails = ({
       </div>
 
       {/* Right Side: Badge Preview */}
-      <div className="flex w-[40%] flex-col">
+      <div className="flex w-[40%] max-w-[40%] flex-col">
         {/* Title for Badge Preview */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-gray-800">Badge Preview</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-white">
+          <button
+            onClick={onClose}
+            className="text-gray-600 hover:text-gray-800"
+          >
             <X />
           </button>
         </div>

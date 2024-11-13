@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
-import BadgePreviewConstant from '../badge-preview-constant';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { useTournament } from '@/context/TournamentContext';
-import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
-import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
+import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
+import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
+import { useEffect, useRef, useState } from 'react';
+import BadgeContainer from '../badge-container';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
 interface PrintUserBadgeModalProps {
   isModalOpen: boolean;
@@ -20,6 +20,7 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
   userId
 }) => {
   const [isMounted, setIsMounted] = useState(false);
+  const badgeRef = useRef(null);
   const [selectedTemplate, setSelectedTemplate] = useState<
     BadgeTemplate | undefined
   >();
@@ -118,13 +119,13 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
             </div>
           </div>
 
-          {/* Right Section */}
-          <div className="flex w-[60%] flex-col items-center rounded-lg bg-gray-900 p-4 text-white">
-            <BadgePreviewConstant
-              user={user}
-              previewImage={selectedTemplate?.fields.logo}
-            />
-          </div>
+          <BadgeContainer
+            user={user}
+            previewImage={selectedTemplate?.fields.logo}
+            onClose={onClose}
+            users={[]}
+            singleBadge={true}
+          />
         </div>
       </DialogContent>
     </Dialog>
