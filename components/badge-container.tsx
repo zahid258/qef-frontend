@@ -19,8 +19,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   users,
   user
 }) => {
-  const printRefs = useRef<(HTMLDivElement | null)[]>([]);
-
   // Function to handle direct printing of badges
   const handlePrint = () => {
     const printUserBadges = (index: number): Promise<void> => {
@@ -129,18 +127,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       <div className="mb-5 flex items-center justify-between">
         <h1 className="text-xl font-semibold text-gray-900">Badge Preview</h1>
         <X className="cursor-pointer text-black" onClick={onClose} />
-      </div>
-      {/* Hidden print content container */}
-      <div className="hidden">
-        {users.map((user, index) => (
-          <div
-            key={index}
-            ref={(el) => (printRefs.current[index] = el)}
-            className="page-break"
-          >
-            <BadgePreviewConstant user={user} />
-          </div>
-        ))}
       </div>
       {/* Badge preview for the selected user */}
       <div className="h-[85vh]">
