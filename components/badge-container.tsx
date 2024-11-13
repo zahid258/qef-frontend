@@ -21,8 +21,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 }) => {
   const printRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  console.log('user count>>>>', users.length);
-
   // Function to handle direct printing of badges
   const handlePrint = () => {
     const printUserBadges = (index: number): Promise<void> => {
