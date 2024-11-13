@@ -3,12 +3,13 @@ import { IUser } from '@/interface/role-categories/getRoleCategories';
 
 interface BadgePreviewConstantProps {
   user?: IUser;
+  previewImage?: string;
 }
 
 const BadgePreviewConstant = React.forwardRef<
   HTMLDivElement,
   BadgePreviewConstantProps
->(({ user }) => {
+>(({ user, previewImage }) => {
   const defaultUser = {
     name: 'DEMETRIA VIRGOE',
     supervisor: 'NOVALABS',
@@ -27,7 +28,15 @@ const BadgePreviewConstant = React.forwardRef<
   const displayUser = user || defaultUser;
 
   return (
-    <div className="flex h-full w-96 flex-col items-center justify-center space-y-4 rounded-lg bg-gray-800 p-6 text-center text-white">
+    <div
+      className="flex h-full w-96 flex-col items-center justify-center space-y-4 rounded-lg bg-gray-800 p-6 text-center text-white"
+      style={{
+        backgroundImage: `url(${previewImage})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat'
+      }}
+    >
       <div className="flex space-x-2">
         <div className="flex flex-wrap space-x-2">
           {displayUser?.accessZones?.map((zone, index) => (
