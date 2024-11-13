@@ -9,32 +9,34 @@ import Image from 'next/image';
 import tick from '../../../public/tick-circle.svg';
 import CreateDuplicateTournamentModal from '@/components/modal/create-duplicate-trournament-modal';
 import DuplicateTournamentTable from '@/components/tables/duplicate-tournament-table';
-import TabsAndSearch from '@/components/tabs-and-search';
+import { duplicateSteps } from '@/constants/steps';
+import toast from 'react-hot-toast';
+
+interface TableRowData {
+  name: string;
+  location: string;
+  startDate: Date;
+  endDate: Date;
+  status: string;
+}
 
 export const CreateDuplicateCategory: React.FC = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const steps = [
-    {
-      step: 'Select a tournament'
-    },
-    {
-      step: 'General Information, Access Zones & Default Rider Settings'
-    },
-    {
-      step: 'Role Categories & Sub Role Categories'
-    }
-  ];
+  const [tableRowData, setIsTableRowData] = useState<TableRowData>();
 
   const nextStep = async () => {
-    if (currentStep === 0) {
-      setCurrentStep(1);
-    } else if (currentStep === 1 && !isModalOpen) {
-      setIsModalOpen(true);
+    if (tableRowData) {
+      if (currentStep === 0) {
+        setCurrentStep(1);
+      } else if (currentStep === 1 && !isModalOpen) {
+        setIsModalOpen(true);
+      } else {
+        setIsModalOpen(false);
+        setCurrentStep(2);
+      }
     } else {
-      setIsModalOpen(false);
-      setCurrentStep(2);
+      toast.error('Please select the Duplicate Tournament');
     }
   };
 
@@ -42,9 +44,13 @@ export const CreateDuplicateCategory: React.FC = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
     }
+    if (currentStep > 0 && currentStep < 2) {
+      setIsTableRowData(undefined);
+    }
   };
 
   const handleSkip = () => {
+    setIsTableRowData(undefined);
     setCurrentStep(0);
   };
 
@@ -52,6 +58,9 @@ export const CreateDuplicateCategory: React.FC = () => {
     setIsModalOpen(false);
   };
 
+  const onRowData = (tableRowData: any) => {
+    setIsTableRowData(tableRowData);
+  };
   return (
     <div className="mx-auto flex flex-col ">
       {/* Stepper */}
@@ -60,7 +69,7 @@ export const CreateDuplicateCategory: React.FC = () => {
           Duplicate New Tournament
         </p>
         <div className="flex w-full max-w-[994px] items-center justify-start">
-          {steps.map((step, index) => (
+          {duplicateSteps.map((step, index) => (
             <div key={index} className="flex w-full items-center gap-[12px]">
               {step.step === 'Select a tournament' && currentStep === 0 && (
                 <>
@@ -203,9 +212,9 @@ export const CreateDuplicateCategory: React.FC = () => {
       </div>
 
       {currentStep === 0 ? (
-        <TabsAndSearch />
+        <DuplicateTournamentTable onRowClick={onRowData} />
       ) : currentStep === 1 ? (
-        <DuplicateTournamentForm />
+        <DuplicateTournamentForm tableRowData={tableRowData} />
       ) : currentStep === 2 ? (
         <DuplicateRoleCategoryForm />
       ) : null}
@@ -224,7 +233,7 @@ export const CreateDuplicateCategory: React.FC = () => {
           </Button>
         )}
 
-        {currentStep !== steps.length && (
+        {currentStep !== duplicateSteps.length && (
           <div className="flex gap-5">
             <Button
               className="bg-gray-300 text-black"

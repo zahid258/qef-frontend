@@ -32,7 +32,8 @@ const CreateDuplicateTournamentModal = ({
               </li>
               <li>
                 The forms will be copied, and their slugs will automatically be
-                updated to match the new tournament's name to avoid conflicts
+                updated to match the new tournament&apos;s name to avoid
+                conflicts
               </li>
               <li>A new URL will be created for the new Dashboard.</li>
               <li>All users will receive a new unique registration number.</li>

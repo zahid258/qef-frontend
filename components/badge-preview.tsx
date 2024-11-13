@@ -56,9 +56,25 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
         <div className="flex w-full items-center justify-start px-4 py-2">
           <span className="text-lg font-semibold">Design Preview</span>
         </div>
-        <div
+        {/* <div
           ref={ref}
           className={`flex h-full w-full flex-col items-center justify-center rounded-md ${
+            isEditing ? 'bg-maroon' : 'bg-black'
+          } text-white`}
+        > */}
+        <div
+          ref={ref}
+          className={`relative flex h-[580.474px] w-full ${
+            selectedSize == 'A4'
+              ? 'scale-100'
+              : selectedSize == 'A5'
+              ? 'scale-95'
+              : selectedSize == 'A6'
+              ? 'scale-75'
+              : selectedSize == 'A7'
+              ? 'scale-50'
+              : null
+          }  mx-auto flex-col items-center justify-center rounded-md rounded-t-none ${
             isEditing ? 'bg-maroon' : 'bg-black'
           } text-white`}
         >
@@ -69,69 +85,75 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                 backgroundImage: `url(${previewImage})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
-                ...(hide !== true && {
-                  width: `${badgeDimensions[selectedSize].widthPercentage}%`,
-                  height: `${badgeDimensions[selectedSize].heightPercentage}%`
-                })
+                width: '100%',
+                height: '100%'
+                // backgroundPosition: 'center',
+                // ...(hide !== true && {
+                //   width: `${badgeDimensions[selectedSize].widthPercentage}%`,
+                //   height: `${badgeDimensions[selectedSize].heightPercentage}%`
+                // })
               }}
             >
               {/* Overlay Access Zones and Badge Information */}
-              <div className="flex items-start space-x-4 px-4 text-black">
-                <div className="grid grid-cols-2 gap-2">
-                  {user?.accessZones?.map((zone, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
-                      style={{
-                        color: zone.access_zone_color,
-                        fontSize: selectedSize === 'A7' ? '0.6rem' : '0.75rem',
-                        padding: selectedSize === 'A7' ? '4px' : '8px'
-                      }}
-                    >
-                      {zone.name}
-                    </div>
-                  ))}
-                </div>
-                <div className="flex flex-col items-center text-black">
-                  <div
-                    className="relative mb-1 flex items-center justify-center rounded-md bg-gray-500 text-black"
-                    style={{
-                      height: '160px',
-                      width: '160px'
-                    }}
-                  >
-                    <span>Uploaded Image</span>
-                  </div>
-                  <p className="mt-1 text-xs" style={{ fontSize: '0.75rem' }}>
-                    ID: 000000000
-                  </p>
-                  <p className="text-xs" style={{ fontSize: '0.75rem' }}>
-                    Badge #000
-                  </p>
-                </div>
-              </div>
-              <div className="mt-4 flex w-full flex-col items-start space-y-2 px-4 text-black">
-                {[
-                  { label: 'FULL NAME', value: user.name },
-                  { label: 'AFFILIATION', value: user.affiliation },
-                  { label: 'DESIGNATION', value: user.designation },
-                  { label: 'Role Category', value: user.roleCategory },
-                  { label: 'Sub-Role Category', value: user.subRoleCategory }
-                ].map(
-                  (field, index) =>
-                    field.value && (
+              <div className=" absolute  left-0 w-full max-w-[500px] flex-row">
+                <div className="flex items-start space-x-4 px-4 text-black">
+                  <div className="grid grid-cols-2 gap-2">
+                    {user?.accessZones?.map((zone, index) => (
                       <div
                         key={index}
-                        className="w-1/2 rounded-md bg-gray-500 text-center"
+                        className="flex items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
                         style={{
-                          padding: selectedSize === 'A7' ? '4px' : '8px',
-                          fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'
+                          color: zone.access_zone_color,
+                          fontSize:
+                            selectedSize === 'A7' ? '0.6rem' : '0.75rem',
+                          padding: selectedSize === 'A7' ? '4px' : '8px'
                         }}
                       >
-                        <p className="font-bold">{field.value}</p>
+                        {zone.name}
                       </div>
-                    )
-                )}
+                    ))}
+                  </div>
+                  <div className="flex flex-col items-center text-black">
+                    <div
+                      className="relative mb-1 flex items-center justify-center rounded-md bg-gray-500 text-black"
+                      style={{
+                        height: '160px',
+                        width: '160px'
+                      }}
+                    >
+                      <span>Uploaded Image</span>
+                    </div>
+                    <p className="mt-1 text-xs" style={{ fontSize: '0.75rem' }}>
+                      ID: 000000000
+                    </p>
+                    <p className="text-xs" style={{ fontSize: '0.75rem' }}>
+                      Badge #000
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4 flex  w-full max-w-[80%] flex-col items-start space-y-2 px-4 text-black">
+                  {[
+                    { label: 'FULL NAME', value: user.name },
+                    { label: 'AFFILIATION', value: user.affiliation },
+                    { label: 'DESIGNATION', value: user.designation },
+                    { label: 'Role Category', value: user.roleCategory },
+                    { label: 'Sub-Role Category', value: user.subRoleCategory }
+                  ].map(
+                    (field, index) =>
+                      field.value && (
+                        <div
+                          key={index}
+                          className="w-1/2 rounded-md bg-gray-500 text-center"
+                          style={{
+                            padding: selectedSize === 'A7' ? '4px' : '8px',
+                            fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'
+                          }}
+                        >
+                          <p className="font-bold">{field.value}</p>
+                        </div>
+                      )
+                  )}
+                </div>
               </div>
             </div>
           ) : (
