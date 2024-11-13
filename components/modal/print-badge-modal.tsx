@@ -37,6 +37,12 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
   const user = data?.user;
 
   useEffect(() => {
+    if (templates?.templates && templates.templates.length > 0) {
+      setSelectedTemplate(templates.templates[0]);
+    }
+  }, [templates]);
+
+  useEffect(() => {
     setIsMounted(true);
   }, []);
 

@@ -12,12 +12,14 @@ interface BadgeContainerProps {
   onClose: () => void;
   users: IUserResponse[];
   user?: IUserResponse;
+  previewImage?: string;
 }
 
 const BadgeContainer: React.FC<BadgeContainerProps> = ({
   onClose,
   users,
-  user
+  user,
+  previewImage
 }) => {
   // Function to handle direct printing of badges
   const handlePrint = () => {
@@ -130,7 +132,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       </div>
       {/* Badge preview for the selected user */}
       <div className="h-[85vh]">
-        <BadgePreviewConstant user={user} />
+        <BadgePreviewConstant user={user} previewImage={previewImage} />
       </div>
       <div className="mt-7 flex w-full justify-end space-x-3">
         <Link href="/dashboard/users">
