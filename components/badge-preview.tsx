@@ -53,9 +53,6 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
 
     return (
       <>
-        <div className="flex w-full items-center justify-start px-4 py-2">
-          <span className="text-lg font-semibold">Design Preview</span>
-        </div>
         {/* <div
           ref={ref}
           className={`flex h-full w-full flex-col items-center justify-center rounded-md ${
@@ -64,7 +61,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
         > */}
         <div
           ref={ref}
-          className={`relative flex h-[580.474px] w-full ${
+          className={`relative flex h-full w-full ${
             selectedSize == 'A4'
               ? 'scale-100'
               : selectedSize == 'A5'
@@ -80,7 +77,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
         >
           {previewImage || isEditing ? (
             <div
-              className="relative my-4 flex flex-col items-start justify-center"
+              className="relative flex flex-col items-start justify-center"
               style={{
                 backgroundImage: `url(${previewImage})`,
                 backgroundSize: 'cover',

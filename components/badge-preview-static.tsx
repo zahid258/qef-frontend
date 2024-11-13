@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { BadgeSize, badgeDimensions } from './badge-preview';
+import { BadgeSize } from './badge-preview';
 
 interface BadgePreviewStaticProps {
   previewImage: string | null;
@@ -29,8 +29,8 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
 
     return (
       <>
-        <div className="flex w-full flex-col gap-8">
-          <div className="flex w-full items-center  justify-start bg-black px-4 py-2">
+        <div className="flex h-full w-full flex-col gap-8">
+          <div className="flex w-full items-center justify-start bg-black px-4 py-2">
             <span className="text-lg font-semibold">Design Preview</span>
           </div>
           <div
@@ -48,6 +48,9 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
             }  mx-auto flex-col items-center justify-center rounded-md rounded-t-none ${
               isEditing ? 'bg-maroon' : 'bg-black'
             } text-white`}
+            style={{
+              marginTop: '3%'
+            }}
           >
             {previewImage || isEditing ? (
               <div

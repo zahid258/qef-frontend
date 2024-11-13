@@ -6,7 +6,6 @@ import { X } from 'lucide-react';
 import Image from 'next/image';
 import { useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import BadgePreviewStatic from './badge-preview-static';
 
 interface UserFullDetailsProps {
   user: IUser;
@@ -28,7 +27,7 @@ const UserFullDetails = ({
   });
 
   return (
-    <div className="flex h-full w-full space-x-4 p-6">
+    <div className="flex h-screen w-full space-x-4 px-6">
       {/* Left Side: User Details */}
       <div className="flex w-[60%] flex-col">
         {/* Title and Close Button */}
@@ -54,8 +53,10 @@ const UserFullDetails = ({
               className="mr-4 h-20 w-20 rounded-full"
             />
             <div className="flex-grow">
-              <p className="text-xs text-gray-400">{user.userId as string}</p>
-              <p className="text-sm text-green-500">{user.status}</p>
+              <div className="flex items-center space-x-3">
+                <p className="text-xs text-gray-400">{user.userId as string}</p>
+                <p className="text-sm text-green-500">{user.status}</p>
+              </div>
               <h3 className="text-xl font-semibold text-gray-800">
                 {user.name}
               </h3>
