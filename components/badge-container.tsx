@@ -107,9 +107,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           color: white;
           font-size: 12px;
         }
-       .page-break {
-          page-break-after: always; /* Force a new page after each badge */
-        }
       </style>
     `);
       printWindow.document.write('</head><body>');
