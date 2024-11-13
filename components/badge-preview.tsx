@@ -5,19 +5,22 @@ export type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
 export const badgeDimensions: Record<
   BadgeSize,
-  { width: number; height: number }
+  { widthPercentage: number; heightPercentage: number }
 > = {
-  A4: { width: 794, height: 1123 },
-  A5: { width: 559, height: 794 },
-  A6: { width: 397, height: 559 },
-  A7: { width: 280, height: 397 }
+  A4: { widthPercentage: 100, heightPercentage: 70.45 },
+  A5: { widthPercentage: 70.65, heightPercentage: 50 },
+  A6: { widthPercentage: 50, heightPercentage: 35.225 },
+  A7: { widthPercentage: 35.325, heightPercentage: 25 }
 };
 
 export interface BadgePreviewProps {
   previewImage: string | null;
   isEditing: boolean;
   selectedSize: BadgeSize;
-  badgeDimensions: Record<BadgeSize, { width: number; height: number }>;
+  badgeDimensions: Record<
+    BadgeSize,
+    { widthPercentage: number; heightPercentage: number }
+  >;
   hide?: boolean;
   onPrint?: () => void;
   user: IUser;
@@ -67,8 +70,8 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
                 ...(hide !== true && {
-                  width: `${badgeDimensions[selectedSize].width}px`,
-                  height: `${badgeDimensions[selectedSize].height}px`
+                  width: `${badgeDimensions[selectedSize].widthPercentage}%`,
+                  height: `${badgeDimensions[selectedSize].heightPercentage}%`
                 })
               }}
             >

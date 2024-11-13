@@ -91,7 +91,7 @@ const TournamentTable = ({
   };
 
   const handleDuplicateTournament = (tournamentId: number) => {
-    toast.success('Tournament duplicated successfully.');
+    router.push(`/duplicate`);
   };
 
   useEffect(() => {
