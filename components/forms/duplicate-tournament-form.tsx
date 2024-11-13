@@ -9,12 +9,20 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Switch } from '../ui/switch';
 
-const DuplicateTournamentForm = () => {
+const DuplicateTournamentForm = ({ tableRowData }: any) => {
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
   const [tournamentName, setTournamentName] = useState('');
   const [tournamentShortName, setTournamentShortName] = useState('');
   const [location, setLocation] = useState('');
+
+  const {
+    name,
+    location: rowLocation,
+    startDate: rowStartDate,
+    endDate: rowEndDate
+  } = tableRowData;
+
   const [switches, setSwitches] = useState([
     { id: 1, name: 'Duplicate Access Zones', check: true },
     {
@@ -38,12 +46,15 @@ const DuplicateTournamentForm = () => {
     setEndDate(undefined);
   };
 
-  const {
-    mutate: createTournament,
-    isPending,
-    isError,
-    isSuccess
-  } = useCreateTournament();
+  useEffect(() => {
+    setTournamentName(name);
+    setTournamentShortName(name);
+    setLocation(rowLocation);
+    setStartDate(new Date(rowStartDate));
+    setEndDate(new Date(rowEndDate));
+  }, [name, rowLocation, rowStartDate, rowEndDate]);
+
+  const { mutate: createTournament } = useCreateTournament();
 
   const handleCreateTournament = () => {
     if (!tournamentName || !startDate || !endDate) {
@@ -86,23 +97,23 @@ const DuplicateTournamentForm = () => {
 
     switch (type) {
       case 'Today':
-        newStartDate = new Date(today);
-        newEndDate = new Date(today);
+        newStartDate = today;
+        newEndDate = today;
         break;
       case 'Tomorrow':
-        newStartDate = new Date(today);
+        newStartDate = today;
         newEndDate = new Date(today.setDate(today.getDate() + 1));
         break;
       case 'Next Week':
-        newStartDate = new Date(today);
+        newStartDate = today;
         newEndDate = new Date(today.setDate(today.getDate() + 7));
         break;
       case 'Next Month':
-        newStartDate = new Date(today);
+        newStartDate = today;
         newEndDate = new Date(today.setMonth(today.getMonth() + 1));
         break;
       case 'Next Year':
-        newStartDate = new Date(today);
+        newStartDate = today;
         newEndDate = new Date(today.setFullYear(today.getFullYear() + 1));
         break;
       default:
@@ -156,7 +167,7 @@ const DuplicateTournamentForm = () => {
             />
           </div>
           <div className="flex w-full gap-4 rounded-lg bg-white p-3 text-black">
-            <div className="flex flex-col items-start justify-start gap-4">
+            <div className="flex flex-col items-start justify-start gap-2">
               {[
                 'Today',
                 'Tomorrow',
@@ -164,11 +175,17 @@ const DuplicateTournamentForm = () => {
                 'Next Month',
                 'Next Year'
               ].map((type) => (
-                <button key={type} onClick={() => handlePredefinedDate(type)}>
+                <button
+                  key={type}
+                  onClick={() => handlePredefinedDate(type)}
+                  className="text-left"
+                >
                   {type}
                 </button>
               ))}
-              <span className="text-[16px]">- Days Starting Today</span>
+              <span className="text-left text-[16px]">
+                - Days Starting Today
+              </span>
             </div>
             <div className="flex">
               <Calendar
