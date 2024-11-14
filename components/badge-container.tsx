@@ -74,8 +74,8 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                 </div>
                 <div class="user-details">
                   <div class="detail-item">${user.name}</div>
-                  <div class="detail-item">${user.affiliation}</div>
                   <div class="detail-item">${user.designation}</div>
+                  <div class="detail-item">${user.supervisor}</div>
                   <div class="detail-item">${user.roleCategory}</div>
                   <div class="detail-item">${user.subRoleCategory}</div>
                 </div>
@@ -353,8 +353,8 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                 </div>
                 <div class="user-details">
                   <div class="detail-item">${user.name}</div>
-                  <div class="detail-item">${user.affiliation}</div>
                   <div class="detail-item">${user.designation}</div>
+                  <div class="detail-item">${user.supervisor}</div>
                   <div class="detail-item">${user.roleCategory}</div>
                   <div class="detail-item">${user.subRoleCategory}</div>
                 </div>
