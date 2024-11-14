@@ -223,7 +223,7 @@ export default function RegistrationForm() {
             type="text"
             placeholder="QID/Passport No."
             className="peer mt-2 text-gray-800"
-            onChange={(e) => handleInputChange('nationaid', e.target.value)}
+            onChange={(e) => handleInputChange('nationalId', e.target.value)}
             value={formData.nationalId || ''}
           />
         </div>
