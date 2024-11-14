@@ -248,25 +248,33 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             </label>
           </div>
           {file && (
-            <p className="mt-2 text-sm text-gray-500">
-              <span className="mr-2 inline-block">
-                <svg
-                  className="inline h-5 w-5 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M16 12h-4m0 0V8m0 4v4m4-10a2 2 0 01-2-2 2 2 0 01-2 2 2 2 0 00-2 2 2 2 0 01-2 2 2 2 0 012 2 2 2 0 002-2 2 2 0 012-2"
-                  />
-                </svg>
-              </span>
-              {file.name} (click to change)
-            </p>
+            <div className="mt-2 flex items-center justify-between">
+              <p className="text-sm text-gray-500">
+                <span className="mr-2 inline-block">
+                  <svg
+                    className="inline h-5 w-5 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M16 12h-4m0 0V8m0 4v4m4-10a2 2 0 01-2-2 2 2 0 01-2 2 2 2 0 00-2 2 2 2 0 01-2 2 2 2 0 012 2 2 2 0 002-2 2 2 0 012-2"
+                    />
+                  </svg>
+                </span>
+                {file.name} (click to change)
+              </p>
+              <button
+                onClick={() => setFile(undefined)} // Set file to null to remove it
+                className="text-sm text-red-500 hover:underline"
+              >
+                Remove Image
+              </button>
+            </div>
           )}
         </div>
 
