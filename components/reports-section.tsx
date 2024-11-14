@@ -35,7 +35,7 @@ const TournamentReports: React.FC = () => {
   };
 
   return (
-    <div className="flex h-screen w-full flex-col items-center p-6">
+    <div className="flex h-screen max-h-screen w-full flex-col items-center p-6">
       <header className="mb-6 w-full max-w-5xl">
         <h1 className="text-2xl font-normal text-black">Tournament Reports</h1>
       </header>
@@ -43,7 +43,7 @@ const TournamentReports: React.FC = () => {
         {reports.map((report, index) => (
           <div
             key={index}
-            className="flex h-[220px] w-[320px] cursor-pointer flex-col items-center justify-center rounded-lg bg-white shadow-lg"
+            className="flex h-[200px] w-[320px] cursor-pointer flex-col items-center justify-center rounded-lg bg-white shadow-lg"
             onClick={() => openModal(report.label)}
           >
             <div className="h-18 w-18 mb-4 flex items-center justify-center rounded-full">
