@@ -9,6 +9,10 @@ export interface ICreateUserPayload {
   subRoleCategoryId: string;
 }
 
+export interface ICreateUsersPayload {
+  file: File;
+}
+
 export interface ICreateUserResponse {
   message: string;
   ok: boolean;
