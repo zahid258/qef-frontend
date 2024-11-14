@@ -605,7 +605,7 @@ export const CreateRoleCategory: React.FC = () => {
                                       )}
                                       style={{
                                         backgroundColor:
-                                          zone.color || '#FFFFFF',
+                                          zone.access_zone_color || '#FFFFFF',
                                         color: '#000000'
                                       }}
                                       onClick={() => {
