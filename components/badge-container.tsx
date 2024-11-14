@@ -78,6 +78,9 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
               text-align: center;
               margin: 0 auto;
               page-break-after: always;
+              background-image: url(${previewImage});
+              background-size: cover;
+              background-position: center;
             }
             .badge img {
               width: 100px;
@@ -282,7 +285,10 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           border-radius: 10px;
           text-align: center;
           margin: 0 auto;
-          page-break-after: always; /* Ensure each badge prints on a new page */
+          page-break-after: always;
+          background-image: url(${previewImage});
+          background-size: cover;
+          background-position: center;
         }
         .badge img {
           width: 100px;
@@ -349,7 +355,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
         {user && (
           <BadgePreview
             ref={badgeRef}
-            previewImage={user.badge.logo}
+            previewImage={previewImage || ''}
             isEditing={false}
             selectedSize="A4"
             badgeDimensions={badgeDimensions}
