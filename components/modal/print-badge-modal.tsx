@@ -125,6 +125,7 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
             onClose={onClose}
             users={[]}
             singleBadge={true}
+            selectedSize={selectedTemplate?.fields.size}
           />
         </div>
       </DialogContent>

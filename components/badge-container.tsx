@@ -1,12 +1,11 @@
 'use client';
 import { IUserResponse } from '@/interface/users/mutliUsers';
+import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { X } from 'lucide-react';
 import Link from 'next/link';
 import { useRef } from 'react';
-import BadgePreview, { badgeDimensions } from './badge-preview';
+import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 import { Button } from './ui/button';
-import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
-import { useReactToPrint } from 'react-to-print';
 
 interface BadgeContainerProps {
   onClose: () => void;
@@ -14,6 +13,7 @@ interface BadgeContainerProps {
   user?: IUserResponse;
   previewImage?: string;
   singleBadge: boolean;
+  selectedSize?: string;
 }
 
 const BadgeContainer: React.FC<BadgeContainerProps> = ({
@@ -21,13 +21,16 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   users,
   user,
   previewImage,
-  singleBadge
+  singleBadge,
+  selectedSize
 }) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
   const { mutate: incrementPrint, isPending } = useIncrementPrintCount({
     token: 'token'
   });
+
+  //TODO: remove comments
 
   // const handlePrintSingle = useReactToPrint({
   //   contentRef: badgeRef,
@@ -46,161 +49,179 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   //handle print badge for single user
   const handlePrintSingle = () => {
     if (user) {
+      const scale =
+        selectedSize === 'A4'
+          ? 1
+          : selectedSize === 'A5'
+          ? 0.85
+          : selectedSize === 'A6'
+          ? 0.7
+          : selectedSize === 'A7'
+          ? 0.5
+          : 1;
+      const dimensions = badgeDimensions[(selectedSize as BadgeSize) || 'A4'];
+
       const badgeContent = `
-      <div class="badge-container">
-        <div class="badge" >
-          <div class="badge-background" style="background-image: url(${previewImage})>
-            <div class="overlay">
-              <div class="zone-container">
-                ${user?.accessZones
-                  ?.map(
-                    (zone: any) => `
-                  <div class="zone" style="background-color: ${zone.access_zone_color}">
-                    ${zone.name}
+        <div class="badge-container" style="background-image: url(${previewImage}); background-size: cover; background-position: center; display: flex; margin: auto; width: ${
+          dimensions.widthPercentage
+        }%; height: ${
+          dimensions.heightPercentage
+        }%;  transform-origin: top left;">
+          <div style="display: flex; width: 50%; height: 100%; justify-content: start; align-items: flex-start; transform: scale(${scale}); ">
+            <div class="badge-background" style="border-radius: 10px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;">
+              
+              <!-- Overlay Access Zones and Badge Information -->
+              <div class="overlay" style="display: flex; flex-direction: column; gap: 10px;">
+                
+                <!-- Access Zones and Profile Image Section -->
+                <div class="access-profile-container" style="display: flex; align-items: flex-start; gap: 20px; padding-left:20px">
+                  
+                  <!-- Access Zones -->
+                  <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 160px;">
+                    ${user?.accessZones
+                      ?.slice(0, 8)
+                      .map(
+                        (zone) => `
+                      <div class="zone" style="color: ${
+                        zone.access_zone_color
+                      }; font-size: ${
+                        selectedSize === 'A7' ? '0.6rem' : '0.75rem'
+                      }; padding: ${
+                        selectedSize === 'A7' ? '4px' : '8px'
+                      }; background-color: #6b7280; border-radius: 5px; display: flex; align-items: center; justify-content: center;">
+                        ${zone.name}
+                      </div>
+                    `
+                      )
+                      .join('')}
                   </div>
-                `
-                  )
-                  .join('')}
-              </div>
-              <div class="info-container">
-                <div class="profile-info">
-                  <div class="profile-image">
-                    <span>Uploaded Image</span>
-                  </div>
-                  <div class="profile-details">
-                    <p class="text-gray-500">ID: 000000000</p>
-                    <p class="text-gray-500">Badge #000</p>
+  
+                  <!-- Profile Image and Badge Information -->
+                  <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: left;">
+                    <div class="profile-image" style="padding-left: 10px; width: 160px; height: 160px; background-color: #6b7280; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: black;">
+                      <span>Uploaded Image</span>
+                    </div>
+                    <div class="profile-details" style="display: flex; font-size: 0.75rem; color: #808080;">
+                      <p>ID: 000000000</p>
+                      <p style=" margin-left: 5px;">Badge #000</p>
+                    </div>
                   </div>
                 </div>
-                <div class="user-details">
-                  <div class="detail-item">${user.name}</div>
-                  <div class="detail-item">${user.designation}</div>
-                  <div class="detail-item">${user.supervisor}</div>
-                  <div class="detail-item">${user.roleCategory}</div>
-                  <div class="detail-item">${user.subRoleCategory}</div>
+  
+                <!-- User Details Section -->
+                <div class="user-details" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; width: 100%; padding-left: 20px;">
+                  ${[
+                    { label: 'FULL NAME', value: user.name },
+                    { label: 'AFFILIATION', value: user.affiliation },
+                    { label: 'DESIGNATION', value: user.designation },
+                    { label: 'Role Category', value: user.roleCategory },
+                    { label: 'Sub-Role Category', value: user.subRoleCategory }
+                  ]
+                    .map((field) =>
+                      field.value
+                        ? `<div class="detail-item" style="padding: ${
+                            selectedSize === 'A7' ? '4px' : '8px'
+                          }; font-size: ${
+                            selectedSize === 'A7' ? '0.8rem' : '1rem'
+                          }; background-color: #6b7280; border-radius: 5px; text-align: center; color: black; width: 100%;">
+                              ${field.value}
+                            </div>`
+                        : ''
+                    )
+                    .join('')}
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    `;
+      `;
 
       const printWindow = window.open('', '', 'width=800,height=600');
       if (printWindow) {
         printWindow.document.write('<html><head><title>Print Badge</title>');
         printWindow.document.write(`
-        <style>
-          body {
-            font-family: Arial, sans-serif;
-            padding: 20px;
-            margin: 0;
-          }
-          .badge-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-          }
-          .badge {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background-color: #333;
-            color: white;
-            width: 250px;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-            margin: 0 auto;
-            position: relative;
-            background-size: cover;
-            background-position: center;
-          }
-          .badge-background {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            padding: 20px;
-            background-image: url(${previewImage});
-            background-size: cover;
-            background-position: center;
-          }
-          .overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 10px;
-            z-index: 1;
-          }
-          .zone-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            margin-bottom: 10px;
-          }
-          .zone {
-            background-color: #4caf50;
-            color: white;
-            font-size: 12px;
-            padding: 5px;
-            border-radius: 5px;
-          }
-          .info-container {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 10px;
-            z-index: 1;
-          }
-          .profile-info {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin-bottom: 10px;
-          }
-          .profile-image {
-            width: 100px;
-            height: 100px;
-            margin-bottom: 10px;
-            border-radius: 10%;
-            background-color: #e0e0e0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-          }
-          .profile-details {
-            text-align: center;
-            font-size: 12px;
-          }
-          .user-details {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            font-size: 12px;
-            text-align: center;
-          }
-          .detail-item {
-            background-color: rgba(0, 0, 0, 0.4);
-            padding: 5px;
-            border-radius: 5px;
-            color: white;
-            font-size: 12px;
-          }
-        </style>
-      `);
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              margin: 0;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              height: 100vh;
+              background-color: #f0f0f0;
+            }
+            .badge-container {
+              display: flex;
+              width: 50%;
+              justify-content: start;
+              align-items: flex-start;
+              transform-origin: top left;
+            }
+            .badge-background {
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              background-size: cover;
+              background-position: center;
+              border-radius: 10px;
+              padding: 20px;
+            }
+            .overlay {
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+            }
+            .zone-container {
+              display: grid;
+              grid-template-columns: repeat(2, 1fr);
+              gap: 5px;
+              width: 160px;
+            }
+            .zone {
+              background-color: #4caf50;
+              padding: 5px;
+              border-radius: 5px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+            .profile-info {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              text-align: left;
+            }
+            .profile-image {
+              width: 160px;
+              height: 160px;
+              border-radius: 10%;
+              background-color: #e0e0e0;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            }
+            .profile-details {
+              font-size: 0.75rem;
+              color: #808080;
+              margin-top: 5px;
+            }
+            .user-details {
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              width: 100%;
+              padding-left: 20px;
+            }
+            .detail-item {
+              background-color: rgba(0, 0, 0, 0.4);
+              padding: 5px;
+              border-radius: 5px;
+              color: white;
+              text-align: center;
+              width: 100%;
+            }
+          </style>
+        `);
         printWindow.document.write('</head><body>');
         printWindow.document.write(badgeContent);
         printWindow.document.write('</body></html>');
@@ -325,171 +346,180 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     const printUserBadges = (index: number): string => {
       const user = users[index];
       if (user) {
+        const scale =
+          selectedSize === 'A4'
+            ? 1
+            : selectedSize === 'A5'
+            ? 0.85
+            : selectedSize === 'A6'
+            ? 0.7
+            : selectedSize === 'A7'
+            ? 0.5
+            : 1;
+
+        const dimensions = badgeDimensions[(selectedSize as BadgeSize) || 'A4'];
+
         return `
-      <div class="badge-container">
-        <div class="badge">
-          <div class="badge-background" style="background-image: url(${previewImage})>
-            <div class="overlay">
-              <div class="zone-container">
-                ${user?.accessZones
-                  ?.map(
-                    (zone: any) => `
-                  <div class="zone" style="background-color: ${zone.access_zone_color}">
-                    ${zone.name}
+          <div class="badge-container" style="background-image: url(${previewImage}); background-size: cover; background-position: center; display: flex; margin: auto; width: ${
+            dimensions.widthPercentage
+          }%; height: ${
+            dimensions.heightPercentage
+          }%; transform-origin: top left; page-break-after: always;">
+            <div style="display: flex; width: 50%; height: 100%; justify-content: start; align-items: flex-start; transform: scale(${scale});">
+              <div class="badge-background" style="border-radius: 10px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                
+                <div class="overlay" style="display: flex; flex-direction: column; gap: 10px;">
+                  
+                  <div class="access-profile-container" style="display: flex; align-items: flex-start; gap: 20px; padding-left:20px">
+                    
+                    <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 160px;">
+                      ${user?.accessZones
+                        ?.slice(0, 8)
+                        .map(
+                          (zone) => `
+                          <div class="zone" style="color: ${
+                            zone.access_zone_color
+                          }; font-size: ${
+                            selectedSize === 'A7' ? '0.6rem' : '0.75rem'
+                          }; padding: ${
+                            selectedSize === 'A7' ? '4px' : '8px'
+                          }; background-color: #6b7280; border-radius: 5px; display: flex; align-items: center; justify-content: center;">
+                            ${zone.name}
+                          </div>`
+                        )
+                        .join('')}
+                    </div>
+    
+                    <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: left;">
+                      <div class="profile-image" style="padding-left: 10px; width: 160px; height: 160px; background-color: #6b7280; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: black;">
+                        <span>Uploaded Image</span>
+                      </div>
+                      <div class="profile-details" style="display: flex; font-size: 0.75rem; color: #808080;">
+                        <p>ID: 000000000</p>
+                        <p style="margin-left: 5px;">Badge #000</p>
+                      </div>
+                    </div>
                   </div>
-                `
-                  )
-                  .join('')}
-              </div>
-              <div class="info-container">
-                <div class="profile-info">
-                  <div class="profile-image">
-                    <span>Uploaded Image</span>
+    
+                  <div class="user-details" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; width: 100%; padding-left: 20px;">
+                    ${[
+                      { label: 'FULL NAME', value: user.name },
+                      { label: 'AFFILIATION', value: user.affiliation },
+                      { label: 'DESIGNATION', value: user.designation },
+                      { label: 'Role Category', value: user.roleCategory },
+                      {
+                        label: 'Sub-Role Category',
+                        value: user.subRoleCategory
+                      }
+                    ]
+                      .map((field) =>
+                        field.value
+                          ? `<div class="detail-item" style="padding: ${
+                              selectedSize === 'A7' ? '4px' : '8px'
+                            }; font-size: ${
+                              selectedSize === 'A7' ? '0.8rem' : '1rem'
+                            }; background-color: #6b7280; border-radius: 5px; text-align: center; color: black; width: 100%;">
+                                ${field.value}
+                              </div>`
+                          : ''
+                      )
+                      .join('')}
                   </div>
-                  <div class="profile-details">
-                    <p class="text-gray-500">ID: 000000000</p>
-                    <p class="text-gray-500">Badge #000</p>
-                  </div>
-                </div>
-                <div class="user-details">
-                  <div class="detail-item">${user.name}</div>
-                  <div class="detail-item">${user.designation}</div>
-                  <div class="detail-item">${user.supervisor}</div>
-                  <div class="detail-item">${user.roleCategory}</div>
-                  <div class="detail-item">${user.subRoleCategory}</div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
-      <div class="page-break"></div>
-    `;
+        `;
       }
       return '';
     };
 
-    // Collect all badge contents for printing
     const allBadges = users.map((_, index) => printUserBadges(index)).join('');
 
-    // Open a new window to print all badges at once
     const printWindow = window.open('', '', 'width=800,height=600');
     if (printWindow) {
       printWindow.document.write('<html><head><title>Print Badges</title>');
       printWindow.document.write(`
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        padding: 20px;
-      }
-      .badge-container {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        width: 100%;
-      }
-      .badge {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background-color: #333;
-        color: white;
-        width: 250px;
-        padding: 20px;
-        border-radius: 10px;
-        text-align: center;
-        margin: 0 auto;
-        position: relative;
-        background-size: cover;
-        background-position: center;
-      }
-      .badge-background {
-        width: 100%;
-        height: 100%;
-        position: relative;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
-        padding: 20px;
-        background-image: url(${previewImage});
-        background-size: cover;
-        background-position: center;
-      }
-      .overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 10px;
-        z-index: 1;
-      }
-      .zone-container {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-        margin-bottom: 10px;
-      }
-      .zone {
-        background-color: #4caf50;
-        color: white;
-        font-size: 12px;
-        padding: 5px;
-        border-radius: 5px;
-      }
-      .info-container {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 10px;
-        z-index: 1;
-      }
-      .profile-info {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        margin-bottom: 10px;
-      }
-      .profile-image {
-        width: 100px;
-        height: 100px;
-        margin-bottom: 10px;
-        border-radius: 10%;
-        background-color: #e0e0e0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-      }
-      .profile-details {
-        text-align: center;
-        font-size: 12px;
-      }
-      .user-details {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        font-size: 12px;
-        text-align: center;
-      }
-      .detail-item {
-        background-color: rgba(0, 0, 0, 0.4);
-        padding: 5px;
-        border-radius: 5px;
-        color: white;
-        font-size: 12px;
-      }
-      .page-break {
-        page-break-after: always;
-      }
-    </style>
-  `);
+        <style>
+          body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f0f0;
+          }
+          .badge-container {
+            display: flex;
+            justify-content: start;
+            align-items: center;
+            transform-origin: top left;
+          }
+          .badge-background {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-size: cover;
+            background-position: center;
+            border-radius: 10px;
+            padding: 20px;
+          }
+          .overlay {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+          }
+          .zone-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            width: 160px;
+          }
+          .zone {
+            background-color: #4caf50;
+            padding: 5px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+          .profile-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: left;
+          }
+          .profile-image {
+            width: 160px;
+            height: 160px;
+            border-radius: 10%;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+          .profile-details {
+            font-size: 0.75rem;
+            color: #808080;
+            margin-top: 5px;
+          }
+          .user-details {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            padding-left: 20px;
+          }
+          .detail-item {
+            background-color: rgba(0, 0, 0, 0.4);
+            padding: 5px;
+            border-radius: 5px;
+            color: white;
+            text-align: center;
+            width: 100%;
+          }
+        </style>
+      `);
       printWindow.document.write('</head><body>');
       printWindow.document.write(allBadges); // Write all badges with page breaks
       printWindow.document.write('</body></html>');
