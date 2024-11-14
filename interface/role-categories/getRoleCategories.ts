@@ -23,6 +23,7 @@ export interface IUser {
   email: string;
   roleCategoryId: string;
   roleCategory: string;
+  subRoleCategoryId: string;
   subRoleCategory: string;
   status: string;
   printStatus: boolean;

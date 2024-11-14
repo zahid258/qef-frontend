@@ -2,6 +2,7 @@ import BadgePreview, { badgeDimensions } from '@/components/badge-preview';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import EditIcon from '@/public/edit.svg';
 import DisableIcon from '@/public/lock-slash.svg';
+import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { X } from 'lucide-react';
 import Image from 'next/image';
 import { useRef } from 'react';
@@ -20,10 +21,22 @@ const UserFullDetails = ({
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
+  const { mutate: incrementPrint, isPending } = useIncrementPrintCount({
+    token: 'token'
+  });
+
   const handlePrint = useReactToPrint({
     contentRef: badgeRef,
     documentTitle: `${user.first_name}_${user.last_name}_Badge`,
-    onAfterPrint: () => console.log('Printed successfully!')
+    onAfterPrint: () => {
+      console.log('Printed successfully!');
+
+      // Increment the print count after printing
+      incrementPrint({
+        userId: Number(user.userId),
+        subRoleCategoryId: Number(user.subRoleCategoryId)
+      });
+    }
   });
 
   return (
@@ -88,7 +101,7 @@ const UserFullDetails = ({
               <div>Print Status</div>
               <div>{user.printStatus ? 'Printed' : 'Not Printed'}</div>
               <div>Print Count</div>
-              <div>{user.printCount || '10'}</div>
+              <div>{user.printCount || '0'}</div>
               <div>Collection Status</div>
               <div>{user.collected ? 'Collected' : 'Not Collected'}</div>
             </div>

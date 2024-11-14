@@ -109,7 +109,9 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
                     <div>{user.regNumber}</div>
                     <div>{user.name}</div>
                   </td>
-                  <td className="p-4 text-center text-black">0</td>
+                  <td className="p-4 text-center text-black">
+                    {user.printCount}
+                  </td>
                   <td className="p-4 text-center">
                     <MinusCircle
                       className="cursor-pointer rounded-full bg-red-500 text-white"
