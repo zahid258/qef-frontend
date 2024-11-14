@@ -605,7 +605,7 @@ export const CreateRoleCategory: React.FC = () => {
                                       )}
                                       style={{
                                         backgroundColor:
-                                          zone.color || '#FFFFFF',
+                                          zone.access_zone_color || '#FFFFFF',
                                         color: '#000000'
                                       }}
                                       onClick={() => {
@@ -758,10 +758,15 @@ export const CreateRoleCategory: React.FC = () => {
                         <td className="flex items-center px-2 py-2">
                           <button
                             onClick={() => handleToggleField(field.field_id)}
+                            disabled={field.is_required}
                             className={`mr-2 rounded-full p-1 text-white ${
                               selectedFields.includes(field.field_id)
                                 ? 'bg-red-600'
                                 : 'bg-green-600'
+                            } ${
+                              field.is_required
+                                ? 'cursor-not-allowed opacity-50'
+                                : ''
                             }`}
                           >
                             {selectedFields.includes(field.field_id) ? (
@@ -782,11 +787,11 @@ export const CreateRoleCategory: React.FC = () => {
                 <h3 className="mb-4 text-center font-semibold text-gray-600">
                   FORM PREVIEW
                 </h3>
-
                 <div className="grid grid-cols-2 gap-4">
                   {FormFields?.data.map(
                     (field) =>
-                      selectedFields.includes(field.field_id) && (
+                      selectedFields.includes(field.field_id) &&
+                      field.field_id !== 9 && (
                         <div key={field.field_id}>
                           <Input
                             label={field.field_name}
@@ -809,6 +814,31 @@ export const CreateRoleCategory: React.FC = () => {
                   )}
                 </div>
 
+                {selectedFields?.includes(9) && (
+                  <div className="mt-4">
+                    <label className="block text-sm font-semibold text-gray-700">
+                      Upload Photo
+                    </label>
+                    <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                      <div className="text-center">
+                        <p className="text-gray-400">
+                          Drag your .jpg or .png file here
+                        </p>
+                        <p className="text-red-500">
+                          or <a className="underline">click to upload</a>
+                          <input
+                            type="file"
+                            id="fileInput"
+                            accept="image/*"
+                            className="sr-only"
+                            readOnly
+                          />
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Other static form fields */}
                 {/* <div className="mt-4">
                   <Input
@@ -817,7 +847,6 @@ export const CreateRoleCategory: React.FC = () => {
                     onChange={(e) => handleInputChange('email', e.target.value)}
                   />
                 </div> */}
-
                 {/* <div className="mt-4">
                   <div>
                     <PhoneInput

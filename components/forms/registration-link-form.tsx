@@ -223,7 +223,7 @@ export default function RegistrationForm() {
             type="text"
             placeholder="QID/Passport No."
             className="peer mt-2 text-gray-800"
-            onChange={(e) => handleInputChange('nationaid', e.target.value)}
+            onChange={(e) => handleInputChange('nationalId', e.target.value)}
             value={formData.nationalId || ''}
           />
         </div>
@@ -246,6 +246,29 @@ export default function RegistrationForm() {
             placeholder="Nationality"
             className="peer mt-2 text-gray-800"
           />
+        </div>
+      )}
+
+      {fieldNames.includes('Profile Image') && (
+        <div className="mt-4">
+          <label className="block text-sm font-semibold text-gray-700">
+            Upload Photo
+          </label>
+          <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+            <div className="text-center">
+              <p className="text-gray-400">Drag your .jpg or .png file here</p>
+              <p className="text-red-500">
+                or <a className="underline">click to upload</a>
+                <input
+                  type="file"
+                  id="fileInput"
+                  accept="image/*"
+                  className="sr-only"
+                  readOnly
+                />
+              </p>
+            </div>
+          </div>
         </div>
       )}
 

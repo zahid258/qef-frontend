@@ -12,6 +12,7 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { useCreateUser } from '@/react-query/hooks/users/useCreateUser';
+import { useCreateUsers } from '@/react-query/hooks/users/useCreateUsers';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -43,6 +44,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
   const [qidPassport, setQidPassport] = useState<string>('');
   const [affiliation, setAffiliation] = useState<string>('');
+  const [file, setFile] = useState(null);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -91,6 +93,13 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
   //   isError
   // } = useCreateUser({ token });
 
+  const {
+    mutateAsync: createUsers,
+    isPending: createUsersPending,
+    isSuccess: createusersSuccess,
+    isError: createUsersError
+  } = useCreateUsers({ token });
+
   useEffect(() => {
     if (isError) {
       toast.error('Failed to craete new user.');
@@ -138,6 +147,33 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
     setSubRoleCategory(event.target.value);
+  };
+
+  const handleFileChange = (event: any) => {
+    const file = event.target.files[0];
+
+    if (file) {
+      setFile(file);
+    }
+  };
+
+  const handleUpload = async () => {
+    if (!file) {
+      toast.error('Please select a csv file first!');
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      await createUsers(formData);
+
+      toast.success('Users successfully created');
+      onClose();
+    } catch (error) {
+      toast.error('Error creating users');
+    }
   };
 
   return (

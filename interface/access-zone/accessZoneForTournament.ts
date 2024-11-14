@@ -3,6 +3,7 @@ export interface IAccessZone {
   tournament_id: number;
   name: string;
   color: string;
+  access_zone_color?: string;
 }
 
 export interface IAccessZoneResponse {
