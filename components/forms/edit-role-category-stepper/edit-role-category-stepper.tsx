@@ -605,8 +605,10 @@ export const EditRoleCategory: React.FC = () => {
                                       )}
                                       style={{
                                         backgroundColor:
-                                          zone.color || '#FFFFFF',
-                                        color: '#FFFFFF'
+                                          zone.access_zone_color || '#FFFFFF',
+                                        color: zone.access_zone_color
+                                          ? '#FFFFFF'
+                                          : '#000000'
                                       }}
                                       onClick={() => {
                                         const zoneId = String(zone.zone_id);

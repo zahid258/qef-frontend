@@ -249,6 +249,29 @@ export default function RegistrationForm() {
         </div>
       )}
 
+      {fieldNames.includes('Profile Image') && (
+        <div className="mt-4">
+          <label className="block text-sm font-semibold text-gray-700">
+            Upload Photo
+          </label>
+          <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+            <div className="text-center">
+              <p className="text-gray-400">Drag your .jpg or .png file here</p>
+              <p className="text-red-500">
+                or <a className="underline">click to upload</a>
+                <input
+                  type="file"
+                  id="fileInput"
+                  accept="image/*"
+                  className="sr-only"
+                  readOnly
+                />
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* {fieldNames.map((fieldName) => {
         const field = staticFields[fieldName.toLowerCase().replace(/ /g, '')];
 
