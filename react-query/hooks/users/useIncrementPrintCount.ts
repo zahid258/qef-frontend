@@ -22,7 +22,8 @@ export const useIncrementPrintCount = ({
     mutationFn: ({ userId, subRoleCategoryId }) =>
       incrementPrintCount(token, userId, subRoleCategoryId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['user', 'printCount'] });
+      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: ['user'] });
     },
     onError: (error) => {
       console.error('Incrementing print count failed:', error);

@@ -26,6 +26,7 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     profileImage: '/default-avatar.png',
     roleCategoryId: '',
     roleCategory: 'Al Jazeera',
+    subRoleCategoryId: '',
     subRoleCategory: 'Local News',
     printStatus: true,
     printCount: 8,

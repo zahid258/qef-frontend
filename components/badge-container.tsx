@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import BadgePreview, { badgeDimensions } from './badge-preview';
 import { Button } from './ui/button';
+import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 
 interface BadgeContainerProps {
   onClose: () => void;
@@ -23,17 +24,19 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 }) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
-  // Function to handle direct printing of badges
-  const handlePrint = () => {
-    const printUserBadges = (index: number): string => {
-      const user = users[index];
-      if (user) {
-        return `
+  const { mutate: incrementPrint, isPending } = useIncrementPrintCount({
+    token: 'token'
+  });
+
+  //handle print badge for single user
+  const handlePrintSingle = () => {
+    if (user) {
+      const badgeContent = `
         <div class="badge">
           <div class="zone">
             ${user?.accessZones
               ?.map(
-                (zone: any) => `
+                (zone: any) => `  
               <button style="background-color: ${zone.access_zone_color}">
                 ${zone.name}
               </button>
@@ -52,6 +55,202 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           </div>
         </div>
       `;
+
+      const printWindow = window.open('', '', 'width=800,height=600');
+      if (printWindow) {
+        printWindow.document.write('<html><head><title>Print Badge</title>');
+        printWindow.document.write(`
+          <style>
+            body {
+              font-family: Arial, sans-serif;
+              padding: 20px;
+            }
+            .badge {
+              display: flex;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              background-color: #333;
+              color: white;
+              width: 250px;
+              padding: 20px;
+              border-radius: 10px;
+              text-align: center;
+              margin: 0 auto;
+              page-break-after: always;
+            }
+            .badge img {
+              width: 100px;
+              height: 100px;
+            }
+            .badge .info {
+              margin-top: 10px;
+              font-size: 12px;
+            }
+            .badge .zone {
+              margin-top: 10px;
+              margin-bottom: 10px;
+              display: flex;
+              gap: 5px;
+            }
+            .badge .zone button {
+              background-color: #4CAF50;
+              border: none;
+              padding: 5px;
+              border-radius: 5px;
+              color: white;
+              font-size: 12px;
+            }
+          </style>
+        `);
+        printWindow.document.write('</head><body>');
+        printWindow.document.write(badgeContent);
+        printWindow.document.write('</body></html>');
+        printWindow.document.close();
+
+        // Print the document and increment the print count after printing
+        printWindow.onload = () => {
+          printWindow.print();
+          printWindow.close();
+
+          // Increment the print count for the user
+          incrementPrint({
+            userId: Number(user.id),
+            subRoleCategoryId: Number(user.subRoleCategoryId)
+          });
+        };
+      }
+    }
+  };
+
+  // Function to handle direct printing of badges
+  // const handlePrint = () => {
+  //   const printUserBadges = (index: number): string => {
+  //     const user = users[index];
+  //     if (user) {
+  //       return `
+  //       <div class="badge">
+  //         <div class="zone">
+  //           ${user?.accessZones
+  //             ?.map(
+  //               (zone: any) => `
+  //             <button style="background-color: ${zone.access_zone_color}">
+  //               ${zone.name}
+  //             </button>
+  //           `
+  //             )
+  //             .join('')}
+  //         </div>
+  //         <img src="https://via.placeholder.com/150" alt="Profile" />
+  //         <div class="info">
+  //           <h3>${user.name}</h3>
+  //           <p>${user.designation}</p>
+  //           <p>${user.supervisor}</p>
+  //           <p>${user.roleCategory}</p>
+  //           <p>${user.subRoleCategory}</p>
+  //           <p>${user.affiliation}</p>
+  //         </div>
+  //       </div>
+  //     `;
+  //     }
+  //     return '';
+  //   };
+
+  //   // Collect all badge contents for printing
+  //   const allBadges = users
+  //     .map((_, index) => printUserBadges(index))
+  //     .join('<div class="page-break"></div>');
+
+  //   // Open a new window to print all badges at once
+  //   const printWindow = window.open('', '', 'width=800,height=600');
+  //   if (printWindow) {
+  //     printWindow.document.write('<html><head><title>Print Badges</title>');
+  //     printWindow.document.write(`
+  //     <style>
+  //       body {
+  //         font-family: Arial, sans-serif;
+  //         padding: 20px;
+  //       }
+  //       .badge {
+  //         display: flex;
+  //         flex-direction: column;
+  //         align-items: center;
+  //         justify-content: center;
+  //         background-color: #333;
+  //         color: white;
+  //         width: 250px;
+  //         padding: 20px;
+  //         border-radius: 10px;
+  //         text-align: center;
+  //         margin: 0 auto;
+  //         page-break-after: always; /* Ensure each badge prints on a new page */
+  //       }
+  //       .badge img {
+  //         width: 100px;
+  //         height: 100px;
+  //       }
+  //       .badge .info {
+  //         margin-top: 10px;
+  //         font-size: 12px;
+  //       }
+  //       .badge .zone {
+  //         margin-top: 10px;
+  //         margin-bottom: 10px;
+  //         display: flex;
+  //         gap: 5px;
+  //       }
+  //       .badge .zone button {
+  //         background-color: #4CAF50;
+  //         border: none;
+  //         padding: 5px;
+  //         border-radius: 5px;
+  //         color: white;
+  //         font-size: 12px;
+  //       }
+  //     </style>
+  //   `);
+  //     printWindow.document.write('</head><body>');
+  //     printWindow.document.write(allBadges); // Write all badges with page breaks
+  //     printWindow.document.write('</body></html>');
+  //     printWindow.document.close();
+
+  //     // Print the entire document with each badge on a new page
+  //     printWindow.onload = () => {
+  //       printWindow.print();
+  //       printWindow.close();
+  //     };
+  //   }
+  // };
+  //end function to print badges on different pages in same file
+
+  const handlePrint = () => {
+    const printUserBadges = (index: number): string => {
+      const user = users[index];
+      if (user) {
+        return `
+      <div class="badge">
+        <div class="zone">
+          ${user?.accessZones
+            ?.map(
+              (zone: any) => `  
+            <button style="background-color: ${zone.access_zone_color}">
+              ${zone.name}
+            </button>
+          `
+            )
+            .join('')}
+        </div>
+        <img src="https://via.placeholder.com/150" alt="Profile" />
+        <div class="info">
+          <h3>${user.name}</h3>
+          <p>${user.designation}</p>
+          <p>${user.supervisor}</p>
+          <p>${user.roleCategory}</p>
+          <p>${user.subRoleCategory}</p>
+          <p>${user.affiliation}</p>
+        </div>
+      </div>
+    `;
       }
       return '';
     };
@@ -118,112 +317,19 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       printWindow.onload = () => {
         printWindow.print();
         printWindow.close();
+
+        // Increment the print count for each user
+        users.forEach((user) => {
+          if (user) {
+            incrementPrint({
+              userId: Number(user.userId),
+              subRoleCategoryId: Number(user.subRoleCategoryId)
+            });
+          }
+        });
       };
     }
   };
-  //end function to print badges on different pages in same file
-
-  // const handlePrint = () => {
-  //   const printUserBadges = (index: number): Promise<void> => {
-  //     return new Promise((resolve) => {
-  //       const user = users[index]; // Get user data here
-  //       if (user) {
-  //         const printContents = `
-  //         <div class="badge">
-  //          <div class="zone">
-  //             ${user?.accessZones
-  //               ?.map(
-  //                 (zone: any) => `
-  //               <button style="background-color: ${zone.access_zone_color}">
-  //                 ${zone.name}
-  //               </button>
-  //             `
-  //               )
-  //               .join('')}
-  //           </div>
-  //           <img src="https://via.placeholder.com/150" alt="Profile" />
-  //           <div class="info">
-  //             <h3>${user.name}</h3>
-  //             <p>${user.designation}</p>
-  //             <p>${user.supervisor}</p>
-  //             <p>${user.roleCategory}</p>
-  //             <p>${user.subRoleCategory}</p>
-  //             <p>${user.affiliation}</p>
-  //           </div>
-  //         </div>
-  //       `;
-
-  //         // Open a new window or iframe to print the badge
-  //         const printWindow = window.open('', '', 'width=600,height=400');
-  //         printWindow?.document.write('<html><head><title>Print Badge</title>');
-  //         printWindow?.document.write(`
-  //         <style>
-  //           body {
-  //             font-family: Arial, sans-serif;
-  //             padding: 20px;
-  //           }
-  //           .badge {
-  //             display: flex;
-  //             flex-direction: column;
-  //             align-items: center;
-  //             justify-content: center;
-  //             background-color: #333;
-  //             color: white;
-  //             width: 250px;
-  //             padding: 20px;
-  //             border-radius: 10px;
-  //             text-align: center;
-  //           }
-  //           .badge img {
-  //             width: 100px;
-  //             height: 100px;
-  //           }
-  //           .badge .info {
-  //             margin-top: 10px;
-  //             font-size: 12px;
-  //           }
-  //           .badge .zone {
-  //             margin-top: 10px;
-  //             margin-bottom: 10px;
-  //             display: flex;
-  //             gap: 5px;
-  //           }
-  //           .badge .zone button {
-  //             background-color: #4CAF50;
-  //             border: none;
-  //             padding: 5px;
-  //             border-radius: 5px;
-  //             color: white;
-  //             font-size: 12px;
-  //           }
-  //         </style>
-  //       `);
-  //         printWindow?.document.write('</head><body>');
-  //         printWindow?.document.write(printContents); // Write the badge content
-  //         printWindow?.document.write('</body></html>');
-  //         printWindow?.document.close(); // Necessary for the document to finish loading
-
-  //         // Wait for the content to load before triggering print
-  //         printWindow?.setTimeout(() => {
-  //           printWindow?.print(); // Trigger print dialog
-  //           printWindow?.close(); // Close the print window after printing
-  //           resolve(); // Resolve the promise once printing is done
-  //         }, 500); // Timeout to ensure content is loaded before printing
-  //       } else {
-  //         resolve(); // Resolve if there's no content to print for this user
-  //       }
-  //     });
-  //   };
-
-  //   // Use a loop with async/await to ensure each badge is printed one by one
-  //   const printBadgesSequentially = async () => {
-  //     for (let i = 0; i < users.length; i++) {
-  //       await printUserBadges(i); // Wait for each badge to be printed before moving to the next
-  //     }
-  //   };
-
-  //   printBadgesSequentially();
-  // };
 
   return (
     <div
@@ -261,7 +367,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             >
               Cancel
             </Button>
-            <Button className="bg-maroon" onClick={handlePrint}>
+            <Button className="bg-maroon" onClick={handlePrintSingle}>
               Print Badge
             </Button>
           </>

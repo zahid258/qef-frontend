@@ -359,7 +359,7 @@ const SuperAdminTable = ({
                             : 'destructive'
                         }
                       >
-                        {admin.status.toUpperCase()}
+                        {admin?.status?.toUpperCase()}
                       </Badge>
                     </td>
                     <td className="relative p-4 text-right">
