@@ -1,139 +1,242 @@
-import { AreaGraph } from '@/components/charts/area-graph';
-import { BarGraph } from '@/components/charts/bar-graph';
+'use client';
 import { PieGraph } from '@/components/charts/pie-graph';
 import PageContainer from '@/components/layout/page-container';
-import { RecentSales } from '@/components/recent-sales';
+import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import copyIcon from '../../public/icons/copy.svg';
+import Image from 'next/image';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle
-} from '@/components/ui/card';
+  cardData,
+  categories,
+  generalInfo,
+  Madic,
+  Security,
+  Tournament,
+  VIP,
+  Restaurants,
+  International,
+  Local
+} from '@/constants/dashboard';
+import Link from 'next/link';
+import { useState } from 'react';
+export default function Page() {
+  const [activeCategory, setActiveCategory] = useState('Madic');
 
-export default function page() {
   return (
     <PageContainer scrollable={true}>
-      <div className="space-2 relative z-10 rounded-lg">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Total Revenue
+      <div className="space-2 relative z-10 flex w-full flex-col gap-4 rounded-lg">
+        <div className="flex gap-4">
+          <Card className="flex w-full max-w-[650px] flex-col rounded-xl bg-gray-100">
+            <CardHeader className="flex flex-col">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-normal uppercase text-black">
+                  General Information
+                </span>
+                <Image src={copyIcon} alt="" width={20} height={20} />
+              </div>
+              <CardTitle className="text-[40px] font-normal">
+                {generalInfo.title}
               </CardTitle>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                className="h-4 w-4 text-muted-foreground"
-              >
-                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-              </svg>
+              <div className="flex justify-start gap-x-3 gap-y-1 text-black">
+                <i>{generalInfo.dateRange}</i>
+                <i>{generalInfo.location}</i>
+              </div>
+              <li className="list-disc text-[#3EAA9C]">{generalInfo.status}</li>
             </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">$45,231.89</div>
-              <p className="text-xs text-muted-foreground">
-                +20.1% from last month
-              </p>
-            </CardContent>
           </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
-                Subscriptions
-              </CardTitle>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                className="h-4 w-4 text-muted-foreground"
-              >
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-              </svg>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">+2350</div>
-              <p className="text-xs text-muted-foreground">
-                +180.1% from last month
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Sales</CardTitle>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                className="h-4 w-4 text-muted-foreground"
-              >
-                <rect width="20" height="14" x="2" y="5" rx="2" />
-                <path d="M2 10h20" />
-              </svg>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">+12,234</div>
-              <p className="text-xs text-muted-foreground">
-                +19% from last month
-              </p>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Now</CardTitle>
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                className="h-4 w-4 text-muted-foreground"
-              >
-                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-              </svg>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">+573</div>
-              <p className="text-xs text-muted-foreground">
-                +201 since last hour
-              </p>
-            </CardContent>
-          </Card>
+
+          <div className="flex w-full max-w-[278px] flex-col gap-4">
+            {cardData.map((card, index) => (
+              <Link key={index} href={card.link}>
+                <Card className="flex w-full max-w-[278px] flex-col gap-1 rounded-xl bg-gray-100">
+                  <CardHeader className="flex flex-col">
+                    <span className="text-xs font-light uppercase text-black">
+                      {card.title}
+                    </span>
+                    <CardTitle className="flex items-center justify-center gap-3 text-[64px] font-normal">
+                      <span className="leading-[55px]">{card.value}</span>
+                      <span className="text-base tracking-normal">
+                        {card.description}
+                      </span>
+                    </CardTitle>
+                  </CardHeader>
+                </Card>
+              </Link>
+            ))}
+          </div>
+          <Link href="/dashboard/users">
+            <div className="relative flex w-full max-w-[278px] flex-col justify-between gap-2  rounded-xl  bg-gray-100 p-4">
+              <span className="font-light">users</span>
+              <PieGraph />
+
+              <div className="flex justify-center gap-3">
+                <div className="flex justify-start gap-3">
+                  <div className="h-[10px] w-[10px] rounded-full bg-[#CFA1B0]"></div>
+                  <span className="text-[10px]">Registered</span>
+                </div>
+                <div className="flex justify-start gap-3">
+                  <div className="h-[10px] w-[10px] rounded-full bg-[#881439]"></div>
+                  <span className="text-[10px]">accepted</span>
+                </div>
+                <div className="flex justify-start gap-3">
+                  <div className="h-[10px] w-[10px] rounded-full bg-[#360817]"></div>
+                  <span className="text-[10px]">Pending</span>
+                </div>
+              </div>
+            </div>
+          </Link>
         </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-7">
-          <div className="col-span-4">
-            <BarGraph />
-          </div>
-          <Card className="col-span-4 md:col-span-3">
-            <CardHeader>
-              <CardTitle>Recent Sales</CardTitle>
-              <CardDescription>You made 265 sales this month.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <RecentSales />
-            </CardContent>
-          </Card>
-          <div className="col-span-4">
-            <AreaGraph />
-          </div>
-          <div className="col-span-4 md:col-span-3">
-            <PieGraph />
+        <div className="gapy flex w-full flex-col justify-between gap-4 rounded-xl bg-gray-100 p-4">
+          <span className="font-light">Users in Role Categories</span>
+          <div className="  flex w-full justify-between gap-4">
+            <div className=" flex w-full max-w-[366px] flex-col gap-4 rounded-[8px] bg-gray-200  p-4">
+              {categories.map((item, index) => (
+                <div
+                  key={index}
+                  onClick={() => setActiveCategory(item)}
+                  className={` ${
+                    activeCategory === item ? 'bg-gray-300' : 'bg-gray-100'
+                  } w-full cursor-pointer gap-2.5 rounded-[8px] p-4`}
+                >
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+            <div className="flex w-full max-w-[747px] flex-col gap-4 rounded-[8px] bg-gray-200 p-4">
+              {activeCategory === 'Madic'
+                ? Madic.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'Tournament Organizer'
+                ? Tournament.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'Local news'
+                ? Local.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'International News'
+                ? International.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'Restaurants'
+                ? Restaurants.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'VIP'
+                ? VIP.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'Security'
+                ? Security.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : null}
+            </div>
           </div>
         </div>
       </div>

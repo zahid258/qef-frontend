@@ -21,6 +21,8 @@ module.exports = {
         gold: '#CF9517',
         maroon: '#881439',
         darkmaroon: '#6D102E',
+        lightmaroon: '#B87288',
+        extralightmaroon: '#E7D0D7',
         charcoal: '#F8F9FA',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

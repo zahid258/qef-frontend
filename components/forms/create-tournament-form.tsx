@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import ButtonLoader from '../loaders/ButtonLoader';
-import DatePickerModal from '../DatePickerModal';
+import DateRangeSelector from '../date-range-picker-calander';
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -155,47 +155,17 @@ const CreateTournamentForm = () => {
           />
         </div>
         {/* Start Date and End Date */}
-        {/* <div className="grid grid-cols-1 gap-4 rounded-lg bg-white p-5 text-black md:grid-cols-2">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              Start Date<span className="text-red-500">*</span>
-            </label>
-            <Calendar
-              selected={startDate}
-              onSelect={setStartDate}
-              className="mt-1"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-gray-700">
-              End Date<span className="text-red-500">*</span>
-            </label>
-            <Calendar
-              selected={endDate}
-              onSelect={setEndDate}
-              className="mt-1"
-            />
-          </div>
-        </div> */}
-        <div className="flex w-full gap-4 rounded-lg bg-white p-3 text-black">
-          <div className="flex flex-col items-start justify-start gap-4">
-            {['Today', 'Tomorrow', 'Next Week', 'Next Month', 'Next Year'].map(
-              (type) => (
-                <button key={type} onClick={() => handlePredefinedDate(type)}>
-                  {type}
-                </button>
-              )
-            )}
-            <span className="text-[16px]">- Days Starting Today</span>
-          </div>
-          <div className="flex">
-            <Calendar
-              selected={startDate ?? undefined}
-              onSelect={setStartDate}
-            />
-            <Calendar selected={endDate ?? undefined} onSelect={setEndDate} />
-          </div>
-        </div>{' '}
+
+        <div className="flex">
+          <DateRangeSelector
+            startDate={startDate}
+            endDate={endDate}
+            onDateChange={(newStartDate, newEndDate) => {
+              setStartDate(newStartDate);
+              setEndDate(newEndDate);
+            }}
+          />
+        </div>
       </div>
 
       {/* Buttons */}

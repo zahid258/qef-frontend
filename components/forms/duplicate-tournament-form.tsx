@@ -1,6 +1,5 @@
 'use client';
 import { CustomUser } from '@/auth.config';
-import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
 import { useSession } from 'next-auth/react';
@@ -8,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Switch } from '../ui/switch';
+import DateRangeSelector from '../date-range-picker-calander';
 
 const DuplicateTournamentForm = ({ tableRowData }: any) => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -166,34 +166,15 @@ const DuplicateTournamentForm = ({ tableRowData }: any) => {
               onFocus={() => setEndDate(undefined)}
             />
           </div>
-          <div className="flex w-full gap-4 rounded-lg bg-white p-3 text-black">
-            <div className="flex flex-col items-start justify-start gap-2">
-              {[
-                'Today',
-                'Tomorrow',
-                'Next Week',
-                'Next Month',
-                'Next Year'
-              ].map((type) => (
-                <button
-                  key={type}
-                  onClick={() => handlePredefinedDate(type)}
-                  className="text-left"
-                >
-                  {type}
-                </button>
-              ))}
-              <span className="text-left text-[16px]">
-                - Days Starting Today
-              </span>
-            </div>
-            <div className="flex">
-              <Calendar
-                selected={startDate ?? undefined}
-                onSelect={setStartDate}
-              />
-              <Calendar selected={endDate ?? undefined} onSelect={setEndDate} />
-            </div>
+          <div className="flex">
+            <DateRangeSelector
+              startDate={startDate}
+              endDate={endDate}
+              onDateChange={(newStartDate, newEndDate) => {
+                setStartDate(newStartDate);
+                setEndDate(newEndDate);
+              }}
+            />
           </div>
         </div>
         <div className="flex w-full max-w-[661px] flex-col gap-4">
