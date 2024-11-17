@@ -15,6 +15,11 @@ import Image from 'next/image';
 import { useRef, useState } from 'react';
 import CreateUserStepper from './forms/create-user-stepper';
 import UserTable from './tables/users-table';
+import { CustomUser } from '@/auth.config';
+import { useSession } from 'next-auth/react';
+import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { useTournament } from '@/context/TournamentContext';
+import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
 
 const SearchAndFilter = () => {
   const [searchText, setSearchText] = useState('');
@@ -22,6 +27,9 @@ const SearchAndFilter = () => {
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
   const [editingUser, setEditingUser] = useState<IUser | null>(null);
   const [showNewUserModal, setShowNewUserModal] = useState(false);
+  const [subRoleOptions, setSubRoleOptions] = useState<ISubRoleCategory[]>([]);
+
+  const { tournamentId } = useTournament();
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -30,6 +38,17 @@ const SearchAndFilter = () => {
     subRoleCategory: 'All',
     badgeStatus: 'All'
   });
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
+  const { data: roleCategories } = useGetRoleCategories({
+    token,
+    tournamentId: String(tournamentId)
+  });
+
+  console.log('cateeee>>>>', roleCategories?.data);
 
   const handleShowNewUserModal = () => {
     setShowNewUserModal(true);
@@ -64,6 +83,26 @@ const SearchAndFilter = () => {
     setEditingUser(user);
     setSelectedUser(null);
     setShowNewUserModal(false);
+  };
+
+  const handleRoleCategoryChange = (e: any) => {
+    const selectedRoleCategory = e.target.value;
+    setFilters({
+      ...filters,
+      roleCategory: selectedRoleCategory,
+      subRoleCategory: 'All'
+    });
+
+    // Find and update the sub-role options based on the selected role category
+    const selectedCategoryData = roleCategories?.data.find(
+      (category) => category.eng_name === selectedRoleCategory
+    );
+
+    if (selectedCategoryData) {
+      setSubRoleOptions(selectedCategoryData?.subRoleCategories || []);
+    } else {
+      setSubRoleOptions([]);
+    }
   };
 
   return (
@@ -101,15 +140,14 @@ const SearchAndFilter = () => {
                     <select
                       className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
                       value={filters.roleCategory}
-                      onChange={(e) =>
-                        setFilters({ ...filters, roleCategory: e.target.value })
-                      }
+                      onChange={handleRoleCategoryChange}
                     >
                       <option>All</option>
-                      <option>International News</option>
-                      <option>Local News</option>
-                      <option>Restaurants</option>
-                      <option>VIP</option>
+                      {roleCategories?.data.map((category) => (
+                        <option key={category.role_category_id}>
+                          {category.eng_name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -127,12 +165,14 @@ const SearchAndFilter = () => {
                           subRoleCategory: e.target.value
                         })
                       }
+                      disabled={!subRoleOptions.length}
                     >
                       <option>All</option>
-                      <option>ESPN</option>
-                      <option>BBC</option>
-                      <option>Ajijatic</option>
-                      <option>Al Jazeera</option>
+                      {subRoleOptions.map((subCategory) => (
+                        <option key={subCategory.sub_role_category_id}>
+                          {subCategory.eng_name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
