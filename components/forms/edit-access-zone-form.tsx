@@ -284,25 +284,33 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
             </label>
           </div>
           {file && (
-            <p className="mt-2 text-sm text-gray-500">
-              <span className="mr-2 inline-block">
-                <svg
-                  className="inline h-5 w-5 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M15.172 7l-6.586 6.586a2 2 0 11-2.828-2.828L12.343 4H8m8 8h-6"
-                  />
-                </svg>
-              </span>
-              {file.name}
-            </p>
+            <div className="mt-2 flex items-center justify-between">
+              <p className="mt-2 text-sm text-gray-500">
+                <span className="mr-2 inline-block">
+                  <svg
+                    className="inline h-5 w-5 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M15.172 7l-6.586 6.586a2 2 0 11-2.828-2.828L12.343 4H8m8 8h-6"
+                    />
+                  </svg>
+                </span>
+                {file.name}
+              </p>
+              <button
+                onClick={() => setFile(undefined)} // Set file to null to remove it
+                className="text-sm text-red-500 hover:underline"
+              >
+                Remove Image
+              </button>
+            </div>
           )}
           {!file && <p className="mt-2 text-sm text-gray-500">No file added</p>}
         </div>
