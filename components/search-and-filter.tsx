@@ -21,6 +21,14 @@ import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllR
 import { useTournament } from '@/context/TournamentContext';
 import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
 
+interface Filters {
+  roleCategory: string;
+  roleCategoryId?: string | number;
+  subRoleCategory: string;
+  subRoleCategoryId?: string | number;
+  badgeStatus: string;
+}
+
 const SearchAndFilter = () => {
   const [searchText, setSearchText] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -33,9 +41,11 @@ const SearchAndFilter = () => {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<Filters>({
     roleCategory: 'All',
+    roleCategoryId: undefined,
     subRoleCategory: 'All',
+    subRoleCategoryId: undefined,
     badgeStatus: 'All'
   });
 
@@ -47,8 +57,6 @@ const SearchAndFilter = () => {
     token,
     tournamentId: String(tournamentId)
   });
-
-  console.log('cateeee>>>>', roleCategories?.data);
 
   const handleShowNewUserModal = () => {
     setShowNewUserModal(true);
@@ -85,24 +93,25 @@ const SearchAndFilter = () => {
     setShowNewUserModal(false);
   };
 
-  const handleRoleCategoryChange = (e: any) => {
+  const handleRoleCategoryChange = (
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
     const selectedRoleCategory = e.target.value;
-    setFilters({
-      ...filters,
-      roleCategory: selectedRoleCategory,
-      subRoleCategory: 'All'
-    });
 
-    // Find and update the sub-role options based on the selected role category
     const selectedCategoryData = roleCategories?.data.find(
       (category) => category.eng_name === selectedRoleCategory
     );
 
-    if (selectedCategoryData) {
-      setSubRoleOptions(selectedCategoryData?.subRoleCategories || []);
-    } else {
-      setSubRoleOptions([]);
-    }
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      roleCategory: selectedRoleCategory,
+      roleCategoryId: selectedCategoryData?.role_category_id || undefined, // Set ID or undefined for "All"
+      subRoleCategory: 'All', // Reset sub-role on role category change
+      subRoleCategoryId: undefined // Reset sub-role ID
+    }));
+
+    // Update sub-role options
+    setSubRoleOptions(selectedCategoryData?.subRoleCategories || []);
   };
 
   return (
@@ -159,12 +168,22 @@ const SearchAndFilter = () => {
                     <select
                       className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
                       value={filters.subRoleCategory}
-                      onChange={(e) =>
-                        setFilters({
-                          ...filters,
-                          subRoleCategory: e.target.value
-                        })
-                      }
+                      onChange={(e) => {
+                        const selectedSubRoleCategory = e.target.value;
+
+                        const selectedSubRoleData = subRoleOptions.find(
+                          (subRole) =>
+                            subRole.eng_name === selectedSubRoleCategory
+                        );
+
+                        setFilters((prevFilters) => ({
+                          ...prevFilters,
+                          subRoleCategory: selectedSubRoleCategory,
+                          subRoleCategoryId:
+                            selectedSubRoleData?.sub_role_category_id ||
+                            undefined
+                        }));
+                      }}
                       disabled={!subRoleOptions.length}
                     >
                       <option>All</option>
@@ -250,6 +269,7 @@ const SearchAndFilter = () => {
           searchText={searchText}
           onRowClick={handleRowClick}
           onEditUser={handleEditUser}
+          filters={filters}
           selectedUser={selectedUser}
           editingUser={editingUser} // Pass the editingUser state
           newUserModalOpen={showNewUserModal}
