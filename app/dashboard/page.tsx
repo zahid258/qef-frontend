@@ -64,7 +64,7 @@ export default function Page() {
             ))}
           </div>
           <Link href="/dashboard/users">
-            <div className="relative flex w-full max-w-[278px] flex-col justify-between gap-2  rounded-xl  bg-gray-100 p-4">
+            <div className="relative flex w-full max-w-[278px] flex-col justify-between gap-2 rounded-xl  bg-gray-100  p-4 text-black">
               <span className="font-light">users</span>
               <PieGraph />
 
@@ -85,7 +85,7 @@ export default function Page() {
             </div>
           </Link>
         </div>
-        <div className="gapy flex w-full flex-col justify-between gap-4 rounded-xl bg-gray-100 p-4">
+        <div className="gapy flex w-full flex-col justify-between gap-4 rounded-xl bg-gray-100 p-4 text-black">
           <span className="font-light">Users in Role Categories</span>
           <div className="  flex w-full justify-between gap-4">
             <div className=" flex w-full max-w-[366px] flex-col gap-4 rounded-[8px] bg-gray-200  p-4">

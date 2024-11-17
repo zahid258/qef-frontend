@@ -27,7 +27,9 @@ const AccreditationPortal = () => {
               onStatusClick={() => handleModalOpen('status')}
             />
           </div>
-          {activeModal === 'status' && <AccreditationStatus />}
+          {activeModal === 'status' && (
+            <AccreditationStatus onClose={handleModalClose} />
+          )}
         </div>
       </div>
     </div>

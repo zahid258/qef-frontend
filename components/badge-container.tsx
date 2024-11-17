@@ -138,11 +138,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
       const printWindow = window.open('', '', 'width=800,height=600');
       if (printWindow) {
-        printWindow.document.write('<html><head><title>Print Badge</title>');
+        printWindow.document.write(
+          '<html><head><title>Print Badge</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">'
+        );
         printWindow.document.write(`
           <style>
             body {
-              font-family: Arial, sans-serif;
+              font-family: 'Poppins', Arial, sans-serif;
               margin: 0;
               display: flex;
               justify-content: center;
@@ -164,7 +166,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
               background-size: cover;
               background-position: center;
               border-radius: 10px;
-              padding: 20px;
             }
             .overlay {
               display: flex;
@@ -229,8 +230,8 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
         // Print the document and increment the print count after printing
         printWindow.onload = () => {
-          printWindow.print();
-          printWindow.close();
+          //printWindow.print();
+          //printWindow.close();
 
           // Increment the print count for the user
           incrementPrint({
@@ -438,11 +439,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
     const printWindow = window.open('', '', 'width=800,height=600');
     if (printWindow) {
-      printWindow.document.write('<html><head><title>Print Badges</title>');
+      printWindow.document.write(
+        '<html><head><title>Print Badge</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">'
+      );
       printWindow.document.write(`
         <style>
           body {
-            font-family: Arial, sans-serif;
+            font-family: 'Poppins', Arial, sans-serif;
             margin: 0;
             display: flex;
             flex-direction: column;
@@ -462,7 +465,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             background-size: cover;
             background-position: center;
             border-radius: 10px;
-            padding: 20px;
           }
           .overlay {
             display: flex;

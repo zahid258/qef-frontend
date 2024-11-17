@@ -9,6 +9,7 @@ import peopleIcon from '@/public/sidebar/people.svg';
 import personalcardIcon from '@/public/sidebar/personalcard.svg';
 import securityUserIcon from '@/public/sidebar/security-user.svg';
 import shieldSecurityIcon from '@/public/sidebar/shield-security.svg';
+import notificationIcon from '@/public/sidebar/notification.svg';
 import { NavItem } from '@/types';
 
 export type User = {
@@ -164,6 +165,12 @@ export const navItems: NavItem[] = [
     href: '/dashboard/badges',
     icon: personalcardIcon,
     label: 'Badge Configuration'
+  },
+  {
+    title: 'User Requests',
+    href: '/dashboard/user-requests',
+    icon: notificationIcon,
+    label: 'User Requests'
   },
   {
     title: 'Generated Reports',

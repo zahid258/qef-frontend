@@ -11,31 +11,29 @@ interface BadgePreviewStaticProps {
   >;
   hide?: boolean;
   onPrint?: () => void;
+  hideTitle?: boolean;
 }
 
-// Forward ref to BadgePreview component
 const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
-  ({ previewImage, isEditing, selectedSize, hide, onPrint }, ref) => {
-    const handlePrint = () => {
-      if (ref && typeof ref !== 'function' && ref.current) {
-        const printContents = ref.current.innerHTML;
-        const originalContents = document.body.innerHTML;
-        document.body.innerHTML = printContents;
-        window.print();
-        document.body.innerHTML = originalContents;
-        window.location.reload();
-      }
-    };
-
+  (
+    { previewImage, isEditing, selectedSize, hide, onPrint, hideTitle },
+    ref
+  ) => {
     return (
       <>
         <div className="flex h-full w-full flex-col gap-8">
-          <div className="flex w-full items-center justify-start bg-black px-4 py-2">
-            <span className="text-lg font-semibold">Design Preview</span>
-          </div>
+          {!hideTitle && (
+            <div className="flex w-full items-center justify-start bg-black px-4 py-2">
+              <span className="text-lg font-semibold text-white">
+                Badge Preview
+              </span>
+            </div>
+          )}
           <div
             ref={ref}
-            className={`relative flex h-[580.474px] w-full ${
+            className={`relative flex ${
+              !hideTitle ? 'h-[580.474px]' : 'h-[45vh]'
+            } w-full ${
               selectedSize == 'A4'
                 ? 'scale-100'
                 : selectedSize == 'A5'
@@ -61,11 +59,6 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                   backgroundPosition: 'center',
                   width: '100%',
                   height: '100%'
-                  // backgroundPosition: 'center',
-                  // ...(hide !== true && {
-                  //   width: `${badgeDimensions[selectedSize].widthPercentage}%`,
-                  //   height: `${badgeDimensions[selectedSize].heightPercentage}%`
-                  // })
                 }}
               >
                 {/* Overlay Access Zones and Badge Information */}
@@ -142,15 +135,6 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                 </p>
               </div>
             )}
-
-            {onPrint && (
-              <button
-                className="mt-4 rounded-md bg-maroon p-2 text-white"
-                onClick={handlePrint}
-              >
-                Print Badge
-              </button>
-            )}
           </div>
         </div>
       </>
@@ -158,7 +142,6 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
   }
 );
 
-// Set display name for the component
 BadgePreviewStatic.displayName = 'BadgePreviewStatic';
 
 export default BadgePreviewStatic;

@@ -26,7 +26,6 @@ export interface BadgePreviewProps {
   user: IUser;
 }
 
-// Forward ref to BadgePreview component
 const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
   (
     {
@@ -53,12 +52,6 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
 
     return (
       <>
-        {/* <div
-          ref={ref}
-          className={`flex h-full w-full flex-col items-center justify-center rounded-md ${
-            isEditing ? 'bg-maroon' : 'bg-black'
-          } text-white`}
-        > */}
         <div
           ref={ref}
           className={`relative flex h-full w-full ${
@@ -80,19 +73,14 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
               className="relative flex flex-col items-start justify-center rounded-xl"
               style={{
                 backgroundImage: `url(${previewImage})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
+                backgroundSize: hide ? '200% 100%' : 'cover',
+                backgroundPosition: hide ? 'left' : 'center',
                 width: '100%',
                 height: '100%'
-                // backgroundPosition: 'center',
-                // ...(hide !== true && {
-                //   width: `${badgeDimensions[selectedSize].widthPercentage}%`,
-                //   height: `${badgeDimensions[selectedSize].heightPercentage}%`
-                // })
               }}
             >
               {/* Overlay Access Zones and Badge Information */}
-              <div className=" absolute left-0 w-full max-w-[500px] flex-row">
+              <div className="absolute left-0 w-full max-w-[500px] flex-row">
                 <div className="flex items-start space-x-4 px-4 text-black">
                   <div className="grid grid-cols-2 gap-2">
                     {user?.accessZones?.map((zone, index) => (
@@ -169,22 +157,12 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
               </p>
             </div>
           )}
-
-          {onPrint && (
-            <button
-              className="mt-4 rounded-md bg-maroon p-2 text-white"
-              onClick={handlePrint}
-            >
-              Print Badge
-            </button>
-          )}
         </div>
       </>
     );
   }
 );
 
-// Set display name for the component
 BadgePreview.displayName = 'BadgePreview';
 
 export default BadgePreview;
