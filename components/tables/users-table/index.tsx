@@ -1,4 +1,3 @@
-// UserTable.tsx
 'use client';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUser, { sampleUser } from '@/components/floating-menu-user';

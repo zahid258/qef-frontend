@@ -1,6 +1,12 @@
 'use client';
+import { CustomUser } from '@/auth.config';
+import { useGetPendingRequestsReport } from '@/react-query/hooks/reports/useGetPendingRequestsReport';
+import { useGetRejectedUsersReport } from '@/react-query/hooks/reports/useGetRejectedUsersReport';
+import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import DownloadReportModal from '../components/modal/download-report-modal';
 
 type Report = {
@@ -19,10 +25,16 @@ const reports: Report[] = [
 ];
 
 const TournamentReports: React.FC = () => {
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedReportLabel, setSelectedReportLabel] = useState<string | null>(
     null
   );
+  const [format, setFormat] = useState<'pdf' | 'csv' | 'excel'>('pdf');
+  const [shouldFetch, setShouldFetch] = useState(false);
 
   const openModal = (label: string) => {
     setSelectedReportLabel(label);
@@ -32,6 +44,111 @@ const TournamentReports: React.FC = () => {
   const closeModal = () => {
     setSelectedReportLabel(null);
     setIsModalOpen(false);
+    setShouldFetch(false);
+  };
+
+  const {
+    data: registrationData,
+    isLoading: isLoadingRegistration,
+    error: registrationError
+  } = useGetUserRegistrationReport({
+    token: token || '',
+    format,
+    shouldFetch: shouldFetch && selectedReportLabel === 'User Registration'
+  });
+
+  const {
+    data: pendingData,
+    isLoading: isLoadingPending,
+    error: pendingError
+  } = useGetPendingRequestsReport({
+    token: token || '',
+    format,
+    shouldFetch: shouldFetch && selectedReportLabel === 'Pending Requests'
+  });
+
+  const {
+    data: rejectedData,
+    isLoading: isLoadingRejected,
+    error: rejectedError
+  } = useGetRejectedUsersReport({
+    token: token || '',
+    format,
+    shouldFetch: shouldFetch && selectedReportLabel === 'Rejected Users'
+  });
+
+  useEffect(() => {
+    if (isLoadingRegistration || isLoadingPending || isLoadingRejected) {
+      toast.loading(
+        'Your report is being generated. It will be downloaded onto your device in a few minutes.'
+      );
+    }
+  }, [isLoadingRegistration, isLoadingPending, isLoadingRejected]);
+
+  useEffect(() => {
+    const reportData = {
+      'User Registration': registrationData,
+      'Pending Requests': pendingData,
+      'Rejected Users': rejectedData
+    }[selectedReportLabel!];
+
+    const reportError = {
+      'User Registration': registrationError,
+      'Pending Requests': pendingError,
+      'Rejected Users': rejectedError
+    }[selectedReportLabel!];
+
+    if (shouldFetch && selectedReportLabel) {
+      if (reportData) {
+        const blob = new Blob([reportData.body], {
+          type:
+            format === 'pdf'
+              ? 'application/pdf'
+              : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute(
+          'download',
+          `${selectedReportLabel.toLowerCase().replace(' ', '_')}_report.${
+            format === 'excel' ? 'xlsx' : format
+          }`
+        );
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        toast.dismiss(); // Remove loading toast
+        toast.success('Your report has been downloaded.');
+        closeModal();
+      } else if (reportError) {
+        toast.dismiss(); // Remove loading toast
+        toast.error(`Failed to download ${selectedReportLabel} report`);
+      }
+    }
+  }, [
+    registrationData,
+    pendingData,
+    rejectedData,
+    registrationError,
+    pendingError,
+    rejectedError,
+    format,
+    selectedReportLabel,
+    shouldFetch
+  ]);
+
+  const handleDownload = () => {
+    if (
+      ['User Registration', 'Pending Requests', 'Rejected Users'].includes(
+        selectedReportLabel!
+      )
+    ) {
+      setShouldFetch(true);
+    } else {
+      toast.success(`${selectedReportLabel} report downloaded successfully`);
+      closeModal();
+    }
   };
 
   return (
@@ -66,6 +183,8 @@ const TournamentReports: React.FC = () => {
           isOpen={isModalOpen}
           onClose={closeModal}
           reportLabel={selectedReportLabel}
+          onDownload={handleDownload}
+          setFormat={setFormat}
         />
       )}
     </div>

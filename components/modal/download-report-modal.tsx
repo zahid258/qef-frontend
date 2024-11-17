@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
@@ -6,13 +6,31 @@ type DownloadReportModalProps = {
   isOpen: boolean;
   onClose: () => void;
   reportLabel: string;
+  onDownload: () => void;
+  setFormat: (format: 'pdf' | 'csv' | 'excel') => void;
 };
 
 const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
   isOpen,
   onClose,
-  reportLabel
+  reportLabel,
+  onDownload,
+  setFormat
 }) => {
+  const [selectedFormat, setSelectedFormat] = useState<'pdf' | 'csv' | 'excel'>(
+    'pdf'
+  );
+
+  const handleFormatChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const format = event.target.value as 'pdf' | 'csv' | 'excel';
+    setSelectedFormat(format);
+    setFormat(format);
+  };
+
+  const handleDownloadClick = () => {
+    onDownload();
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="bg-white text-black">
@@ -48,15 +66,19 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
         )}
         <div className="mb-4">
           <label className="text-gray-500">Download Format</label>
-          <select className="mt-2 w-full rounded-md border bg-white p-2">
-            <option>PDF</option>
-            <option>Excel</option>
-            <option>CSV</option>
+          <select
+            value={selectedFormat}
+            onChange={handleFormatChange}
+            className="mt-2 w-full rounded-md border bg-white p-2"
+          >
+            <option value="pdf">PDF</option>
+            <option value="excel">Excel</option>
+            <option value="csv">CSV</option>
           </select>
         </div>
         <div className="flex flex-col space-y-4">
           <Button
-            onClick={onClose}
+            onClick={handleDownloadClick}
             className="w-full bg-maroon text-white hover:bg-darkmaroon"
           >
             Download
