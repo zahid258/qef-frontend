@@ -80,3 +80,49 @@ body {
   background-position: center;
   background-size: cover;
 }
+
+.rdrMonthsHorizontal .rdrMonth {
+  width: 200px;
+}
+
+.rdrMonthsHorizontal .rdrMonth {
+  width: 240px;
+}
+
+/* Corrected CSS for styling the previous and next buttons */
+.rdrMonthAndYearWrapper > .rdrNextPrevButton {
+  background-color: transparent !important;
+  border: 0.2px solid rgba(128, 128, 128, 0.596);
+}
+
+.rdrMonth > .rdrWeekDays {
+  width: 200px;
+}
+
+.rdrMonth > .rdrDays {
+  width: 200px;
+}
+
+.rdrMonth > .rdrMonthName {
+  display: flex;
+  justify-content: center;
+  color: #e5e7eb;
+  font-weight: normal;
+}
+
+/* Hide the first element inside .rdrInputRanges */
+.rdrInputRanges > .rdrInputRange:first-child {
+  display: none;
+}
+
+.rdrStaticRanges > .rdrStaticRange {
+  border-bottom-color: white;
+}
+
+.rdrStartEdge {
+  background-color: #6d102e !important;
+}
+
+.rdrEndEdge {
+  background-color: #6d102e !important;
+}

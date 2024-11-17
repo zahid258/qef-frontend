@@ -67,6 +67,7 @@
     "postcss": "8.4.28",
     "react": "^18.2.0",
     "react-beautiful-dnd": "^13.1.1",
+    "react-date-range": "^2.0.1",
     "react-day-picker": "^8.9.1",
     "react-dom": "^18.2.0",
     "react-easy-crop": "^5.1.0",
@@ -86,6 +87,7 @@
     "zustand": "^4.4.6"
   },
   "devDependencies": {
+    "@types/react-date-range": "^1.4.9",
     "@types/uuid": "^9.0.7",
     "@typescript-eslint/eslint-plugin": "^6.11.0",
     "husky": "^9.0.11",
