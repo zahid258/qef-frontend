@@ -27,6 +27,7 @@ export const createUsers = async (
 
     return {
       message: response.data.message,
+      error: response.data.error,
       ok: true
     };
   } catch (error) {
