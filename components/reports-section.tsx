@@ -100,26 +100,33 @@ const TournamentReports: React.FC = () => {
 
     if (shouldFetch && selectedReportLabel) {
       if (reportData) {
-        const blob = new Blob([reportData.body], {
-          type:
-            format === 'pdf'
-              ? 'application/pdf'
-              : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        });
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute(
-          'download',
-          `${selectedReportLabel.toLowerCase().replace(' ', '_')}_report.${
-            format === 'excel' ? 'xlsx' : format
-          }`
-        );
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        toast.dismiss(); // Remove loading toast
-        toast.success('Your report has been downloaded.');
+        if (reportData?.body?.url) {
+          window.open(reportData?.body?.url, '_blank');
+          toast.success('Your report has been downloaded.');
+        } else {
+          toast.success('Failed to download report');
+        }
+
+        // const blob = new Blob([reportData.body], {
+        //   type:
+        //     format === 'pdf'
+        //       ? 'application/pdf'
+        //       : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        // });
+        // const url = window.URL.createObjectURL(blob);
+        // const link = document.createElement('a');
+        // link.href = url;
+        // link.setAttribute(
+        //   'download',
+        //   `${selectedReportLabel.toLowerCase().replace(' ', '_')}_report.${
+        //     format === 'excel' ? 'xlsx' : format
+        //   }`
+        // );
+        // document.body.appendChild(link);
+        // link.click();
+        // link.remove();
+        // toast.dismiss(); // Remove loading toast
+        // toast.success('Your report has been downloaded.');
         closeModal();
       } else if (reportError) {
         toast.dismiss(); // Remove loading toast
