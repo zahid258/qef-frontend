@@ -276,6 +276,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
               </button>
             </div>
           )}
+          {!file && <p className="mt-2 text-sm text-gray-500">No file added</p>}
         </div>
 
         {/* Submit/Discard buttons */}
