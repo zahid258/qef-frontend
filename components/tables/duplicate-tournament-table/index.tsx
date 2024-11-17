@@ -71,7 +71,7 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
           placeholder="Search Tournament Name..."
-          className="w-full max-w-[345px] rounded-lg py-2 pr-8 text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-maroon"
+          className="w-full max-w-[345px] rounded-lg bg-white py-2 pr-8 text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-maroon"
         />
         {searchText && (
           <button
