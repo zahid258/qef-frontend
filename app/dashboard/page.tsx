@@ -22,7 +22,7 @@ export default function Page() {
   const [activeCategory, setActiveCategory] = useState('Madic');
 
   return (
-    <PageContainer scrollable={true}>
+    <PageContainer scrollable={false}>
       <div className="space-2 relative z-10 flex w-full flex-col gap-4 rounded-lg">
         <div className="flex gap-4">
           <Card className="flex w-full max-w-[650px] flex-col rounded-xl bg-gray-100">
@@ -87,8 +87,8 @@ export default function Page() {
         </div>
         <div className="gapy flex w-full flex-col justify-between gap-4 rounded-xl bg-gray-100 p-4 text-black">
           <span className="font-light">Users in Role Categories</span>
-          <div className="  flex w-full justify-between gap-4">
-            <div className=" flex w-full max-w-[366px] flex-col gap-4 rounded-[8px] bg-gray-200  p-4">
+          <div className="  flex h-[450px] w-full justify-between gap-4">
+            <div className=" selectscroll flex w-full max-w-[366px] flex-col gap-4 overflow-y-auto rounded-[8px] bg-gray-200  p-4">
               {categories.map((item, index) => (
                 <div
                   key={index}
