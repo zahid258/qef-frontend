@@ -25,6 +25,7 @@ export const createUser = async (
 
     return {
       message: response.data.message,
+      error: [],
       ok: true
     };
   } catch (error) {
