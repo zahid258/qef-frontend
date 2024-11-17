@@ -16,4 +16,5 @@ export interface ICreateUsersPayload {
 export interface ICreateUserResponse {
   message: string;
   ok: boolean;
+  error: Array<any>;
 }

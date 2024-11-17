@@ -51,9 +51,14 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
     formData.append('tournamentId', tournamentId?.toString() ?? '');
 
     try {
-      await createUsers(formData);
+      const response = await createUsers(formData);
 
       toast.success('Users successfully created');
+
+      response?.error?.map((item: any) =>
+        toast.error(item?.email + ' ' + item?.error)
+      );
+
       router.push('/dashboard/users');
     } catch (error) {
       toast.error('Error creating users');
