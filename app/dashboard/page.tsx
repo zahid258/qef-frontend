@@ -1,29 +1,27 @@
 'use client';
+import { CustomUser } from '@/auth.config';
 import { PieGraph } from '@/components/charts/pie-graph';
 import PageContainer from '@/components/layout/page-container';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
-import copyIcon from '../../public/icons/copy.svg';
-import Image from 'next/image';
 import {
-  categories,
-  generalInfo,
+  International,
+  Local,
   Madic,
+  Restaurants,
   Security,
   Tournament,
-  VIP,
-  Restaurants,
-  International,
-  Local
+  VIP
 } from '@/constants/dashboard';
+import { useTournament } from '@/context/TournamentContext';
+import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
+import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { useGetTournamentById } from '@/react-query/hooks/tournament/useGetTournamentById';
+import { calculateDateRange } from '@/utils/dateRange';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
-import { useGetTournamentById } from '@/react-query/hooks/tournament/useGetTournamentById';
-import { useTournament } from '@/context/TournamentContext';
-import { calculateDateRange } from '@/utils/dateRange';
-import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
-import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import copyIcon from '../../public/icons/copy.svg';
 
 export default function Page() {
   const [activeCategory, setActiveCategory] = useState('Madic');
@@ -68,8 +66,8 @@ export default function Page() {
   return (
     <PageContainer scrollable={false}>
       <div className="space-2 relative z-10 flex w-full flex-col gap-4 rounded-lg">
-        <div className="flex gap-4">
-          <Card className="flex w-full max-w-[650px] flex-col rounded-xl bg-gray-100">
+        <div className="flex w-full gap-4">
+          <Card className="flex w-full min-w-[50%] max-w-[650px] flex-col rounded-xl bg-gray-100">
             <CardHeader className="flex flex-col">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-normal uppercase text-black">
@@ -77,7 +75,7 @@ export default function Page() {
                 </span>
                 <Image src={copyIcon} alt="" width={20} height={20} />
               </div>
-              <CardTitle className="text-[40px] font-normal">
+              <CardTitle className="min-h-[40px] text-[40px] font-normal leading-tight sm:text-[32px] md:text-[36px] lg:text-[40px] xl:text-[40px] 2xl:text-[40px]">
                 {data?.tournament.official_full_name}
               </CardTitle>
               <div className="flex justify-start gap-x-3 gap-y-1 text-black">
@@ -90,46 +88,48 @@ export default function Page() {
             </CardHeader>
           </Card>
 
-          <div className="flex w-full max-w-[278px] flex-col gap-4">
-            {cardData.map((card, index) => (
-              <Link key={index} href={card.link}>
-                <Card className="flex w-full max-w-[278px] flex-col gap-1 rounded-xl bg-gray-100">
-                  <CardHeader className="flex flex-col">
-                    <span className="text-xs font-light uppercase text-black">
-                      {card.title}
-                    </span>
-                    <CardTitle className="flex items-center justify-center gap-3 text-[64px] font-normal">
-                      <span className="leading-[55px]">{card.value}</span>
-                      <span className="text-base tracking-normal">
-                        {card.description}
+          <div className="flex w-1/2 gap-4">
+            <div className="flex w-full max-w-[278px] flex-col gap-4">
+              {cardData.map((card, index) => (
+                <Link key={index} href={card.link}>
+                  <Card className="flex w-full max-w-[278px] flex-col gap-1 rounded-xl bg-gray-100">
+                    <CardHeader className="flex flex-col">
+                      <span className="text-xs font-light uppercase text-black">
+                        {card.title}
                       </span>
-                    </CardTitle>
-                  </CardHeader>
-                </Card>
-              </Link>
-            ))}
-          </div>
-          <Link href="/dashboard/users">
-            <div className="relative flex w-full max-w-[278px] flex-col justify-between gap-2 rounded-xl  bg-gray-100  p-4 text-black">
-              <span className="font-light">users</span>
-              <PieGraph />
+                      <CardTitle className="flex items-center justify-center gap-3 text-[64px] font-normal">
+                        <span className="leading-[55px]">{card.value}</span>
+                        <span className="text-base tracking-normal">
+                          {card.description}
+                        </span>
+                      </CardTitle>
+                    </CardHeader>
+                  </Card>
+                </Link>
+              ))}
+            </div>
+            <Link href="/dashboard/users">
+              <div className="relative flex w-full max-w-[278px] flex-col justify-between gap-2 rounded-xl  bg-gray-100  p-4 text-black">
+                <span className="font-light">USERS</span>
+                <PieGraph />
 
-              <div className="flex justify-center gap-3">
-                <div className="flex justify-start gap-3">
-                  <div className="h-[10px] w-[10px] rounded-full bg-[#CFA1B0]"></div>
-                  <span className="text-[10px]">Registered</span>
-                </div>
-                <div className="flex justify-start gap-3">
-                  <div className="h-[10px] w-[10px] rounded-full bg-[#881439]"></div>
-                  <span className="text-[10px]">accepted</span>
-                </div>
-                <div className="flex justify-start gap-3">
-                  <div className="h-[10px] w-[10px] rounded-full bg-[#360817]"></div>
-                  <span className="text-[10px]">Pending</span>
+                <div className="flex justify-center gap-3">
+                  <div className="flex justify-start gap-3">
+                    <div className="h-[10px] w-[10px] rounded-full bg-[#CFA1B0]"></div>
+                    <span className="text-[10px]">Registered</span>
+                  </div>
+                  <div className="flex justify-start gap-3">
+                    <div className="h-[10px] w-[10px] rounded-full bg-[#881439]"></div>
+                    <span className="text-[10px]">Accepted</span>
+                  </div>
+                  <div className="flex justify-start gap-3">
+                    <div className="h-[10px] w-[10px] rounded-full bg-[#360817]"></div>
+                    <span className="text-[10px]">Pending</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </Link>
+            </Link>
+          </div>
         </div>
         <div className="gapy flex w-full flex-col justify-between gap-4 rounded-xl bg-gray-100 p-4 text-black">
           <span className="font-light">Users in Role Categories</span>
