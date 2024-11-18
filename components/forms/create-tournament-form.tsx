@@ -136,14 +136,14 @@ const CreateTournamentForm = () => {
           />
         </div>
         {/* Generated URL */}
-        <div>
+        {/* <div>
           <Input
             label="Generated URL"
             placeholder="/doha-tour-2025"
             className="mt-1 w-full bg-white text-gray-400"
             disabled
           />
-        </div>
+        </div> */}
         {/* Location */}
         <div>
           <Input
@@ -155,7 +155,22 @@ const CreateTournamentForm = () => {
           />
         </div>
         {/* Start Date and End Date */}
-
+        <div className="flex gap-5">
+          <Input
+            label="Start Date *"
+            placeholder="Oct 2, 2024"
+            className="w-full bg-white"
+            value={startDate ? startDate.toLocaleDateString() : ''}
+            onFocus={() => setStartDate(undefined)}
+          />
+          <Input
+            label="End Date *"
+            placeholder="Sep 29, 2024"
+            className="w-full bg-white"
+            value={endDate ? endDate.toLocaleDateString() : ''}
+            onFocus={() => setEndDate(undefined)}
+          />
+        </div>
         <div className="flex">
           <DateRangeSelector
             startDate={startDate}

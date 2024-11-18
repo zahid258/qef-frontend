@@ -1,5 +1,6 @@
 import React from 'react';
-
+import moreSqure from '@/public/more-square.svg';
+import Image from 'next/image';
 interface ThreeDotsButtonProps {
   onClick: () => void;
 }
@@ -7,10 +8,10 @@ interface ThreeDotsButtonProps {
 const ThreeDotsButton: React.FC<ThreeDotsButtonProps> = ({ onClick }) => {
   return (
     <button
-      className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+      className="flex  items-start justify-center   font-bold  focus:outline-none"
       onClick={onClick}
     >
-      <span className="text-xl font-bold">...</span>
+      <Image src={moreSqure} alt="" width={54} height={54} />
     </button>
   );
 };

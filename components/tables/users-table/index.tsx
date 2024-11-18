@@ -80,6 +80,56 @@ const UserTable: React.FC<UserTableProps> = ({
   const { tournamentId } = useTournament();
 
   const router = useRouter();
+  // const usersToDisplays = [
+  //   {
+  //     userId: "1",
+  //     regNumber: "REG001",
+  //     firstName: "John",
+  //     lastName: "Doe",
+  //     roleCategoryName: "Manager",
+  //     subRoleName: "Team Lead",
+  //     printStatus: true,
+  //     printCount: 5,
+  //     collected: true,
+  //     status: "approved",
+  //   },
+  //   {
+  //     userId: '2',
+  //     regNumber: "REG002",
+  //     firstName: "Jane",
+  //     lastName: "Smith",
+  //     roleCategoryName: "Staff",
+  //     subRoleName: "Developer",
+  //     printStatus: false,
+  //     printCount: 3,
+  //     collected: false,
+  //     status: "inactive",
+  //   },
+  //   {
+  //     userId: "3",
+  //     regNumber: "REG003",
+  //     firstName: "Alice",
+  //     lastName: "Johnson",
+  //     roleCategoryName: "Admin",
+  //     subRoleName: "System Admin",
+  //     printStatus: true,
+  //     printCount: 10,
+  //     collected: true,
+  //     status: "approved",
+  //   },
+  //   {
+  //     userId: "4",
+  //     regNumber: "REG004",
+  //     firstName: "Bob",
+  //     lastName: "Brown",
+  //     roleCategoryName: "Intern",
+  //     subRoleName: "Support",
+  //     printStatus: false,
+  //     printCount: 1,
+  //     collected: false,
+  //     status: "inactive",
+  //   },
+  // ];
 
   useEffect(() => {
     if (filters.badgeStatus === 'Printed') {
@@ -283,6 +333,7 @@ const UserTable: React.FC<UserTableProps> = ({
                     checked={isSelectAll}
                     onCheckedChange={handleSelectAllChange}
                     aria-label="Select All Users"
+                    className="h-[24px] w-[24px] rounded border border-gray-300"
                   />
                 </div>
               </th>
@@ -293,12 +344,12 @@ const UserTable: React.FC<UserTableProps> = ({
                 <>
                   <th className="p-4 text-left">Role Category</th>
                   <th className="p-4 text-left">Sub-Role Category</th>
+                  <th className="p-4 text-center">Status</th>
                   <th className="p-4 text-center">Print Status</th>
                   <th className="p-4 text-center">Print Count</th>
                   <th className="p-4 text-center">Collected</th>
                 </>
               )}
-              <th className="p-4 text-center">Status</th>
               <th className="p-4 text-right"></th>
             </tr>
           </thead>
@@ -318,6 +369,7 @@ const UserTable: React.FC<UserTableProps> = ({
                   <td className="p-4 text-left">
                     <div onClick={(e) => e.stopPropagation()}>
                       <Checkbox
+                        className="h-[24px] w-[24px] rounded border border-gray-300"
                         checked={selectedUserIds.has(user.userId)}
                         onCheckedChange={(checked) =>
                           handleIndividualCheckboxChange(
@@ -333,7 +385,7 @@ const UserTable: React.FC<UserTableProps> = ({
                     className="cursor-pointer p-4 text-gray-800"
                     onClick={() => onRowClick(user)}
                   >
-                    <div>{user.regNumber}</div>
+                    <div className="text-[#ADB5BD]">{user.regNumber}</div>
                     <div>
                       {user.firstName} {user.lastName}
                     </div>
@@ -352,34 +404,51 @@ const UserTable: React.FC<UserTableProps> = ({
                         {user.subRoleName || 'N/A'}
                       </td>
                       <td className="p-4 text-center">
+                        <Badge
+                          className="flex min-w-[100px] items-center justify-center border border-tealGreen bg-[#4DD4C340] text-tealGreen"
+                          variant={
+                            user.status === 'approved'
+                              ? 'secondary'
+                              : 'inactive'
+                          }
+                        >
+                          {user.status === 'approved' ? 'Active' : 'inActive'}
+                        </Badge>
+                        {/* <div className="flex items-center justify-center">
+                            {user.printStatus ? (
+                              <Printer className="text-green-500" />
+                            ) : (
+                              <EyeOff className="text-gray-500" />
+                            )}
+                          </div> */}
+                      </td>
+                      <td className="p-4 text-center text-black">
+                        {/* {user.printCount} */}
                         <div className="flex items-center justify-center">
                           {user.printStatus ? (
-                            <Printer className="text-green-500" />
+                            <Printer className="text-tealGreen" />
                           ) : (
                             <EyeOff className="text-gray-500" />
                           )}
                         </div>
                       </td>
-                      <td className="p-4 text-center text-black">
-                        {user.printCount}
-                      </td>
-                      <td className="p-4 text-center">
-                        <Checkbox
-                          checked={user.collected}
-                          onCheckedChange={() => {}}
-                          className="text-maroon"
-                        />
-                      </td>
+                      <td className="p-4 text-center">{user.printCount}</td>
                     </>
                   )}
                   <td className="p-4 text-center">
-                    <Badge
+                    {/* <Badge
                       variant={
                         user.status === 'approved' ? 'secondary' : 'inactive'
                       }
                     >
                       {user.status}
-                    </Badge>
+                    </Badge> */}
+
+                    <Checkbox
+                      checked={user.collected}
+                      onCheckedChange={() => {}}
+                      className="h-[24px] w-[24px]  rounded border border-gray-300"
+                    />
                   </td>
                   <td className="relative p-4 text-right">
                     <div ref={(ref) => (dropdownRefs.current[index] = ref)}>

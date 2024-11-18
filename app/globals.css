@@ -131,15 +131,20 @@ body {
 
 /* scrolling */
 .selectscroll {
-  scrollbar-width: thin; /* For Firefox */
-  scrollbar-color: var(--scroll-bar-color) var(--scroll-bar-bg-color); /* For Firefox */
+  scrollbar-width: thin;
+  /* For Firefox */
+  scrollbar-color: var(--scroll-bar-color) var(--scroll-bar-bg-color);
+  /* For Firefox */
 }
+
 .selectscroll::-webkit-scrollbar {
   width: 1px;
 }
+
 .selectscroll::-webkit-scrollbar-track {
   background: var(--scroll-bar-bg-color);
 }
+
 .selectscroll::-webkit-scrollbar-thumb {
   background-color: var(--scroll-bar-color);
   border-radius: 2px;

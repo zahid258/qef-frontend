@@ -8,7 +8,7 @@ import {
   cardData,
   categories,
   generalInfo,
-  Madic,
+  Medic,
   Security,
   Tournament,
   VIP,
@@ -19,7 +19,7 @@ import {
 import Link from 'next/link';
 import { useState } from 'react';
 export default function Page() {
-  const [activeCategory, setActiveCategory] = useState('Madic');
+  const [activeCategory, setActiveCategory] = useState('Medic');
 
   return (
     <PageContainer scrollable={false}>
@@ -102,8 +102,8 @@ export default function Page() {
               ))}
             </div>
             <div className="flex w-full max-w-[747px] flex-col gap-4 rounded-[8px] bg-gray-200 p-4">
-              {activeCategory === 'Madic'
-                ? Madic.map((stat, index) => (
+              {activeCategory === 'Medic'
+                ? Medic.map((stat, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-center gap-3"

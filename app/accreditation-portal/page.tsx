@@ -1,6 +1,5 @@
 'use client';
 import AccreditationStatus from '@/components/accreditation-status';
-import Banner from '@/components/banner';
 import Header from '@/components/layout/header';
 import AccreditationTable from '@/components/tables/accreditation-table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -8,7 +7,7 @@ import { accreditationPortalTabs } from '@/constants/tabs';
 import { useState } from 'react';
 
 const AccreditationPortal = () => {
-  const [activeTab, setActiveTab] = useState('');
+  const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
   const [activeModal, setActiveModal] = useState<string | null>(null);
 
   const handleModalOpen = (statuType: string) => {
@@ -25,18 +24,17 @@ const AccreditationPortal = () => {
         <Header pageTitle={'QEF Accreditation Portal'} />
         <div className="w-full gap-4  py-4   md:flex ">
           <div className="w-full  pb-4">
-            <Tabs defaultValue="account" className="w-full">
+            <Tabs defaultValue={activeModalTab} className="w-full">
               <TabsList className="!h-auto !bg-transparent ">
                 {accreditationPortalTabs.map((tab: string, index: number) => (
                   <TabsTrigger
                     key={index}
                     onClick={() => {
-                      setActiveTab(tab);
+                      setActiveModalTab(tab);
                       setActiveModal(null);
                     }}
-                    activeColor=""
                     className={`rounded-xl bg-none px-4 py-2 !text-black ${
-                      activeTab === tab ? '!bg-white' : ''
+                      activeModalTab === tab ? '!bg-white' : ''
                     }`}
                     value={tab}
                   >
@@ -44,19 +42,17 @@ const AccreditationPortal = () => {
                   </TabsTrigger>
                 ))}
               </TabsList>
-              {accreditationPortalTabs.map((activeTab, index) => (
-                <TabsContent key={index} value={activeTab}>
-                  <AccreditationTable
-                    activeTab={activeTab}
-                    onStatusClick={handleModalOpen}
-                  />
-                </TabsContent>
-              ))}
+              <TabsContent value={activeModalTab}>
+                <AccreditationTable
+                  activeTab={activeModalTab}
+                  onStatusClick={handleModalOpen}
+                />
+              </TabsContent>
             </Tabs>
           </div>
           {activeModal && (
             <AccreditationStatus
-              activeTab={activeTab}
+              activeTab={activeModalTab}
               onClose={handleModalClose}
             />
           )}

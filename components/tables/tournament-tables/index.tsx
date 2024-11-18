@@ -17,6 +17,8 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import moreSqure from '@/public/more-square.svg';
+import Image from 'next/image';
 
 const TournamentTable = ({
   activeTab,
@@ -279,10 +281,16 @@ const TournamentTable = ({
                     <td className="relative p-4 text-right">
                       <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
                         <button
-                          className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+                          className="flex h-10 w-10 items-start justify-center  text-xl font-bold text-gray-700 focus:outline-none"
                           onClick={() => toggleDropdown(index)}
                         >
-                          <span className="text-xl font-bold">...</span>
+                          {/* <span className="text-xl font-bold">...</span> */}
+                          <Image
+                            src={moreSqure}
+                            alt=""
+                            width={54}
+                            height={54}
+                          />
                         </button>
                         {dropdownStates[index] && (
                           <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">

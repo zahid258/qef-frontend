@@ -56,7 +56,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
       ) {
-        setDropdownOpen(false);
+        // setDropdownOpen(false);
       }
     };
 
@@ -77,9 +77,13 @@ const Header = ({ pageTitle }: HeaderProps) => {
         {/* Left side with logo and title */}
         <div className="mb-5 flex flex-col items-center space-y-4 md:mb-0 md:flex-row md:space-x-4 md:space-y-0">
           <Link href="/portal">
-            <Image src={Logo} alt="Logo" className="size-16 md:size-20" />
+            <Image
+              src={Logo}
+              alt="Logo"
+              className="size-16 md:h-[64px] md:w-[69.814px]"
+            />
           </Link>
-          <h1 className="text-center text-xl font-semibold text-gray-800 md:text-2xl">
+          <h1 className="text-center text-xl font-normal text-gray-800 md:text-[2xl]">
             {pageTitle}
           </h1>
         </div>
@@ -102,7 +106,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
         {/* Dropdown Menu */}
         {dropdownOpen && (
           <div
-            className="absolute right-0 z-50 mt-4 w-80 rounded-lg border border-gray-200 bg-white shadow-lg"
+            className="absolute right-8 top-20 z-50 mt-4  w-80 rounded-lg border border-gray-200 bg-white shadow-lg"
             ref={dropdownRef}
           >
             <ul className="py-1">

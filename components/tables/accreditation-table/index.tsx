@@ -71,6 +71,9 @@ const AccreditationTable = ({
   const handleNextPage = () => {
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
+  if (activeTab) {
+    console.log(activeTab);
+  }
 
   return (
     <div>

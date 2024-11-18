@@ -13,7 +13,8 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
     { label: 'Start Date', className: 'max-w-[150px] text-center' },
     { label: 'End Date', className: 'max-w-[150px] text-center' },
     { label: 'Location', className: 'max-w-[150px] text-center' },
-    { label: 'Status', className: 'max-w-[150px] text-center' }
+    { label: 'Status', className: 'max-w-[150px] text-center' },
+    { label: '', className: 'max-w-[150px] text-center' }
   ];
 
   const TABLE_BODY = [
@@ -62,7 +63,7 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
   );
 
   return (
-    <div className="flex h-[100%] max-w-[1416px] flex-col justify-end gap-y-3 rounded-xl bg-charcoal p-4">
+    <div className="min-w-screen flex min-h-screen  flex-col justify-end gap-y-3 rounded-xl bg-charcoal p-4">
       <div className="relative flex w-full max-w-[393px] items-center gap-2 self-end rounded-[8px] bg-white px-2">
         <Search className="text-maroon" />
         <input
@@ -85,7 +86,7 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
       <div className="flex-shrink-0 flex-grow basis-0 rounded-xl border">
         <table className="min-w-full">
           <thead>
-            <tr className="flex h-[61.7px] items-center justify-start gap-4 border-b p-3">
+            <tr className="flex items-center justify-between gap-4 border border-b p-3">
               {TABLE_HEADERS.map((header, index) => (
                 <th
                   key={index}
@@ -102,7 +103,7 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
                 <tr
                   key={rowIndex}
                   onClick={() => handleRowClick(row)}
-                  className={`flex h-[61.7px] w-full cursor-pointer items-center justify-start gap-4 border-b p-3 hover:bg-gray-100 ${
+                  className={`flex h-[61.7px] w-full cursor-pointer items-center justify-between gap-4 border-b p-3 hover:bg-gray-100 ${
                     selectedRow === row.id ? 'bg-gray-100' : ''
                   }`}
                 >
@@ -131,6 +132,7 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
                   >
                     {STATUS_MAP[row.status as keyof typeof STATUS_MAP]}
                   </td>
+                  <td className="w-full max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black"></td>
                 </tr>
               ))
             ) : (

@@ -62,9 +62,9 @@ export const CreateDuplicateCategory: React.FC = () => {
     setIsTableRowData(tableRowData);
   };
   return (
-    <div className="mx-auto flex flex-col ">
+    <div className="mx-auto flex w-full flex-col  ">
       {/* Stepper */}
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-4 flex items-center justify-between">
         <p className="font-poppins mr-3 w-full min-w-[412px] max-w-[412px] text-[28px] font-normal leading-normal text-[#212529]">
           Duplicate New Tournament
         </p>
