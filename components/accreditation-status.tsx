@@ -6,10 +6,12 @@ import BadgePreviewStatic from './badge-preview-static';
 
 interface AccreditationStatusProps {
   onClose: () => void;
+  activeTab: string;
 }
 
 const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
-  onClose
+  onClose,
+  activeTab
 }) => {
   const [previewImage, setPreviewImage] = useState<string | null>(
     '/images.jpg'
@@ -17,17 +19,15 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
   const selectedSize: BadgeSize = 'A4';
   const isEditing = false;
 
-  const status: 'accepted' | 'pending' | 'rejected' = 'accepted' as
-    | 'accepted'
-    | 'pending'
-    | 'rejected';
+  const status: 'Accepted' | 'Pending' | 'Rejected' | 'Printed' | 'Collected' =
+    'Accepted' as 'Accepted' | 'Pending' | 'Rejected' | 'Printed' | 'Collected';
   const notes =
     'In neque commodo adipiscing morbi lacus vel. Semper rhoncus vel ante dignissim nisl sed gravida.';
 
   return (
-    <div className="h-[85vh] w-[40%] max-w-[40%] p-5">
+    <div className=" w-full max-w-[450px] ">
       {/* Header */}
-      <div className="mb-7 flex items-center justify-between">
+      <div className="mb-3 flex items-center justify-between">
         <h2 className="pt-2 text-lg text-black">Registration Status</h2>
         <button onClick={onClose} className="focus:outline-none">
           <X className="text-gray-500" />
@@ -44,15 +44,17 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
             Registration Status
           </span>
           <span
-            className={`inline-block rounded-full px-3 py-1 text-sm font-medium ${
-              status === 'accepted'
+            className={`inline-block rounded-xl px-3 py-1 text-sm font-medium ${
+              activeTab === 'Accepted' ||
+              activeTab === 'Collected' ||
+              activeTab === 'Printed'
                 ? 'bg-green-100 text-green-700'
-                : status === 'pending'
-                ? 'bg-yellow-100 text-yellow-700'
+                : activeTab === 'Pending'
+                ? 'border border-[#A67712] bg-lightYellow text-gold'
                 : 'bg-red-100 text-red-700'
             }`}
           >
-            {status.charAt(0).toUpperCase() + status.slice(1)}
+            {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
           </span>
         </div>
 
@@ -62,8 +64,8 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
       </div>
 
       {/* Badge Preview Section */}
-      {status === 'accepted' && (
-        <div className="relative mt-4 h-[65%] rounded-md bg-white shadow-md">
+      {status === 'Accepted' && (
+        <div className="relative mt-4  rounded-md bg-white shadow-md">
           <div className="mt-4 rounded-md p-3 text-white shadow-md">
             <p className="mb-2 text-xs font-medium uppercase text-gray-500">
               Badge Preview
@@ -72,16 +74,17 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
               <BadgePreviewStatic
                 previewImage={previewImage}
                 isEditing={isEditing}
-                selectedSize={'A6'}
+                selectedSize={'A5'}
                 badgeDimensions={badgeDimensions}
                 hideTitle={true}
+                accreditionPortal={true}
               />
             </div>
           </div>
         </div>
       )}
 
-      {status === 'pending' && (
+      {status === 'Pending' && (
         <div className="relative mt-4 h-[65%] rounded-md bg-white p-3 shadow-md">
           {/* Title at the top left */}
           <p className="absolute left-3 top-3 text-xs font-medium uppercase text-gray-500">
