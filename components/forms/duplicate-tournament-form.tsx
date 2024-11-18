@@ -6,15 +6,29 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import DateRangeSelector from '../date-range-picker-calander';
 import { Switch } from '../ui/switch';
+import DateRangeSelector from '../date-range-picker-calander';
+import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
+import { Button } from '@/components/ui/button';
+import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
 
-const DuplicateTournamentForm = ({ tableRowData }: any) => {
+const DuplicateTournamentForm = ({
+  tableRowData,
+  modelOpen
+}: {
+  tableRowData: any;
+  modelOpen: boolean;
+}) => {
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
   const [tournamentName, setTournamentName] = useState('');
   const [tournamentShortName, setTournamentShortName] = useState('');
   const [location, setLocation] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    setIsModalOpen(modelOpen);
+  }, [modelOpen]);
 
   const {
     tournament_id: tournamentId,
@@ -56,6 +70,34 @@ const DuplicateTournamentForm = ({ tableRowData }: any) => {
   }, [name, rowLocation, rowStartDate, rowEndDate]);
 
   const { mutate: createTournament } = useCreateTournament();
+
+  const {
+    mutateAsync: duplicate,
+    isPending,
+    isError,
+    isSuccess
+  } = useDuplicateTournament();
+
+  const handleDuplicate = async () => {
+    if (!tournamentName || !startDate || !endDate) {
+      toast.error('Please fill out all required fields.');
+      return;
+    }
+
+    await duplicate({
+      token,
+      id: tournamentId,
+      official_full_name: tournamentName,
+      short_name: tournamentShortName,
+      location,
+      start_date: startDate.toISOString(),
+      end_date: endDate.toISOString(),
+      duplicateAccessZones: switches[0].check,
+      duplicateRoleCategories: switches[1].check
+    });
+
+    router.push('/portal');
+  };
 
   const handleCreateTournament = () => {
     if (!tournamentName || !startDate || !endDate) {
@@ -124,6 +166,10 @@ const DuplicateTournamentForm = ({ tableRowData }: any) => {
 
     setStartDate(newStartDate);
     setEndDate(newEndDate);
+  };
+
+  const closeModalFunc = () => {
+    setIsModalOpen(false);
   };
 
   return (
@@ -197,6 +243,12 @@ const DuplicateTournamentForm = ({ tableRowData }: any) => {
           ))}
         </div>
       </div>
+
+      <CreateDuplicateTournamentModal
+        isModalOpen={isModalOpen}
+        closeModal={closeModalFunc}
+        onDuplicate={handleDuplicate}
+      />
     </div>
   );
 };

@@ -65,8 +65,7 @@ export const CreateDuplicateCategory: React.FC = () => {
   const formRef = useRef<{ handleDuplicate: () => void }>(null);
 
   const handleDuplicateClick = () => {
-    console.log('clicked ');
-    formRef.current?.handleDuplicate();
+    console.log('clicked in parent');
   };
 
   return (
@@ -222,7 +221,10 @@ export const CreateDuplicateCategory: React.FC = () => {
       {currentStep === 0 ? (
         <DuplicateTournamentTable onRowClick={onRowData} />
       ) : currentStep === 1 ? (
-        <DuplicateTournamentForm tableRowData={tableRowData} />
+        <DuplicateTournamentForm
+          tableRowData={tableRowData}
+          modelOpen={isModalOpen}
+        />
       ) : currentStep === 2 ? (
         <DuplicateRoleCategoryForm />
       ) : null}
@@ -257,12 +259,12 @@ export const CreateDuplicateCategory: React.FC = () => {
         )}
       </div>
       {/* Cropper Dialog */}
-      <CreateDuplicateTournamentModal
+      {/* <CreateDuplicateTournamentModal
         NextStep={nextStep}
         isModalOpen={isModalOpen}
         closeModal={closeModalFunc}
         onDuplicate={handleDuplicateClick}
-      />
+      /> */}
     </div>
   );
 };

@@ -8,65 +8,14 @@ import toast from 'react-hot-toast';
 type CreateDuplicateTournamentModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
-  NextStep: () => void;
-  tournamentData: {
-    tournamentId: string;
-    tournamentName: string;
-    tournamentShortName: string;
-    location: string;
-    startDate: Date;
-    endDate: Date;
-    token: string;
-    duplicateAccessZones: boolean;
-    duplicateRoleCategories: boolean;
-  };
+  onDuplicate: () => void;
 };
 
 const CreateDuplicateTournamentModal = ({
   isModalOpen,
   closeModal,
-  NextStep,
-  tournamentData
+  onDuplicate
 }: CreateDuplicateTournamentModalProps) => {
-  const router = useRouter();
-  const {
-    mutateAsync: duplicate,
-    isPending,
-    isError,
-    isSuccess
-  } = useDuplicateTournament();
-
-  const handleDuplicate = async () => {
-    if (
-      !tournamentData.tournamentName ||
-      !tournamentData.startDate ||
-      !tournamentData.endDate
-    ) {
-      toast.error('Please fill out all required fields.');
-      return;
-    }
-
-    try {
-      await duplicate({
-        token: tournamentData.token,
-        id: tournamentData.tournamentId,
-        official_full_name: tournamentData.tournamentName,
-        short_name: tournamentData.tournamentShortName,
-        location: tournamentData.location,
-        start_date: tournamentData.startDate.toISOString(),
-        end_date: tournamentData.endDate.toISOString(),
-        duplicateAccessZones: tournamentData.duplicateAccessZones,
-        duplicateRoleCategories: tournamentData.duplicateRoleCategories
-      });
-
-      toast.success('Tournament duplicated successfully!');
-      closeModal();
-      router.push('/portal');
-    } catch (error) {
-      toast.error('Failed to duplicate tournament. Please try again.');
-    }
-  };
-
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
       <DialogContent className="bg-white text-black">
@@ -96,12 +45,8 @@ const CreateDuplicateTournamentModal = ({
           </ul>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Button
-            className="w-full bg-maroon text-white"
-            onClick={handleDuplicate}
-            disabled={isPending}
-          >
-            {isPending ? 'Duplicating...' : 'Duplicate tournament'}
+          <Button className="w-full bg-maroon text-white" onClick={onDuplicate}>
+            Duplicate tournament
           </Button>
           <Button
             onClick={closeModal}
