@@ -51,7 +51,7 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
         <div className="flex h-full w-full flex-col gap-8 overflow-hidden">
           {!hideTitle && (
             <div className="flex w-full items-center justify-start bg-black px-4 py-2">
-              <span className="text-lg font-semibold text-white">
+              <span className="text-lg font-normal text-white">
                 Badge Preview
               </span>
             </div>
