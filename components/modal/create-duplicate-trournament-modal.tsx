@@ -5,14 +5,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 type CreateDuplicateTournamentModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
-  NextStep: () => void;
   onDuplicate: () => void;
 };
 
 const CreateDuplicateTournamentModal = ({
   isModalOpen,
   closeModal,
-  NextStep,
   onDuplicate
 }: CreateDuplicateTournamentModalProps) => {
   return (

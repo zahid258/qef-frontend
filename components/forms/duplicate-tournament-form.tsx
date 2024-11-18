@@ -10,13 +10,25 @@ import { Switch } from '../ui/switch';
 import DateRangeSelector from '../date-range-picker-calander';
 import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
 import { Button } from '@/components/ui/button';
+import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
 
-const DuplicateTournamentForm = ({ tableRowData }: any) => {
+const DuplicateTournamentForm = ({
+  tableRowData,
+  modelOpen
+}: {
+  tableRowData: any;
+  modelOpen: boolean;
+}) => {
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
   const [tournamentName, setTournamentName] = useState('');
   const [tournamentShortName, setTournamentShortName] = useState('');
   const [location, setLocation] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    setIsModalOpen(modelOpen);
+  }, [modelOpen]);
 
   const {
     tournament_id: tournamentId,
@@ -156,6 +168,10 @@ const DuplicateTournamentForm = ({ tableRowData }: any) => {
     setEndDate(newEndDate);
   };
 
+  const closeModalFunc = () => {
+    setIsModalOpen(false);
+  };
+
   return (
     <div className="w-full">
       <div className="flex w-full items-start justify-between gap-10">
@@ -227,9 +243,12 @@ const DuplicateTournamentForm = ({ tableRowData }: any) => {
           ))}
         </div>
       </div>
-      <Button className="bg-maroon text-white" onClick={handleDuplicate}>
-        Duplicate
-      </Button>
+
+      <CreateDuplicateTournamentModal
+        isModalOpen={isModalOpen}
+        closeModal={closeModalFunc}
+        onDuplicate={handleDuplicate}
+      />
     </div>
   );
 };
