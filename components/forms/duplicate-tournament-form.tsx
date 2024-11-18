@@ -17,10 +17,10 @@ const DuplicateTournamentForm = ({ tableRowData }: any) => {
   const [location, setLocation] = useState('');
 
   const {
-    name,
+    official_full_name: name,
     location: rowLocation,
-    startDate: rowStartDate,
-    endDate: rowEndDate
+    start_date: rowStartDate,
+    end_date: rowEndDate
   } = tableRowData;
 
   const [switches, setSwitches] = useState([

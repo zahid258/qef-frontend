@@ -1,4 +1,6 @@
 'use client';
+import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
+import { formatDate } from '@/utils/formateDate';
 import { Search, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -8,6 +10,8 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  const { data, isLoading, isError } = useGetAllTournaments();
+
   const TABLE_HEADERS = [
     { label: 'Name of Tournament', className: 'max-w-[474px] text-start' },
     { label: 'Start Date', className: 'max-w-[150px] text-center' },
@@ -16,49 +20,22 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
     { label: 'Status', className: 'max-w-[150px] text-center' }
   ];
 
-  const TABLE_BODY = [
-    {
-      id: 1,
-      name: 'Equestrian - Paralympic Games Paris 2024',
-      startDate: '2024-11-01',
-      endDate: '2022-11-10',
-      location: 'Daha Qatar',
-      status: 0
-    },
-    {
-      id: 2,
-      name: 'CHI AL SHAQAB Presented by Longines',
-      startDate: '2024-12-05',
-      endDate: '2024-12-15',
-      location: 'Daha Qatar',
-      status: 1
-    },
-    {
-      id: 3,
-      name: 'CHI AL SHAQAB Presented by Longines',
-      startDate: '2024-12-05',
-      endDate: '2021-12-15',
-      location: 'Daha Qatar',
-      status: 2
-    }
-  ];
-
-  const STATUS_MAP = {
-    0: 'Completed',
-    1: 'Scheduled',
-    2: 'Active'
-  } as const;
-
-  const handleRowClick = (rowData: any) => {
-    setSelectedRow(rowData.id);
+  const handleRowClick = (row: any) => {
+    setSelectedRow(row.tournament_id);
     if (onRowClick) {
-      onRowClick(rowData);
+      onRowClick(row);
     }
   };
 
-  // Filter the table rows based on the search text
-  const filteredRows = TABLE_BODY.filter((row) =>
-    row.name.toLowerCase().includes(searchText.toLowerCase())
+  // Sort tournaments by latest first (e.g., descending `start_date`)
+  const sortedTournaments = data?.tournaments?.sort(
+    (a, b) =>
+      new Date(b.start_date).getTime() - new Date(a.start_date).getTime()
+  );
+
+  // Filter sorted tournaments based on search text
+  const filteredTournaments = sortedTournaments?.filter((row) =>
+    row.official_full_name.toLowerCase().includes(searchText.toLowerCase())
   );
 
   return (
@@ -97,39 +74,39 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
             </tr>
           </thead>
           <tbody>
-            {filteredRows.length > 0 ? (
-              filteredRows.map((row, rowIndex) => (
+            {filteredTournaments && filteredTournaments.length > 0 ? (
+              filteredTournaments.map((row, rowIndex) => (
                 <tr
                   key={rowIndex}
                   onClick={() => handleRowClick(row)}
                   className={`flex h-[61.7px] w-full cursor-pointer items-center justify-start gap-4 border-b p-3 hover:bg-gray-100 ${
-                    selectedRow === row.id ? 'bg-gray-100' : ''
+                    selectedRow === row.tournament_id ? 'bg-gray-100' : ''
                   }`}
                 >
                   <td className="w-full max-w-[474px] text-ellipsis text-left text-[16px] font-normal leading-normal text-black">
-                    {row.name}
+                    {row.official_full_name}
                   </td>
                   <td className="w-full max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black">
-                    {row.startDate}
+                    {formatDate(row.start_date)}
                   </td>
                   <td className="w-full max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black">
-                    {row.endDate}
+                    {formatDate(row.end_date)}
                   </td>
                   <td className="w-full max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black">
                     {row.location}
                   </td>
                   <td
                     className={`w-full max-w-[150px] text-ellipsis rounded-xl border p-2 py-3 text-center text-[16px] font-normal leading-normal ${
-                      row.status === 0
+                      row.status === 'disabled'
                         ? 'border-black bg-gray-400 text-black'
-                        : row.status === 1
-                        ? 'border-gold bg-[#CF951740] text-gold'
-                        : row.status === 2
+                        : row.status === 'active'
                         ? 'border-[#3EAA9C] bg-[#4DD4C340] text-[#3EAA9C]'
+                        : row.status === ''
+                        ? 'border-gold bg-[#CF951740] text-gold'
                         : null
                     }`}
                   >
-                    {STATUS_MAP[row.status as keyof typeof STATUS_MAP]}
+                    {row.status}
                   </td>
                 </tr>
               ))
