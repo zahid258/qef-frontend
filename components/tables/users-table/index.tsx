@@ -30,22 +30,31 @@ import toast from 'react-hot-toast';
 import { Key } from 'readline';
 import { useRouter } from 'next/navigation';
 
+interface Filters {
+  roleCategory: string;
+  roleCategoryId?: string | number;
+  subRoleCategory: string;
+  subRoleCategoryId?: string | number;
+  badgeStatus: string;
+}
+
 interface UserTableProps {
   searchText: string;
   onRowClick: (user: IUser) => void;
   onEditUser: (user: IUser) => void;
   selectedUser: IUser | null;
-  editingUser: IUser | null; // Add this prop
+  editingUser: IUser | null;
   newUserModalOpen: boolean;
+  filters: Filters;
 }
-
 const UserTable: React.FC<UserTableProps> = ({
   searchText,
   onRowClick,
   onEditUser,
   selectedUser,
   editingUser,
-  newUserModalOpen
+  newUserModalOpen,
+  filters
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [dropdownStates, setDropdownStates] = useState<{
@@ -59,6 +68,7 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
+  const [printed, setPrinted] = useState<boolean | undefined>(undefined);
 
   const isUserDetailsOpen = selectedUser !== null;
   const isEditUserOpen = editingUser !== null;
@@ -70,6 +80,16 @@ const UserTable: React.FC<UserTableProps> = ({
   const { tournamentId } = useTournament();
 
   const router = useRouter();
+
+  useEffect(() => {
+    if (filters.badgeStatus === 'Printed') {
+      setPrinted(true);
+    } else if (filters.badgeStatus === 'Not Printed') {
+      setPrinted(false);
+    } else {
+      setPrinted(undefined);
+    }
+  }, [filters]);
 
   const {
     mutate: deleteUser,
@@ -99,7 +119,10 @@ const UserTable: React.FC<UserTableProps> = ({
     token,
     page: currentPage,
     search: debouncedSearchText,
-    tournamentId: String(tournamentId)
+    tournamentId: String(tournamentId),
+    roleCategoryId: String(filters.roleCategoryId),
+    subRoleCategoryId: String(filters.subRoleCategoryId),
+    printed
   });
 
   // Handle pagination
