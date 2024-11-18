@@ -1,18 +1,23 @@
 import fetcher from '@/lib/axios/axiosFetcher';
 
 interface IGetUserRegistrationReportRequest {
+  tournamentId: any;
   format: 'pdf' | 'csv' | 'excel';
 }
 
 export const getUserRegistrationReport = async (
-  { format }: IGetUserRegistrationReportRequest,
+  { format, tournamentId }: IGetUserRegistrationReportRequest,
   token: string
 ) => {
   try {
     const response = await fetcher.get(
       '/api/v1/reports/user-registration-report',
       {
-        params: { format: format.toLowerCase() },
+        params: {
+          tournamedId: tournamentId,
+          format: format.toLowerCase(),
+          isUser: 'all'
+        },
         headers: {
           Authorization: `Bearer ${token}`
         }

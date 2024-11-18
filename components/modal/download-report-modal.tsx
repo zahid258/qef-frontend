@@ -10,6 +10,8 @@ type DownloadReportModalProps = {
   setFormat: (format: 'pdf' | 'csv' | 'excel') => void;
   selectedType: number;
   setSelectedType: (type: number) => void;
+  roleCategories: any;
+  tournamentId: any;
 };
 
 const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
@@ -19,7 +21,9 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
   onDownload,
   setFormat,
   selectedType,
-  setSelectedType
+  setSelectedType,
+  roleCategories,
+  tournamentId
 }) => {
   const [selectedFormat, setSelectedFormat] = useState<'pdf' | 'csv' | 'excel'>(
     'pdf'
@@ -66,9 +70,16 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
                 </>
               ) : (
                 <>
-                  <option value={1}>IT Support</option>
-                  <option value={2}>HR</option>
-                  <option value={3}>Finance</option>
+                  {roleCategories?.data?.length > 0 &&
+                    roleCategories.data.map((roleCategory: any) => {
+                      return (
+                        <>
+                          <option value={roleCategory.role_category_id}>
+                            {roleCategory?.eng_name}
+                          </option>
+                        </>
+                      );
+                    })}
                 </>
               )}
             </select>

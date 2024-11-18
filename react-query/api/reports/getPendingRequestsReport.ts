@@ -10,9 +10,9 @@ export const getPendingRequestsReport = async (
 ) => {
   try {
     const response = await fetcher.get(
-      '/api/v1/reports/pending-requests-report',
+      '/api/v1/reports/user-registration-report',
       {
-        params: { format: format.toLowerCase() },
+        params: { format: format.toLowerCase(), isUser: 'pending' },
         headers: {
           Authorization: `Bearer ${token}`
         }
