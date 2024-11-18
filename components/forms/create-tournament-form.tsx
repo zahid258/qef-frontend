@@ -18,6 +18,10 @@ const CreateTournamentForm = () => {
   const [tournamentShortName, setTournamentShortName] = useState('');
   const [location, setLocation] = useState('');
 
+  const generateUrlSlug = (name: string) => {
+    return name.toLowerCase().replace(/\s+/g, '-');
+  };
+
   const router = useRouter();
 
   const { data: session } = useSession();
@@ -134,16 +138,10 @@ const CreateTournamentForm = () => {
             value={tournamentShortName}
             onChange={(e) => setTournamentShortName(e.target.value)}
           />
+          <p className="mt-1 text-sm text-[#6C757D]">
+            Generated URL: /{generateUrlSlug(tournamentShortName)}
+          </p>
         </div>
-        {/* Generated URL */}
-        {/* <div>
-          <Input
-            label="Generated URL"
-            placeholder="/doha-tour-2025"
-            className="mt-1 w-full bg-white text-gray-400"
-            disabled
-          />
-        </div> */}
         {/* Location */}
         <div>
           <Input
@@ -191,7 +189,7 @@ const CreateTournamentForm = () => {
         <Button
           onClick={handleCreateTournament}
           disabled={isPending}
-          className="bg-red-600 text-white"
+          className="bg-maroon text-white"
         >
           {isPending ? <ButtonLoader /> : 'Create'}
         </Button>
