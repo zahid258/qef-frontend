@@ -192,16 +192,6 @@ const AccessZoneTable = ({
   }, []);
 
   useEffect(() => {
-    if (isError) {
-      toast.error('Failed to get access zones.');
-    }
-
-    if (isSuccess) {
-      toast.success('Fetch access zones successfully.');
-    }
-  }, [isError, isSuccess]);
-
-  useEffect(() => {
     if (statusSuccess) {
       toast.success('Access zone status updated successfully.');
       setIsDisableModalOpen(false);

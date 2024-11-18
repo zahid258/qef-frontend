@@ -6,12 +6,14 @@ type CreateDuplicateTournamentModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
   NextStep: () => void;
+  onDuplicate: () => void;
 };
 
 const CreateDuplicateTournamentModal = ({
   isModalOpen,
   closeModal,
-  NextStep
+  NextStep,
+  onDuplicate
 }: CreateDuplicateTournamentModalProps) => {
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
@@ -42,11 +44,9 @@ const CreateDuplicateTournamentModal = ({
           </ul>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Link href={'/portal'}>
-            <Button className="w-full bg-maroon text-white ">
-              Duplicate tournament
-            </Button>
-          </Link>
+          <Button className="w-full bg-maroon text-white" onClick={onDuplicate}>
+            Duplicate tournament
+          </Button>
           <Button
             onClick={closeModal}
             className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300"

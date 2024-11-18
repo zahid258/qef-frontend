@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import 'react-phone-input-2/lib/style.css';
@@ -61,6 +61,14 @@ export const CreateDuplicateCategory: React.FC = () => {
   const onRowData = (tableRowData: any) => {
     setIsTableRowData(tableRowData);
   };
+
+  const formRef = useRef<{ handleDuplicate: () => void }>(null);
+
+  const handleDuplicateClick = () => {
+    console.log('clicked ');
+    formRef.current?.handleDuplicate();
+  };
+
   return (
     <div className="mx-auto flex flex-col ">
       {/* Stepper */}
@@ -253,6 +261,7 @@ export const CreateDuplicateCategory: React.FC = () => {
         NextStep={nextStep}
         isModalOpen={isModalOpen}
         closeModal={closeModalFunc}
+        onDuplicate={handleDuplicateClick}
       />
     </div>
   );
