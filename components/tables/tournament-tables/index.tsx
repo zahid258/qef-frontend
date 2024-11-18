@@ -300,7 +300,7 @@ const TournamentTable = ({
                                   <span>Duplicate</span>
                                 </button>
                               </li>
-                              <li className="hover:bg-gray-100">
+                              <li className="rounded-2xl hover:bg-gray-100">
                                 <button
                                   onClick={() => {
                                     openVerifyIdentityModal(

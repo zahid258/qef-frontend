@@ -6,10 +6,8 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Switch } from '../ui/switch';
 import DateRangeSelector from '../date-range-picker-calander';
-import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
-import { Button } from '@/components/ui/button';
+import { Switch } from '../ui/switch';
 
 const DuplicateTournamentForm = ({ tableRowData }: any) => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -58,34 +56,6 @@ const DuplicateTournamentForm = ({ tableRowData }: any) => {
   }, [name, rowLocation, rowStartDate, rowEndDate]);
 
   const { mutate: createTournament } = useCreateTournament();
-
-  const {
-    mutateAsync: duplicate,
-    isPending,
-    isError,
-    isSuccess
-  } = useDuplicateTournament();
-
-  const handleDuplicate = async () => {
-    if (!tournamentName || !startDate || !endDate) {
-      toast.error('Please fill out all required fields.');
-      return;
-    }
-
-    await duplicate({
-      token,
-      id: tournamentId,
-      official_full_name: tournamentName,
-      short_name: tournamentShortName,
-      location,
-      start_date: startDate.toISOString(),
-      end_date: endDate.toISOString(),
-      duplicateAccessZones: switches[0].check,
-      duplicateRoleCategories: switches[1].check
-    });
-
-    router.push('/portal');
-  };
 
   const handleCreateTournament = () => {
     if (!tournamentName || !startDate || !endDate) {
@@ -227,9 +197,6 @@ const DuplicateTournamentForm = ({ tableRowData }: any) => {
           ))}
         </div>
       </div>
-      <Button className="bg-maroon text-white" onClick={handleDuplicate}>
-        Duplicate
-      </Button>
     </div>
   );
 };

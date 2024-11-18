@@ -1,6 +1,6 @@
 'use client';
 import { CustomUser } from '@/auth.config';
-import FloatingMenuUser, { sampleUser } from '@/components/floating-menu-user';
+import FloatingMenuUser from '@/components/floating-menu-user';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
@@ -25,10 +25,10 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Key } from 'readline';
-import { useRouter } from 'next/navigation';
 
 interface Filters {
   roleCategory: string;
@@ -439,7 +439,7 @@ const UserTable: React.FC<UserTableProps> = ({
                                 </button>
                               </li>
                             ) : (
-                              <li className="hover:bg-gray-100">
+                              <li className="rounded-2xl hover:bg-gray-100">
                                 <button
                                   onClick={() => {
                                     handleDisableAdmin(+user.userId);
