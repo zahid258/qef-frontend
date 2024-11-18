@@ -8,6 +8,8 @@ import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import DownloadReportModal from '../components/modal/download-report-modal';
+import { useGetBadgePrintingReport } from '@/react-query/hooks/reports/useGetBadgePrintingReport';
+import { useTournament } from '@/context/TournamentContext';
 
 type Report = {
   iconPath: string;
@@ -26,6 +28,7 @@ const reports: Report[] = [
 
 const TournamentReports: React.FC = () => {
   const { data: session } = useSession();
+  const { tournamentId } = useTournament();
   const user = session?.user as CustomUser;
   const token = user?.token;
 
@@ -46,6 +49,7 @@ const TournamentReports: React.FC = () => {
     setIsModalOpen(false);
     setShouldFetch(false);
   };
+  console.log(selectedReportLabel);
 
   const {
     data: registrationData,
@@ -77,6 +81,17 @@ const TournamentReports: React.FC = () => {
     shouldFetch: shouldFetch && selectedReportLabel === 'Rejected Users'
   });
 
+  const {
+    data: badgePrinting,
+    isLoading: isLoadingBadgePrinting,
+    error: badgePrintingError
+  } = useGetBadgePrintingReport({
+    token: token || '',
+    format,
+    tournamentId: tournamentId || 0,
+    shouldFetch: shouldFetch && selectedReportLabel === 'Badge Printing'
+  });
+
   useEffect(() => {
     if (isLoadingRegistration || isLoadingPending || isLoadingRejected) {
       toast.loading(
@@ -89,13 +104,15 @@ const TournamentReports: React.FC = () => {
     const reportData = {
       'User Registration': registrationData,
       'Pending Requests': pendingData,
-      'Rejected Users': rejectedData
+      'Rejected Users': rejectedData,
+      'Badge Printing': badgePrinting
     }[selectedReportLabel!];
 
     const reportError = {
       'User Registration': registrationError,
       'Pending Requests': pendingError,
-      'Rejected Users': rejectedError
+      'Rejected Users': rejectedError,
+      'Badge Printing': badgePrintingError
     }[selectedReportLabel!];
 
     if (shouldFetch && selectedReportLabel) {
@@ -104,29 +121,9 @@ const TournamentReports: React.FC = () => {
           window.open(reportData?.body?.url, '_blank');
           toast.success('Your report has been downloaded.');
         } else {
-          toast.success('Failed to download report');
+          toast.error('Failed to download report');
         }
-
-        // const blob = new Blob([reportData.body], {
-        //   type:
-        //     format === 'pdf'
-        //       ? 'application/pdf'
-        //       : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        // });
-        // const url = window.URL.createObjectURL(blob);
-        // const link = document.createElement('a');
-        // link.href = url;
-        // link.setAttribute(
-        //   'download',
-        //   `${selectedReportLabel.toLowerCase().replace(' ', '_')}_report.${
-        //     format === 'excel' ? 'xlsx' : format
-        //   }`
-        // );
-        // document.body.appendChild(link);
-        // link.click();
-        // link.remove();
-        // toast.dismiss(); // Remove loading toast
-        // toast.success('Your report has been downloaded.');
+        toast.dismiss(); // Remove loading toast
         closeModal();
       } else if (reportError) {
         toast.dismiss(); // Remove loading toast
@@ -137,6 +134,7 @@ const TournamentReports: React.FC = () => {
     registrationData,
     pendingData,
     rejectedData,
+    badgePrinting,
     registrationError,
     pendingError,
     rejectedError,
@@ -147,9 +145,12 @@ const TournamentReports: React.FC = () => {
 
   const handleDownload = () => {
     if (
-      ['User Registration', 'Pending Requests', 'Rejected Users'].includes(
-        selectedReportLabel!
-      )
+      [
+        'User Registration',
+        'Pending Requests',
+        'Rejected Users',
+        'Badge Printing'
+      ].includes(selectedReportLabel!)
     ) {
       setShouldFetch(true);
     } else {
