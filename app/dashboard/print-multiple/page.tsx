@@ -7,6 +7,7 @@ import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetUsersByIds } from '@/react-query/hooks/users/useGetUsersByIds';
 import { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 
 const PrintMultipleBadges = () => {
   const [showBadgeContainer, setShowBadgeContainer] = useState(true);
@@ -82,26 +83,32 @@ const PrintMultipleBadges = () => {
   return (
     <div className="flex h-screen w-full flex-grow space-x-4 ps-6">
       <div className="w-[60%] max-w-[60%] flex-grow">
-        <h1 className="text-xl font-semibold text-gray-900">
+        <h1 className="text-xl font-normal text-gray-900">
           Print Multiple User Badges
         </h1>
 
         {/* Dropdown */}
-        <div className="mb-5">
-          <label className="mb-1 block text-sm text-gray-400">
-            Badge Configuration
-          </label>
-          <select
-            className="w-full rounded-lg border border-gray-300 bg-charcoal p-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300"
-            value={selectedTemplate?.template_name || ''}
-            onChange={handleTemplateChange}
-          >
-            {templates?.templates.map((template, index) => (
-              <option key={index} value={template.template_name}>
-                {template.template_name}
+        <div className="my-4 flex min-w-[266px] max-w-[715px] flex-col items-start self-stretch">
+          <div className="relative w-full">
+            <select
+              className="w-full appearance-none rounded-lg border border-gray-300 bg-charcoal p-3 pt-6 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300"
+              value={selectedTemplate?.template_name || ''}
+              onChange={handleTemplateChange}
+            >
+              <option value="" disabled>
+                Select a template
               </option>
-            ))}
-          </select>
+              {templates?.templates.map((template, index) => (
+                <option key={index} value={template.template_name}>
+                  {template.template_name}
+                </option>
+              ))}
+            </select>
+            <label className="absolute left-3 top-2 text-sm text-gray-400">
+              Badge Configuration
+            </label>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+          </div>
         </div>
 
         {/* Pass fetched user data and handlers as props */}

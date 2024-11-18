@@ -5,6 +5,7 @@ import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { useEffect, useRef, useState } from 'react';
 import BadgeContainer from '../badge-container';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { ChevronDown } from 'lucide-react';
 
 interface PrintUserBadgeModalProps {
   isModalOpen: boolean;
@@ -70,21 +71,27 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
         <div className="flex flex-col space-x-0 lg:flex-row lg:space-x-4">
           {/* Left Section */}
           <div className="flex w-[40%] flex-col space-y-4 rounded-lg">
-            <div className="mb-5">
-              <label className="mb-1 block text-sm text-gray-400">
-                Badge Configuration
-              </label>
-              <select
-                className="w-full rounded-lg border border-gray-300 bg-charcoal p-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                value={selectedTemplate?.template_name || ''}
-                onChange={handleTemplateChange}
-              >
-                {templates?.templates.map((template, index) => (
-                  <option key={index} value={template.template_name}>
-                    {template.template_name}
+            <div className="flex min-w-[266px] max-w-[715px] flex-col items-start self-stretch">
+              <div className="relative w-full">
+                <select
+                  className="w-full appearance-none rounded-lg border border-gray-300 bg-charcoal p-3 pt-6 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                  value={selectedTemplate?.template_name || ''}
+                  onChange={handleTemplateChange}
+                >
+                  <option value="" disabled>
+                    Select a template
                   </option>
-                ))}
-              </select>
+                  {templates?.templates.map((template, index) => (
+                    <option key={index} value={template.template_name}>
+                      {template.template_name}
+                    </option>
+                  ))}
+                </select>
+                <label className="absolute left-3 top-2 text-sm text-gray-400">
+                  Badge Configuration
+                </label>
+                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+              </div>
             </div>
             <div className="space-y-2 rounded-lg bg-charcoal p-4">
               <h3 className="text-xs text-gray-500">USER DETAILS</h3>
