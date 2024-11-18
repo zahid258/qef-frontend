@@ -17,7 +17,7 @@ const DateRangeSelector = ({
 }: DateRangeSelectorProps) => {
   return (
     <DateRangePicker
-      className="w-full overflow-hidden rounded-xl"
+      className="w-full overflow-hidden rounded-xl !text-black"
       onChange={(item) => {
         const newStartDate = item.selection.startDate || new Date();
         const newEndDate = item.selection.endDate || addDays(new Date(), 7);

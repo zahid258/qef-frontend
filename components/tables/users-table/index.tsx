@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { useTournament } from '@/context/TournamentContext';
+import NotPrinted from '@/public/notPrint.svg';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
@@ -29,7 +30,6 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Key } from 'readline';
 import { useRouter } from 'next/navigation';
-
 interface Filters {
   roleCategory: string;
   roleCategoryId?: string | number;
@@ -326,31 +326,37 @@ const UserTable: React.FC<UserTableProps> = ({
       <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
         <table className="min-w-full bg-charcoal">
           <thead>
-            <tr className="font-medium uppercase text-gray-400">
+            <tr className="!font-normal uppercase text-[#ADB5BD]">
               <th className="p-4 text-left">
                 <div onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={isSelectAll}
                     onCheckedChange={handleSelectAllChange}
                     aria-label="Select All Users"
-                    className="h-[24px] w-[24px] rounded border border-gray-300"
+                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                      isSelectAll ? '!bg-gold' : 'bg-none'
+                    }`}
                   />
                 </div>
               </th>
 
-              <th className="p-4 text-left">Registration ID & Name</th>
+              <th className="p-3 text-left font-normal">
+                Registration ID & Name
+              </th>
               {/* Only show extra columns when the right panel is not open */}
               {!(isUserDetailsOpen || newUserModalOpen || isEditUserOpen) && (
                 <>
-                  <th className="p-4 text-left">Role Category</th>
-                  <th className="p-4 text-left">Sub-Role Category</th>
-                  <th className="p-4 text-center">Status</th>
-                  <th className="p-4 text-center">Print Status</th>
-                  <th className="p-4 text-center">Print Count</th>
-                  <th className="p-4 text-center">Collected</th>
+                  <th className="p-3 text-left font-normal">Role Category</th>
+                  <th className="p-3 text-left font-normal">
+                    Sub-Role Category
+                  </th>
+                  <th className="p-3 text-center font-normal">Status</th>
+                  <th className="p-3 text-center font-normal">Print Status</th>
+                  <th className="p-3 text-center font-normal">Print Count</th>
+                  <th className="p-3 text-center font-normal">Collected</th>
                 </>
               )}
-              <th className="p-4 text-right"></th>
+              <th className="p-3 text-right"></th>
             </tr>
           </thead>
           <tbody>
@@ -369,7 +375,11 @@ const UserTable: React.FC<UserTableProps> = ({
                   <td className="p-4 text-left">
                     <div onClick={(e) => e.stopPropagation()}>
                       <Checkbox
-                        className="h-[24px] w-[24px] rounded border border-gray-300"
+                        className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                          selectedUserIds.has(user.userId)
+                            ? '!bg-gold'
+                            : 'bg-none'
+                        }`}
                         checked={selectedUserIds.has(user.userId)}
                         onCheckedChange={(checked) =>
                           handleIndividualCheckboxChange(
@@ -428,7 +438,13 @@ const UserTable: React.FC<UserTableProps> = ({
                           {user.printStatus ? (
                             <Printer className="text-tealGreen" />
                           ) : (
-                            <EyeOff className="text-gray-500" />
+                            // <EyeOff className="text-gray-500" />
+                            <Image
+                              src={NotPrinted}
+                              alt="not printed"
+                              width={24}
+                              height={24}
+                            />
                           )}
                         </div>
                       </td>
@@ -447,7 +463,9 @@ const UserTable: React.FC<UserTableProps> = ({
                     <Checkbox
                       checked={user.collected}
                       onCheckedChange={() => {}}
-                      className="h-[24px] w-[24px]  rounded border border-gray-300"
+                      className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                        user.collected ? '!bg-gold' : 'bg-none'
+                      }`}
                     />
                   </td>
                   <td className="relative p-4 text-right">

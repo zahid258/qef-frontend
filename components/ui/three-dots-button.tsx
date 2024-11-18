@@ -7,11 +7,12 @@ interface ThreeDotsButtonProps {
 
 const ThreeDotsButton: React.FC<ThreeDotsButtonProps> = ({ onClick }) => {
   return (
-    <button
-      className="flex  items-start justify-center   font-bold  focus:outline-none"
-      onClick={onClick}
-    >
-      <Image src={moreSqure} alt="" width={54} height={54} />
+    <button className="flex  items-start justify-center" onClick={onClick}>
+      <Image
+        src={moreSqure}
+        alt=""
+        className="min-h-h-[24px] h-[24px] w-[24px] min-w-[24px] object-cover"
+      />
     </button>
   );
 };

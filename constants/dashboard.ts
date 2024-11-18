@@ -45,7 +45,7 @@ const createData = (
     label: 'Accepted Users',
     value: accepted,
     bgColor: 'bg-lightmaroon',
-    textColor: 'text-white',
+    textColor: 'text-black',
     height: 'h-[99px]',
     maxWidth: 'max-w-[256px]'
   },
@@ -53,7 +53,7 @@ const createData = (
     label: 'Badges Printed',
     value: printed,
     bgColor: 'bg-extralightmaroon',
-    textColor: 'text-white',
+    textColor: 'text-black',
     height: 'h-[99px]',
     maxWidth: 'max-w-[128px]'
   }

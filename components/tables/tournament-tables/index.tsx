@@ -145,7 +145,7 @@ const TournamentTable = ({
   }, []);
 
   return (
-    <div className="rounded-xl bg-white p-5">
+    <div className="min-w-screen min-h-screen rounded-xl bg-white p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -196,25 +196,29 @@ const TournamentTable = ({
       <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
         <table className="min-w-full bg-charcoal">
           <thead>
-            <tr className="font-medium uppercase text-gray-400">
+            <tr className=" uppercase text-gray-400">
               {activeTab === 'current' ? (
                 <>
-                  <th className="p-4 text-left">#</th>
-                  <th className="p-4 text-left">Name of Tournament</th>
-                  <th className="p-4 text-left">Start Date</th>
-                  <th className="p-4 text-left">End Date</th>
-                  <th className="p-4 text-left">Location</th>
-                  <th className="w-5 p-4 text-center">Status</th>
-                  <th className="p-4 text-left"></th>
+                  <th className="p-3 text-left font-normal">#</th>
+                  <th className="p-3 text-left font-normal">
+                    Name of Tournament
+                  </th>
+                  <th className="p-3 text-left font-normal">Start Date</th>
+                  <th className="p-3 text-left font-normal">End Date</th>
+                  <th className="p-3 text-left font-normal">Location</th>
+                  <th className="w-5 p-3 text-center font-normal">Status</th>
+                  <th className="p-3 text-left font-normal"></th>
                 </>
               ) : (
                 <>
-                  <th className="p-4 text-left">#</th>
-                  <th className="p-4 text-left">Name of Tournament</th>
-                  <th className="p-4 text-left">Start Date</th>
-                  <th className="p-4 text-left">End Date</th>
-                  <th className="p-4 text-left">Location</th>
-                  <th className="p-4 text-left"></th>
+                  <th className="p-3 text-left font-normal">#</th>
+                  <th className="p-3 text-left font-normal">
+                    Name of Tournament
+                  </th>
+                  <th className="p-3 text-left font-normal">Start Date</th>
+                  <th className="p-3 text-left font-normal">End Date</th>
+                  <th className="p-3 text-left font-normal">Location</th>
+                  <th className="p-3 text-left font-normal"></th>
                 </>
               )}
             </tr>
