@@ -8,6 +8,8 @@ type DownloadReportModalProps = {
   reportLabel: string;
   onDownload: () => void;
   setFormat: (format: 'pdf' | 'csv' | 'excel') => void;
+  selectedType: number;
+  setSelectedType: (type: number) => void;
 };
 
 const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
@@ -15,7 +17,9 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
   onClose,
   reportLabel,
   onDownload,
-  setFormat
+  setFormat,
+  selectedType,
+  setSelectedType
 }) => {
   const [selectedFormat, setSelectedFormat] = useState<'pdf' | 'csv' | 'excel'>(
     'pdf'
@@ -48,17 +52,23 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
         {(reportLabel === 'Access Zone' || reportLabel === 'Role Category') && (
           <div className="mb-4">
             <label className="text-gray-500">Select {reportLabel}</label>
-            <select className="mt-2 w-full rounded-md border bg-white p-2">
+            <select
+              defaultValue={selectedType}
+              onChange={(event) => {
+                setSelectedType(+event.target.value);
+              }}
+              className="mt-2 w-full rounded-md border bg-white p-2"
+            >
               {reportLabel === 'Access Zone' ? (
                 <>
-                  <option>General Access</option>
-                  <option>Restricted Access</option>
+                  <option value={1}>General Access</option>
+                  <option value={0}>Restricted Access</option>
                 </>
               ) : (
                 <>
-                  <option>IT Support</option>
-                  <option>HR</option>
-                  <option>Finance</option>
+                  <option value={1}>IT Support</option>
+                  <option value={2}>HR</option>
+                  <option value={3}>Finance</option>
                 </>
               )}
             </select>

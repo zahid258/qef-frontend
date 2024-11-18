@@ -10,6 +10,7 @@ import { toast } from 'react-hot-toast';
 import DownloadReportModal from '../components/modal/download-report-modal';
 import { useGetBadgePrintingReport } from '@/react-query/hooks/reports/useGetBadgePrintingReport';
 import { useTournament } from '@/context/TournamentContext';
+import { useGetAccessZoneReport } from '@/react-query/hooks/reports/useGetAccessZoneReport';
 
 type Report = {
   iconPath: string;
@@ -37,6 +38,7 @@ const TournamentReports: React.FC = () => {
     null
   );
   const [format, setFormat] = useState<'pdf' | 'csv' | 'excel'>('pdf');
+  const [selectedType, setSelectedType] = useState<number>(1);
   const [shouldFetch, setShouldFetch] = useState(false);
 
   const openModal = (label: string) => {
@@ -92,27 +94,41 @@ const TournamentReports: React.FC = () => {
     shouldFetch: shouldFetch && selectedReportLabel === 'Badge Printing'
   });
 
-  useEffect(() => {
-    if (isLoadingRegistration || isLoadingPending || isLoadingRejected) {
-      toast.loading(
-        'Your report is being generated. It will be downloaded onto your device in a few minutes.'
-      );
-    }
-  }, [isLoadingRegistration, isLoadingPending, isLoadingRejected]);
+  const {
+    data: accessZone,
+    isLoading: isLoadingAccessZone,
+    error: accessZoneError
+  } = useGetAccessZoneReport({
+    token: token || '',
+    format,
+    tournamentId: tournamentId || 0,
+    type: selectedType,
+    shouldFetch: shouldFetch && selectedReportLabel === 'Access Zone'
+  });
+
+  // useEffect(() => {
+  //   if (isLoadingRegistration || isLoadingPending || isLoadingRejected) {
+  //     toast.loading(
+  //       'Your report is being generated. It will be downloaded onto your device in a few minutes.'
+  //     );
+  //   }
+  // }, [isLoadingRegistration, isLoadingPending, isLoadingRejected]);
 
   useEffect(() => {
     const reportData = {
       'User Registration': registrationData,
       'Pending Requests': pendingData,
       'Rejected Users': rejectedData,
-      'Badge Printing': badgePrinting
+      'Badge Printing': badgePrinting,
+      'Access Zone': accessZone
     }[selectedReportLabel!];
 
     const reportError = {
       'User Registration': registrationError,
       'Pending Requests': pendingError,
       'Rejected Users': rejectedError,
-      'Badge Printing': badgePrintingError
+      'Badge Printing': badgePrintingError,
+      'Access Zone': accessZoneError
     }[selectedReportLabel!];
 
     if (shouldFetch && selectedReportLabel) {
@@ -123,10 +139,10 @@ const TournamentReports: React.FC = () => {
         } else {
           toast.error('Failed to download report');
         }
-        toast.dismiss(); // Remove loading toast
+        // toast.dismiss(); // Remove loading toast
         closeModal();
       } else if (reportError) {
-        toast.dismiss(); // Remove loading toast
+        // toast.dismiss(); // Remove loading toast
         toast.error(`Failed to download ${selectedReportLabel} report`);
       }
     }
@@ -135,9 +151,12 @@ const TournamentReports: React.FC = () => {
     pendingData,
     rejectedData,
     badgePrinting,
+    accessZone,
     registrationError,
     pendingError,
     rejectedError,
+    badgePrintingError,
+    accessZoneError,
     format,
     selectedReportLabel,
     shouldFetch
@@ -149,7 +168,8 @@ const TournamentReports: React.FC = () => {
         'User Registration',
         'Pending Requests',
         'Rejected Users',
-        'Badge Printing'
+        'Badge Printing',
+        'Access Zone'
       ].includes(selectedReportLabel!)
     ) {
       setShouldFetch(true);
@@ -193,6 +213,8 @@ const TournamentReports: React.FC = () => {
           reportLabel={selectedReportLabel}
           onDownload={handleDownload}
           setFormat={setFormat}
+          selectedType={selectedType}
+          setSelectedType={setSelectedType}
         />
       )}
     </div>
