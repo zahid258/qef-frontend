@@ -5,7 +5,6 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import copyIcon from '../../public/icons/copy.svg';
 import Image from 'next/image';
 import {
-  cardData,
   categories,
   generalInfo,
   Madic,
@@ -18,8 +17,53 @@ import {
 } from '@/constants/dashboard';
 import Link from 'next/link';
 import { useState } from 'react';
+import { useGetTournamentById } from '@/react-query/hooks/tournament/useGetTournamentById';
+import { useTournament } from '@/context/TournamentContext';
+import { calculateDateRange } from '@/utils/dateRange';
+import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
+import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+
 export default function Page() {
   const [activeCategory, setActiveCategory] = useState('Madic');
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
+  const { tournamentId: id } = useTournament();
+
+  const { data: accessZones } = useGetAccessZones({
+    tournamentId: String(id),
+    token
+  });
+
+  const { data: roleCategories } = useGetRoleCategories({
+    token,
+    tournamentId: String(id)
+  });
+
+  const { data, isLoading, isError, error } = useGetTournamentById(Number(id));
+
+  const dateRange = data?.tournament
+    ? calculateDateRange(data.tournament.start_date, data.tournament.end_date)
+    : 'Loading...';
+
+  const cardData = [
+    {
+      title: 'Access Zone',
+      value: accessZones?.accessZones.length || 0,
+      description: 'in total',
+      link: '/dashboard/access-zones'
+    },
+    {
+      title: 'Role Categories',
+      value: roleCategories?.data.length || 0,
+      description: 'in total',
+      link: '/dashboard/role-categories'
+    }
+  ];
 
   return (
     <PageContainer scrollable={false}>
@@ -34,13 +78,15 @@ export default function Page() {
                 <Image src={copyIcon} alt="" width={20} height={20} />
               </div>
               <CardTitle className="text-[40px] font-normal">
-                {generalInfo.title}
+                {data?.tournament.official_full_name}
               </CardTitle>
               <div className="flex justify-start gap-x-3 gap-y-1 text-black">
-                <i>{generalInfo.dateRange}</i>
-                <i>{generalInfo.location}</i>
+                <i>{dateRange}</i>
+                <i>{data?.tournament.location}</i>
               </div>
-              <li className="list-disc text-[#3EAA9C]">{generalInfo.status}</li>
+              <li className="list-disc text-[#3EAA9C]">
+                {data?.tournament.status}
+              </li>
             </CardHeader>
           </Card>
 
@@ -89,15 +135,17 @@ export default function Page() {
           <span className="font-light">Users in Role Categories</span>
           <div className="  flex h-[450px] w-full justify-between gap-4">
             <div className=" selectscroll flex w-full max-w-[366px] flex-col gap-4 overflow-y-auto rounded-[8px] bg-gray-200  p-4">
-              {categories.map((item, index) => (
+              {roleCategories?.data.map((item, index) => (
                 <div
                   key={index}
-                  onClick={() => setActiveCategory(item)}
+                  onClick={() => setActiveCategory(item.eng_name)}
                   className={` ${
-                    activeCategory === item ? 'bg-gray-300' : 'bg-gray-100'
+                    activeCategory === item.eng_name
+                      ? 'bg-gray-300'
+                      : 'bg-gray-100'
                   } w-full cursor-pointer gap-2.5 rounded-[8px] p-4`}
                 >
-                  <span>{item}</span>
+                  <span>{item.eng_name}</span>
                 </div>
               ))}
             </div>
@@ -235,8 +283,161 @@ export default function Page() {
                       </div>
                     </div>
                   ))
-                : null}
+                : Madic.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
             </div>
+            {/* <div className="flex w-full max-w-[747px] flex-col gap-4 rounded-[8px] bg-gray-200 p-4">
+              {activeCategory === 'Madic'
+                ? Madic.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'Tournament Organizer'
+                ? Tournament.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'Local news'
+                ? Local.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'International News'
+                ? International.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'Restaurants'
+                ? Restaurants.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'VIP'
+                ? VIP.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : activeCategory === 'Security'
+                ? Security.map((stat, index) => (
+                    <div
+                      key={index}
+                      className="flex items-center justify-center gap-3"
+                    >
+                      <p className="text-center text-[14px]">
+                        {stat.label.split(' ')[0]} <br />{' '}
+                        {stat.label.split(' ')[1]}
+                      </p>
+                      <div
+                        className={`flex ${stat.height} p-4 ${stat.bgColor} items-center justify-center ${stat.maxWidth} w-full rounded-xl`}
+                      >
+                        <span className={`text-[32px] ${stat.textColor}`}>
+                          {stat.value}
+                        </span>
+                      </div>
+                    </div>
+                  ))
+                : null}
+            </div> */}
           </div>
         </div>
       </div>
