@@ -312,15 +312,17 @@ const AccessZoneTable = ({
                     <tr key={zone.zone_id} className="border-t border-gray-300">
                       <td className="h-8 w-8 p-4 text-black">
                         {zone.icon && zone.icon.trim() !== '' ? (
-                          <>
-                            <img
-                              src={zone.icon}
-                              alt="Zone Icon"
-                              className="rounded-full object-cover"
-                            />
-                          </>
+                          <img
+                            src={zone.icon}
+                            alt="Zone Icon"
+                            className="rounded-full object-cover"
+                          />
                         ) : (
-                          'N/A'
+                          <div className="flex h-[50px] w-[50px] flex-col items-center justify-center gap-1 rounded-lg bg-[#E9ECEF] p-1">
+                            <span className="text-sm text-gray-600">
+                              {zone.abbreviation}
+                            </span>
+                          </div>
                         )}
                       </td>
                       <td className="p-4 text-black">{zone.abbreviation}</td>
