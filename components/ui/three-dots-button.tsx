@@ -1,16 +1,18 @@
 import React from 'react';
-
+import moreSqure from '@/public/more-square.svg';
+import Image from 'next/image';
 interface ThreeDotsButtonProps {
   onClick: () => void;
 }
 
 const ThreeDotsButton: React.FC<ThreeDotsButtonProps> = ({ onClick }) => {
   return (
-    <button
-      className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
-      onClick={onClick}
-    >
-      <span className="text-xl font-bold">...</span>
+    <button className="flex  items-start justify-center" onClick={onClick}>
+      <Image
+        src={moreSqure}
+        alt=""
+        className="min-h-h-[24px] h-[24px] w-[24px] min-w-[24px] object-cover"
+      />
     </button>
   );
 };

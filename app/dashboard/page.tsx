@@ -6,7 +6,6 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   International,
   Local,
-  Madic,
   Restaurants,
   Security,
   Tournament,
@@ -27,7 +26,6 @@ import { useGetUserCountStatusWise } from '@/react-query/hooks/roleCategories/us
 export default function Page() {
   const [activeCategory, setActiveCategory] = useState('Madic');
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null);
-
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;

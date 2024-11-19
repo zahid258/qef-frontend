@@ -3,21 +3,21 @@ import {
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
-  ChevronRight,
-  Search,
-  X
+  ChevronRight
 } from 'lucide-react';
 import { useState } from 'react';
 
 type AccreditationTableProps = {
-  onStatusClick: () => void;
+  onStatusClick: (status: string) => void;
+  activeTab: string;
 };
 
-const AccreditationTable = ({ onStatusClick }: AccreditationTableProps) => {
+const AccreditationTable = ({
+  onStatusClick,
+  activeTab
+}: AccreditationTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [searchActive, setSearchActive] = useState(false);
-  const [searchText, setSearchText] = useState('');
-  const totalPages = 1;
+  const pageSize = 10;
 
   const staticTournaments = [
     {
@@ -62,11 +62,7 @@ const AccreditationTable = ({ onStatusClick }: AccreditationTableProps) => {
     }
   ];
 
-  const toggleSearch = () => {
-    setSearchActive(!searchActive);
-    setSearchText('');
-    setCurrentPage(1);
-  };
+  const totalPages = Math.ceil(staticTournaments.length / pageSize);
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
@@ -76,33 +72,27 @@ const AccreditationTable = ({ onStatusClick }: AccreditationTableProps) => {
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
 
+  const TABLE_HEADERS = [
+    { key: 'Name of Tournament', align: 'text-left' },
+    { key: 'Start Date', align: 'text-center' },
+    { key: 'End Date', align: 'text-center' },
+    { key: 'Location', align: 'text-center' },
+    { key: 'Status', align: 'text-center', width: 'w-5' }
+  ];
+
+  // Filter tournaments to display based on pagination and activeTab condition
+  const tournamentsToDisplay = staticTournaments
+    .filter(
+      (tournament) =>
+        (activeTab === 'All Tournaments' && tournament.status) ||
+        (activeTab && tournament.status === 'Scheduled')
+    )
+    .slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
   return (
     <div>
-      <div className="my-6 flex flex-col justify-between md:flex-row md:items-center">
-        <p className="text-xl font-normal text-black">Registered Tournaments</p>
-        <div className="flex items-center space-x-4">
-          {searchActive && (
-            <input
-              type="text"
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              className="rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-black outline-none md:p-[0.4rem] md:text-sm"
-              placeholder="Search"
-            />
-          )}
-          <button
-            onClick={toggleSearch}
-            className={`rounded-lg p-1.5 ${
-              searchActive
-                ? 'bg-red-600 text-white'
-                : 'bg-transparent text-gray-500'
-            }`}
-          >
-            {searchActive ? <X /> : <Search />}
-          </button>
-        </div>
-      </div>
-      <div className="rounded-xl bg-white p-5">
+      <div className="min-h-screen rounded-xl bg-charcoal p-5">
+        {/* Pagination Controls */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-1">
             <button
@@ -146,55 +136,67 @@ const AccreditationTable = ({ onStatusClick }: AccreditationTableProps) => {
             </button>
           </div>
           <p className="text-black">
-            {currentPage}-{totalPages} of {totalPages}
+            Page {currentPage} of {totalPages}
           </p>
         </div>
 
-        <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
-          <table className="min-w-full bg-charcoal">
-            <thead>
-              <tr className="font-medium uppercase text-gray-400">
-                <th className="p-4 text-left">#</th>
-                <th className="p-4 text-left">Name of Tournament</th>
-                <th className="p-4 text-left">Start Date</th>
-                <th className="p-4 text-left">End Date</th>
-                <th className="p-4 text-left">Location</th>
-                <th className="w-5 p-4 text-center">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {staticTournaments.map((tournament, index) => (
-                <tr
-                  onClick={onStatusClick}
-                  key={tournament.id}
-                  className="border-t border-gray-300 hover:bg-gray-100"
-                >
-                  <td className="p-4 text-gray-400">{index + 1}</td>
-                  <td className="cursor-pointer p-4 text-gray-800">
-                    {tournament.name}
-                  </td>
-                  <td className="p-4 text-gray-800">{tournament.startDate}</td>
-                  <td className="p-4 text-gray-800">{tournament.endDate}</td>
-                  <td className="p-4 text-gray-800">{tournament.location}</td>
-                  <td className="p-3 text-center">
-                    {tournament.status === 'Active' ? (
-                      <span className="inline-block rounded-lg bg-green-100 px-5 py-2 text-base font-normal text-green-700">
-                        Active
-                      </span>
-                    ) : tournament.status === 'Scheduled' ? (
-                      <span className="inline-block rounded-lg bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700">
-                        Scheduled
-                      </span>
-                    ) : (
-                      <span className="inline-block rounded-lg bg-gray-100 px-5 py-2 text-base font-normal text-gray-700">
-                        Completed
-                      </span>
-                    )}
-                  </td>
+        {/* Table */}
+        <div className="mt-6 min-h-screen rounded-xl border border-gray-300">
+          <div className="h-full rounded-xl bg-charcoal p-0">
+            <table className="h-full w-full bg-charcoal">
+              <thead>
+                <tr className="uppercase text-gray-400">
+                  {TABLE_HEADERS.map((header, index) => (
+                    <th
+                      key={index}
+                      className={`border-b p-3 font-normal ${header.align} ${
+                        header.width || ''
+                      }`}
+                    >
+                      {header.key}
+                    </th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {tournamentsToDisplay.map((tournament) => (
+                  <tr
+                    onClick={() => onStatusClick(tournament.status)}
+                    key={tournament.id}
+                    className="border-b border-gray-300 hover:bg-gray-100"
+                  >
+                    <td className="cursor-pointer p-4 text-gray-800">
+                      {tournament.name}
+                    </td>
+                    <td className="p-4 text-center text-gray-800">
+                      {tournament.startDate}
+                    </td>
+                    <td className="p-4 text-center text-gray-800">
+                      {tournament.endDate}
+                    </td>
+                    <td className="p-4 text-center text-gray-800">
+                      {tournament.location}
+                    </td>
+                    <td className="p-3 text-center">
+                      {tournament.status === 'Active' ? (
+                        <span className="inline-block min-w-[100px] rounded-xl border  border-[#3EAA9C] bg-[#4DD4C340] px-3 py-1 text-[14px] font-normal text-[#3EAA9C]">
+                          Active
+                        </span>
+                      ) : tournament.status === 'Scheduled' ? (
+                        <span className="inline-block min-w-[100px] rounded-xl border border-[#A67712] bg-lightYellow px-3 py-1 text-[14px] font-normal text-gold">
+                          Scheduled
+                        </span>
+                      ) : (
+                        <span className="inline-block min-w-[100px] rounded-xl border border-black bg-gray-100 px-3 py-1 text-[14px] font-normal text-black">
+                          Completed
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>

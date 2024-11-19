@@ -17,7 +17,12 @@ module.exports = {
       }
     },
     extend: {
+      backgroundColor: {
+        lightYellow: 'rgba(207, 149, 23, 0.25)'
+      },
       colors: {
+        tealGreen: '#3EAA9C',
+        black: '#212529',
         gold: '#CF9517',
         maroon: '#881439',
         darkmaroon: '#6D102E',

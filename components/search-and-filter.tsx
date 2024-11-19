@@ -15,6 +15,19 @@ import Image from 'next/image';
 import { useRef, useState } from 'react';
 import CreateUserStepper from './forms/create-user-stepper';
 import UserTable from './tables/users-table';
+import { CustomUser } from '@/auth.config';
+import { useSession } from 'next-auth/react';
+import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { useTournament } from '@/context/TournamentContext';
+import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
+
+interface Filters {
+  roleCategory: string;
+  roleCategoryId?: string | number;
+  subRoleCategory: string;
+  subRoleCategoryId?: string | number;
+  badgeStatus: string;
+}
 
 const SearchAndFilter = () => {
   const [searchText, setSearchText] = useState('');
@@ -22,13 +35,27 @@ const SearchAndFilter = () => {
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
   const [editingUser, setEditingUser] = useState<IUser | null>(null);
   const [showNewUserModal, setShowNewUserModal] = useState(false);
+  const [subRoleOptions, setSubRoleOptions] = useState<ISubRoleCategory[]>([]);
+
+  const { tournamentId } = useTournament();
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<Filters>({
     roleCategory: 'All',
+    roleCategoryId: undefined,
     subRoleCategory: 'All',
+    subRoleCategoryId: undefined,
     badgeStatus: 'All'
+  });
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
+  const { data: roleCategories } = useGetRoleCategories({
+    token,
+    tournamentId: String(tournamentId)
   });
 
   const handleShowNewUserModal = () => {
@@ -66,6 +93,27 @@ const SearchAndFilter = () => {
     setShowNewUserModal(false);
   };
 
+  const handleRoleCategoryChange = (
+    e: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const selectedRoleCategory = e.target.value;
+
+    const selectedCategoryData = roleCategories?.data.find(
+      (category) => category.eng_name === selectedRoleCategory
+    );
+
+    setFilters((prevFilters) => ({
+      ...prevFilters,
+      roleCategory: selectedRoleCategory,
+      roleCategoryId: selectedCategoryData?.role_category_id || undefined, // Set ID or undefined for "All"
+      subRoleCategory: 'All', // Reset sub-role on role category change
+      subRoleCategoryId: undefined // Reset sub-role ID
+    }));
+
+    // Update sub-role options
+    setSubRoleOptions(selectedCategoryData?.subRoleCategories || []);
+  };
+
   return (
     <div className="flex h-full">
       <div
@@ -101,15 +149,14 @@ const SearchAndFilter = () => {
                     <select
                       className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
                       value={filters.roleCategory}
-                      onChange={(e) =>
-                        setFilters({ ...filters, roleCategory: e.target.value })
-                      }
+                      onChange={handleRoleCategoryChange}
                     >
                       <option>All</option>
-                      <option>International News</option>
-                      <option>Local News</option>
-                      <option>Restaurants</option>
-                      <option>VIP</option>
+                      {roleCategories?.data.map((category) => (
+                        <option key={category.role_category_id}>
+                          {category.eng_name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -121,18 +168,30 @@ const SearchAndFilter = () => {
                     <select
                       className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
                       value={filters.subRoleCategory}
-                      onChange={(e) =>
-                        setFilters({
-                          ...filters,
-                          subRoleCategory: e.target.value
-                        })
-                      }
+                      onChange={(e) => {
+                        const selectedSubRoleCategory = e.target.value;
+
+                        const selectedSubRoleData = subRoleOptions.find(
+                          (subRole) =>
+                            subRole.eng_name === selectedSubRoleCategory
+                        );
+
+                        setFilters((prevFilters) => ({
+                          ...prevFilters,
+                          subRoleCategory: selectedSubRoleCategory,
+                          subRoleCategoryId:
+                            selectedSubRoleData?.sub_role_category_id ||
+                            undefined
+                        }));
+                      }}
+                      disabled={!subRoleOptions.length}
                     >
                       <option>All</option>
-                      <option>ESPN</option>
-                      <option>BBC</option>
-                      <option>Ajijatic</option>
-                      <option>Al Jazeera</option>
+                      {subRoleOptions.map((subCategory) => (
+                        <option key={subCategory.sub_role_category_id}>
+                          {subCategory.eng_name}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -195,6 +254,11 @@ const SearchAndFilter = () => {
               )}
             </div>
 
+            {/* export New Button */}
+            <Button className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100">
+              Export
+            </Button>
+
             {/* Create New Button */}
             <Button
               onClick={handleShowNewUserModal}
@@ -210,6 +274,7 @@ const SearchAndFilter = () => {
           searchText={searchText}
           onRowClick={handleRowClick}
           onEditUser={handleEditUser}
+          filters={filters}
           selectedUser={selectedUser}
           editingUser={editingUser} // Pass the editingUser state
           newUserModalOpen={showNewUserModal}
