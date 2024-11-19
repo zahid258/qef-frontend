@@ -454,7 +454,9 @@ const UserTable: React.FC<UserTableProps> = ({
                           )}
                         </div>
                       </td>
-                      <td className="p-3 text-center">{user.printCount}</td>
+                      <td className="p-3 text-center text-black">
+                        {user.printCount}
+                      </td>
                     </>
                   )}
                   <td className="p-3 text-center">
