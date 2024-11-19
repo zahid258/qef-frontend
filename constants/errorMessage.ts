@@ -9,6 +9,7 @@ export const ERROR_MESSAGES = {
     starDateEndDate: 'Start Date and End Date are required.'
   },
   invalid: {
-    dateRange: 'Start Date must be earlier than End Date.'
+    dateRange: 'Start Date must be earlier than End Date.',
+    location: 'Location is invalid.'
   }
 };

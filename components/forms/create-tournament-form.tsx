@@ -3,14 +3,14 @@
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import ButtonLoader from '../loaders/ButtonLoader';
 import DateRangeSelector from '../date-range-picker-calander';
-import { ERROR_MESSAGES } from '@/constants/errorMessage';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -67,6 +67,8 @@ const CreateTournamentForm = () => {
       newErrors.tournamentShortName =
         ERROR_MESSAGES.required.tournamentShortName;
     if (!location.trim()) newErrors.location = ERROR_MESSAGES.required.location;
+    if (!/^[a-zA-Z,]*$/.test(location))
+      newErrors.location = ERROR_MESSAGES.invalid.location;
     if (!startDate) newErrors.startDate = ERROR_MESSAGES.required.startDate;
     if (!endDate) newErrors.endDate = ERROR_MESSAGES.required.endDate;
     if (startDate && endDate && startDate >= endDate) {
@@ -143,7 +145,8 @@ const CreateTournamentForm = () => {
             }`}
             value={tournamentName}
             onChange={(e) => {
-              setTournamentName(e.target.value);
+              const trimmedValue = e.target.value.trim();
+              setTournamentName(trimmedValue);
               if (errors.tournamentName)
                 setErrors((prev) => ({ ...prev, tournamentName: '' }));
             }}
@@ -185,8 +188,8 @@ const CreateTournamentForm = () => {
             value={location}
             onChange={(e) => {
               const updatedLocation = e.target.value
-                .replace(/\s+/g, '-')
-                .replace(/[0-9]/g, '');
+                .replace(/\s+/g, '')
+                .replace(/[^a-zA-Z,]/g, '');
 
               setLocation(updatedLocation);
               if (errors.location)

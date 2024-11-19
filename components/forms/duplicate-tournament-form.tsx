@@ -1,6 +1,7 @@
 'use client';
 import { CustomUser } from '@/auth.config';
 import { Input } from '@/components/ui/input';
+import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
 import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
 import { useSession } from 'next-auth/react';
@@ -10,7 +11,6 @@ import toast from 'react-hot-toast';
 import DateRangeSelector from '../date-range-picker-calander';
 import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
 import { Switch } from '../ui/switch';
-import { ERROR_MESSAGES } from '@/constants/errorMessage';
 
 const DuplicateTournamentForm = ({
   tableRowData,
@@ -37,6 +37,7 @@ const DuplicateTournamentForm = ({
     start_date: rowStartDate,
     end_date: rowEndDate
   } = tableRowData;
+
   const [switches, setSwitches] = useState([
     { id: 1, name: 'Duplicate Access Zones', check: true },
     {
@@ -59,10 +60,10 @@ const DuplicateTournamentForm = ({
     setStartDate(undefined);
     setEndDate(undefined);
   };
+
   useEffect(() => {
     if (checkValidation) {
       const res = validateForm();
-      console.log(res);
       if (!res) {
         setcheckValidation(false);
         return;
@@ -90,31 +91,33 @@ const DuplicateTournamentForm = ({
   } = useDuplicateTournament();
 
   const validateForm = () => {
-    const newErrors: Record<string, string> = {};
-    // Collect errors
     if (!tournamentName.trim()) {
       toast.error(ERROR_MESSAGES.required.tournamentName);
-      return;
+      return false;
     }
     if (!tournamentShortName.trim()) {
       toast.error(ERROR_MESSAGES.required.tournamentShortName);
-      return;
+      return false;
     }
     if (!location.trim()) {
       toast.error(ERROR_MESSAGES.required.location);
-      return;
+      return false;
+    }
+    if (!/^[a-zA-Z,]*$/.test(location)) {
+      toast.error(ERROR_MESSAGES.invalid.location);
+      return false;
     }
     if (!startDate) {
       toast.error(ERROR_MESSAGES.required.startDate);
-      return;
+      return false;
     }
     if (!endDate) {
       toast.error(ERROR_MESSAGES.required.endDate);
-      return;
+      return false;
     }
     if (startDate && endDate && startDate >= endDate) {
       toast.error(ERROR_MESSAGES.invalid.dateRange);
-      return;
+      return false;
     }
 
     return true;
@@ -158,7 +161,7 @@ const DuplicateTournamentForm = ({
             className="mt-1 w-full bg-white"
             value={tournamentName}
             type="text"
-            onChange={(e) => setTournamentName(e.target.value)}
+            onChange={(e) => setTournamentName(e.target.value.trim())}
           />
           <Input
             label="Tournament Short Name"
@@ -166,7 +169,7 @@ const DuplicateTournamentForm = ({
             className="mt-1 w-full bg-white"
             value={tournamentShortName}
             type="text"
-            onChange={(e) => setTournamentShortName(e.target.value)}
+            onChange={(e) => setTournamentShortName(e.target.value.trim())}
           />
           <Input
             label="Location"
@@ -175,10 +178,9 @@ const DuplicateTournamentForm = ({
             value={location}
             type="text"
             onChange={(e) => {
-              // Replace spaces with dashes and remove numbers
               const updatedLocation = e.target.value
-                .replace(/\s+/g, '-') // Replace spaces with dashes
-                .replace(/[0-9]/g, ''); // Remove numbers
+                .replace(/\s+/g, '')
+                .replace(/[^a-zA-Z,]/g, '');
               setLocation(updatedLocation);
             }}
           />
