@@ -325,7 +325,7 @@ const UserTable: React.FC<UserTableProps> = ({
       </div>
 
       <div className="mt-6 min-h-[79vh] rounded-xl border border-gray-300 bg-charcoal">
-        <table className="min-w-full bg-charcoal">
+        <table className="min-w-full  bg-charcoal">
           <thead>
             <tr className="!font-normal uppercase text-[#ADB5BD]">
               <th className="p-4 text-left">
