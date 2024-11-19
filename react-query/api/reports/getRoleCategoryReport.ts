@@ -11,18 +11,16 @@ export const getRoleCategoryReport = async (
   token: string
 ) => {
   try {
-    const response = await fetcher.get(
-      `/api/v1/reports/role-category-user-number-report/${type}`,
-      {
-        params: {
-          format: format.toLowerCase(),
-          tournamentId: tournamentId
-        },
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
+    const response = await fetcher.get(`/api/v1/reports/sub-role-categories`, {
+      params: {
+        format: format.toLowerCase(),
+        tournamentId: tournamentId,
+        roleCategoryId: type
+      },
+      headers: {
+        Authorization: `Bearer ${token}`
       }
-    );
+    });
 
     if (response.status !== 200) {
       return {
