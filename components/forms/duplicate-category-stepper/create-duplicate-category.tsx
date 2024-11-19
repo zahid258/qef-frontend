@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import 'react-phone-input-2/lib/style.css';
@@ -61,6 +61,13 @@ export const CreateDuplicateCategory: React.FC = () => {
   const onRowData = (tableRowData: any) => {
     setIsTableRowData(tableRowData);
   };
+
+  const formRef = useRef<{ handleDuplicate: () => void }>(null);
+
+  const handleDuplicateClick = () => {
+    console.log('clicked in parent');
+  };
+
   return (
     <div className="mx-auto flex w-full flex-col  ">
       {/* Stepper */}
@@ -214,7 +221,10 @@ export const CreateDuplicateCategory: React.FC = () => {
       {currentStep === 0 ? (
         <DuplicateTournamentTable onRowClick={onRowData} />
       ) : currentStep === 1 ? (
-        <DuplicateTournamentForm tableRowData={tableRowData} />
+        <DuplicateTournamentForm
+          tableRowData={tableRowData}
+          modelOpen={isModalOpen}
+        />
       ) : currentStep === 2 ? (
         <DuplicateRoleCategoryForm />
       ) : null}
@@ -249,11 +259,12 @@ export const CreateDuplicateCategory: React.FC = () => {
         )}
       </div>
       {/* Cropper Dialog */}
-      <CreateDuplicateTournamentModal
+      {/* <CreateDuplicateTournamentModal
         NextStep={nextStep}
         isModalOpen={isModalOpen}
         closeModal={closeModalFunc}
-      />
+        onDuplicate={handleDuplicateClick}
+      /> */}
     </div>
   );
 };

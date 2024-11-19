@@ -1,17 +1,20 @@
 import Link from 'next/link';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
+import { useRouter } from 'next/navigation';
+import toast from 'react-hot-toast';
 
 type CreateDuplicateTournamentModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
-  NextStep: () => void;
+  onDuplicate: () => void;
 };
 
 const CreateDuplicateTournamentModal = ({
   isModalOpen,
   closeModal,
-  NextStep
+  onDuplicate
 }: CreateDuplicateTournamentModalProps) => {
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
@@ -42,14 +45,12 @@ const CreateDuplicateTournamentModal = ({
           </ul>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Link href={'/portal'}>
-            <Button className="w-full bg-maroon text-white ">
-              Duplicate tournament
-            </Button>
-          </Link>
+          <Button className="w-full bg-maroon text-white" onClick={onDuplicate}>
+            Duplicate tournament
+          </Button>
           <Button
             onClick={closeModal}
-            className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300"
+            className="w-full border border-gray-300 bg-white text-black hover:bg-gray-50"
           >
             Cancel
           </Button>

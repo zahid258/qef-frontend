@@ -45,7 +45,7 @@ const UserFullDetails = ({
       <div className="flex w-[60%] flex-col">
         {/* Title and Close Button */}
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-gray-800">User Details</h2>
+          <h2 className="text-xl font-normal text-gray-800">User Details</h2>
           <button
             onClick={onClose}
             className="text-gray-600 hover:text-gray-800"
@@ -155,7 +155,7 @@ const UserFullDetails = ({
       <div className="flex w-[40%] max-w-[40%] flex-col">
         {/* Title for Badge Preview */}
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-800">Badge Preview</h2>
+          <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
           <button
             onClick={onClose}
             className="text-gray-600 hover:text-gray-800"

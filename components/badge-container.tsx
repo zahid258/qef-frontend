@@ -555,7 +555,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
         <></>
       ) : (
         <div className="mb-5 flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-gray-900">Badge Preview</h1>
+          <h1 className="text-xl font-normal text-gray-900">Badge Preview</h1>
           <X className="cursor-pointer text-black" onClick={onClose} />
         </div>
       )}
