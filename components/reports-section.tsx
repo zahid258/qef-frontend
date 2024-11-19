@@ -23,8 +23,8 @@ const reports: Report[] = [
   { iconPath: '/reports/Icon.svg', label: 'User Registration' },
   { iconPath: '/reports/Icon (1).svg', label: 'Badge Printing' },
   { iconPath: '/reports/Icon (2).svg', label: 'Access Zone' },
-  // { iconPath: '/reports/Icon (3).svg', label: 'Role Category' },
-  // { iconPath: '/reports/Icon (4).svg', label: 'Role Category User Number' },
+  { iconPath: '/reports/Icon (3).svg', label: 'Role Category' },
+  { iconPath: '/reports/Icon (4).svg', label: 'Role Category User Number' },
   { iconPath: '/reports/Icon (5).svg', label: 'Pending Requests' },
   { iconPath: '/reports/Icon (6).svg', label: 'Rejected Users' }
 ];
@@ -72,6 +72,7 @@ const TournamentReports: React.FC = () => {
     error: pendingError
   } = useGetPendingRequestsReport({
     token: token || '',
+    tournamentId,
     format,
     shouldFetch: shouldFetch && selectedReportLabel === 'Pending Requests'
   });
@@ -82,6 +83,7 @@ const TournamentReports: React.FC = () => {
     error: rejectedError
   } = useGetRejectedUsersReport({
     token: token || '',
+    tournamentId,
     format,
     shouldFetch: shouldFetch && selectedReportLabel === 'Rejected Users'
   });

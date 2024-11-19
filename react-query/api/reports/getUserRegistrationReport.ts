@@ -14,7 +14,7 @@ export const getUserRegistrationReport = async (
       '/api/v1/reports/user-registration-report',
       {
         params: {
-          tournamedId: tournamentId,
+          tournamentId: tournamentId,
           format: format.toLowerCase(),
           isUser: 'all'
         },
