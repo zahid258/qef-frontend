@@ -45,7 +45,7 @@ const createData = (
     label: 'Accepted Users',
     value: accepted,
     bgColor: 'bg-lightmaroon',
-    textColor: 'text-white',
+    textColor: 'text-black',
     height: 'h-[99px]',
     maxWidth: 'max-w-[256px]'
   },
@@ -53,13 +53,13 @@ const createData = (
     label: 'Badges Printed',
     value: printed,
     bgColor: 'bg-extralightmaroon',
-    textColor: 'text-white',
+    textColor: 'text-black',
     height: 'h-[99px]',
     maxWidth: 'max-w-[128px]'
   }
 ];
 
-export const Madic = createData(32, 27, 32, 8);
+export const Medic = createData(32, 27, 32, 8);
 export const Tournament = createData(42, 38, 33, 2);
 export const Local = createData(52, 45, 22, 8);
 export const International = createData(46, 38, 33, 5);
@@ -67,7 +67,7 @@ export const Restaurants = createData(45, 38, 31, 15);
 export const VIP = createData(37, 32, 23, 10);
 export const Security = createData(43, 30, 33, 5);
 export const categories = [
-  'Madic',
+  'Medic',
   'Tournament Organizer',
   'Local news',
   'International News',

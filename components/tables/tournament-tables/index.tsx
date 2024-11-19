@@ -17,6 +17,8 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import moreSqure from '@/public/more-square.svg';
+import Image from 'next/image';
 
 const TournamentTable = ({
   activeTab,
@@ -144,7 +146,7 @@ const TournamentTable = ({
   }, []);
 
   return (
-    <div className="rounded-xl bg-white p-5">
+    <div className="min-w-screen min-h-screen rounded-xl bg-white p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -192,28 +194,32 @@ const TournamentTable = ({
         </p>
       </div>
 
-      <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
+      <div className="mt-6  min-h-screen rounded-xl border border-gray-300 bg-charcoal">
         <table className="min-w-full bg-charcoal">
           <thead>
-            <tr className="font-medium uppercase text-gray-400">
+            <tr className=" border-b border-gray-300 uppercase text-gray-400">
               {activeTab === 'current' ? (
                 <>
-                  <th className="p-4 text-left">#</th>
-                  <th className="p-4 text-left">Name of Tournament</th>
-                  <th className="p-4 text-left">Start Date</th>
-                  <th className="p-4 text-left">End Date</th>
-                  <th className="p-4 text-left">Location</th>
-                  <th className="w-5 p-4 text-center">Status</th>
-                  <th className="p-4 text-left"></th>
+                  <th className="p-3 text-left font-normal">#</th>
+                  <th className="p-3 text-left font-normal">
+                    Name of Tournament
+                  </th>
+                  <th className="p-3 text-center  font-normal">Start Date</th>
+                  <th className="p-3 text-center  font-normal">End Date</th>
+                  <th className="p-3 text-center  font-normal">Location</th>
+                  <th className="w-5 p-3 text-center font-normal">Status</th>
+                  <th className="p-3 text-left font-normal"></th>
                 </>
               ) : (
                 <>
-                  <th className="p-4 text-left">#</th>
-                  <th className="p-4 text-left">Name of Tournament</th>
-                  <th className="p-4 text-left">Start Date</th>
-                  <th className="p-4 text-left">End Date</th>
-                  <th className="p-4 text-left">Location</th>
-                  <th className="p-4 text-left"></th>
+                  <th className="p-3 text-left font-normal">#</th>
+                  <th className="p-3 text-left font-normal">
+                    Name of Tournament
+                  </th>
+                  <th className="p-3 text-center font-normal">Start Date</th>
+                  <th className="p-3 text-center font-normal">End Date</th>
+                  <th className="p-3 text-center font-normal">Location</th>
+                  <th className="p-3 text-left font-normal"></th>
                 </>
               )}
             </tr>
@@ -243,13 +249,18 @@ const TournamentTable = ({
                 .map((tournament, index) => (
                   <tr
                     key={tournament.tournament_id}
-                    className="border-t border-gray-300"
+                    className={`border-t border-gray-300 ${
+                      tournamentsToDisplay.length === 10 ||
+                      index !== tournamentsToDisplay.length - 1
+                        ? ''
+                        : 'border-b'
+                    }`}
                   >
-                    <td className="p-4 text-gray-400">
+                    <td className="p-3 text-gray-400">
                       {index + 1 + (currentPage - 1) * 10}
                     </td>
                     <td
-                      className="cursor-pointer p-4 text-gray-800 hover:text-blue-500"
+                      className="cursor-pointer p-3 text-gray-800 hover:text-blue-500"
                       onClick={() =>
                         handleTournamentClick(
                           tournament.tournament_id,
@@ -259,13 +270,15 @@ const TournamentTable = ({
                     >
                       {tournament.official_full_name}
                     </td>
-                    <td className="p-4 text-gray-800">
+                    <td className="p-3 text-center text-gray-800">
                       {formatDate(tournament.start_date)}
                     </td>
-                    <td className="p-4 text-gray-800">
+                    <td className="p-3 text-center text-gray-800">
                       {formatDate(tournament.end_date)}
                     </td>
-                    <td className="p-4 text-gray-800">{tournament.location}</td>
+                    <td className="p-3 text-center text-gray-800">
+                      {tournament.location}
+                    </td>
                     {activeTab === 'current' && (
                       <td className="p-3">
                         {tournament.status === 'active' ? (

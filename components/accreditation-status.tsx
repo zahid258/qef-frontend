@@ -22,7 +22,7 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
   const status: 'Accepted' | 'Pending' | 'Rejected' | 'Printed' | 'Collected' =
     'Accepted' as 'Accepted' | 'Pending' | 'Rejected' | 'Printed' | 'Collected';
   const notes =
-    'In neque commodo adipiscing morbi lacus vel. Semper rhoncus vel ante dignissim nisl sed gravida.';
+    'Your registration has been approved. Please proceed to collect your badge at the registration counter during office hours (9 AM - 5 PM).';
 
   return (
     <div className=" w-full max-w-[450px] ">
