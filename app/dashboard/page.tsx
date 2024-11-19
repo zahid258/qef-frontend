@@ -6,7 +6,7 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   International,
   Local,
-  Madic,
+  Medic,
   Restaurants,
   Security,
   Tournament,
@@ -25,7 +25,7 @@ import copyIcon from '../../public/icons/copy.svg';
 import { useGetUserCountStatusWise } from '@/react-query/hooks/roleCategories/useGetUserCountStatusWise';
 
 export default function Page() {
-  const [activeCategory, setActiveCategory] = useState('Madic');
+  const [activeCategory, setActiveCategory] = useState('Medic');
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null);
 
   const { data: session } = useSession();
@@ -183,8 +183,8 @@ export default function Page() {
                   </div>
                 </div>
               ))}
-              {/* {activeCategory === 'Madic'
-                ? Madic.map((stat, index) => (
+              {/* {activeCategory === 'Medic'
+                ? Medic.map((stat, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-center gap-3"
@@ -316,7 +316,7 @@ export default function Page() {
                       </div>
                     </div>
                   ))
-                : Madic.map((stat, index) => (
+                : Medic.map((stat, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-center gap-3"
@@ -336,8 +336,8 @@ export default function Page() {
                   ))} */}
             </div>
             {/* <div className="flex w-full max-w-[747px] flex-col gap-4 rounded-[8px] bg-gray-200 p-4">
-              {activeCategory === 'Madic'
-                ? Madic.map((stat, index) => (
+              {activeCategory === 'Medic'
+                ? Medic.map((stat, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-center gap-3"
