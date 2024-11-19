@@ -18,7 +18,8 @@ export const useGetUserRegistrationReport = ({
     queryKey: ['userRegistrationReport', format],
     queryFn: () => getUserRegistrationReport({ tournamentId, format }, token),
     enabled: !!token && shouldFetch,
-    staleTime: 5 * 60 * 1000
+    // staleTime: 5 * 60 * 1000
+    staleTime: 0
   });
 
   return queryResult;

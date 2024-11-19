@@ -117,6 +117,7 @@ const TournamentReports: React.FC = () => {
   const {
     data: roleCategory,
     isLoading: isLoadingRoleCategory,
+    isSuccess: isRoleCategorySuccess,
     error: roleCategoryError
   } = useGetRoleCategoryReport({
     token: token || '',
@@ -184,6 +185,11 @@ const TournamentReports: React.FC = () => {
     selectedReportLabel,
     shouldFetch
   ]);
+  useEffect(() => {
+    if (roleCategory?.body?.url && isRoleCategorySuccess) {
+      window.open(roleCategory?.body?.url, '_blank');
+    }
+  }, [isRoleCategorySuccess]);
 
   const handleDownload = () => {
     if (
@@ -210,13 +216,24 @@ const TournamentReports: React.FC = () => {
     });
   useEffect(() => {
     console.log(
-      'roleCategory',
-      roleCategories,
-      'roleCategoriesLoading',
-      roleCategoriesLoading,
-      'roleCategoriesError'
+      'isLoadingRoleCategory',
+      isLoadingRoleCategory,
+      'isLoadingAccessZone',
+      isLoadingAccessZone,
+      'isLoadingBadgePrinting',
+      isLoadingBadgePrinting,
+      'isLoadingRejected',
+      isLoadingRejected,
+      'isLoadingPending',
+      isLoadingPending
     );
-  }, [roleCategories, roleCategoriesLoading]);
+  }, [
+    isLoadingRoleCategory,
+    isLoadingAccessZone,
+    isLoadingBadgePrinting,
+    isLoadingRejected,
+    isLoadingPending
+  ]);
 
   return (
     <div className="flex h-screen max-h-screen w-full flex-col items-center p-6">
