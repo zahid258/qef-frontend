@@ -123,10 +123,12 @@ body {
 
 .rdrStartEdge {
   background-color: #6d102e !important;
+  /* border-radius: 14px 0px 0px 14px !important; */
 }
 
 .rdrEndEdge {
   background-color: #6d102e !important;
+  /* border-radius: 0px 14px 14px 0px !important; */
 }
 
 /* scrolling */

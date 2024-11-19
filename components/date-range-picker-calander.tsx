@@ -33,7 +33,7 @@ const DateRangeSelector = ({
           key: 'selection'
         }
       ]}
-      rangeColors={['#881439']}
+      rangeColors={['#B87288']}
       direction="horizontal"
       locale={enUS}
     />
