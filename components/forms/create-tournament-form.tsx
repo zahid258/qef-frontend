@@ -27,6 +27,10 @@ const CreateTournamentForm = () => {
     endDate: ''
   });
 
+  const generateUrlSlug = (name: string) => {
+    return name.toLowerCase().replace(/\s+/g, '-');
+  };
+
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -125,7 +129,7 @@ const CreateTournamentForm = () => {
 
   return (
     <div className="w-full max-w-[715px] rounded-lg py-5 md:p-6 md:py-0">
-      <h2 className="mb-2 text-xl font-semibold text-gray-800 md:mb-6">
+      <h2 className="mb-2 text-xl font-normal text-gray-800 md:mb-6">
         Create New Tournament
       </h2>
       <div className="space-y-4">
@@ -163,13 +167,16 @@ const CreateTournamentForm = () => {
                 setErrors((prev) => ({ ...prev, tournamentShortName: '' }));
             }}
           />
+          <p className="mt-1 text-sm text-[#6C757D]">
+            Generated URL: /{generateUrlSlug(tournamentShortName)}
+          </p>
           {errors.tournamentShortName && (
             <p className="text-sm text-red-500">{errors.tournamentShortName}</p>
           )}
         </div>
+        {/* Location */}
         <div>
           <Input
-            type="text"
             label="Location"
             placeholder="Doha, Qatar"
             className={`mt-1 w-full bg-white ${
@@ -228,7 +235,7 @@ const CreateTournamentForm = () => {
         <Button
           onClick={handleCreateTournament}
           disabled={isPending}
-          className="bg-red-600 text-white"
+          className="bg-maroon text-white"
         >
           {isPending ? <ButtonLoader /> : 'Create'}
         </Button>

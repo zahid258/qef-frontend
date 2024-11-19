@@ -24,15 +24,12 @@ TabsList.displayName = TabsPrimitive.List.displayName;
 
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger> & {
-    activeColor?: string;
-  }
->(({ className, activeColor = 'bg-maroon text-foreground', ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
+>(({ className, ...props }, ref) => (
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'inline-flex h-full items-center justify-center whitespace-nowrap rounded-md rounded-b-none px-3 py-1 text-sm font-medium text-maroon ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
-      `data-[state=active]:${activeColor}`,
+      'inline-flex h-full items-center justify-center whitespace-nowrap rounded-md rounded-b-none px-3 py-1 text-sm font-medium text-maroon ring-offset-background transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-maroon data-[state=active]:text-foreground data-[state=active]:shadow',
       className
     )}
     {...props}
