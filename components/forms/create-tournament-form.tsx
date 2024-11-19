@@ -18,6 +18,10 @@ const CreateTournamentForm = () => {
   const [tournamentShortName, setTournamentShortName] = useState('');
   const [location, setLocation] = useState('');
 
+  const generateUrlSlug = (name: string) => {
+    return name.toLowerCase().replace(/\s+/g, '-');
+  };
+
   const router = useRouter();
 
   const { data: session } = useSession();
@@ -113,7 +117,7 @@ const CreateTournamentForm = () => {
   };
   return (
     <div className="w-full max-w-[715px] rounded-lg py-5 md:p-6 md:py-0">
-      <h2 className="mb-2 text-xl font-semibold text-gray-800 md:mb-6">
+      <h2 className="mb-2 text-xl font-normal text-gray-800 md:mb-6">
         Create New Tournament
       </h2>
       <div className="space-y-4">
@@ -134,15 +138,9 @@ const CreateTournamentForm = () => {
             value={tournamentShortName}
             onChange={(e) => setTournamentShortName(e.target.value)}
           />
-        </div>
-        {/* Generated URL */}
-        <div>
-          <Input
-            label="Generated URL"
-            placeholder="/doha-tour-2025"
-            className="mt-1 w-full bg-white text-gray-400"
-            disabled
-          />
+          <p className="mt-1 text-sm text-[#6C757D]">
+            Generated URL: /{generateUrlSlug(tournamentShortName)}
+          </p>
         </div>
         {/* Location */}
         <div>
@@ -155,7 +153,22 @@ const CreateTournamentForm = () => {
           />
         </div>
         {/* Start Date and End Date */}
-
+        <div className="flex gap-5">
+          <Input
+            label="Start Date *"
+            placeholder="Oct 2, 2024"
+            className="w-full bg-white"
+            value={startDate ? startDate.toLocaleDateString() : ''}
+            onFocus={() => setStartDate(undefined)}
+          />
+          <Input
+            label="End Date *"
+            placeholder="Sep 29, 2024"
+            className="w-full bg-white"
+            value={endDate ? endDate.toLocaleDateString() : ''}
+            onFocus={() => setEndDate(undefined)}
+          />
+        </div>
         <div className="flex">
           <DateRangeSelector
             startDate={startDate}
@@ -176,7 +189,7 @@ const CreateTournamentForm = () => {
         <Button
           onClick={handleCreateTournament}
           disabled={isPending}
-          className="bg-red-600 text-white"
+          className="bg-maroon text-white"
         >
           {isPending ? <ButtonLoader /> : 'Create'}
         </Button>

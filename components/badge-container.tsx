@@ -138,11 +138,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
       const printWindow = window.open('', '', 'width=800,height=600');
       if (printWindow) {
-        printWindow.document.write('<html><head><title>Print Badge</title>');
+        printWindow.document.write(
+          '<html><head><title>Print Badge</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">'
+        );
         printWindow.document.write(`
           <style>
             body {
-              font-family: Arial, sans-serif;
+              font-family: 'Poppins', Arial, sans-serif;
               margin: 0;
               display: flex;
               justify-content: center;
@@ -164,7 +166,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
               background-size: cover;
               background-position: center;
               border-radius: 10px;
-              padding: 20px;
             }
             .overlay {
               display: flex;
@@ -438,11 +439,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
     const printWindow = window.open('', '', 'width=800,height=600');
     if (printWindow) {
-      printWindow.document.write('<html><head><title>Print Badges</title>');
+      printWindow.document.write(
+        '<html><head><title>Print Badge</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">'
+      );
       printWindow.document.write(`
         <style>
           body {
-            font-family: Arial, sans-serif;
+            font-family: 'Poppins', Arial, sans-serif;
             margin: 0;
             display: flex;
             flex-direction: column;
@@ -462,7 +465,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             background-size: cover;
             background-position: center;
             border-radius: 10px;
-            padding: 20px;
           }
           .overlay {
             display: flex;
@@ -553,7 +555,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
         <></>
       ) : (
         <div className="mb-5 flex items-center justify-between">
-          <h1 className="text-xl font-semibold text-gray-900">Badge Preview</h1>
+          <h1 className="text-xl font-normal text-gray-900">Badge Preview</h1>
           <X className="cursor-pointer text-black" onClick={onClose} />
         </div>
       )}

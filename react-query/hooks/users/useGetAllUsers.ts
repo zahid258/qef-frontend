@@ -12,6 +12,9 @@ interface UseGetAllUsersOptions {
   limit?: number;
   search?: string;
   tournamentId?: string;
+  roleCategoryId?: string;
+  subRoleCategoryId?: string;
+  printed?: boolean;
 }
 
 export const useGetAllUsers = ({
@@ -19,11 +22,32 @@ export const useGetAllUsers = ({
   page = 1,
   limit = 10,
   search,
-  tournamentId = ''
+  tournamentId,
+  roleCategoryId,
+  subRoleCategoryId,
+  printed
 }: UseGetAllUsersOptions): UseQueryResult<IUsersResponse, Error> => {
   return useQuery({
-    queryKey: ['users', page, limit, search],
-    queryFn: () => getAllUsers(token, page, limit, search, tournamentId),
+    queryKey: [
+      'users',
+      page,
+      limit,
+      search,
+      roleCategoryId,
+      subRoleCategoryId,
+      printed
+    ],
+    queryFn: () =>
+      getAllUsers(
+        token,
+        page,
+        limit,
+        search,
+        String(tournamentId),
+        String(roleCategoryId),
+        String(subRoleCategoryId),
+        printed
+      ),
     enabled: !!token,
     placeholderData: keepPreviousData
   });

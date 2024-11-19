@@ -34,7 +34,7 @@ const TabsAndSearch = () => {
   };
 
   return (
-    <div>
+    <div className="min-w-screen min-h-screen">
       <div className="items-center justify-between md:flex">
         <div className="my-6 flex space-x-6">
           <button

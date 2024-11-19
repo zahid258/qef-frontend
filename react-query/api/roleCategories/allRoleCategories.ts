@@ -1,8 +1,13 @@
 import fetcher from '@/lib/axios/axiosFetcher';
 
+export interface ISubRoleCategory {
+  sub_role_category_id: number;
+  eng_name: string;
+}
 export interface IRoleCategory {
   role_category_id: number;
   eng_name: string;
+  subRoleCategories: ISubRoleCategory[];
 }
 
 export interface IRoleCategoriesResponse {
