@@ -157,6 +157,7 @@ const DuplicateTournamentForm = ({
             placeholder="Copy of Equestrian - Paralympic Games Paris 2024"
             className="mt-1 w-full bg-white"
             value={tournamentName}
+            type="text"
             onChange={(e) => setTournamentName(e.target.value)}
           />
           <Input
@@ -164,6 +165,7 @@ const DuplicateTournamentForm = ({
             placeholder="Copy of Paris Paralympics 2024"
             className="mt-1 w-full bg-white"
             value={tournamentShortName}
+            type="text"
             onChange={(e) => setTournamentShortName(e.target.value)}
           />
           <Input
@@ -171,7 +173,14 @@ const DuplicateTournamentForm = ({
             placeholder="Doha, Qatar"
             className="mt-1 w-full bg-white"
             value={location}
-            onChange={(e) => setLocation(e.target.value)}
+            type="text"
+            onChange={(e) => {
+              // Replace spaces with dashes and remove numbers
+              const updatedLocation = e.target.value
+                .replace(/\s+/g, '-') // Replace spaces with dashes
+                .replace(/[0-9]/g, ''); // Remove numbers
+              setLocation(updatedLocation);
+            }}
           />
           <div className="flex gap-5">
             <Input

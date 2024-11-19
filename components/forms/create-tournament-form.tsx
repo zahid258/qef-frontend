@@ -184,7 +184,11 @@ const CreateTournamentForm = () => {
             }`}
             value={location}
             onChange={(e) => {
-              setLocation(e.target.value);
+              const updatedLocation = e.target.value
+                .replace(/\s+/g, '-')
+                .replace(/[0-9]/g, '');
+
+              setLocation(updatedLocation);
               if (errors.location)
                 setErrors((prev) => ({ ...prev, location: '' }));
             }}
