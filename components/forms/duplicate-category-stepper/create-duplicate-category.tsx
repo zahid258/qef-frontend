@@ -24,16 +24,17 @@ export const CreateDuplicateCategory: React.FC = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [tableRowData, setIsTableRowData] = useState<TableRowData>();
+  const [checkValidation, setcheckValidation] = useState(false);
 
   const nextStep = async () => {
     if (tableRowData) {
       if (currentStep === 0) {
         setCurrentStep(1);
-      } else if (currentStep === 1 && !isModalOpen) {
-        setIsModalOpen(true);
+      } else if (currentStep === 1 && isModalOpen === false) {
+        setcheckValidation(true);
+        return;
       } else {
         setIsModalOpen(false);
-        setCurrentStep(2);
       }
     } else {
       toast.error('Please select the Duplicate Tournament');
@@ -64,7 +65,7 @@ export const CreateDuplicateCategory: React.FC = () => {
 
   const formRef = useRef<{ handleDuplicate: () => void }>(null);
 
-  const handleDuplicateClick = () => {
+  const submitDuplicate = () => {
     console.log('clicked in parent');
   };
 
@@ -224,6 +225,9 @@ export const CreateDuplicateCategory: React.FC = () => {
         <DuplicateTournamentForm
           tableRowData={tableRowData}
           modelOpen={isModalOpen}
+          setIsModalOpen={setIsModalOpen}
+          checkValidation={checkValidation}
+          setcheckValidation={setcheckValidation}
         />
       ) : currentStep === 2 ? (
         <DuplicateRoleCategoryForm />

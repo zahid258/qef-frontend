@@ -28,7 +28,16 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
       onRowClick(row);
     }
   };
-
+  const datacoming = [
+    {
+      tournament_id: 1,
+      official_full_name: 'ali',
+      start_date: '21/1/2023',
+      end_date: '24/1/2023',
+      location: 'dubai',
+      status: 'active'
+    }
+  ];
   // Sort tournaments by latest first (e.g., descending `start_date`)
   const sortedTournaments = data?.tournaments?.sort(
     (a, b) =>

@@ -34,7 +34,7 @@ import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
-
+import { ChevronDown, ChevronUp } from 'lucide-react';
 interface SubRoleCategory {
   subRoleCategoryName: string;
   arabicSubRoleCategoryName: string;
@@ -85,7 +85,9 @@ export const CreateRoleCategory: React.FC = () => {
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [roleCategoryId, setRoleCategoryId] = useState<number | null>(null);
   const [selectedFields, setSelectedFields] = useState<number[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
 
+  const [selectedItems, setSelectedItems] = useState([]);
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
@@ -334,10 +336,13 @@ export const CreateRoleCategory: React.FC = () => {
     });
   };
 
+  const toggleDropdown = () => {
+    setIsOpen((prev) => !prev);
+  };
   return (
     <div className="mx-auto">
       {/* Stepper */}
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex items-center justify-between ">
         <p className="mr-3 text-sm text-black">Create New Role Category</p>
         {steps.map((step, index) => (
           <div key={index} className="flex items-center">
@@ -364,7 +369,7 @@ export const CreateRoleCategory: React.FC = () => {
           onSubmit={form.handleSubmit((data) => {
             console.log(data);
           })}
-          className="space-y-8"
+          className="relative space-y-8"
         >
           {/* General Information Step */}
           {currentStep === 0 && (
@@ -419,37 +424,97 @@ export const CreateRoleCategory: React.FC = () => {
                       Assigned Admins
                     </FormLabel>
                     <FormControl>
-                      <div className="flex flex-wrap gap-2">
-                        {admins?.map((admin) => {
-                          const fullName = `${admin.first_name} ${admin.last_name}`; // Combine first and last name
-
-                          return (
-                            <button
-                              key={admin.user_id} // Use admin's unique identifier
-                              className={cn(
-                                'rounded border px-3 py-1 text-xs text-black',
-                                field.value.includes(String(admin.user_id)) // Check if admin is selected
-                                  ? 'bg-gray-300' // Highlight selected admin
-                                  : 'bg-white'
-                              )}
-                              onClick={() => {
-                                const adminId = String(admin.user_id); // Ensure ID is a string
-                                if (field.value.includes(adminId)) {
-                                  // If yes, remove it from the selection
-                                  field.onChange(
-                                    field.value.filter((id) => id !== adminId)
+                      <div className=" flex   justify-between">
+                        <div className="flex flex-wrap gap-2">
+                          {selectedItems?.map((item, index) => {
+                            console.log(item);
+                            return (
+                              <button
+                                key={index}
+                                className={cn(
+                                  'rounded border px-3 py-1 text-xs text-black',
+                                  field.value.includes(String(item))
+                                    ? 'bg-gray-300'
+                                    : 'bg-white'
+                                )}
+                                onClick={() => {
+                                  setSelectedItems((prev) =>
+                                    prev.filter(
+                                      (selectedItem) => selectedItem !== item
+                                    )
                                   );
-                                } else {
-                                  // If no, add it to the selection
-                                  field.onChange([...field.value, adminId]);
-                                }
-                              }}
-                              type="button"
-                            >
-                              {fullName} {/* Display the full name */}
-                            </button>
-                          );
-                        })}
+                                  field.onChange(
+                                    field.value.filter(
+                                      (id) => id !== String(item)
+                                    )
+                                  );
+                                }}
+                                type="button"
+                              >
+                                {item}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {isOpen && (
+                          <div className="absolute left-0 top-[280px] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 ">
+                            {admins?.slice(0).map((admin) => {
+                              const fullName = `${admin.first_name} ${admin.last_name}`;
+                              return (
+                                <button
+                                  key={admin.user_id}
+                                  className={cn(
+                                    'w-fit rounded px-3 py-1 text-xs text-black',
+                                    field.value.includes(String(admin.user_id)) // Check if admin is selected
+                                      ? 'bg-gray-300' // Highlight selected admin
+                                      : 'bg-white'
+                                  )}
+                                  onClick={() => {
+                                    const adminId = String(admin.user_id); // Ensure ID is a string
+                                    if (field.value.includes(adminId)) {
+                                      // If adminId is in the field.value, remove it
+                                      field.onChange(
+                                        field.value.filter(
+                                          (id) => id !== adminId
+                                        )
+                                      );
+
+                                      // Remove the fullName from selectedItems
+                                      setSelectedItems((prev) =>
+                                        prev.filter((item) => item !== fullName)
+                                      );
+                                    } else {
+                                      // If adminId is not in the field.value, add it
+                                      field.onChange([...field.value, adminId]);
+
+                                      // Add the fullName to selectedItems
+                                      setSelectedItems((prev: any) => {
+                                        if (!prev.includes(fullName)) {
+                                          return [...prev, fullName];
+                                        }
+                                        return prev; // No changes if already present
+                                      });
+                                    }
+                                  }}
+                                  type="button"
+                                >
+                                  {fullName} {/* Display the full name */}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                        <button
+                          className="inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700 "
+                          onClick={toggleDropdown}
+                        >
+                          {isOpen ? (
+                            <ChevronUp className="ml-2 h-6 w-6" />
+                          ) : (
+                            <ChevronDown className="ml-2 h-6 w-6" />
+                          )}
+                        </button>
                       </div>
                     </FormControl>
                     <FormMessage>{errors.assignedAdmins?.message}</FormMessage>
