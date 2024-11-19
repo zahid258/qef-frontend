@@ -104,9 +104,9 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
                         row.status === 'disabled'
                           ? 'border-black  bg-gray-400 text-black'
                           : row.status === 'active'
-                          ? 'border-gold bg-[#CF951740] text-gold'
-                          : row.status === ''
                           ? 'border-[#3EAA9C] bg-[#4DD4C340] text-[#3EAA9C]'
+                          : row.status === ''
+                          ? 'border-gold bg-[#CF951740] text-gold'
                           : null
                       }`}
                     >
