@@ -223,7 +223,7 @@ const DuplicateTournamentForm = ({
             />
           </div>
         </div>
-        <div className="flex w-full max-w-[661px] flex-col gap-4">
+        <div className="flex w-full max-w-[661px] flex-col gap-4 text-black">
           {switches.map((item) => (
             <div
               key={item.id}
