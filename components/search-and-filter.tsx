@@ -254,6 +254,11 @@ const SearchAndFilter = () => {
               )}
             </div>
 
+            {/* export New Button */}
+            <Button className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100">
+              Export
+            </Button>
+
             {/* Create New Button */}
             <Button
               onClick={handleShowNewUserModal}

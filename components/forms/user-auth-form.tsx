@@ -96,21 +96,15 @@ export default function UserAuthForm() {
         className="w-full"
       >
         <TabsList className="flex w-full justify-around border-b-[1px] border-white bg-transparent">
-          <TabsTrigger
-            value="admin"
-            className="w-1/2 data-[state=active]:bg-maroon data-[state=active]:text-white data-[state=inactive]:text-maroon"
-          >
+          <TabsTrigger value="admin" className="w-1/2">
             Admins
           </TabsTrigger>
-          <TabsTrigger
-            value="individual"
-            className="w-1/2 data-[state=active]:bg-maroon data-[state=active]:text-white data-[state=inactive]:text-maroon"
-          >
+          <TabsTrigger value="individual" className="w-1/2">
             Individuals
           </TabsTrigger>
         </TabsList>
 
-        <div className="h-[55vh] min-h-[25rem] p-5">
+        <div className="min-h-[25rem] p-5">
           <div className="mt-6 flex flex-col items-center space-y-1">
             <Image src={Logo} alt="Logo" className="h-24 w-24" />
             <h1 className="text-xl text-black md:text-2xl">
@@ -175,7 +169,7 @@ export default function UserAuthForm() {
                 </Link>
                 <Button
                   disabled={loading}
-                  className="ml-auto w-full bg-maroon text-xs text-white hover:bg-darkmaroon md:text-sm"
+                  className="ml-auto w-full bg-maroon text-xs text-white hover:bg-red-700 md:text-sm"
                   type="submit"
                 >
                   {loading ? <ButtonLoader /> : 'Login'}
@@ -189,7 +183,7 @@ export default function UserAuthForm() {
             <Form {...form}>
               <form
                 onSubmit={form.handleSubmit(onSubmit)}
-                className="mt-8 w-full space-y-8"
+                className="mt-8 w-full space-y-4"
               >
                 <FormField
                   control={form.control}
@@ -214,7 +208,7 @@ export default function UserAuthForm() {
                 />
                 <Button
                   disabled={loading}
-                  className="ml-auto w-full bg-maroon text-xs text-white hover:bg-darkmaroon md:text-sm"
+                  className="ml-auto w-full bg-maroon text-xs text-white hover:bg-red-700 md:text-sm"
                   type="submit"
                 >
                   {loading ? <ButtonLoader /> : 'Login'}

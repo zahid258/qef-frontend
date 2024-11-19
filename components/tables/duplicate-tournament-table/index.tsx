@@ -1,4 +1,5 @@
 'use client';
+import { Badge } from '@/components/ui/badge';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import { Search, X } from 'lucide-react';
@@ -13,11 +14,12 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
   const { data, isLoading, isError } = useGetAllTournaments();
 
   const TABLE_HEADERS = [
-    { label: 'Name of Tournament', className: 'max-w-[474px] text-start' },
-    { label: 'Start Date', className: 'max-w-[150px] text-center' },
-    { label: 'End Date', className: 'max-w-[150px] text-center' },
-    { label: 'Location', className: 'max-w-[150px] text-center' },
-    { label: 'Status', className: 'max-w-[150px] text-center' }
+    { label: 'Name of Tournament', className: ' text-left' },
+    { label: 'Start Date', className: ' text-center' },
+    { label: 'End Date', className: ' text-center' },
+    { label: 'Location', className: ' text-center' },
+    { label: 'Status', className: ' text-center' },
+    { label: '', className: ' text-center' }
   ];
 
   const handleRowClick = (row: any) => {
@@ -39,7 +41,7 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
   );
 
   return (
-    <div className="flex h-[100%] max-w-[1416px] flex-col justify-end gap-y-3 rounded-xl bg-charcoal p-4">
+    <div className="min-w-screen flex min-h-screen  flex-col justify-end gap-y-3 rounded-xl bg-charcoal p-4">
       <div className="relative flex w-full max-w-[393px] items-center gap-2 self-end rounded-[8px] bg-white px-2">
         <Search className="text-maroon" />
         <input
@@ -62,52 +64,56 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
       <div className="flex-shrink-0 flex-grow basis-0 rounded-xl border">
         <table className="min-w-full">
           <thead>
-            <tr className="flex h-[61.7px] items-center justify-start gap-4 border-b p-3">
+            <tr className=" border-b border-gray-300  uppercase text-gray-400">
               {TABLE_HEADERS.map((header, index) => (
                 <th
                   key={index}
-                  className={`w-full text-[14px] font-normal uppercase leading-normal !text-gray-400 ${header.className}`}
+                  className={` p-3   font-normal leading-normal ${header.className}`}
                 >
                   {header.label}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="overflow-y-auto">
             {filteredTournaments && filteredTournaments.length > 0 ? (
               filteredTournaments.map((row, rowIndex) => (
                 <tr
                   key={rowIndex}
                   onClick={() => handleRowClick(row)}
-                  className={`flex h-[61.7px] w-full cursor-pointer items-center justify-start gap-4 border-b p-3 hover:bg-gray-100 ${
+                  className={` cursor-pointer  gap-4 border-b p-4  hover:bg-gray-100 ${
                     selectedRow === row.tournament_id ? 'bg-gray-100' : ''
                   }`}
                 >
-                  <td className="w-full max-w-[474px] text-ellipsis text-left text-[16px] font-normal leading-normal text-black">
+                  <td className=" p-3  text-left text-[16px] font-normal leading-normal text-black">
                     {row.official_full_name}
                   </td>
-                  <td className="w-full max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black">
+                  <td className=" p-3  text-center text-[16px] font-normal leading-normal text-black">
                     {formatDate(row.start_date)}
                   </td>
-                  <td className="w-full max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black">
+                  <td className=" p-3  text-center text-[16px] font-normal leading-normal text-black">
                     {formatDate(row.end_date)}
                   </td>
-                  <td className="w-full max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black">
+                  <td className=" p-3  text-center text-[16px] font-normal leading-normal text-black">
                     {row.location}
                   </td>
-                  <td
-                    className={`w-full max-w-[150px] text-ellipsis rounded-xl border p-2 py-3 text-center text-[16px] font-normal leading-normal ${
-                      row.status === 'disabled'
-                        ? 'border-black bg-gray-400 text-black'
-                        : row.status === 'active'
-                        ? 'border-[#3EAA9C] bg-[#4DD4C340] text-[#3EAA9C]'
-                        : row.status === ''
-                        ? 'border-gold bg-[#CF951740] text-gold'
-                        : null
-                    }`}
-                  >
-                    {row.status}
+
+                  <td className="p-3">
+                    <Badge
+                      className={` mx-auto flex max-w-[100px] items-center justify-center   rounded-lg border p-1 text-center text-[16px] font-normal leading-normal hover:!bg-none ${
+                        row.status === 'disabled'
+                          ? 'border-black  bg-gray-400 text-black'
+                          : row.status === 'active'
+                          ? 'border-[#3EAA9C] bg-[#4DD4C340] text-[#3EAA9C]'
+                          : row.status === ''
+                          ? 'border-gold bg-[#CF951740] text-gold'
+                          : null
+                      }`}
+                    >
+                      {row.status}
+                    </Badge>
                   </td>
+                  <td className=" max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black"></td>
                 </tr>
               ))
             ) : (

@@ -2,15 +2,14 @@
 import { CustomUser } from '@/auth.config';
 import { Input } from '@/components/ui/input';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
+import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Switch } from '../ui/switch';
 import DateRangeSelector from '../date-range-picker-calander';
-import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
-import { Button } from '@/components/ui/button';
 import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
+import { Switch } from '../ui/switch';
 
 const DuplicateTournamentForm = ({
   tableRowData,
@@ -224,7 +223,7 @@ const DuplicateTournamentForm = ({
             />
           </div>
         </div>
-        <div className="flex w-full max-w-[661px] flex-col gap-4">
+        <div className="flex w-full max-w-[661px] flex-col gap-4 text-black">
           {switches.map((item) => (
             <div
               key={item.id}

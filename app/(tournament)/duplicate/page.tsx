@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 const DuplicateTournament = () => {
   return (
     <div className="min-h-screen p-4 md:p-8 ">
-      <div className="h-full overflow-hidden rounded-xl bg-white/50 p-4 backdrop-blur-md md:p-8">
+      <div className="min-w-screen mx-auto flex min-h-screen flex-col  gap-y-6 overflow-hidden rounded-xl bg-white/50 p-4 backdrop-blur-md  md:p-8">
         <Header pageTitle={'Tournament Management Portal'} />
         <CreateDuplicateCategory />
       </div>
