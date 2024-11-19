@@ -81,56 +81,6 @@ const UserTable: React.FC<UserTableProps> = ({
   const { tournamentId } = useTournament();
 
   const router = useRouter();
-  // const usersToDisplays = [
-  //   {
-  //     userId: "1",
-  //     regNumber: "REG001",
-  //     firstName: "John John John John John",
-  //     lastName: "Doe",
-  //     roleCategoryName: "Manager",
-  //     subRoleName: "Team Lead",
-  //     printStatus: true,
-  //     printCount: 5,
-  //     collected: true,
-  //     status: "approved",
-  //   },
-  //   {
-  //     userId: '2',
-  //     regNumber: "REG002",
-  //     firstName: "Jane",
-  //     lastName: "Smith",
-  //     roleCategoryName: "Staff",
-  //     subRoleName: "Developer",
-  //     printStatus: false,
-  //     printCount: 3,
-  //     collected: false,
-  //     status: "inactive",
-  //   },
-  //   {
-  //     userId: "3",
-  //     regNumber: "REG003",
-  //     firstName: "Alice",
-  //     lastName: "Johnson",
-  //     roleCategoryName: "Admin",
-  //     subRoleName: "System Admin",
-  //     printStatus: true,
-  //     printCount: 10,
-  //     collected: true,
-  //     status: "approved",
-  //   },
-  //   {
-  //     userId: "4",
-  //     regNumber: "REG004",
-  //     firstName: "Bob",
-  //     lastName: "Brown",
-  //     roleCategoryName: "Intern",
-  //     subRoleName: "Support",
-  //     printStatus: false,
-  //     printCount: 1,
-  //     collected: false,
-  //     status: "inactive",
-  //   },
-  // ];
 
   useEffect(() => {
     if (filters.badgeStatus === 'Printed') {
