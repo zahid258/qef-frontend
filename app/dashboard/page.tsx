@@ -6,7 +6,6 @@ import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   International,
   Local,
-  Medic,
   Restaurants,
   Security,
   Tournament,
@@ -22,10 +21,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import copyIcon from '../../public/icons/copy.svg';
+import { useGetUserCountStatusWise } from '@/react-query/hooks/roleCategories/useGetUserCountStatusWise';
 
 export default function Page() {
-  const [activeCategory, setActiveCategory] = useState('Medic');
-
+  const [activeCategory, setActiveCategory] = useState('Madic');
+  const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null);
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
@@ -41,6 +41,18 @@ export default function Page() {
     token,
     tournamentId: String(id)
   });
+
+  const { data: userCountStatusWise } = useGetUserCountStatusWise({
+    token,
+    roleId: activeCategoryId
+  });
+
+  console.log('userCountStatusWise', userCountStatusWise);
+
+  // const { data: roleCategoryDetails } = useGetRoleCategoryDetails({
+  //   token,
+  //   roleCategoryId: String(id)
+  // });
 
   const { data, isLoading, isError, error } = useGetTournamentById(Number(id));
 
@@ -138,7 +150,11 @@ export default function Page() {
               {roleCategories?.data.map((item, index) => (
                 <div
                   key={index}
-                  onClick={() => setActiveCategory(item.eng_name)}
+                  onClick={() => {
+                    //
+                    setActiveCategoryId(item.role_category_id);
+                    setActiveCategory(item.eng_name);
+                  }}
                   className={` ${
                     activeCategory === item.eng_name
                       ? 'bg-gray-300'
@@ -150,8 +166,23 @@ export default function Page() {
               ))}
             </div>
             <div className="flex w-full max-w-[747px] flex-col gap-4 rounded-[8px] bg-gray-200 p-4">
-              {activeCategory === 'Medic'
-                ? Medic.map((stat, index) => (
+              {userCountStatusWise?.data.map((stat: any, index: number) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-center gap-3"
+                >
+                  <p className="text-center text-[14px]">{stat.status}</p>
+                  <div
+                    className={`flex ${stat.height} items-center justify-center bg-darkmaroon p-4 ${stat.maxWidth} w-full rounded-xl`}
+                  >
+                    <span className={`text-[32px] text-white`}>
+                      {stat.statusCount}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              {/* {activeCategory === 'Madic'
+                ? Madic.map((stat, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-center gap-3"
@@ -283,7 +314,7 @@ export default function Page() {
                       </div>
                     </div>
                   ))
-                : Medic.map((stat, index) => (
+                : Madic.map((stat, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-center gap-3"
@@ -300,11 +331,11 @@ export default function Page() {
                         </span>
                       </div>
                     </div>
-                  ))}
+                  ))} */}
             </div>
             {/* <div className="flex w-full max-w-[747px] flex-col gap-4 rounded-[8px] bg-gray-200 p-4">
-              {activeCategory === 'Medic'
-                ? Medic.map((stat, index) => (
+              {activeCategory === 'Madic'
+                ? Madic.map((stat, index) => (
                     <div
                       key={index}
                       className="flex items-center justify-center gap-3"

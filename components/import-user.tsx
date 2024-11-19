@@ -125,7 +125,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
         </ul>
         <p className="mb-6 text-gray-600">
           Click{' '}
-          <Link href="/path-to-template" className="text-maroon underline">
+          <Link href="/template.csv" className="text-maroon underline">
             here
           </Link>{' '}
           to download the “Import Users Template”.

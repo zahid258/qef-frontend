@@ -2,17 +2,22 @@ import fetcher from '@/lib/axios/axiosFetcher';
 
 interface IGetPendingRequestsReportRequest {
   format: 'pdf' | 'csv' | 'excel';
+  tournamentId: any;
 }
 
 export const getPendingRequestsReport = async (
-  { format }: IGetPendingRequestsReportRequest,
+  { format, tournamentId }: IGetPendingRequestsReportRequest,
   token: string
 ) => {
   try {
     const response = await fetcher.get(
-      '/api/v1/reports/pending-requests-report',
+      '/api/v1/reports/user-registration-report',
       {
-        params: { format: format.toLowerCase() },
+        params: {
+          tournamentId,
+          format: format.toLowerCase(),
+          isUser: 'pending'
+        },
         headers: {
           Authorization: `Bearer ${token}`
         }

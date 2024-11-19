@@ -8,6 +8,10 @@ type DownloadReportModalProps = {
   reportLabel: string;
   onDownload: () => void;
   setFormat: (format: 'pdf' | 'csv' | 'excel') => void;
+  selectedType: number;
+  setSelectedType: (type: number) => void;
+  roleCategories: any;
+  tournamentId: any;
 };
 
 const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
@@ -15,7 +19,11 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
   onClose,
   reportLabel,
   onDownload,
-  setFormat
+  setFormat,
+  selectedType,
+  setSelectedType,
+  roleCategories,
+  tournamentId
 }) => {
   const [selectedFormat, setSelectedFormat] = useState<'pdf' | 'csv' | 'excel'>(
     'pdf'
@@ -48,17 +56,30 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
         {(reportLabel === 'Access Zone' || reportLabel === 'Role Category') && (
           <div className="mb-4">
             <label className="text-gray-500">Select {reportLabel}</label>
-            <select className="mt-2 w-full rounded-md border bg-white p-2">
+            <select
+              defaultValue={selectedType}
+              onChange={(event) => {
+                setSelectedType(+event.target.value);
+              }}
+              className="mt-2 w-full rounded-md border bg-white p-2"
+            >
               {reportLabel === 'Access Zone' ? (
                 <>
-                  <option>General Access</option>
-                  <option>Restricted Access</option>
+                  <option value={1}>General Access</option>
+                  <option value={0}>Restricted Access</option>
                 </>
               ) : (
                 <>
-                  <option>IT Support</option>
-                  <option>HR</option>
-                  <option>Finance</option>
+                  {roleCategories?.data?.length > 0 &&
+                    roleCategories.data.map((roleCategory: any) => {
+                      return (
+                        <>
+                          <option value={roleCategory.role_category_id}>
+                            {roleCategory?.eng_name}
+                          </option>
+                        </>
+                      );
+                    })}
                 </>
               )}
             </select>
