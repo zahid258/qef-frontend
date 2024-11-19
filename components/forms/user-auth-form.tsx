@@ -100,7 +100,7 @@ export default function UserAuthForm() {
             value="admin"
             className="w-1/2 data-[state=active]:bg-maroon data-[state=active]:text-white data-[state=inactive]:text-maroon"
           >
-            Admins
+            Admins & Supervisors
           </TabsTrigger>
           <TabsTrigger
             value="individual"
@@ -114,7 +114,9 @@ export default function UserAuthForm() {
           <div className="mt-6 flex flex-col items-center space-y-1">
             <Image src={Logo} alt="Logo" className="h-24 w-24" />
             <h1 className="text-xl text-black md:text-2xl">
-              {selectedRole === 'admin' ? 'Admin Login' : 'Individual Login'}
+              {selectedRole === 'admin'
+                ? 'Admin & Supervisor Login'
+                : 'Individual Login'}
             </h1>
           </div>
 

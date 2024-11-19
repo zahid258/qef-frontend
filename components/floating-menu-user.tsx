@@ -56,22 +56,22 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
   };
 
   const menuContent = (
-    <div className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 transform items-center justify-between rounded-lg bg-gray-300 px-3 py-2 shadow-2xl">
+    <div className="fixed bottom-10 left-1/2 z-50 flex -translate-x-1/2 transform items-center gap-4 rounded-lg bg-[#CED4DA] px-4 py-2 shadow-[27px_42px_14px_0px_rgba(0,0,0,0.00),_18px_27px_13px_0px_rgba(0,0,0,0.01),_10px_15px_11px_0px_rgba(0,0,0,0.05),_4px_7px_8px_0px_rgba(0,0,0,0.09),_1px_2px_4px_0px_rgba(0,0,0,0.10)]">
       <button
         onClick={handleSelectToggle}
-        className="text-xs font-medium text-gray-800 transition-colors hover:text-gray-600"
+        className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
       >
         {isAllSelected ? 'Unselect All' : 'Select All'}
       </button>
       <button
         onClick={onPrint}
-        className="rounded-md px-4 text-xs font-medium text-gray-800 transition-colors hover:text-gray-600"
+        className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
       >
         Print Badge/s
       </button>
       <button
         onClick={onClose}
-        className="rounded-full text-gray-800 transition-colors hover:bg-gray-100"
+        className="ml-auto rounded-full p-1 text-gray-800 transition-colors hover:bg-gray-200"
       >
         <X className="size-4" />
       </button>
