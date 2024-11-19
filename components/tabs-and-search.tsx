@@ -4,12 +4,18 @@ import { Search, X } from 'lucide-react';
 import { useRef, useState } from 'react';
 import CreateTournamentModal from './modal/create-tournament-modal';
 import TournamentTable from './tables/tournament-tables';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 const TabsAndSearch = () => {
   const [activeTab, setActiveTab] = useState('current');
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const permissions = user?.permissions;
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -74,9 +80,12 @@ const TabsAndSearch = () => {
               </button>
             )}
           </div>
-          <Button onClick={openModal} className="bg-maroon text-white">
-            Create new tournament
-          </Button>
+          {(permissions.includes('All Permissions') ||
+            permissions.includes('Create Tournament')) && (
+            <Button onClick={openModal} className="bg-maroon text-white">
+              Create new tournament
+            </Button>
+          )}
         </div>
       </div>
 

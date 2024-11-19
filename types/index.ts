@@ -9,6 +9,7 @@ export interface NavItem {
   icon: StaticImport | string;
   label?: string;
   description?: string;
+  requiredPermissions?: string[];
 }
 
 export interface NavItemWithChildren extends NavItem {

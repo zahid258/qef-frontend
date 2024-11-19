@@ -10,6 +10,7 @@ export interface CustomUser extends User {
   last_name: string;
   email: string;
   created_at: string;
+  permissions: string[];
 }
 
 const authConfig: NextAuthConfig = {
@@ -39,7 +40,14 @@ const authConfig: NextAuthConfig = {
           );
 
           const { token, user } = response.data;
-          const { first_name, last_name, email, created_at, role } = user;
+          const {
+            first_name,
+            last_name,
+            email,
+            created_at,
+            role,
+            permissions
+          } = user;
 
           console.log('Response status:', response.status);
           console.log('Response data:', response.data);
@@ -51,7 +59,8 @@ const authConfig: NextAuthConfig = {
               first_name,
               last_name,
               email,
-              created_at
+              created_at,
+              permissions
             } as CustomUser;
           } else {
             console.log('Authorization failed: Invalid response');
@@ -85,6 +94,7 @@ const authConfig: NextAuthConfig = {
         token.email = customUser.email;
         token.created_at = customUser.created_at;
         token.role = customUser.role;
+        token.permissions = customUser.permissions;
       }
       return token;
     },
@@ -99,6 +109,8 @@ const authConfig: NextAuthConfig = {
         (session.user as unknown as CustomUser).created_at =
           token.created_at as string;
         (session.user as unknown as CustomUser).role = token.role as string;
+        (session.user as unknown as CustomUser).permissions =
+          token.permissions as string[];
       }
       return session;
     }
