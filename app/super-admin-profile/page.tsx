@@ -1,4 +1,8 @@
 'use client';
+import { signOut, useSession } from 'next-auth/react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import Banner from '@/components/banner';
 import Header from '@/components/layout/header';
@@ -6,10 +10,6 @@ import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
 import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
 import { formatDate } from '@/utils/formateDate';
-import { signOut, useSession } from 'next-auth/react';
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { toast } from 'react-hot-toast';
 
 const AdminProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -92,7 +92,7 @@ const AdminProfile = () => {
     <div className="relative min-h-screen bg-gray-100 p-4 md:p-8">
       <Banner />
       <div className="rounded-xl bg-white/50 p-4 backdrop-blur-md md:p-8">
-        <Header pageTitle={'Admin Profile'} />
+        <Header pageTitle="Admin Profile" />
         <div className="mt-4 md:flex md:space-x-4">
           <div className="flex-none md:w-1/2">
             {/* General Information Section */}

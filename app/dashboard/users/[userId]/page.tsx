@@ -1,11 +1,11 @@
 'use client';
 
+import { Key } from 'readline';
+import { useRouter } from 'next/navigation';
 import UserFullDetails from '@/components/user-full-details';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
-import { useRouter } from 'next/navigation';
-import { Key } from 'readline';
 
 const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
   const router = useRouter();
@@ -13,7 +13,7 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
 
   const { tournamentId } = useTournament();
 
-  const { data, error, isLoading } = useGetUserById({
+  const { data } = useGetUserById({
     token: 'token',
     userId: userId,
     tournamentId: String(tournamentId)
@@ -57,7 +57,7 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     <UserFullDetails
       user={user as IUser}
       onClose={() => router.back()}
-      onEditClick={() => console.log('Edit user clicked')}
+      onEditClick={() => {}}
     />
   );
 };

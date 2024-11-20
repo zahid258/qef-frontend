@@ -1,14 +1,11 @@
 'use client';
+import React from 'react';
 import Banner from '@/components/banner';
 import Header from '@/components/layout/header';
 import Sidebar from '@/components/layout/sidebar';
 import { useTournament } from '@/context/TournamentContext';
 
-export default function DashboardLayout({
-  children
-}: {
-  children: React.ReactNode;
-}) {
+const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { officialFullName } = useTournament();
   return (
     <div className="p-4">
@@ -22,4 +19,6 @@ export default function DashboardLayout({
       </div>
     </div>
   );
-}
+};
+
+export default DashboardLayout;

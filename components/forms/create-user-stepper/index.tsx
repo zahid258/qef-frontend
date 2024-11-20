@@ -1,4 +1,12 @@
+/* eslint-disable max-lines */
 'use client';
+import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import PhoneInput from 'react-phone-input-2';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import { Input } from '@/components/ui/input';
@@ -11,15 +19,6 @@ import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGet
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
-import { useCreateUser } from '@/react-query/hooks/users/useCreateUser';
-import { useCreateUsers } from '@/react-query/hooks/users/useCreateUsers';
-import { X } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
-import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 
 interface UserDetailsProps {
@@ -33,7 +32,7 @@ const steps = [
   'Fill out user information'
 ];
 
-const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
+const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
   const [email, setEmail] = useState<string>('');
@@ -44,7 +43,6 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
   const [qidPassport, setQidPassport] = useState<string>('');
   const [affiliation, setAffiliation] = useState<string>('');
-  const [file, setFile] = useState(null);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -62,11 +60,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
     roleId: selectedRoleCategory
   });
 
-  const {
-    data: formFieldsData,
-    isLoading,
-    error
-  } = useGetFormFieldsForRoleCategory({
+  const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
     roleCategoryId: selectedRoleCategory || ''
   });
 
@@ -92,13 +86,6 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
   //   isSuccess,
   //   isError
   // } = useCreateUser({ token });
-
-  const {
-    mutateAsync: createUsers,
-    isPending: createUsersPending,
-    isSuccess: createusersSuccess,
-    isError: createUsersError
-  } = useCreateUsers({ token });
 
   useEffect(() => {
     if (isError) {
@@ -147,33 +134,6 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
     setSubRoleCategory(event.target.value);
-  };
-
-  const handleFileChange = (event: any) => {
-    const file = event.target.files[0];
-
-    if (file) {
-      setFile(file);
-    }
-  };
-
-  const handleUpload = async () => {
-    if (!file) {
-      toast.error('Please select a csv file first!');
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('file', file);
-
-    try {
-      await createUsers(formData);
-
-      toast.success('Users successfully created');
-      onClose();
-    } catch (error) {
-      toast.error('Error creating users');
-    }
   };
 
   return (
@@ -373,7 +333,7 @@ const CreateUserStepper = ({ user, onClose }: UserDetailsProps) => {
             {fieldNames.includes('Phone Number') && (
               <div className="mb-2">
                 <PhoneInput
-                  country={'qa'}
+                  country="qa"
                   placeholder="Phone Number"
                   onChange={(value) => setPhoneNumber(value)}
                   inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"

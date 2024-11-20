@@ -1,15 +1,5 @@
+/* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
-import DisableRoleCategoryModal from '@/components/modal/disable-role-catergory-modal';
-import Spinner from '@/components/spinner';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import ThreeDotsButton from '@/components/ui/three-dots-button';
-import { useTournament } from '@/context/TournamentContext';
-import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteRoleCategory';
-import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
-import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
-import { hasPermission } from '@/utils/hasPermission';
 import {
   BanIcon,
   ChevronFirst,
@@ -25,6 +15,17 @@ import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
+import DisableRoleCategoryModal from '@/components/modal/disable-role-catergory-modal';
+import Spinner from '@/components/spinner';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import ThreeDotsButton from '@/components/ui/three-dots-button';
+import { useTournament } from '@/context/TournamentContext';
+import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteRoleCategory';
+import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
+import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
+import { hasPermission } from '@/utils/hasPermission';
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
@@ -32,11 +33,7 @@ type RoleCategoryTableProps = {
   onRoleClick: () => void;
 };
 
-const RoleCategoryTable = ({
-  onEditClick,
-  onCreateClick,
-  onRoleClick
-}: RoleCategoryTableProps) => {
+const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
   }>({});
@@ -44,7 +41,6 @@ const RoleCategoryTable = ({
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
-  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedRoleCategoryId, setSelectedRoleCategoryId] = useState<
     string | null
   >(null);
@@ -61,7 +57,7 @@ const RoleCategoryTable = ({
 
   const { tournamentId } = useTournament();
 
-  const { data, isLoading, error, isError, isSuccess } =
+  const { data, isLoading, isError, isSuccess } =
     useGetRoleCategoriesByTournament({
       token,
       tournamentId: String(tournamentId),
@@ -72,14 +68,12 @@ const RoleCategoryTable = ({
 
   const {
     mutate: updateRoleCategoryStatus,
-    isPending: isUpdatingStatus,
     isError: updateRoleError,
     isSuccess: updateRoleSuccess
   } = useUpdateRoleCategoryStatus();
 
   const {
     mutate: deleteRoleCategory,
-    isPending: isDeleting,
     isError: deleteError,
     isSuccess: deleteSuccess
   } = useDeleteRoleCategory();
@@ -121,12 +115,9 @@ const RoleCategoryTable = ({
     setIsDisableModalOpen(true);
   };
 
-  const openVerifyIdentifyModal = () => {
-    setIsVerifyModalOpen(true);
-  };
-
   const handleDisable = () => {
     setIsDisableModalOpen(false);
+
     if (selectedRoleCategoryId !== null) {
       updateRoleCategoryStatus({
         token,
@@ -167,6 +158,7 @@ const RoleCategoryTable = ({
     const handleClickOutside = (event: MouseEvent) => {
       Object.keys(dropdownRefs.current).forEach((key) => {
         const ref = dropdownRefs.current[parseInt(key)];
+
         if (ref && !ref.contains(event.target as Node)) {
           setDropdownStates((prev) => ({ ...prev, [parseInt(key)]: false }));
         }
@@ -244,7 +236,7 @@ const RoleCategoryTable = ({
             {searchActive ? <X /> : <Search />}
           </button>
           {hasPermission(permissions, ['Create Role Categories']) && (
-            <Link href={'/dashboard/create-role-category'}>
+            <Link href="/dashboard/create-role-category">
               <Button className="bg-maroon text-xs text-white md:text-sm">
                 Create Role Category
               </Button>
@@ -311,7 +303,7 @@ const RoleCategoryTable = ({
                 <th className="p-4 text-left">SUB-ROLE</th>
                 <th className="p-4 text-left">FORM LINK</th>
                 <th className="w-32 p-4 text-center">STATUS</th>
-                <th className="p-4 text-right"></th>
+                <th className="p-4 text-right" />
               </tr>
             </thead>
             <tbody>

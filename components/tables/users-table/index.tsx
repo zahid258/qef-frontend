@@ -1,4 +1,20 @@
+/* eslint-disable max-lines */
 'use client';
+import { Key } from 'readline';
+import {
+  CheckCircle,
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  Printer,
+  Trash
+} from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUser from '@/components/floating-menu-user';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
@@ -14,22 +30,6 @@ import Disable from '@/public/lock-slash.svg';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
-import {
-  CheckCircle,
-  ChevronFirst,
-  ChevronLast,
-  ChevronLeft,
-  ChevronRight,
-  EyeOff,
-  Printer,
-  Trash
-} from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
-import { Key } from 'readline';
 import { hasPermission } from '@/utils/hasPermission';
 
 interface Filters {
@@ -49,6 +49,7 @@ interface UserTableProps {
   newUserModalOpen: boolean;
   filters: Filters;
 }
+
 const UserTable: React.FC<UserTableProps> = ({
   searchText,
   onRowClick,
@@ -94,12 +95,7 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   }, [filters]);
 
-  const {
-    mutate: deleteUser,
-    isPending: isDeleting,
-    isError: deleteError,
-    isSuccess: deleteSuccess
-  } = useDeleteAdminUser();
+  const { mutate: deleteUser } = useDeleteAdminUser();
 
   const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
 
@@ -118,7 +114,7 @@ const UserTable: React.FC<UserTableProps> = ({
   }, [selectedUserIds]);
 
   // Fetch users using the custom hook
-  const { data, isLoading, isError, isSuccess, error } = useGetAllUsers({
+  const { data } = useGetAllUsers({
     token,
     page: currentPage,
     search: debouncedSearchText,
@@ -215,6 +211,7 @@ const UserTable: React.FC<UserTableProps> = ({
   const handleIndividualCheckboxChange = (userId: Key, checked: boolean) => {
     setSelectedUserIds((prev) => {
       const newSelected = new Set(prev);
+
       if (checked) {
         newSelected.add(userId);
       } else {
@@ -309,7 +306,7 @@ const UserTable: React.FC<UserTableProps> = ({
                   <th className="p-3 text-center font-normal">Collected</th>
                 </>
               )}
-              <th className="p-3 text-right"></th>
+              <th className="p-3 text-right" />
             </tr>
           </thead>
           <tbody className="overflow-hidden">

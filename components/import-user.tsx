@@ -1,18 +1,17 @@
 'use client';
-import { Button } from '@/components/ui/button';
-import FolderIcon from '@/public/folder-open.svg';
-import PaperClipIcon from '@/public/paperclip.svg';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
-import { useState } from 'react';
-import { errorToast, infoToast, successToast } from '../constants/toast-config';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
+import { useRouter } from 'next/navigation';
 import { useCreateUsers } from '@/react-query/hooks/users/useCreateUsers';
 import { CustomUser } from '@/auth.config';
-import { useRouter } from 'next/navigation';
-import ButtonLoader from './loaders/ButtonLoader';
+import PaperClipIcon from '@/public/paperclip.svg';
+import FolderIcon from '@/public/folder-open.svg';
+import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
+import ButtonLoader from './loaders/ButtonLoader';
 
 interface ImportUsersProps {
   onBack: () => void;
@@ -28,12 +27,8 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
 
   const [file, setFile] = useState<File | null>(null);
 
-  const {
-    mutateAsync: createUsers,
-    isPending: createUsersPending,
-    isSuccess: createusersSuccess,
-    isError: createUsersError
-  } = useCreateUsers({ token });
+  const { mutateAsync: createUsers, isPending: createUsersPending } =
+    useCreateUsers({ token });
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files ? event.target.files[0] : null;

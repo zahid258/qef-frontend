@@ -1,21 +1,14 @@
+/* eslint-disable max-lines */
 'use client';
+import React, { useEffect, useState } from 'react';
+import PhoneInput from 'react-phone-input-2';
+import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
-import { useEffect, useState } from 'react';
-import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import ButtonLoader from '../loaders/ButtonLoader';
-import toast from 'react-hot-toast';
-
-interface Field {
-  label: string;
-  type: 'text' | 'email' | 'phone' | 'select';
-  placeholder?: string;
-  helperText?: string;
-  options?: string[];
-}
 
 interface FormData {
   [key: string]: string;
@@ -41,11 +34,9 @@ export default function RegistrationForm() {
     isSuccess: registrationSuccess
   } = useRegisterUser();
 
-  const {
-    data: formFieldsData,
-    isLoading,
-    error
-  } = useGetFormFieldsForRoleCategory({ roleCategoryId: roleCategoryId || '' });
+  const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
+    roleCategoryId: roleCategoryId || ''
+  });
 
   const fieldNames: string[] =
     formFieldsData?.formFields.map((field) => field.field_name) || [];
@@ -154,7 +145,7 @@ export default function RegistrationForm() {
       {fieldNames.includes('Phone Number') && (
         <div className="relative">
           <PhoneInput
-            country={'qa'}
+            country="qa"
             value={formData.phoneNumber || ''}
             placeholder="Phone Number"
             onChange={(value: string) =>

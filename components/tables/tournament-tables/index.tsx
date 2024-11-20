@@ -1,12 +1,5 @@
+/* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
-import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
-import Spinner from '@/components/spinner';
-import { Badge } from '@/components/ui/badge';
-import { useTournament } from '@/context/TournamentContext';
-import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
-import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
-import { formatDate } from '@/utils/formateDate';
 import {
   ChevronFirst,
   ChevronLast,
@@ -17,8 +10,14 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import moreSqure from '@/public/more-square.svg';
-import Image from 'next/image';
+import { CustomUser } from '@/auth.config';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
+import Spinner from '@/components/spinner';
+import { Badge } from '@/components/ui/badge';
+import { useTournament } from '@/context/TournamentContext';
+import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
+import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
+import { formatDate } from '@/utils/formateDate';
 import { hasPermission } from '@/utils/hasPermission';
 
 const TournamentTable = ({
@@ -37,7 +36,7 @@ const TournamentTable = ({
   const [selectedTournamentId, setSelectedTournamentId] = useState<
     string | null
   >(null);
-  const { data, isLoading, isError, isSuccess } = useGetAllTournaments();
+  const { data, isLoading } = useGetAllTournaments();
   const { setTournamentDetails } = useTournament();
   const router = useRouter();
 
@@ -49,7 +48,6 @@ const TournamentTable = ({
 
   const {
     mutate: deleteTournament,
-    isPending,
     isError: deleteError,
     isSuccess: deleteSuccess
   } = useDeleteTournament();
@@ -79,7 +77,6 @@ const TournamentTable = ({
   };
 
   const toggleDropdown = (id: number) => {
-    console.log('Dropdown toggled for index:', id);
     setDropdownStates((prev) => ({
       ...prev,
       [id]: !prev[id]
@@ -95,7 +92,7 @@ const TournamentTable = ({
     setIsVerifyModalOpen(true);
   };
 
-  const handleDuplicateTournament = (tournamentId: number) => {
+  const handleDuplicateTournament = () => {
     router.push(`/duplicate`);
   };
 
@@ -127,15 +124,19 @@ const TournamentTable = ({
     official_full_name: string
   ) => {
     setTournamentDetails(tournament_id, official_full_name);
+
     if (role === 'Super Admin') {
       router.push('/dashboard');
     }
+
     if (role === 'Admin') {
       router.push('/dashboard');
     }
+
     if (role === 'Supervisor') {
       router.push('/dashboard/role-categories');
     }
+
     if (role === 'User') {
       router.push('/dashboard/users');
     }
@@ -145,6 +146,7 @@ const TournamentTable = ({
     const handleClickOutside = (event: MouseEvent) => {
       Object.keys(dropdownRefs.current).forEach((key) => {
         const ref = dropdownRefs.current[parseInt(key)];
+
         if (ref && !ref.contains(event.target as Node)) {
           setDropdownStates((prev) => ({ ...prev, [parseInt(key)]: false }));
         }
@@ -221,7 +223,7 @@ const TournamentTable = ({
                   <th className="p-3 text-center  font-normal">End Date</th>
                   <th className="p-3 text-center  font-normal">Location</th>
                   <th className="w-5 p-3 text-center font-normal">Status</th>
-                  <th className="p-3 text-left font-normal"></th>
+                  <th className="p-3 text-left font-normal" />
                 </>
               ) : (
                 <>
@@ -232,7 +234,7 @@ const TournamentTable = ({
                   <th className="p-3 text-center font-normal">Start Date</th>
                   <th className="p-3 text-center font-normal">End Date</th>
                   <th className="p-3 text-center font-normal">Location</th>
-                  <th className="p-3 text-left font-normal"></th>
+                  <th className="p-3 text-left font-normal" />
                 </>
               )}
             </tr>

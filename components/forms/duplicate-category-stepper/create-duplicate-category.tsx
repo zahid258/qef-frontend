@@ -1,16 +1,16 @@
+/* eslint-disable max-lines */
 'use client';
-import { useRef, useState } from 'react';
+import React, { useState } from 'react';
+import toast from 'react-hot-toast';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import 'react-phone-input-2/lib/style.css';
-import DuplicateTournamentForm from '../duplicate-tournament-form';
-import DuplicateRoleCategoryForm from '../duplicate-role-category-form';
-import Image from 'next/image';
-import tick from '../../../public/tick-circle.svg';
-import CreateDuplicateTournamentModal from '@/components/modal/create-duplicate-trournament-modal';
 import DuplicateTournamentTable from '@/components/tables/duplicate-tournament-table';
 import { duplicateSteps } from '@/constants/steps';
-import toast from 'react-hot-toast';
+import DuplicateTournamentForm from '../duplicate-tournament-form';
+import DuplicateRoleCategoryForm from '../duplicate-role-category-form';
+import tick from '../../../public/tick-circle.svg';
 
 interface TableRowData {
   name: string;
@@ -45,6 +45,7 @@ export const CreateDuplicateCategory: React.FC = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
     }
+
     if (currentStep > 0 && currentStep < 2) {
       setIsTableRowData(undefined);
     }
@@ -55,18 +56,8 @@ export const CreateDuplicateCategory: React.FC = () => {
     setCurrentStep(0);
   };
 
-  const closeModalFunc = () => {
-    setIsModalOpen(false);
-  };
-
   const onRowData = (tableRowData: any) => {
     setIsTableRowData(tableRowData);
-  };
-
-  const formRef = useRef<{ handleDuplicate: () => void }>(null);
-
-  const submitDuplicate = () => {
-    console.log('clicked in parent');
   };
 
   return (
