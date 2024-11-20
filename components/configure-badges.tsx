@@ -18,12 +18,11 @@ import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
-import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
+import { badgeDimensions, BadgeSize } from './badge-preview';
 import ButtonLoader from './loaders/ButtonLoader';
 
 import BadgePreviewStatic from './badge-preview-static';
 
-import { IUser } from '@/interface/role-categories/getRoleCategories';
 import ThreeDotsButton from './ui/three-dots-button';
 
 interface BadgeConfigurationPreviewProps {
@@ -564,7 +563,7 @@ export default function BadgeConfigurationPreview({
                   <h3 className="font-medium text-gray-400">{`Update Badge Background for ${template.fields.size} Badge`}</h3>
                   <input
                     type="file"
-                    accept=".jpg, .png"
+                    accept=".jpg, .jpeg, .png"
                     onChange={(e) =>
                       handleFileChange(
                         e,
@@ -574,6 +573,7 @@ export default function BadgeConfigurationPreview({
                     }
                     className="mb-2"
                   />
+
                   <div className="h-5 w-full overflow-hidden">
                     {template.fields.logo ? (
                       <p className="max-w-full truncate text-sm text-black">
@@ -610,7 +610,7 @@ export default function BadgeConfigurationPreview({
                   <h3 className="font-medium text-gray-400">{`Upload ${size} Background`}</h3>
                   <input
                     type="file"
-                    accept=".jpg, .png"
+                    accept=".jpg, .jpeg, .png"
                     onChange={(e) => handleFileChange(e, size as BadgeSize)}
                     className="mb-2"
                   />
