@@ -1,0 +1,161 @@
+'use client';
+import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
+import { X } from 'lucide-react';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import React, { useState } from 'react';
+
+interface SupervisorAddSubRoleCategoriesProps {
+  onClose: () => void;
+  addUsers: (users: any[]) => void;
+  cancelUsers: (users: any[]) => void;
+}
+
+const SupervisorAddSubRoleCategories: React.FC<
+  SupervisorAddSubRoleCategoriesProps
+> = ({ onClose, addUsers, cancelUsers }) => {
+  const [userBox, setUserBox] = useState<{ name: string; email: string }[]>([]);
+  const [errors, setErrors] = useState<{
+    [key: number]: { name?: string; email?: string };
+  }>({});
+
+  // Add a new user object
+  const addUser = () => {
+    setUserBox((prev) => [
+      ...prev,
+      { name: '', email: '', status: 0, bedgeStatus: 2 }
+    ]);
+    setErrors((prev) => ({
+      ...prev,
+      [userBox.length]: { name: '', email: '' }
+    }));
+  };
+
+  // Disable the last user
+  const disableUser = () => {
+    setUserBox((prev) => prev.slice(0, -1));
+    setErrors((prev) => {
+      const updatedErrors = { ...prev };
+      delete updatedErrors[userBox.length - 1];
+      return updatedErrors;
+    });
+  };
+
+  // Validate fields
+  const validateFields = () => {
+    const newErrors: { [key: number]: { name?: string; email?: string } } = {};
+    userBox.forEach((user, index) => {
+      if (!user.name) {
+        newErrors[index] = { ...newErrors[index], name: 'Name is required' };
+      }
+      if (!user.email) {
+        newErrors[index] = { ...newErrors[index], email: 'Email is required' };
+      }
+    });
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0; // Return true if no errors
+  };
+
+  // Save users
+  const handleSave = () => {
+    if (validateFields()) {
+      addUsers(userBox);
+    }
+  };
+
+  // Cancel users
+  const handleCancel = () => {
+    cancelUsers(userBox);
+  };
+
+  return (
+    <div className="w-full max-w-[450px]">
+      {/* Header */}
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="pt-2 text-lg text-black">
+          {SupervisorSubRoleText.AddUserToSubRoleCategories}
+        </h2>
+        <button onClick={onClose} className="focus:outline-none">
+          <X className="text-gray-500" />
+        </button>
+      </div>
+      <div className="flex items-center justify-end gap-x-2">
+        <Button className="bg-black50 text-white" onClick={disableUser}>
+          - Disable
+        </Button>
+        <Button className="bg-maroon text-white" onClick={addUser}>
+          + Add
+        </Button>
+      </div>
+
+      <div className="flex h-[90%] w-full flex-col items-center justify-between gap-4 py-4">
+        {/* Dynamic User Boxes */}
+        <div className="selectscroll flex w-full flex-col gap-y-4 overflow-y-auto py-4">
+          {userBox.map((item, index) => (
+            <div
+              key={index}
+              className="relative w-full rounded-2xl border-2 border-dashed border-black60 p-4"
+            >
+              <div className="absolute -top-3 flex items-center justify-center gap-x-2 rounded-xl bg-black60 px-2 py-1">
+                <div className="rounded-md border-2 border-white p-2"></div>
+                <span className="text-white">User {index + 1}</span>
+              </div>
+              <div className="mt-4 flex flex-col gap-y-4">
+                <Input
+                  label="Full Name"
+                  required
+                  type="text"
+                  placeholder="Full Name"
+                  className="text-gray-800"
+                  value={item.name}
+                  onChange={(e) =>
+                    setUserBox((prev) =>
+                      prev.map((user, idx) =>
+                        idx === index ? { ...user, name: e.target.value } : user
+                      )
+                    )
+                  }
+                />
+                {errors[index]?.name && (
+                  <p className="text-sm text-red-500">{errors[index].name}</p>
+                )}
+                <Input
+                  label="Email"
+                  required
+                  type="email"
+                  placeholder="Email Address"
+                  className="text-gray-800"
+                  value={item.email}
+                  onChange={(e) =>
+                    setUserBox((prev) =>
+                      prev.map((user, idx) =>
+                        idx === index
+                          ? { ...user, email: e.target.value }
+                          : user
+                      )
+                    )
+                  }
+                />
+                {errors[index]?.email && (
+                  <p className="text-sm text-red-500">{errors[index].email}</p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Save/Cancel Buttons */}
+        <div className="flex w-full items-center justify-end gap-x-2">
+          <Button className="bg-black50 text-white" onClick={handleCancel}>
+            Cancel
+          </Button>
+          <Button className="bg-maroon text-white" onClick={handleSave}>
+            Save
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SupervisorAddSubRoleCategories;

@@ -155,7 +155,7 @@ const AdminProfile = () => {
                 </p>
                 <button
                   onClick={handleChangePasswordClick}
-                  className="rounded-lg bg-maroon px-4 py-2 text-white transition duration-200 hover:bg-red-950"
+                  className="hover:bg-red-950 rounded-lg bg-maroon px-4 py-2 text-white transition duration-200"
                 >
                   Change Password
                 </button>
@@ -167,7 +167,7 @@ const AdminProfile = () => {
               <div className="flex items-center justify-between">
                 <button
                   onClick={openLogoutModal}
-                  className="flex w-1/4 items-center space-x-2 bg-white px-6 py-3 text-maroon transition duration-200 hover:bg-red-50"
+                  className="hover:bg-red-50 flex w-1/4 items-center space-x-2 bg-white px-6 py-3 text-maroon transition duration-200"
                 >
                   <span className="text-2xl">&#10162;</span>
                   <span>Logout</span>
@@ -274,7 +274,7 @@ const AdminProfile = () => {
               <div className="mt-6 text-right">
                 <button
                   onClick={handleSavePassword}
-                  className="rounded-lg bg-maroon px-4 py-2 text-white transition duration-200 hover:bg-red-950"
+                  className="hover:bg-red-950 rounded-lg bg-maroon px-4 py-2 text-white transition duration-200"
                   disabled={isPending}
                 >
                   {isPending ? <ButtonLoader /> : 'Save Password'}

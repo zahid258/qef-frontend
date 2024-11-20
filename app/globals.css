@@ -156,3 +156,19 @@ body {
 .rdrStaticRanges > .rdrStaticRange {
   color: black;
 }
+
+.golden-style {
+  @apply border border-gold bg-[#CF951740] text-gold;
+}
+
+.red-style {
+  @apply border border-[#FF3B30] bg-red text-red-500;
+}
+
+.gray-style {
+  @apply border border-black bg-[#6C757D40] text-black;
+}
+
+.tealGreen-style {
+  @apply border border-[#3EAA9C] bg-[#4DD4C340] text-[#3EAA9C];
+}
