@@ -1,10 +1,58 @@
 {
-  "extends": "next/core-web-vitals",
-  "plugins": ["@typescript-eslint"],
+  "root": true,
+  "extends": ["next/core-web-vitals"],
+  "plugins": ["@typescript-eslint", "import-helpers", "react"],
   "rules": {
+    "linebreak-style": ["error", "unix"],
+    "max-lines": ["warn", { "max": 250 }],
+    "padding-line-between-statements": [
+      "warn",
+      { "blankLine": "always", "prev": "block", "next": "block-like" },
+      { "blankLine": "always", "prev": "*", "next": "block-like" }
+    ],
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "no-constant-condition": "error",
     "@typescript-eslint/no-unused-vars": ["warn", { "args": "none" }],
-    "import/no-unresolved": "error",
+    "@typescript-eslint/no-explicit-any": "warn",
+    "import/no-unresolved": ["error", { "commonjs": true, "amd": true }],
     "import/named": "off",
-    "no-console": "warn"
+    "import/order": [
+      "warn",
+      {
+        "groups": [
+          "builtin",
+          "external",
+          "internal",
+          "parent",
+          "sibling",
+          "index"
+        ]
+      }
+    ],
+    "import/no-unused-modules": ["warn", { "unusedExports": true }],
+    "import/newline-after-import": ["error", { "count": 1 }],
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "warn",
+    "react/no-typos": "error",
+    "react/style-prop-object": "error",
+    "react/self-closing-comp": "warn",
+    "react/jsx-curly-brace-presence": ["warn", "never"],
+    "react/jsx-no-useless-fragment": "warn",
+    "react/jsx-props-no-multi-spaces": "warn",
+    "react/function-component-definition": [
+      "error",
+      { "namedComponents": "arrow-function" }
+    ],
+    "react/jsx-filename-extension": ["warn", { "extensions": [".tsx"] }],
+    "@next/next/no-img-element": "warn"
+  },
+  "settings": {
+    "react": { "version": "detect" },
+    "import/resolver": {
+      "alias": {
+        "map": [],
+        "extensions": [".js", ".jsx", ".json", ".ts", ".tsx"]
+      }
+    }
   }
 }
