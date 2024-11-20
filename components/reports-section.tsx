@@ -13,6 +13,7 @@ import { useTournament } from '@/context/TournamentContext';
 import { useGetAccessZoneReport } from '@/react-query/hooks/reports/useGetAccessZoneReport';
 import { useGetRoleCategoryReport } from '@/react-query/hooks/reports/useRoleCategoryReport';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { useGetRoleCategoryUserNumberReport } from '@/react-query/hooks/reports/useGetRoleCategoryUserNumberReport';
 
 type Report = {
   iconPath: string;
@@ -53,11 +54,11 @@ const TournamentReports: React.FC = () => {
     setIsModalOpen(false);
     setShouldFetch(false);
   };
-  console.log(selectedReportLabel);
 
   const {
     data: registrationData,
     isLoading: isLoadingRegistration,
+    isSuccess: isRegistrationSuccess,
     error: registrationError
   } = useGetUserRegistrationReport({
     tournamentId,
@@ -69,6 +70,7 @@ const TournamentReports: React.FC = () => {
   const {
     data: pendingData,
     isLoading: isLoadingPending,
+    isSuccess: isPendingSuccess,
     error: pendingError
   } = useGetPendingRequestsReport({
     token: token || '',
@@ -80,6 +82,7 @@ const TournamentReports: React.FC = () => {
   const {
     data: rejectedData,
     isLoading: isLoadingRejected,
+    isSuccess: isRejectedSuccess,
     error: rejectedError
   } = useGetRejectedUsersReport({
     token: token || '',
@@ -90,6 +93,7 @@ const TournamentReports: React.FC = () => {
   const {
     data: badgePrinting,
     isLoading: isLoadingBadgePrinting,
+    isSuccess: isBadgePrintingSuccess,
     error: badgePrintingError
   } = useGetBadgePrintingReport({
     token: token || '',
@@ -98,12 +102,10 @@ const TournamentReports: React.FC = () => {
     shouldFetch: shouldFetch && selectedReportLabel === 'Badge Printing'
   });
 
-  useEffect(() => {
-    console.log('badge printing', badgePrinting);
-  }, [badgePrinting]);
   const {
     data: accessZone,
     isLoading: isLoadingAccessZone,
+    isSuccess: isAccessZoneSuccess,
     error: accessZoneError
   } = useGetAccessZoneReport({
     token: token || '',
@@ -113,9 +115,6 @@ const TournamentReports: React.FC = () => {
     shouldFetch: shouldFetch && selectedReportLabel === 'Access Zone'
   });
 
-  useEffect(() => {
-    console.log('badge printing', badgePrinting);
-  }, [badgePrinting]);
   const {
     data: roleCategory,
     isLoading: isLoadingRoleCategory,
@@ -127,6 +126,19 @@ const TournamentReports: React.FC = () => {
     tournamentId: tournamentId || 0,
     type: selectedType,
     shouldFetch: shouldFetch && selectedReportLabel === 'Role Category'
+  });
+
+  const {
+    data: roleCategoryUserNumber,
+    isLoading: isLoadingRoleCategoryUserNumber,
+    isSuccess: isRoleCategoryUserNumberSuccess,
+    error: roleCategoryUserNumberError
+  } = useGetRoleCategoryUserNumberReport({
+    token: token || '',
+    format,
+    tournamentId: tournamentId || 0,
+    shouldFetch:
+      shouldFetch && selectedReportLabel === 'Role Category User Number'
   });
 
   // useEffect(() => {
@@ -144,7 +156,8 @@ const TournamentReports: React.FC = () => {
       'Rejected Users': rejectedData,
       'Badge Printing': badgePrinting,
       'Access Zone': accessZone,
-      'Role Category': roleCategory
+      'Role Category': roleCategory,
+      'Role Category User Number': roleCategoryUserNumber
     }[selectedReportLabel!];
 
     const reportError = {
@@ -153,22 +166,26 @@ const TournamentReports: React.FC = () => {
       'Rejected Users': rejectedError,
       'Badge Printing': badgePrintingError,
       'Access Zone': accessZoneError,
-      'Role Category': roleCategoryError
+      'Role Category': roleCategoryError,
+      'Role Category User Number': roleCategoryUserNumber
     }[selectedReportLabel!];
 
     if (shouldFetch && selectedReportLabel) {
-      if (reportData /* && reportData?.statusCode==200*/) {
+      if (reportData && reportData?.statusCode == 200) {
         if (reportData?.body?.url) {
-          window.open(reportData?.body?.url, '_blank');
+          // window.open(reportData?.body?.url, '_blank');
           toast.success('Your report has been downloaded.');
         } else {
           toast.error('Failed to download report');
         }
         // toast.dismiss(); // Remove loading toast
         closeModal();
-      } else if (reportError) {
+        setFormat('pdf');
+      } else if (reportError || reportData?.statusCode == 500) {
         // toast.dismiss(); // Remove loading toast
         toast.error(`Failed to download ${selectedReportLabel} report`);
+        closeModal();
+        setFormat('pdf');
       }
     }
   }, [
@@ -178,6 +195,7 @@ const TournamentReports: React.FC = () => {
     badgePrinting,
     accessZone,
     roleCategory,
+    roleCategoryUserNumber,
     registrationError,
     pendingError,
     rejectedError,
@@ -187,11 +205,102 @@ const TournamentReports: React.FC = () => {
     selectedReportLabel,
     shouldFetch
   ]);
+
   useEffect(() => {
-    if (roleCategory?.body?.url && isRoleCategorySuccess) {
+    if (
+      shouldFetch &&
+      selectedReportLabel == 'User Registration' &&
+      registrationData?.body?.url &&
+      registrationData?.statusCode == 200 &&
+      isRegistrationSuccess &&
+      !registrationError &&
+      !isLoadingRegistration
+    ) {
+      window.open(registrationData?.body?.url, '_blank');
+    }
+  }, [isRegistrationSuccess, shouldFetch]);
+  useEffect(() => {
+    if (
+      shouldFetch &&
+      selectedReportLabel == 'Badge Printing' &&
+      badgePrinting?.body?.url &&
+      badgePrinting?.statusCode == 200 &&
+      isBadgePrintingSuccess &&
+      !badgePrintingError &&
+      !isLoadingBadgePrinting
+    ) {
+      window.open(badgePrinting?.body?.url, '_blank');
+    }
+  }, [isBadgePrintingSuccess, shouldFetch]);
+  useEffect(() => {
+    if (
+      shouldFetch &&
+      selectedReportLabel == 'Access Zone' &&
+      accessZone?.body?.url &&
+      accessZone?.statusCode == 200 &&
+      isAccessZoneSuccess &&
+      !accessZoneError &&
+      !isLoadingAccessZone
+    ) {
+      window.open(accessZone?.body?.url, '_blank');
+    }
+  }, [isAccessZoneSuccess, shouldFetch]);
+
+  useEffect(() => {
+    if (
+      shouldFetch &&
+      selectedReportLabel == 'Role Category' &&
+      roleCategory?.body?.url &&
+      roleCategory?.statusCode == 200 &&
+      isRoleCategorySuccess &&
+      !roleCategoryError &&
+      !isLoadingRoleCategory
+    ) {
       window.open(roleCategory?.body?.url, '_blank');
     }
-  }, [isRoleCategorySuccess]);
+  }, [isRoleCategorySuccess, shouldFetch]);
+
+  useEffect(() => {
+    if (
+      shouldFetch &&
+      selectedReportLabel == 'Role Category User Number' &&
+      roleCategoryUserNumber?.body?.url &&
+      roleCategoryUserNumber?.statusCode == 200 &&
+      isRoleCategoryUserNumberSuccess &&
+      !roleCategoryUserNumberError &&
+      !isLoadingRoleCategoryUserNumber
+    ) {
+      window.open(roleCategoryUserNumber?.body?.url, '_blank');
+    }
+  }, [isRoleCategoryUserNumberSuccess, shouldFetch]);
+
+  useEffect(() => {
+    if (
+      shouldFetch &&
+      selectedReportLabel == 'Pending Requests' &&
+      pendingData?.body?.url &&
+      pendingData?.statusCode == 200 &&
+      isPendingSuccess &&
+      !pendingError &&
+      !isLoadingPending
+    ) {
+      window.open(pendingData?.body?.url, '_blank');
+    }
+  }, [isPendingSuccess, shouldFetch]);
+
+  useEffect(() => {
+    if (
+      shouldFetch &&
+      selectedReportLabel == 'Rejected Users' &&
+      rejectedData?.body?.url &&
+      rejectedData?.statusCode == 200 &&
+      isRejectedSuccess &&
+      !rejectedError &&
+      !isLoadingRejected
+    ) {
+      window.open(rejectedData?.body?.url, '_blank');
+    }
+  }, [isRejectedSuccess, shouldFetch]);
 
   const handleDownload = () => {
     if (
@@ -201,13 +310,15 @@ const TournamentReports: React.FC = () => {
         'Rejected Users',
         'Badge Printing',
         'Access Zone',
-        'Role Category'
+        'Role Category',
+        'Role Category User Number'
       ].includes(selectedReportLabel!)
     ) {
       setShouldFetch(true);
     } else {
       toast.success(`${selectedReportLabel} report downloaded successfully`);
       closeModal();
+      setFormat('pdf');
     }
   };
 
@@ -216,26 +327,6 @@ const TournamentReports: React.FC = () => {
       token,
       tournamentId: String(tournamentId)
     });
-  useEffect(() => {
-    console.log(
-      'isLoadingRoleCategory',
-      isLoadingRoleCategory,
-      'isLoadingAccessZone',
-      isLoadingAccessZone,
-      'isLoadingBadgePrinting',
-      isLoadingBadgePrinting,
-      'isLoadingRejected',
-      isLoadingRejected,
-      'isLoadingPending',
-      isLoadingPending
-    );
-  }, [
-    isLoadingRoleCategory,
-    isLoadingAccessZone,
-    isLoadingBadgePrinting,
-    isLoadingRejected,
-    isLoadingPending
-  ]);
 
   return (
     <div className="flex h-screen max-h-screen w-full flex-col items-center p-6">

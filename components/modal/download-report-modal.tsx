@@ -37,6 +37,7 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
 
   const handleDownloadClick = () => {
     onDownload();
+    setSelectedFormat('pdf');
   };
 
   return (
