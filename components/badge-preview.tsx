@@ -7,8 +7,8 @@ export const badgeDimensions: Record<
   BadgeSize,
   { widthPercentage: number; heightPercentage: number }
 > = {
-  A4: { widthPercentage: 100, heightPercentage: 70.65 },
-  A5: { widthPercentage: 70.65, heightPercentage: 50 },
+  A4: { widthPercentage: 100, heightPercentage: 100 },
+  A5: { widthPercentage: 100, heightPercentage: 100 },
   A6: { widthPercentage: 50, heightPercentage: 40.225 },
   A7: { widthPercentage: 35.325, heightPercentage: 27 }
 };
