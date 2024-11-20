@@ -11,6 +11,7 @@ import { useTournament } from '@/context/TournamentContext';
 import { useDeleteAccessZone } from '@/react-query/hooks/accessZone/useDeleteAccessZone';
 import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
 import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
+import { hasPermission } from '@/utils/hasPermission';
 import {
   BanIcon,
   ChevronFirst,
@@ -72,6 +73,7 @@ const AccessZoneTable = ({
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const permissions = user?.permissions;
 
   const { data, isLoading, isError, error, isSuccess } = useGetAllAccessZones({
     token,
@@ -232,12 +234,14 @@ const AccessZoneTable = ({
           >
             {searchActive ? <X /> : <Search />}
           </button>
-          <Button
-            onClick={onCreateClick}
-            className="bg-maroon text-xs text-white md:text-sm"
-          >
-            Create Access Zone
-          </Button>
+          {hasPermission(permissions, ['Create Access Zone']) && (
+            <Button
+              onClick={onCreateClick}
+              className="bg-maroon text-xs text-white md:text-sm"
+            >
+              Create Access Zone
+            </Button>
+          )}
         </div>
       </div>
 
@@ -343,67 +347,76 @@ const AccessZoneTable = ({
                           {zone.status}
                         </Badge>
                       </td>
-                      <td className="relative p-4 text-right">
-                        <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                          <ThreeDotsButton
-                            onClick={() => toggleDropdown(index)}
-                          />
-                          {dropdownStates[index] && (
-                            <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                              <ul className="flex flex-col">
-                                <li className="hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      onEditClick(zone);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                    <span>Edit</span>
-                                  </button>
-                                </li>
-                                <li className="hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      openEnableModal(zone.zone_id);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                    <span>Enable</span>
-                                  </button>
-                                </li>
-                                <li className="hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      openDisableModal(zone.zone_id);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <BanIcon className="h-4 w-4" />
-                                    <span>Disable</span>
-                                  </button>
-                                </li>
-                                <li className="rounded-2xl hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      openVerifyIdentityModal(zone.zone_id);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <BanIcon className="h-4 w-4" />
-                                    <span>Delete</span>
-                                  </button>
-                                </li>
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      </td>
+                      {hasPermission(permissions, [
+                        'Update Access Zone',
+                        'Delete Access Zone',
+                        'Enable Disable Access Zone',
+                        'Update Access Zone'
+                      ]) && (
+                        <td className="relative p-4 text-right">
+                          <div
+                            ref={(ref) => (dropdownRefs.current[index] = ref)}
+                          >
+                            <ThreeDotsButton
+                              onClick={() => toggleDropdown(index)}
+                            />
+                            {dropdownStates[index] && (
+                              <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                                <ul className="flex flex-col">
+                                  <li className="hover:bg-gray-100">
+                                    <button
+                                      onClick={() => {
+                                        onEditClick(zone);
+                                        closeAllDropdowns();
+                                      }}
+                                      className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                    >
+                                      <Edit className="h-4 w-4" />
+                                      <span>Edit</span>
+                                    </button>
+                                  </li>
+                                  <li className="hover:bg-gray-100">
+                                    <button
+                                      onClick={() => {
+                                        openEnableModal(zone.zone_id);
+                                        closeAllDropdowns();
+                                      }}
+                                      className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                    >
+                                      <Edit className="h-4 w-4" />
+                                      <span>Enable</span>
+                                    </button>
+                                  </li>
+                                  <li className="hover:bg-gray-100">
+                                    <button
+                                      onClick={() => {
+                                        openDisableModal(zone.zone_id);
+                                        closeAllDropdowns();
+                                      }}
+                                      className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                    >
+                                      <BanIcon className="h-4 w-4" />
+                                      <span>Disable</span>
+                                    </button>
+                                  </li>
+                                  <li className="rounded-2xl hover:bg-gray-100">
+                                    <button
+                                      onClick={() => {
+                                        openVerifyIdentityModal(zone.zone_id);
+                                        closeAllDropdowns();
+                                      }}
+                                      className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                    >
+                                      <BanIcon className="h-4 w-4" />
+                                      <span>Delete</span>
+                                    </button>
+                                  </li>
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   ))
               ) : (

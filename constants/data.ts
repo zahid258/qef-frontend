@@ -134,35 +134,35 @@ export const navItems: NavItem[] = [
     href: '/dashboard',
     icon: dashboardIcon,
     label: 'Dashboard',
-    requiredPermissions: ['View Dashboard', 'All Permissions']
+    requiredPermissions: ['View Dashboard']
   },
   {
     title: 'Access Zones',
     href: '/dashboard/access-zones',
     icon: locationIcon,
     label: 'Access Zones',
-    requiredPermissions: ['View Access Zone', 'All Permissions']
+    requiredPermissions: ['View Access Zone']
   },
   {
     title: 'Role Categories',
     href: '/dashboard/role-categories',
     icon: securityUserIcon,
     label: 'Role Categories',
-    requiredPermissions: ['View Role Categories', 'All Permissions']
+    requiredPermissions: ['View Role Categories']
   },
   {
     title: 'Users',
     href: '/dashboard/users',
     icon: peopleIcon,
     label: 'Users',
-    requiredPermissions: ['View Users', 'Manage Users', 'All Permissions']
+    requiredPermissions: ['View Users', 'Manage Users']
   },
   {
     title: 'Badge Configuration',
     href: '/dashboard/badges',
     icon: personalcardIcon,
     label: 'Badge Configuration',
-    requiredPermissions: ['View Badge', 'All Permissions']
+    requiredPermissions: ['View Badges']
   },
   {
     title: 'Generated Reports',
@@ -178,13 +178,15 @@ export const bottomNavItems: NavItem[] = [
     title: 'Admin Management',
     href: '/dashboard/admin',
     icon: shieldSecurityIcon,
-    label: 'Admin Management'
+    label: 'Admin Management',
+    requiredPermissions: ['Manage Admins']
   },
   {
     title: 'Communications',
     href: '/',
     icon: messageTextIcon,
     label: 'Communications',
+    requiredPermissions: ['View Communications'],
     disabled: true
   },
   {
@@ -192,6 +194,7 @@ export const bottomNavItems: NavItem[] = [
     href: '/',
     icon: historyIcon,
     label: 'Activity Logs',
+    requiredPermissions: ['View Logs'],
     disabled: true
   }
 ];

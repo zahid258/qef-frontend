@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import moreSqure from '@/public/more-square.svg';
 import Image from 'next/image';
+import { hasPermission } from '@/utils/hasPermission';
 
 const TournamentTable = ({
   activeTab,
@@ -43,6 +44,7 @@ const TournamentTable = ({
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const role = user?.role;
   const permissions = user?.permissions;
 
   const {
@@ -125,7 +127,18 @@ const TournamentTable = ({
     official_full_name: string
   ) => {
     setTournamentDetails(tournament_id, official_full_name);
-    router.push('/dashboard');
+    if (role === 'Super Admin') {
+      router.push('/dashboard');
+    }
+    if (role === 'Admin') {
+      router.push('/dashboard');
+    }
+    if (role === 'Supervisor') {
+      router.push('/dashboard/role-categories');
+    }
+    if (role === 'User') {
+      router.push('/dashboard/users');
+    }
   };
 
   useEffect(() => {
@@ -290,7 +303,10 @@ const TournamentTable = ({
                         )}
                       </td>
                     )}
-                    {permissions.includes('All Permissions') && (
+                    {hasPermission(permissions, [
+                      'Delete Tournaments',
+                      'Duplicate Tournaments'
+                    ]) && (
                       <td className="relative p-4 text-right">
                         <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
                           <button

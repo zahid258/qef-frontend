@@ -15,6 +15,7 @@ import {
 } from './ui/tooltip';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
+import { hasPermission } from '@/utils/hasPermission';
 
 interface DashboardNavProps {
   items: NavItem[];
@@ -36,14 +37,12 @@ export function DashboardNav({
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
-  const permissions = user?.permissions;
+  const permissions = user?.permissions || [];
 
   const filteredItems = items.filter(
     (item) =>
       !item.requiredPermissions ||
-      item.requiredPermissions.some((permission) =>
-        permissions.includes(permission)
-      )
+      hasPermission(permissions, item.requiredPermissions)
   );
 
   return (

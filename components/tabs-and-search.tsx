@@ -6,6 +6,7 @@ import CreateTournamentModal from './modal/create-tournament-modal';
 import TournamentTable from './tables/tournament-tables';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
+import { hasPermission } from '@/utils/hasPermission';
 
 const TabsAndSearch = () => {
   const [activeTab, setActiveTab] = useState('current');
@@ -80,8 +81,7 @@ const TabsAndSearch = () => {
               </button>
             )}
           </div>
-          {(permissions.includes('All Permissions') ||
-            permissions.includes('Create Tournament')) && (
+          {hasPermission(permissions, ['Create Tournament']) && (
             <Button onClick={openModal} className="bg-maroon text-white">
               Create new tournament
             </Button>
