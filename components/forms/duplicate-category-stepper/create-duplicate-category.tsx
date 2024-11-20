@@ -11,6 +11,8 @@ import CreateDuplicateTournamentModal from '@/components/modal/create-duplicate-
 import DuplicateTournamentTable from '@/components/tables/duplicate-tournament-table';
 import { duplicateSteps } from '@/constants/steps';
 import toast from 'react-hot-toast';
+import { useUserPermissions } from '@/context/UserPermissionsContext';
+import { useRouter } from 'next/navigation';
 
 interface TableRowData {
   name: string;
@@ -67,6 +69,15 @@ export const CreateDuplicateCategory: React.FC = () => {
   const handleDuplicateClick = () => {
     console.log('clicked in parent');
   };
+
+  const { hasPermission } = useUserPermissions();
+  const router = useRouter();
+
+  // If the user does not have the required permission, redirect them
+  if (!hasPermission('Duplicate Tournaments')) {
+    router.push('/portal');
+    return null;
+  }
 
   return (
     <div className="mx-auto flex w-full flex-col  ">

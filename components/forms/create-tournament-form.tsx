@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DateRangeSelector from '../date-range-picker-calander';
+import { useUserPermissions } from '@/context/UserPermissionsContext';
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
@@ -25,7 +26,6 @@ const CreateTournamentForm = () => {
   const router = useRouter();
 
   const { data: session } = useSession();
-
   const user = session?.user as CustomUser;
   const token = user?.token;
 
@@ -36,6 +36,14 @@ const CreateTournamentForm = () => {
     setStartDate(undefined);
     setEndDate(undefined);
   };
+
+  const { hasPermission } = useUserPermissions();
+
+  // If the user does not have the required permission, redirect them
+  if (!hasPermission('Create Tournaments')) {
+    router.push('/portal');
+    return null;
+  }
 
   const {
     mutate: createTournament,
