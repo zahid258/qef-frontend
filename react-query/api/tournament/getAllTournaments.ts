@@ -17,10 +17,20 @@ interface ITournamentResponse {
   ok: boolean;
 }
 
-export const getAllTournaments = async (): Promise<ITournamentResponse> => {
+export const getAllTournaments = async (
+  userId: string | undefined,
+  role: string | undefined,
+  token: string
+): Promise<ITournamentResponse> => {
   try {
     const response = await fetcher.get<ITournamentResponse>(
-      '/api/v1/tournaments'
+      '/api/v1/tournaments',
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        },
+        params: { userId, role }
+      }
     );
 
     if (response.status !== 200) {
