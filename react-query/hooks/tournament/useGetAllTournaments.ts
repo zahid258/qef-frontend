@@ -19,12 +19,12 @@ interface ITournamentResponse {
 }
 
 export const useGetAllTournaments = (
+  token: string,
   userId: string | undefined,
-  role: string | undefined,
-  token: string
+  role: string | undefined
 ): UseQueryResult<ITournamentResponse, Error> => {
   return useQuery<ITournamentResponse, Error>({
     queryKey: ['tournaments'],
-    queryFn: () => getAllTournaments(userId, role, token)
+    queryFn: () => getAllTournaments(token, userId, role)
   });
 };

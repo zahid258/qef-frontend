@@ -18,9 +18,9 @@ interface ITournamentResponse {
 }
 
 export const getAllTournaments = async (
+  token: string,
   userId: string | undefined,
-  role: string | undefined,
-  token: string
+  role: string | undefined
 ): Promise<ITournamentResponse> => {
   try {
     const response = await fetcher.get<ITournamentResponse>(
