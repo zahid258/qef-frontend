@@ -19,6 +19,7 @@ import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import moreSqure from '@/public/more-square.svg';
 import Image from 'next/image';
+import { hasPermission } from '@/utils/hasPermission';
 
 const TournamentTable = ({
   activeTab,
@@ -43,6 +44,8 @@ const TournamentTable = ({
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const role = user?.role;
+  const permissions = user?.permissions;
 
   const {
     mutate: deleteTournament,
@@ -124,7 +127,18 @@ const TournamentTable = ({
     official_full_name: string
   ) => {
     setTournamentDetails(tournament_id, official_full_name);
-    router.push('/dashboard');
+    if (role === 'Super Admin') {
+      router.push('/dashboard');
+    }
+    if (role === 'Admin') {
+      router.push('/dashboard');
+    }
+    if (role === 'Supervisor') {
+      router.push('/dashboard/role-categories');
+    }
+    if (role === 'User') {
+      router.push('/dashboard/users');
+    }
   };
 
   useEffect(() => {
@@ -289,54 +303,53 @@ const TournamentTable = ({
                         )}
                       </td>
                     )}
-                    <td className="relative p-3 text-right">
-                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                        <button
-                          className="flex h-10 w-10 items-start justify-center  text-xl font-bold text-gray-700 focus:outline-none"
-                          onClick={() => toggleDropdown(index)}
-                        >
-                          {/* <span className="text-xl font-bold">...</span> */}
-                          <Image
-                            src={moreSqure}
-                            alt=""
-                            width={54}
-                            height={54}
-                          />
-                        </button>
-                        {dropdownStates[index] && (
-                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                            <ul className="flex flex-col">
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    handleDuplicateTournament(
-                                      tournament.tournament_id
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <span>Duplicate</span>
-                                </button>
-                              </li>
-                              <li className="rounded-2xl hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    openVerifyIdentityModal(
-                                      tournament.tournament_id
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <span>Delete</span>
-                                </button>
-                              </li>
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    </td>
+                    {hasPermission(permissions, [
+                      'Delete Tournaments',
+                      'Duplicate Tournaments'
+                    ]) && (
+                      <td className="relative p-4 text-right">
+                        <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                          <button
+                            className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+                            onClick={() => toggleDropdown(index)}
+                          >
+                            <span className="text-xl font-bold">...</span>
+                          </button>
+                          {dropdownStates[index] && (
+                            <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                              <ul className="flex flex-col">
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      handleDuplicateTournament(
+                                        tournament.tournament_id
+                                      );
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <span>Duplicate</span>
+                                  </button>
+                                </li>
+                                <li className="rounded-2xl hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      openVerifyIdentityModal(
+                                        tournament.tournament_id
+                                      );
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <span>Delete</span>
+                                  </button>
+                                </li>
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
             )}

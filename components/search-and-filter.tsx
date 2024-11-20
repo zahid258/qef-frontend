@@ -20,6 +20,7 @@ import { useSession } from 'next-auth/react';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useTournament } from '@/context/TournamentContext';
 import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
+import { hasPermission } from '@/utils/hasPermission';
 
 interface Filters {
   roleCategory: string;
@@ -52,6 +53,7 @@ const SearchAndFilter = () => {
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const permissions = user?.permissions;
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
@@ -254,18 +256,22 @@ const SearchAndFilter = () => {
               )}
             </div>
 
-            {/* export New Button */}
-            <Button className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100">
-              Export
-            </Button>
+            {hasPermission(permissions, ['Create Users']) && (
+              <>
+                {/* export New Button */}
+                <Button className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100">
+                  Export
+                </Button>
 
-            {/* Create New Button */}
-            <Button
-              onClick={handleShowNewUserModal}
-              className="bg-maroon text-white"
-            >
-              Create New
-            </Button>
+                {/* Create New Button */}
+                <Button
+                  onClick={handleShowNewUserModal}
+                  className="bg-maroon text-white"
+                >
+                  Create New
+                </Button>
+              </>
+            )}
           </div>
         </div>
 

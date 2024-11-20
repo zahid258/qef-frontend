@@ -13,6 +13,9 @@ import {
   TooltipProvider,
   TooltipTrigger
 } from './ui/tooltip';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
+import { hasPermission } from '@/utils/hasPermission';
 
 interface DashboardNavProps {
   items: NavItem[];
@@ -32,10 +35,20 @@ export function DashboardNav({
     return null;
   }
 
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const permissions = user?.permissions || [];
+
+  const filteredItems = items.filter(
+    (item) =>
+      !item.requiredPermissions ||
+      hasPermission(permissions, item.requiredPermissions)
+  );
+
   return (
     <nav className="grid items-start gap-2">
       <TooltipProvider>
-        {items.map(
+        {filteredItems.map(
           (item, index) =>
             item.href && (
               <Tooltip key={index}>

@@ -30,6 +30,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Key } from 'readline';
+import { hasPermission } from '@/utils/hasPermission';
 
 interface Filters {
   roleCategory: string;
@@ -77,6 +78,7 @@ const UserTable: React.FC<UserTableProps> = ({
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const permissions = user?.permissions;
 
   const { tournamentId } = useTournament();
 
@@ -426,14 +428,17 @@ const UserTable: React.FC<UserTableProps> = ({
                       }`}
                     />
                   </td>
-                  <td className="relative p-3 text-right">
-                    <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                      <ThreeDotsButton onClick={() => toggleDropdown(index)} />
-                      {dropdownStates[index] && (
-                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
-                          <ul className="flex flex-col">
-                            <li className="hover:bg-gray-100">
-                              {/* <button
+                  {hasPermission(permissions, ['Create Users']) && (
+                    <td className="relative p-3 text-right">
+                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                        <ThreeDotsButton
+                          onClick={() => toggleDropdown(index)}
+                        />
+                        {dropdownStates[index] && (
+                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
+                            <ul className="flex flex-col">
+                              <li className="hover:bg-gray-100">
+                                {/* <button
                                 onClick={() => {
                                   toast.success(
                                     'User duplicated successfully.'
@@ -448,60 +453,63 @@ const UserTable: React.FC<UserTableProps> = ({
                                 />
                                 <span>Preview Badges</span>
                               </button> */}
-                            </li>
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={() => {
-                                  openVerifyIdentityModal(String(user.userId));
-                                  closeAllDropdowns();
-                                }}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Trash className="h-4 w-4" />
-                                <span>Delete</span>
-                              </button>
-                            </li>
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={() => onEditClick(user)}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Image src={Edit} alt="Edit" />
-                                <span>Edit</span>
-                              </button>
-                            </li>
-                            {user.status === 'approved' ? (
-                              <li className="rounded-lg hover:bg-gray-100">
+                              </li>
+                              <li className="hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    handleDisableUser(user.userId);
+                                    openVerifyIdentityModal(
+                                      String(user.userId)
+                                    );
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                 >
-                                  <Image src={Disable} alt="Disable" />
-                                  <span>Disable</span>
+                                  <Trash className="h-4 w-4" />
+                                  <span>Delete</span>
                                 </button>
                               </li>
-                            ) : (
-                              <li className="rounded-2xl hover:bg-gray-100">
+                              <li className="hover:bg-gray-100">
                                 <button
-                                  onClick={() => {
-                                    handleDisableAdmin(+user.userId);
-                                    closeAllDropdowns();
-                                  }}
+                                  onClick={() => onEditClick(user)}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                 >
-                                  <CheckCircle className="h-4 w-4" />
-                                  <span>Enable</span>
+                                  <Image src={Edit} alt="Edit" />
+                                  <span>Edit</span>
                                 </button>
                               </li>
-                            )}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
-                  </td>
+                              {user.status === 'approved' ? (
+                                <li className="rounded-lg hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      handleDisableUser(user.userId);
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <Image src={Disable} alt="Disable" />
+                                    <span>Disable</span>
+                                  </button>
+                                </li>
+                              ) : (
+                                <li className="rounded-2xl hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      handleDisableAdmin(+user.userId);
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <CheckCircle className="h-4 w-4" />
+                                    <span>Enable</span>
+                                  </button>
+                                </li>
+                              )}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}
