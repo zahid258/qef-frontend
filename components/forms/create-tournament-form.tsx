@@ -14,7 +14,6 @@ import DateRangeSelector from '../date-range-picker-calander';
 import { useUserPermissions } from '@/context/UserPermissionsContext';
 import ButtonLoader from '../loaders/ButtonLoader';
 
-
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
@@ -55,12 +54,6 @@ const CreateTournamentForm = () => {
   };
 
   const { hasPermission } = useUserPermissions();
-
-  // If the user does not have the required permission, redirect them
-  if (!hasPermission('Create Tournaments')) {
-    router.push('/portal');
-    return null;
-  }
 
   const {
     mutate: createTournament,
@@ -140,6 +133,12 @@ const CreateTournamentForm = () => {
       toast.error('An error occurred while creating the tournament.');
     }
   }, [isSuccess, isError]);
+
+  // If the user does not have the required permission, redirect them
+  if (!hasPermission('Create Tournaments')) {
+    router.push('/portal');
+    return null;
+  }
 
   return (
     <div className="w-full max-w-[715px] rounded-lg py-5 md:p-6 md:py-0">
