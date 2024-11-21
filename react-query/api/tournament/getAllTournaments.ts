@@ -30,7 +30,7 @@ export const getAllTournaments = async (
         headers: {
           Authorization: `Bearer ${token}`
         },
-        params: { userId, role, status }
+        params: { userId: '14', role: 'User', status }
       }
     );
 

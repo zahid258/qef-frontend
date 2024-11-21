@@ -8,15 +8,17 @@ import {
 import { useEffect, useState } from 'react';
 
 type AccreditationTableProps = {
-  onStatusClick: (status: string) => void;
+  onStatusClick: (status: string, id: any) => void;
   activeTab: string;
   tournaments: any;
+  setActiveTournament: (tournament: any) => void;
 };
 
 const AccreditationTable = ({
   onStatusClick,
   activeTab,
-  tournaments
+  tournaments,
+  setActiveTournament
 }: AccreditationTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
@@ -111,9 +113,15 @@ const AccreditationTable = ({
               <tbody>
                 {tournaments?.map((tournament: any) => (
                   <tr
-                    onClick={() => onStatusClick(tournament.status)}
+                    onClick={() => {
+                      onStatusClick(
+                        tournament.status,
+                        tournament.tournament_id
+                      );
+                      setActiveTournament(tournament);
+                    }}
                     key={tournament.id}
-                    className="border-b border-gray-300 hover:bg-gray-100"
+                    className="cursor-pointer border-b border-gray-300 hover:bg-gray-100"
                   >
                     <td className="cursor-pointer p-4 text-gray-800">
                       {tournament.official_full_name}
@@ -128,11 +136,15 @@ const AccreditationTable = ({
                       {tournament.location}
                     </td>
                     <td className="p-3 text-center">
-                      {tournament.status === 'Active' ? (
+                      {tournament?.status?.toLowerCase() === 'disabled' ? (
+                        <span className="inline-block min-w-[100px] rounded-xl border  border-[#3EAA9C] bg-[#4DD4C340] px-3 py-1 text-[14px] font-normal text-[#3EAA9C]">
+                          Disabled
+                        </span>
+                      ) : tournament?.status?.toLowerCase() === 'active' ? (
                         <span className="inline-block min-w-[100px] rounded-xl border  border-[#3EAA9C] bg-[#4DD4C340] px-3 py-1 text-[14px] font-normal text-[#3EAA9C]">
                           Active
                         </span>
-                      ) : tournament.status === 'Scheduled' ? (
+                      ) : tournament?.status?.toLowerCase() === 'scheduled' ? (
                         <span className="inline-block min-w-[100px] rounded-xl border border-[#A67712] bg-lightYellow px-3 py-1 text-[14px] font-normal text-gold">
                           Scheduled
                         </span>

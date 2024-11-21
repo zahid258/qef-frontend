@@ -13,11 +13,19 @@ interface BadgePreviewStaticProps {
   onPrint?: () => void;
   hideTitle?: boolean;
   accreditionPortal?: boolean;
+  userDetails: any;
 }
 
 const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
   (
-    { previewImage, isEditing, selectedSize, hideTitle, accreditionPortal },
+    {
+      previewImage,
+      isEditing,
+      selectedSize,
+      hideTitle,
+      accreditionPortal,
+      userDetails
+    },
     ref
   ) => {
     const btn = [
@@ -87,18 +95,24 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                 <div className="flex items-start  space-x-1 px-4 text-black">
                   {accreditionPortal ? (
                     <div className="grid grid-cols-2 gap-1">
-                      {btn.map((item: any, index: number) => (
-                        <button
-                          key={index}
-                          className={`${item.color} rounded-xl px-8  py-2 uppercase`}
-                        >
-                          {item.text}
-                        </button>
-                      ))}
+                      {userDetails?.accessZones?.length > 0 &&
+                        userDetails?.accessZones.map(
+                          (item: any, index: number) => (
+                            <button
+                              key={item?.zone_id}
+                              className={`rounded-xl px-8  py-2 uppercase text-white`}
+                              style={{
+                                backgroundColor: item?.access_zone_color
+                              }}
+                            >
+                              {item?.name}
+                            </button>
+                          )
+                        )}
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-1">
-                      {[...Array(10)].map((_, index) => (
+                      {userDetails?.accessZones?.map((_: any, index: any) => (
                         <div
                           key={index}
                           className="flex min-w-[100px] items-center justify-center rounded-md bg-gray-500 p-1 text-xs"
@@ -122,14 +136,14 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                         width: '160px'
                       }}
                     >
-                      <span>Uploaded Image</span>
+                      {previewImage && <img src={previewImage} />}
                     </div>
                     <span className="flex">
                       <p
                         className="text-xs text-gray-500 "
                         style={{ fontSize: '0.75rem' }}
                       >
-                        ID: 000000000
+                        {userDetails?.userId && <>ID: {userDetails.userId}</>}
                       </p>
                       <p
                         className="ml-1 text-xs text-gray-500"
@@ -145,43 +159,74 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                     accreditionPortal ? 'mx-auto' : ''
                   }   flex-col items-start space-y-1 px-4 text-black`}
                 >
-                  {(accreditionPortal
-                    ? [
-                        'ADRIEN FORTIER',
-                        'Novalabs',
-                        'senior it technician',
-                        'it support',
-                        'nova labs'
-                      ]
-                    : [
-                        'FULL NAME',
-                        'AFFILIATION',
-                        'DESIGNATION',
-                        'Role Category',
-                        'Sub-Role Category'
-                      ]
-                  ).map((field, index) => (
+                  {userDetails?.name && (
                     <div
-                      key={index}
+                      className={`w-full rounded-md text-center ${
+                        accreditionPortal
+                          ? 'bg-transparent text-white'
+                          : 'bg-gray-500 text-black'
+                      }`}
+                      // style={{
+                      //   padding: selectedSize === 'A7' ? '4px' : '8px',
+                      //   fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'
+                      // }}
+                    >
+                      <p className={`!text-2xl text-sm font-bold`}>
+                        {userDetails?.name}
+                      </p>
+                    </div>
+                  )}
+                  {userDetails?.designation && (
+                    <div
                       className={`w-full rounded-md text-center ${
                         accreditionPortal
                           ? 'bg-transparent text-white'
                           : 'bg-gray-500 text-black'
                       }`}
                       style={{
-                        padding: selectedSize === 'A7' ? '4px' : '8px',
-                        fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'
+                        padding: '4px',
+                        fontSize: '0.8rem'
                       }}
                     >
-                      <p
-                        className={`text-sm font-bold ${
-                          accreditionPortal && index === 0 && ' !text-2xl'
-                        } `}
-                      >
-                        {field}
+                      <p className={`text-sm font-bold`}>
+                        {userDetails?.designation}
                       </p>
                     </div>
-                  ))}
+                  )}
+                  {userDetails?.roleCategory && (
+                    <div
+                      className={`w-full rounded-md text-center ${
+                        accreditionPortal
+                          ? 'bg-transparent text-white'
+                          : 'bg-gray-500 text-black'
+                      }`}
+                      style={{
+                        padding: '4px',
+                        fontSize: '0.8rem'
+                      }}
+                    >
+                      <p className={`text-sm font-bold`}>
+                        {userDetails?.roleCategory}
+                      </p>
+                    </div>
+                  )}
+                  {userDetails?.subRoleCategory && (
+                    <div
+                      className={`w-full rounded-md text-center ${
+                        accreditionPortal
+                          ? 'bg-transparent text-white'
+                          : 'bg-gray-500 text-black'
+                      }`}
+                      style={{
+                        padding: '4px',
+                        fontSize: '0.8rem'
+                      }}
+                    >
+                      <p className={`text-sm font-bold`}>
+                        {userDetails?.subRoleCategory}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

@@ -9,12 +9,17 @@ import { accreditationPortalTabs } from '@/constants/tabs';
 import { useSession } from 'next-auth/react';
 import { useTournament } from '@/context/TournamentContext';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
+import { useGetUserDetailsByTournamentId } from '@/react-query/api/accreditation-portal/useGetUserDetailsByTournamentId';
 
 const AccreditationPortal = () => {
   const [tournaments, setTournaments] = useState<any>([]);
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
   const [activeModal, setActiveModal] = useState<string | null>(null);
+  const [activeTournament, setActiveTournament] = useState<any>();
+  const [activeId, setActiveId] = useState<any>();
+  const [userDetails, setUserDetails] = useState<any>([]);
   const [shouldFetch, setShouldFetch] = useState(false);
+  const [shouldFetchUser, setFetchUser] = useState(false);
   const { tournamentId } = useTournament();
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -25,11 +30,20 @@ const AccreditationPortal = () => {
     data: tournamentData,
     isLoading: isTournamentLoading,
     isError: isTournamentError,
-    isSuccess: isTournamentSuccess
+    isSuccess: isTournamentSuccess,
+    isFetching
   } = useGetAllTournaments(token, userId, role, activeModalTab, shouldFetch);
+  const {
+    data: userData,
+    isLoading: isUserLoading,
+    isError: isUserError,
+    isSuccess: isUserSuccess
+  } = useGetUserDetailsByTournamentId(token, userId, activeId, shouldFetchUser);
 
-  const handleModalOpen = (statuType: string) => {
+  const handleModalOpen = (statuType: string, id: any) => {
     setActiveModal(statuType);
+    setActiveId(id);
+    setFetchUser(true);
   };
 
   const handleModalClose = () => {
@@ -64,10 +78,23 @@ const AccreditationPortal = () => {
     isTournamentSuccess,
     isTournamentError
   ]);
-
   useEffect(() => {
-    console.log('tournaments', tournaments);
-  }, [tournaments]);
+    if (userData && !isUserError && !isUserLoading && isUserSuccess) {
+      console.log('userData-->', userData);
+      if (userData?.user?.userId) {
+        setUserDetails({ ...userData?.user });
+      } else if (userData?.userId) {
+        setUserDetails({ ...userData });
+      } else {
+        setUserDetails(null);
+      }
+      setFetchUser(false);
+    } else if (isUserError) {
+      // console.log('isError',isTournamentError)
+      setFetchUser(false);
+      setUserDetails(null);
+    }
+  }, [userData, isUserLoading, isUserSuccess, isUserError]);
 
   return (
     <div className="relative min-h-screen p-4 md:p-8">
@@ -84,6 +111,8 @@ const AccreditationPortal = () => {
                       setTournaments([]);
                       setActiveModalTab(tab);
                       setActiveModal(null);
+                      setActiveTournament(null);
+                      setUserDetails(null);
                     }}
                     className={`rounded-xl bg-none px-4 py-2 !text-black ${
                       activeModalTab === tab ? '!bg-white' : ''
@@ -100,6 +129,7 @@ const AccreditationPortal = () => {
                     activeTab={tab}
                     onStatusClick={handleModalOpen}
                     tournaments={tournaments}
+                    setActiveTournament={setActiveTournament}
                   />
                 </TabsContent>
               ))}
@@ -109,6 +139,9 @@ const AccreditationPortal = () => {
             <AccreditationStatus
               activeTab={activeModalTab}
               onClose={handleModalClose}
+              activeStatus={activeModal}
+              tournament={activeTournament}
+              userDetails={userDetails}
             />
           )}
         </div>

@@ -29,6 +29,7 @@ export const useGetAllTournaments = (
     queryKey: [`tournaments-${status}`],
     queryFn: () => getAllTournaments(token, userId, role, status),
     enabled: !!token && shouldFetch,
-    staleTime: 0
+    staleTime: 0,
+    gcTime: 0
   });
 };

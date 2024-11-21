@@ -1,26 +1,40 @@
 'use client';
 import { X } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { badgeDimensions } from './badge-preview';
 import BadgePreviewStatic from './badge-preview-static';
 
 interface AccreditationStatusProps {
   onClose: () => void;
   activeTab: string;
+  activeStatus: string;
+  tournament: any;
+  userDetails: any;
 }
 
 const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
   onClose,
-  activeTab
+  activeTab,
+  activeStatus,
+  tournament,
+  userDetails
 }) => {
-  const [previewImage] = useState<string | null>('/images.jpg');
+  const [previewImage, setPreviewImage] = useState<string | null>(
+    '/images.jpg'
+  );
   const isEditing = false;
 
   const status: 'Accepted' | 'Pending' | 'Rejected' | 'Printed' | 'Collected' =
     'Accepted' as 'Accepted' | 'Pending' | 'Rejected' | 'Printed' | 'Collected';
   const notes =
     'Your registration has been approved. Please proceed to collect your badge at the registration counter during office hours (9 AM - 5 PM).';
-
+  useEffect(() => {
+    if (userDetails?.user_id?.profileImage) {
+      // setPreviewImage(null)
+    } else {
+      // setPreviewImage(null)
+    }
+  }, [userDetails]);
   return (
     <div className=" w-full max-w-[450px] ">
       {/* Header */}
@@ -42,16 +56,17 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
           </span>
           <span
             className={`inline-block rounded-xl px-3 py-1 text-sm font-medium ${
-              activeTab === 'Accepted' ||
-              activeTab === 'Collected' ||
-              activeTab === 'Printed'
+              userDetails?.status === 'Accepted' ||
+              userDetails?.status === 'Collected' ||
+              userDetails?.status === 'Printed'
                 ? 'bg-green-100 text-green-700'
-                : activeTab === 'Pending'
+                : userDetails?.status === 'Pending'
                 ? 'border border-[#A67712] bg-lightYellow text-gold'
                 : 'bg-red-100 text-red-700'
             }`}
           >
-            {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
+            {userDetails?.status?.charAt(0)?.toUpperCase() +
+              userDetails?.status?.slice(1)}
           </span>
         </div>
 
@@ -71,10 +86,11 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
               <BadgePreviewStatic
                 previewImage={previewImage}
                 isEditing={isEditing}
-                selectedSize="A5"
+                selectedSize={userDetails?.badge?.size ?? 'A5'}
                 badgeDimensions={badgeDimensions}
                 hideTitle={true}
                 accreditionPortal={true}
+                userDetails={userDetails}
               />
             </div>
           </div>
