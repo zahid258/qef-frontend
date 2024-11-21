@@ -7,6 +7,8 @@ import { IUser } from '@/interface/role-categories/getRoleCategories';
 import EditIcon from '@/public/edit.svg';
 import DisableIcon from '@/public/lock-slash.svg';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 interface UserFullDetailsProps {
   user: IUser;
@@ -21,8 +23,12 @@ const UserFullDetails = ({
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
+
   const { mutate: incrementPrint } = useIncrementPrintCount({
-    token: 'token'
+    token
   });
 
   const handlePrint = useReactToPrint({

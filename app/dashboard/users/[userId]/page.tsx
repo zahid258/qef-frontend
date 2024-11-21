@@ -6,6 +6,8 @@ import UserFullDetails from '@/components/user-full-details';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
   const router = useRouter();
@@ -13,8 +15,12 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
 
   const { tournamentId } = useTournament();
 
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
+
   const { data } = useGetUserById({
-    token: 'token',
+    token,
     userId: userId,
     tournamentId: String(tournamentId)
   });
