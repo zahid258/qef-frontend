@@ -7,6 +7,7 @@ import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
 import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
 import { formatDate } from '@/utils/formateDate';
+import { Link } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -17,6 +18,7 @@ const SupervisorProfile = () => {
 
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -91,7 +93,7 @@ const SupervisorProfile = () => {
     <div className="relative min-h-screen bg-gray-100 p-4 md:p-8">
       <Banner />
       <div className="rounded-xl bg-white/50 p-4 backdrop-blur-md md:p-8">
-        <Header pageTitle="Supervisor Profile" />
+        <Header pageTitle="Admin Profile" />
         <div className="mt-4 md:flex md:space-x-4">
           <div className="flex-none md:w-1/2">
             {/* General Information Section */}
@@ -136,7 +138,7 @@ const SupervisorProfile = () => {
                     type="text"
                     title="role"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={user?.role || 'Supervisor'}
+                    value={user?.role || 'N/A'}
                     readOnly
                   />
                 </div>
@@ -148,97 +150,139 @@ const SupervisorProfile = () => {
               <h2 className="mb-3 text-lg font-semibold text-gray-800">
                 Password
               </h2>
-              <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-gray-600">
+                  Set a unique password to protect your account
+                </p>
                 <button
                   onClick={handleChangePasswordClick}
-                  className="text-sm text-maroon hover:underline"
+                  className="hover:bg-red-950 rounded-lg bg-maroon px-4 py-2 text-white transition duration-200"
                 >
                   Change Password
                 </button>
-                {showChangePassword && (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="mb-1 block text-sm text-gray-600">
-                        New Password
-                      </label>
-                      <input
-                        type="password"
-                        value={newPassword}
-                        onChange={(e) => handlePasswordChange(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2"
-                      />
-                      <div className="mt-2 space-y-1">
-                        <p
-                          className={`text-xs ${
-                            validation.hasUpperCase
-                              ? 'text-green-600'
-                              : 'text-gray-500'
-                          }`}
-                        >
-                          • Contains at least one uppercase letter
-                        </p>
-                        <p
-                          className={`text-xs ${
-                            validation.hasLowerCase
-                              ? 'text-green-600'
-                              : 'text-gray-500'
-                          }`}
-                        >
-                          • Contains at least one lowercase letter
-                        </p>
-                        <p
-                          className={`text-xs ${
-                            validation.hasNumberOrSpecialChar
-                              ? 'text-green-600'
-                              : 'text-gray-500'
-                          }`}
-                        >
-                          • Contains at least one number or special character
-                        </p>
-                        <p
-                          className={`text-xs ${
-                            validation.isValidLength
-                              ? 'text-green-600'
-                              : 'text-gray-500'
-                          }`}
-                        >
-                          • At least 8 characters long
-                        </p>
-                      </div>
-                    </div>
-                    <div>
-                      <label className="mb-1 block text-sm text-gray-600">
-                        Confirm New Password
-                      </label>
-                      <input
-                        type="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 p-2"
-                      />
-                    </div>
-                    <button
-                      onClick={handleSavePassword}
-                      disabled={isPending}
-                      className="flex w-full items-center justify-center rounded-lg bg-maroon px-4 py-2 text-white transition-colors hover:bg-maroon/90 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {isPending ? <ButtonLoader /> : 'Save New Password'}
-                    </button>
-                  </div>
-                )}
               </div>
             </div>
 
-            {/* Logout Section */}
-            <div className="mt-6">
-              <button
-                onClick={openLogoutModal}
-                className="text-sm text-maroon hover:underline"
-              >
-                Logout
-              </button>
+            {/* Logout Button */}
+            <div className="mt-6 rounded-xl bg-white px-4 py-2 shadow-lg">
+              <div className="flex items-center justify-between">
+                <button
+                  onClick={openLogoutModal}
+                  className="hover:bg-red-50 flex w-1/4 items-center space-x-2 bg-white px-6 py-3 text-maroon transition duration-200"
+                >
+                  <span className="text-2xl">&#10162;</span>
+                  <span>Logout</span>
+                </button>
+              </div>
             </div>
           </div>
+
+          {/* Change Password Section */}
+          {showChangePassword && (
+            <div className="mt-4 flex-none rounded-xl bg-white p-4 shadow-lg md:mt-0 md:w-1/2">
+              <h2 className="mb-4 text-lg font-semibold text-gray-800">
+                Change Password
+              </h2>
+              <div className="space-y-6">
+                <div>
+                  <label className="text-sm font-medium text-gray-700">
+                    Enter current password
+                  </label>
+                  <input
+                    type="password"
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                  />
+                  <Link
+                    href="/forgot-password"
+                    className="text-sm text-red-500"
+                  >
+                    Forgot Password?
+                  </Link>
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-gray-700">
+                    Enter new password
+                  </label>
+                  <input
+                    type="password"
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700"
+                    value={newPassword}
+                    onChange={(e) => handlePasswordChange(e.target.value)}
+                  />
+                  <div className="mt-2 flex justify-between text-xs text-gray-500">
+                    <div
+                      className={`flex items-center ${
+                        validation.hasUpperCase
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
+                    >
+                      {validation.hasUpperCase ? '✔' : '✘'} Must contain at
+                      least one upper case letter
+                    </div>
+                    <div
+                      className={`flex items-center ${
+                        validation.hasNumberOrSpecialChar
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
+                    >
+                      {validation.hasNumberOrSpecialChar ? '✔' : '✘'} Must
+                      contain at least one number or special character
+                    </div>
+                  </div>
+                  <div className="mt-1 flex justify-between text-xs text-gray-500">
+                    <div
+                      className={`flex items-center ${
+                        validation.hasLowerCase
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
+                    >
+                      {validation.hasLowerCase ? '✔' : '✘'} Must contain at
+                      least one lower case letter
+                    </div>
+                    <div
+                      className={`flex items-center ${
+                        validation.isValidLength
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
+                    >
+                      {validation.isValidLength ? '✔' : '✘'} Must be at least 8
+                      characters long
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-sm font-medium text-gray-700">
+                    Confirm new password
+                  </label>
+                  <input
+                    type="password"
+                    className="mt-1 w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Save Password Button */}
+              <div className="mt-6 text-right">
+                <button
+                  onClick={handleSavePassword}
+                  className="hover:bg-red-950 rounded-lg bg-maroon px-4 py-2 text-white transition duration-200"
+                  disabled={isPending}
+                >
+                  {isPending ? <ButtonLoader /> : 'Save Password'}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

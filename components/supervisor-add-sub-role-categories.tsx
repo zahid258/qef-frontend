@@ -24,7 +24,7 @@ const SupervisorAddSubRoleCategories: React.FC<
   if (selectedUsers) {
     console.log('activeUser', selectedUsers);
   }
-  // Add a new user object
+
   const addUser = () => {
     setUserBox((prev) => [
       ...prev,
@@ -45,7 +45,7 @@ const SupervisorAddSubRoleCategories: React.FC<
         affiliation: 'Company Name',
         badge: {},
         badgeStatus: 2,
-        createdAt: new Date().toString(), // Assuming you want a dynamic creation date.
+        createdAt: new Date().toString(),
         designation: 'Designation',
         firstName: '',
         first_name: 'Example',
@@ -61,7 +61,7 @@ const SupervisorAddSubRoleCategories: React.FC<
         subRoleName: '',
         supervisor: 'Supervisor Name',
         userId: '',
-        newField: 'some value' // New static field added
+        newField: 'some value'
       }
     ]);
     setErrors((prev) => ({
@@ -70,7 +70,6 @@ const SupervisorAddSubRoleCategories: React.FC<
     }));
   };
 
-  // Disable the last user
   const disableUser = () => {
     setUserBox((prev) =>
       prev.filter((_, index) => !selectedUsers.includes(index))
@@ -83,7 +82,6 @@ const SupervisorAddSubRoleCategories: React.FC<
     setSelectedUsers([]);
   };
 
-  // Validate fields
   const validateFields = () => {
     const newErrors: { [key: number]: { name?: string; email?: string } } = {};
     userBox.forEach((user, index) => {
@@ -95,27 +93,22 @@ const SupervisorAddSubRoleCategories: React.FC<
       }
     });
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0; // Return true if no errors
+    return Object.keys(newErrors).length === 0;
   };
 
-  // Save users
   const handleSave = () => {
     if (validateFields()) {
       addUsers(userBox);
     }
   };
 
-  // Cancel users
   const handleCancel = () => {
     cancelUsers(userBox);
   };
 
   const toggleSelectUser = (index: number) => {
-    setSelectedUsers(
-      (prev) =>
-        prev.includes(index)
-          ? prev.filter((i) => i !== index) // Unselect
-          : [...prev, index] // Select
+    setSelectedUsers((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
     );
   };
 
