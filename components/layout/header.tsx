@@ -134,11 +134,39 @@ const Header = ({ pageTitle }: HeaderProps) => {
                     </li>
                   </Link>
                 )}
+                {role === 'Supervisor' && (
+                  <Link href="/supervisor-profile">
+                    <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                      <Image
+                        src={SuperAdmin}
+                        alt="Supervisor"
+                        className="mr-2 size-5"
+                      />
+                      <span className="text-black">Supervisor Managment</span>
+                    </li>
+                  </Link>
+                )}
                 <Link
                   href={
                     role === 'Super Admin'
                       ? '/super-admin-profile'
                       : '/admin-profile'
+                  }
+                >
+                  <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                    <Image
+                      src={ProfileIcon}
+                      alt="Profile"
+                      className="mr-2 size-5"
+                    />
+                    <span className="text-black">Profile</span>
+                  </li>
+                </Link>
+                <Link
+                  href={
+                    role === 'Supervisor'
+                      ? '/supervisor-profile'
+                      : '/Supervisor-profile'
                   }
                 >
                   <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">

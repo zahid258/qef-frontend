@@ -23,7 +23,7 @@ import { demoData } from '@/constants/demo';
 import CtaToast from '@/components/toast/cta-toast';
 import BadgePreviewPrintStatic from '@/components/badge-preview-print-static';
 
-const Supervisor = () => {
+const SupervisorProfile = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
   const [status, setStatus] = useState(false);
   const [activeUser, setActiveUser] = useState<any | null>(null);
@@ -324,4 +324,4 @@ const Supervisor = () => {
   );
 };
 
-export default Supervisor;
+export default SupervisorProfile;
