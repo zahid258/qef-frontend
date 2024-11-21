@@ -20,7 +20,8 @@ interface ITournamentResponse {
 export const getAllTournaments = async (
   token: string,
   userId: string | undefined,
-  role: string | undefined
+  role: string | undefined,
+  status?: string
 ): Promise<ITournamentResponse> => {
   try {
     const response = await fetcher.get<ITournamentResponse>(
@@ -29,7 +30,7 @@ export const getAllTournaments = async (
         headers: {
           Authorization: `Bearer ${token}`
         },
-        params: { userId, role }
+        params: { userId, role, status }
       }
     );
 

@@ -5,64 +5,23 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type AccreditationTableProps = {
   onStatusClick: (status: string) => void;
   activeTab: string;
+  tournaments: any;
 };
 
 const AccreditationTable = ({
   onStatusClick,
-  activeTab
+  activeTab,
+  tournaments
 }: AccreditationTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
-  const staticTournaments = [
-    {
-      id: 1,
-      name: 'Longines League of Nations - Barcelona',
-      startDate: 'Oct 03, 2024',
-      endDate: 'Oct 06, 2024',
-      location: 'Barcelona, Spain',
-      status: 'Scheduled'
-    },
-    {
-      id: 2,
-      name: 'CHI AL SHAQAB Presented by Longines',
-      startDate: 'Sep 30, 2024',
-      endDate: 'Oct 03, 2024',
-      location: 'Doha, Qatar',
-      status: 'Scheduled'
-    },
-    {
-      id: 3,
-      name: 'Equestrian - Paralympic Games Paris 2024',
-      startDate: 'Sep 29, 2024',
-      endDate: 'Oct 02, 2024',
-      location: 'Paris, France',
-      status: 'Active'
-    },
-    {
-      id: 4,
-      name: 'Longines League of Nations - Florida',
-      startDate: 'Mar 19, 2024',
-      endDate: 'Mar 23, 2024',
-      location: 'Florida, USA',
-      status: 'Completed'
-    },
-    {
-      id: 5,
-      name: 'Longines League of Nations - Abu Dhabi',
-      startDate: 'Feb 08, 2024',
-      endDate: 'Feb 11, 2024',
-      location: 'Abu Dhabi, UAE',
-      status: 'Completed'
-    }
-  ];
-
-  const totalPages = Math.ceil(staticTournaments.length / pageSize);
+  const totalPages = Math.ceil(tournaments.length / pageSize);
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
@@ -79,15 +38,6 @@ const AccreditationTable = ({
     { key: 'Location', align: 'text-center' },
     { key: 'Status', align: 'text-center', width: 'w-5' }
   ];
-
-  // Filter tournaments to display based on pagination and activeTab condition
-  const tournamentsToDisplay = staticTournaments
-    .filter(
-      (tournament) =>
-        (activeTab === 'All Tournaments' && tournament.status) ||
-        (activeTab && tournament.status === 'Scheduled')
-    )
-    .slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   return (
     <div>
@@ -159,20 +109,20 @@ const AccreditationTable = ({
                 </tr>
               </thead>
               <tbody>
-                {tournamentsToDisplay.map((tournament) => (
+                {tournaments?.map((tournament: any) => (
                   <tr
                     onClick={() => onStatusClick(tournament.status)}
                     key={tournament.id}
                     className="border-b border-gray-300 hover:bg-gray-100"
                   >
                     <td className="cursor-pointer p-4 text-gray-800">
-                      {tournament.name}
+                      {tournament.official_full_name}
                     </td>
                     <td className="p-4 text-center text-gray-800">
-                      {tournament.startDate}
+                      {tournament.start_date}
                     </td>
                     <td className="p-4 text-center text-gray-800">
-                      {tournament.endDate}
+                      {tournament.end_date}
                     </td>
                     <td className="p-4 text-center text-gray-800">
                       {tournament.location}
