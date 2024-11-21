@@ -54,24 +54,28 @@ export default function Page() {
 
   useEffect(() => {
     console.log('AllUserRole?.data', AllUserRole?.data);
-    if (AllUserRole?.data) {
-      if (AllUserRole?.data?.length >= 1) {
+    if (AllUserRole?.data && Array.isArray(AllUserRole.data)) {
+      if (AllUserRole.data.length >= 1) {
         let count = 0;
         const _stats = { ...userStats };
-        for (const row of AllUserRole?.data) {
+
+        for (const row of AllUserRole.data) {
           console.log('row', row);
-          if (row?.status == 'pending') {
-            _stats.pending += parseInt(row?.total_count);
+
+          // Safely check row properties
+          if (row?.status === 'pending' && row?.total_count) {
+            _stats.pending += parseInt(row.total_count, 10);
           }
-          if (row?.status == 'approved') {
-            _stats.accepted += parseInt(row?.total_count);
+          if (row?.status === 'approved' && row?.total_count) {
+            _stats.accepted += parseInt(row.total_count, 10);
           }
 
-          count += parseInt(row?.total_count);
+          if (row?.total_count) {
+            count += parseInt(row.total_count, 10);
+          }
         }
 
         _stats.all += count;
-
         setUserStats({ ..._stats });
       }
     }
