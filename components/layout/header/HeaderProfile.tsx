@@ -46,7 +46,7 @@ const HeaderProfile = ({ toggleLogoutModal }: HeaderProfileProps) => {
         </div>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="start">
+      <DropdownMenuContent align="end">
         {role === 'Super Admin' && (
           <DropdownMenuItem
             className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
