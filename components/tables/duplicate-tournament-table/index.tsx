@@ -1,9 +1,13 @@
 'use client';
-import { Search, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+
+import { CustomUser } from '@/auth.config';
 import { Badge } from '@/components/ui/badge';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
+import { Search, X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useRef, useState } from 'react';
+
 
 const DuplicateTournamentTable = ({ onRowClick }: any) => {
   const [searchText, setSearchText] = useState('');
@@ -11,7 +15,17 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const { data } = useGetAllTournaments();
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+  const role = user?.role;
+  const userId = user?.user_id;
+
+  const { data, isLoading, isError, isSuccess } = useGetAllTournaments(
+    token,
+    userId,
+    role
+  );
 
   const TABLE_HEADERS = [
     { label: 'Name of Tournament', className: ' text-left' },

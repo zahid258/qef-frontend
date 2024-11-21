@@ -5,6 +5,7 @@ import GithubProvider from 'next-auth/providers/github';
 
 export interface CustomUser extends User {
   token: string;
+  user_id: string;
   role: string;
   first_name: string;
   last_name: string;
@@ -41,6 +42,7 @@ const authConfig: NextAuthConfig = {
 
           const { token, user } = response.data;
           const {
+            user_id,
             first_name,
             last_name,
             email,
@@ -56,6 +58,7 @@ const authConfig: NextAuthConfig = {
             return {
               token,
               role,
+              user_id,
               first_name,
               last_name,
               email,
@@ -89,6 +92,7 @@ const authConfig: NextAuthConfig = {
       if (user) {
         const customUser = user as unknown as CustomUser;
         token.token = customUser.token;
+        token.user_id = customUser.user_id;
         token.first_name = customUser.first_name;
         token.last_name = customUser.last_name;
         token.email = customUser.email;
@@ -101,6 +105,8 @@ const authConfig: NextAuthConfig = {
     async session({ session, token }) {
       if (token) {
         (session.user as unknown as CustomUser).token = token.token as string;
+        (session.user as unknown as CustomUser).user_id =
+          token.user_id as string;
         (session.user as unknown as CustomUser).first_name =
           token.first_name as string;
         (session.user as unknown as CustomUser).last_name =
