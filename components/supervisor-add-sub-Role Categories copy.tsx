@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import React, { useState } from 'react';
+import { Checkbox } from './ui/checkbox';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
@@ -19,8 +20,9 @@ const SupervisorAddSubRoleCategories: React.FC<
   const [errors, setErrors] = useState<{
     [key: number]: { name?: string; email?: string };
   }>({});
-  if (activeUser) {
-    console.log('activeUser', activeUser);
+  const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
+  if (selectedUsers) {
+    console.log('activeUser', selectedUsers);
   }
   // Add a new user object
   const addUser = () => {
@@ -29,7 +31,7 @@ const SupervisorAddSubRoleCategories: React.FC<
       {
         id: Math.random().toString(),
         subRoleCategoryId: '',
-        parent_id: activeUser[0],
+        parent_id: activeUser ? activeUser[0] : 1,
         name: '',
         email: '',
         status: 0,
@@ -70,12 +72,15 @@ const SupervisorAddSubRoleCategories: React.FC<
 
   // Disable the last user
   const disableUser = () => {
-    setUserBox((prev) => prev.slice(0, -1));
+    setUserBox((prev) =>
+      prev.filter((_, index) => !selectedUsers.includes(index))
+    );
     setErrors((prev) => {
       const updatedErrors = { ...prev };
       delete updatedErrors[userBox.length - 1];
       return updatedErrors;
     });
+    setSelectedUsers([]);
   };
 
   // Validate fields
@@ -105,6 +110,15 @@ const SupervisorAddSubRoleCategories: React.FC<
     cancelUsers(userBox);
   };
 
+  const toggleSelectUser = (index: number) => {
+    setSelectedUsers(
+      (prev) =>
+        prev.includes(index)
+          ? prev.filter((i) => i !== index) // Unselect
+          : [...prev, index] // Select
+    );
+  };
+
   return (
     <div className="min-h-screen w-full  max-w-[450px]">
       {/* Header */}
@@ -128,57 +142,70 @@ const SupervisorAddSubRoleCategories: React.FC<
       <div className="flex h-[90%] w-full flex-col items-center justify-between gap-4 py-4">
         {/* Dynamic User Boxes */}
         <div className="selectscroll flex min-h-screen w-full flex-col gap-y-4 overflow-y-auto py-4">
-          {userBox.map((item, index) => (
-            <div
-              key={index}
-              className="-2 relative w-full rounded-2xl border-dashed border-black60 p-4"
-            >
-              <div className="absolute -top-3 flex items-center justify-center gap-x-2 rounded-xl bg-black60 px-2 py-1">
-                <div className="rounded-md border-2 border-white p-2"></div>
-                <span className="text-white">User {index + 1}</span>
-              </div>
-              <div className="mt-4 flex flex-col gap-y-4">
-                <Input
-                  label="Full Name"
-                  required
-                  type="text"
-                  placeholder="Full Name"
-                  className="text-gray-800"
-                  value={item.name}
-                  onChange={(e) =>
-                    setUserBox((prev) =>
-                      prev.map((user, idx) =>
-                        idx === index ? { ...user, name: e.target.value } : user
+          {userBox.map((item, index) => {
+            const selected = selectedUsers.includes(index);
+            return (
+              <div
+                key={index}
+                className="-2 relative w-full rounded-2xl border border-dashed border-black60 p-4"
+              >
+                <div className="absolute -top-3 flex items-center justify-center gap-x-2 rounded-xl bg-black60 px-2 py-1">
+                  <Checkbox
+                    checked={selected}
+                    onClick={() => toggleSelectUser(index)}
+                    className={`rounded-md border-2 border-white p-2 ${
+                      selected && '!bg-gold'
+                    }`}
+                  />
+                  <span className="text-white">User {index + 1}</span>
+                </div>
+                <div className="mt-4 flex flex-col gap-y-4">
+                  <Input
+                    label="Full Name"
+                    required
+                    type="text"
+                    placeholder="Full Name"
+                    className="text-gray-800"
+                    value={item.name}
+                    onChange={(e) =>
+                      setUserBox((prev) =>
+                        prev.map((user, idx) =>
+                          idx === index
+                            ? { ...user, name: e.target.value }
+                            : user
+                        )
                       )
-                    )
-                  }
-                />
-                {errors[index]?.name && (
-                  <p className="text-sm text-red-500">{errors[index].name}</p>
-                )}
-                <Input
-                  label="Email"
-                  required
-                  type="email"
-                  placeholder="Email Address"
-                  className="text-gray-800"
-                  value={item.email}
-                  onChange={(e) =>
-                    setUserBox((prev) =>
-                      prev.map((user, idx) =>
-                        idx === index
-                          ? { ...user, email: e.target.value }
-                          : user
+                    }
+                  />
+                  {errors[index]?.name && (
+                    <p className="text-sm text-red-500">{errors[index].name}</p>
+                  )}
+                  <Input
+                    label="Email"
+                    required
+                    type="email"
+                    placeholder="Email Address"
+                    className="text-gray-800"
+                    value={item.email}
+                    onChange={(e) =>
+                      setUserBox((prev) =>
+                        prev.map((user, idx) =>
+                          idx === index
+                            ? { ...user, email: e.target.value }
+                            : user
+                        )
                       )
-                    )
-                  }
-                />
-                {errors[index]?.email && (
-                  <p className="text-sm text-red-500">{errors[index].email}</p>
-                )}
+                    }
+                  />
+                  {errors[index]?.email && (
+                    <p className="text-sm text-red-500">
+                      {errors[index].email}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Save/Cancel Buttons */}
