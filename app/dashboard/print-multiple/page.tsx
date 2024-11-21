@@ -8,6 +8,8 @@ import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetUsersByIds } from '@/react-query/hooks/users/useGetUsersByIds';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 const PrintMultipleBadges = () => {
   const [showBadgeContainer, setShowBadgeContainer] = useState(true);
@@ -21,6 +23,10 @@ const PrintMultipleBadges = () => {
 
   const { tournamentId } = useTournament();
 
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
   // Fetch user IDs from sessionStorage on component mount
   useEffect(() => {
     const storedUserIds = sessionStorage.getItem('selectedUserIds');
@@ -32,7 +38,7 @@ const PrintMultipleBadges = () => {
 
   // Fetch users by IDs
   const { data } = useGetUsersByIds({
-    token: 'token',
+    token,
     userIds,
     tournamentId: String(tournamentId)
   });
@@ -44,7 +50,7 @@ const PrintMultipleBadges = () => {
     }
   }, [data]);
 
-  const { data: templates } = useGetAllBadgeTemplates(tournamentId);
+  const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
   const handleUserClick = (user: IUserResponse) => {
     setSelectedUser(user);

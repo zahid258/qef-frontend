@@ -70,7 +70,7 @@ export default function BadgeConfigurationPreview({
   const { mutateAsync: createBadgeTemplate, isPending } =
     useCreateBadgeTemplate();
 
-  const { data: templates } = useGetAllBadgeTemplates(tournamentId);
+  const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
   useEffect(() => {
     if (templates && templates?.templates.length > 0) {
