@@ -24,12 +24,12 @@ const CreateTournamentModal = ({
           create one, or duplicate an existing tournament?
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Link href={'/create'}>
+          <Link href="/create">
             <Button className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300">
               Create tournament manually
             </Button>
           </Link>
-          <Link href={'/duplicate'}>
+          <Link href="/duplicate">
             <Button className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300">
               Duplicate an existing tournament
             </Button>

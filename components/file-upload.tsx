@@ -1,9 +1,9 @@
 'use client';
-import { OurFileRouter } from '@/app/api/uploadthing/core';
 import { UploadDropzone } from '@uploadthing/react';
 import { Trash } from 'lucide-react';
 import Image from 'next/image';
 import { UploadFileResponse } from 'uploadthing/client';
+import { OurFileRouter } from '@/app/api/uploadthing/core';
 import { IMG_MAX_LIMIT } from './forms/product-form';
 import { Button } from './ui/button';
 import { useToast } from './ui/use-toast';
@@ -20,11 +20,13 @@ export default function FileUpload({
   value
 }: ImageUploadProps) {
   const { toast } = useToast();
+
   const onDeleteFile = (key: string) => {
     const files = value;
-    let filteredFiles = files.filter((item) => item.key !== key);
+    const filteredFiles = files.filter((item) => item.key !== key);
     onRemove(filteredFiles);
   };
+
   const onUpdateFile = (newFiles: UploadFileResponse[]) => {
     onChange([...value, ...newFiles]);
   };
@@ -68,17 +70,16 @@ export default function FileUpload({
               allowedContent({ isUploading }) {
                 if (isUploading)
                   return (
-                    <>
-                      <p className="mt-2 animate-pulse text-sm text-slate-400">
-                        Img Uploading...
-                      </p>
-                    </>
+                    <p className="mt-2 animate-pulse text-sm text-slate-400">
+                      Img Uploading...
+                    </p>
                   );
               }
             }}
             onClientUploadComplete={(res) => {
               // Do something with the response
               const data: UploadFileResponse[] | undefined = res;
+
               if (data) {
                 onUpdateFile(data);
               }

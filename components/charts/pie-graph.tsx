@@ -1,13 +1,13 @@
 import * as React from 'react';
 import { Pie, PieChart } from 'recharts';
-import people from '../../public/people.svg';
 import Image from 'next/image';
 
 import { CardContent } from '@/components/ui/card';
 import { ChartContainer } from '@/components/ui/chart';
 import { chartConfig, chartData } from '@/constants/pieChart';
+import people from '../../public/people.svg';
 
-export function PieGraph() {
+export const PieGraph = () => {
   return (
     <div className="flex flex-col bg-transparent">
       <CardContent className="relative flex-1 bg-transparent pb-0">
@@ -37,4 +37,4 @@ export function PieGraph() {
       </CardContent>
     </div>
   );
-}
+};

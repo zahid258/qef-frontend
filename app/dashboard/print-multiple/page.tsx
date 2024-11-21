@@ -1,4 +1,6 @@
 'use client';
+import React, { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import BadgeContainer from '@/components/badge-container';
 import PrintMultipleTable from '@/components/tables/print-multiple-table';
 import { useTournament } from '@/context/TournamentContext';
@@ -6,8 +8,6 @@ import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetUsersByIds } from '@/react-query/hooks/users/useGetUsersByIds';
-import { useEffect, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 
 const PrintMultipleBadges = () => {
   const [showBadgeContainer, setShowBadgeContainer] = useState(true);
@@ -24,13 +24,14 @@ const PrintMultipleBadges = () => {
   // Fetch user IDs from sessionStorage on component mount
   useEffect(() => {
     const storedUserIds = sessionStorage.getItem('selectedUserIds');
+
     if (storedUserIds) {
       setUserIds(JSON.parse(storedUserIds));
     }
   }, []);
 
   // Fetch users by IDs
-  const { data, isLoading, error } = useGetUsersByIds({
+  const { data } = useGetUsersByIds({
     token: 'token',
     userIds,
     tournamentId: String(tournamentId)

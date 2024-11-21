@@ -17,6 +17,7 @@ import {
   ChartTooltip,
   ChartTooltipContent
 } from '@/components/ui/chart';
+
 const chartData = [
   { month: 'January', desktop: 186, mobile: 80 },
   { month: 'February', desktop: 305, mobile: 200 },
@@ -37,13 +38,11 @@ const chartConfig = {
   }
 } satisfies ChartConfig;
 
-export function AreaGraph() {
+export const AreaGraph = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>
-        Area Chart - Stacked
-        </CardTitle>
+        <CardTitle>Area Chart - Stacked</CardTitle>
         <CardDescription>
           Showing total visitors for the last 6 months
         </CardDescription>
@@ -106,4 +105,4 @@ export function AreaGraph() {
       </CardFooter>
     </Card>
   );
-}
+};

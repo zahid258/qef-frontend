@@ -1,3 +1,5 @@
+import { Plus } from 'lucide-react';
+import Link from 'next/link';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import PageContainer from '@/components/layout/page-container';
 import { columns } from '@/components/tables/employee-tables/columns';
@@ -7,8 +9,6 @@ import { Heading } from '@/components/ui/heading';
 import { Separator } from '@/components/ui/separator';
 import { Employee } from '@/constants/data';
 import { cn } from '@/lib/utils';
-import { Plus } from 'lucide-react';
-import Link from 'next/link';
 
 const breadcrumbItems = [
   { title: 'Dashboard', link: '/dashboard' },
@@ -47,7 +47,7 @@ export default async function page({ searchParams }: paramsProps) {
           />
 
           <Link
-            href={'/dashboard/employee/new'}
+            href="/dashboard/employee/new"
             className={cn(buttonVariants({ variant: 'default' }))}
           >
             <Plus className="mr-2 h-4 w-4" /> Add New

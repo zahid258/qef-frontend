@@ -1,10 +1,10 @@
 'use client';
-import { CustomUser } from '@/auth.config';
-import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
+import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardInviteModal from '../modal/discard-invite-modal';
 import InviteSuperAdminModal from '../modal/invite-super-admin-modal';
@@ -47,6 +47,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
       onClose();
       setInviteModalOpen(false);
     }
+
     if (isError) {
       toast.error('Failed to send invite. Please try again.');
     }

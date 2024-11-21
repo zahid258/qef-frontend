@@ -1,15 +1,4 @@
 'use client';
-import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import Logo from '@/public/logo.svg';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Key, Lock, Mail } from 'lucide-react';
 import { signIn } from 'next-auth/react';
@@ -20,6 +9,17 @@ import { useState } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import * as z from 'zod';
+import Logo from '@/public/logo.svg';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage
+} from '@/components/ui/form';
+import { Button } from '@/components/ui/button';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 const adminFormSchema = z.object({
@@ -51,8 +51,9 @@ export default function UserAuthForm() {
 
   const onSubmit = async (data: FieldValues) => {
     setLoading(true);
+
     try {
-      const role = selectedRole === 'admin' ? 'super-admin' : 'user';
+      // const role = selectedRole === 'admin' ? 'super-admin' : 'user';
 
       const result = await signIn('credentials', {
         redirect: false,
@@ -62,15 +63,10 @@ export default function UserAuthForm() {
           selectedRole === 'individual' ? data.registrationNumber : undefined
       });
 
-      console.log('Sign-in result:', result);
-
       if (result?.error) {
         toast.error('Incorrect email or password. Please Try Again.');
       } else {
         toast.success('Login successful!');
-
-        console.log('Login successful, redirecting...');
-
         window.location.href = callbackUrl || '/portal';
       }
     } catch (error) {
@@ -83,7 +79,6 @@ export default function UserAuthForm() {
       }
     } finally {
       setLoading(false);
-      console.log('Form submission completed');
     }
   };
 
@@ -100,7 +95,7 @@ export default function UserAuthForm() {
             value="admin"
             className="w-1/2 data-[state=active]:bg-maroon data-[state=active]:text-white data-[state=inactive]:text-maroon"
           >
-            Admins
+            Admins & Supervisors
           </TabsTrigger>
           <TabsTrigger
             value="individual"
@@ -114,7 +109,9 @@ export default function UserAuthForm() {
           <div className="mt-6 flex flex-col items-center space-y-1">
             <Image src={Logo} alt="Logo" className="h-24 w-24" />
             <h1 className="text-xl text-black md:text-2xl">
-              {selectedRole === 'admin' ? 'Admin Login' : 'Individual Login'}
+              {selectedRole === 'admin'
+                ? 'Admin & Supervisor Login'
+                : 'Individual Login'}
             </h1>
           </div>
 

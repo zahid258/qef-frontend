@@ -1,34 +1,34 @@
 'use client';
-import { CustomUser } from '@/auth.config';
-import { Input } from '@/components/ui/input';
-import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
-import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
+import { Input } from '@/components/ui/input';
+import { ERROR_MESSAGES } from '@/constants/errorMessage';
+import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
 import DateRangeSelector from '../date-range-picker-calander';
 import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
 import { Switch } from '../ui/switch';
 
 const DuplicateTournamentForm = ({
   tableRowData,
-  modelOpen
+  modelOpen,
+  checkValidation,
+  setcheckValidation,
+  setIsModalOpen
 }: {
   tableRowData: any;
   modelOpen: boolean;
+  checkValidation: boolean;
+  setIsModalOpen: any;
+  setcheckValidation: any;
 }) => {
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
   const [tournamentName, setTournamentName] = useState('');
   const [tournamentShortName, setTournamentShortName] = useState('');
   const [location, setLocation] = useState('');
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  useEffect(() => {
-    setIsModalOpen(modelOpen);
-  }, [modelOpen]);
-
   const {
     tournament_id: tournamentId,
     official_full_name: name,
@@ -52,13 +52,18 @@ const DuplicateTournamentForm = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const resetForm = () => {
-    setTournamentName('');
-    setTournamentShortName('');
-    setLocation('');
-    setStartDate(undefined);
-    setEndDate(undefined);
-  };
+  useEffect(() => {
+    if (checkValidation) {
+      const res = validateForm();
+
+      if (!res) {
+        setcheckValidation(false);
+        return;
+      }
+      setIsModalOpen(true);
+      setcheckValidation(false);
+    }
+  }, [checkValidation === true && modelOpen === false]);
 
   useEffect(() => {
     setTournamentName(name);
@@ -68,60 +73,61 @@ const DuplicateTournamentForm = ({
     setEndDate(new Date(rowEndDate));
   }, [name, rowLocation, rowStartDate, rowEndDate]);
 
-  const { mutate: createTournament } = useCreateTournament();
+  const { mutateAsync: duplicate } = useDuplicateTournament();
 
-  const {
-    mutateAsync: duplicate,
-    isPending,
-    isError,
-    isSuccess
-  } = useDuplicateTournament();
-
-  const handleDuplicate = async () => {
-    if (!tournamentName || !startDate || !endDate) {
-      toast.error('Please fill out all required fields.');
-      return;
+  const validateForm = () => {
+    if (!tournamentName.trim()) {
+      toast.error(ERROR_MESSAGES.required.tournamentName);
+      return false;
     }
 
+    if (!tournamentShortName.trim()) {
+      toast.error(ERROR_MESSAGES.required.tournamentShortName);
+      return false;
+    }
+
+    if (!location.trim()) {
+      toast.error(ERROR_MESSAGES.required.location);
+      return false;
+    }
+
+    if (!/^[a-zA-Z,]*$/.test(location)) {
+      toast.error(ERROR_MESSAGES.invalid.location);
+      return false;
+    }
+
+    if (!startDate) {
+      toast.error(ERROR_MESSAGES.required.startDate);
+      return false;
+    }
+
+    if (!endDate) {
+      toast.error(ERROR_MESSAGES.required.endDate);
+      return false;
+    }
+
+    if (startDate && endDate && startDate >= endDate) {
+      toast.error(ERROR_MESSAGES.invalid.dateRange);
+      return false;
+    }
+
+    return true;
+  };
+
+  const handleDuplicate = async () => {
     await duplicate({
       token,
       id: tournamentId,
       official_full_name: tournamentName,
       short_name: tournamentShortName,
       location,
-      start_date: startDate.toISOString(),
-      end_date: endDate.toISOString(),
+      start_date: startDate?.toISOString(),
+      end_date: endDate?.toISOString(),
       duplicateAccessZones: switches[0].check,
       duplicateRoleCategories: switches[1].check
     });
 
     router.push('/portal');
-  };
-
-  const handleCreateTournament = () => {
-    if (!tournamentName || !startDate || !endDate) {
-      toast.error('Please fill out all required fields.');
-      return;
-    }
-
-    const userEmail = user?.email;
-    if (!userEmail) {
-      toast.error('Email is required.');
-      return;
-    }
-
-    const requestBody = {
-      email: userEmail,
-      official_full_name: tournamentName,
-      short_name: tournamentShortName,
-      start_date: startDate,
-      end_date: endDate,
-      location,
-      status: 'active',
-      token
-    };
-
-    createTournament(requestBody);
   };
 
   const handleSwitchChange = (id: number, checked: boolean) => {
@@ -130,41 +136,6 @@ const DuplicateTournamentForm = ({
         switchItem.id === id ? { ...switchItem, check: checked } : switchItem
       )
     );
-  };
-
-  const handlePredefinedDate = (type: string) => {
-    const today = new Date();
-    let newStartDate: Date;
-    let newEndDate: Date;
-
-    switch (type) {
-      case 'Today':
-        newStartDate = today;
-        newEndDate = today;
-        break;
-      case 'Tomorrow':
-        newStartDate = today;
-        newEndDate = new Date(today.setDate(today.getDate() + 1));
-        break;
-      case 'Next Week':
-        newStartDate = today;
-        newEndDate = new Date(today.setDate(today.getDate() + 7));
-        break;
-      case 'Next Month':
-        newStartDate = today;
-        newEndDate = new Date(today.setMonth(today.getMonth() + 1));
-        break;
-      case 'Next Year':
-        newStartDate = today;
-        newEndDate = new Date(today.setFullYear(today.getFullYear() + 1));
-        break;
-      default:
-        newStartDate = today;
-        newEndDate = today;
-    }
-
-    setStartDate(newStartDate);
-    setEndDate(newEndDate);
   };
 
   const closeModalFunc = () => {
@@ -180,21 +151,29 @@ const DuplicateTournamentForm = ({
             placeholder="Copy of Equestrian - Paralympic Games Paris 2024"
             className="mt-1 w-full bg-white"
             value={tournamentName}
-            onChange={(e) => setTournamentName(e.target.value)}
+            type="text"
+            onChange={(e) => setTournamentName(e.target.value.trim())}
           />
           <Input
             label="Tournament Short Name"
             placeholder="Copy of Paris Paralympics 2024"
             className="mt-1 w-full bg-white"
             value={tournamentShortName}
-            onChange={(e) => setTournamentShortName(e.target.value)}
+            type="text"
+            onChange={(e) => setTournamentShortName(e.target.value.trim())}
           />
           <Input
             label="Location"
             placeholder="Doha, Qatar"
             className="mt-1 w-full bg-white"
             value={location}
-            onChange={(e) => setLocation(e.target.value)}
+            type="text"
+            onChange={(e) => {
+              const updatedLocation = e.target.value
+                .replace(/\s+/g, '')
+                .replace(/[^a-zA-Z,]/g, '');
+              setLocation(updatedLocation);
+            }}
           />
           <div className="flex gap-5">
             <Input
@@ -244,7 +223,7 @@ const DuplicateTournamentForm = ({
       </div>
 
       <CreateDuplicateTournamentModal
-        isModalOpen={isModalOpen}
+        isModalOpen={modelOpen}
         closeModal={closeModalFunc}
         onDuplicate={handleDuplicate}
       />

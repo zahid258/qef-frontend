@@ -1,3 +1,4 @@
+/* eslint-disable import/no-unused-modules */
 'use client';
 import { useEffect } from 'react';
 import { useSession } from 'next-auth/react';

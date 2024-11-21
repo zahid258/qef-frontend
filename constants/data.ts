@@ -133,50 +133,43 @@ export const navItems: NavItem[] = [
     title: 'Dashboard',
     href: '/dashboard',
     icon: dashboardIcon,
-    label: 'Dashboard'
+    label: 'Dashboard',
+    requiredPermissions: ['View Dashboard']
   },
   {
     title: 'Access Zones',
     href: '/dashboard/access-zones',
     icon: locationIcon,
-    label: 'Access Zones'
+    label: 'Access Zones',
+    requiredPermissions: ['View Access Zone']
   },
   {
     title: 'Role Categories',
     href: '/dashboard/role-categories',
     icon: securityUserIcon,
-    label: 'Role Categories'
-  },
-  {
-    title: 'Rider Settings',
-    href: '/',
-    icon: horseshoeIcon,
-    label: 'Rider Settings',
-    disabled: true
+    label: 'Role Categories',
+    requiredPermissions: ['View Role Categories']
   },
   {
     title: 'Users',
     href: '/dashboard/users',
     icon: peopleIcon,
-    label: 'Users'
+    label: 'Users',
+    requiredPermissions: ['View Users', 'Manage Users']
   },
   {
     title: 'Badge Configuration',
     href: '/dashboard/badges',
     icon: personalcardIcon,
-    label: 'Badge Configuration'
-  },
-  {
-    title: 'User Requests',
-    href: '/dashboard/user-requests',
-    icon: notificationIcon,
-    label: 'User Requests'
+    label: 'Badge Configuration',
+    requiredPermissions: ['View Badges']
   },
   {
     title: 'Generated Reports',
     href: '/dashboard/reports',
     icon: documentTextIcon,
-    label: 'Reports'
+    label: 'Reports',
+    requiredPermissions: ['All Permissions']
   }
 ];
 
@@ -185,13 +178,15 @@ export const bottomNavItems: NavItem[] = [
     title: 'Admin Management',
     href: '/dashboard/admin',
     icon: shieldSecurityIcon,
-    label: 'Admin Management'
+    label: 'Admin Management',
+    requiredPermissions: ['Manage Admins']
   },
   {
     title: 'Communications',
     href: '/',
     icon: messageTextIcon,
     label: 'Communications',
+    requiredPermissions: ['View Communications'],
     disabled: true
   },
   {
@@ -199,6 +194,7 @@ export const bottomNavItems: NavItem[] = [
     href: '/',
     icon: historyIcon,
     label: 'Activity Logs',
+    requiredPermissions: ['View Logs'],
     disabled: true
   }
 ];

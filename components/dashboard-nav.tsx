@@ -1,12 +1,15 @@
 'use client';
 
-import { useSidebar } from '@/hooks/useSidebar';
-import { cn } from '@/lib/utils';
-import { NavItem } from '@/types';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Dispatch, SetStateAction } from 'react';
+import { useSession } from 'next-auth/react';
+import { NavItem } from '@/types';
+import { cn } from '@/lib/utils';
+import { useSidebar } from '@/hooks/useSidebar';
+import { CustomUser } from '@/auth.config';
+import { hasPermission } from '@/utils/hasPermission';
 import {
   Tooltip,
   TooltipContent,
@@ -20,22 +23,33 @@ interface DashboardNavProps {
   isMobileNav?: boolean;
 }
 
-export function DashboardNav({
+export const DashboardNav = ({
   items,
   setOpen,
   isMobileNav = false
-}: DashboardNavProps) {
+}: DashboardNavProps) => {
   const path = usePathname();
   const { isMinimized } = useSidebar();
   const basePath = path.split('/').slice(0, 3).join('/');
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const permissions = user?.permissions || [];
+
   if (!items?.length) {
     return null;
   }
 
+  const filteredItems = items.filter(
+    (item) =>
+      !item.requiredPermissions ||
+      hasPermission(permissions, item.requiredPermissions)
+  );
+
   return (
     <nav className="grid items-start gap-2">
       <TooltipProvider>
-        {items.map(
+        {filteredItems.map(
           (item, index) =>
             item.href && (
               <Tooltip key={index}>
@@ -101,4 +115,4 @@ export function DashboardNav({
       </TooltipProvider>
     </nav>
   );
-}
+};
