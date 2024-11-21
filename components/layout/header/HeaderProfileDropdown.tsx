@@ -19,7 +19,7 @@ type HeaderProfileProps = {
   toggleLogoutModal: () => void;
 };
 
-const HeaderProfile = ({ toggleLogoutModal }: HeaderProfileProps) => {
+const HeaderProfileDropdown = ({ toggleLogoutModal }: HeaderProfileProps) => {
   const router = useRouter();
   const { data: session } = useSession();
 
@@ -81,4 +81,4 @@ const HeaderProfile = ({ toggleLogoutModal }: HeaderProfileProps) => {
   );
 };
 
-export default HeaderProfile;
+export default HeaderProfileDropdown;

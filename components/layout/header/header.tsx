@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
-import HeaderProfile from './HeaderProfile';
+import HeaderProfileDropdown from './HeaderProfileDropdown';
 
 interface HeaderProps {
   pageTitle: string;
@@ -40,7 +40,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
           </h1>
         </div>
         {/* Right side with user info and menu */}
-        <HeaderProfile toggleLogoutModal={toggleLogoutModal} />
+        <HeaderProfileDropdown toggleLogoutModal={toggleLogoutModal} />
       </div>
 
       {/* Logout Modal */}

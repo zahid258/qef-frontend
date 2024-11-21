@@ -2,14 +2,12 @@ import dashboardIcon from '@/public/sidebar/dashboard.svg';
 import documentTextIcon from '@/public/sidebar/document-text.svg';
 import historyIcon from '@/public/sidebar/history.svg';
 import homeIcon from '@/public/sidebar/home-2.svg';
-import horseshoeIcon from '@/public/sidebar/horseshoe.svg';
 import locationIcon from '@/public/sidebar/location.svg';
 import messageTextIcon from '@/public/sidebar/message-text.svg';
 import peopleIcon from '@/public/sidebar/people.svg';
 import personalcardIcon from '@/public/sidebar/personalcard.svg';
 import securityUserIcon from '@/public/sidebar/security-user.svg';
 import shieldSecurityIcon from '@/public/sidebar/shield-security.svg';
-import notificationIcon from '@/public/sidebar/notification.svg';
 import { NavItem } from '@/types';
 
 export type User = {
@@ -20,6 +18,7 @@ export type User = {
   verified: boolean;
   status: string;
 };
+
 export const users: User[] = [
   {
     id: 1,
