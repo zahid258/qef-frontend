@@ -5,7 +5,7 @@ import SupervisorTable from '@/components/tables/supervisor-table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supervisorTabs } from '@/constants/tabs';
 import { useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronDown, ChevronLeft, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SupervisorAddSubRoleCategories from '@/components/supervisor-add-sub-Role Categories copy';
 import SaveCancelModal from '@/components/modal/save-cancel-modal';
@@ -13,10 +13,15 @@ import toast from 'react-hot-toast';
 import {
   SupervisorSubRoleText,
   DiscardSaved,
-  toastNotification
+  toastNotification,
+  PrintMutlipleText,
+  PrintSizeHeading
 } from '@/constants/StaticText/supervisor';
 import SupervisorFullDetail from '@/components/supervisor-full-detail';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import { demoData } from '@/constants/demo';
+import CtaToast from '@/components/toast/cta-toast';
+import BadgePreviewPrintStatic from '@/components/badge-preview-print-static';
 
 const Supervisor = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
@@ -28,9 +33,20 @@ const Supervisor = () => {
   const [newInviteUser, setNewInviteUser] = useState<any[]>([]);
   const [savedDiscard, setSavedDiscard] = useState(false);
   const [registrationStatus, setRegistrationStatus] = useState();
+  const [printBadgeModal, setPrintBadgeModal] = useState();
+  const [selctedAllPrintBadge, setSelctedAllPrintBadge] = useState();
+  const [multiplePrintBadgeModal, setMultiplePrintBadgeModal] = useState();
+  const [multiplePrint, setMultiplePrint] = useState(false);
+  const sizes = ['A4', 'A5', 'A6', 'A7'];
+  const [selectedSize, setSelectedSize] = useState<string>('A4');
 
-  const handleModalOpen = (users: any) => {
-    setActiveUser(users);
+  // subRole Category
+  const subRoleCategoryModal = (users: any) => {
+    const filteredUsers = demoData.filter(
+      (user) => user.parent_id === users.tournamentId
+    );
+    setActiveUser(filteredUsers);
+    console.log('Filtered Users:', filteredUsers);
     setStatus(true);
   };
 
@@ -77,28 +93,45 @@ const Supervisor = () => {
     setInviteUser(false);
   };
   const handleSaved = () => {
-    setActiveUser((prevActiveUser: any) => ({
+    console.log(newInviteUser);
+    console.log(activeUser);
+    setActiveUser((prevActiveUser: any) => [
       ...prevActiveUser,
-      users: [...prevActiveUser.users, ...newInviteUser]
-    }));
+      ...newInviteUser
+    ]);
     toast.success(toastNotification.listedSaved);
     setSaveCancelOpen(false);
     setInviteUser(false);
   };
 
-  if (registrationStatus) {
-    console.log(registrationStatus);
-  }
+  const unSelected = () => {
+    setInviteUser(false);
+    setSelctedAllPrintBadge(undefined);
+  };
+
+  const printBadge = () => {
+    setViewTable(false);
+    setMultiplePrint(true);
+    setSelctedAllPrintBadge(undefined);
+  };
+
+  const closeToast = () => {
+    setSelctedAllPrintBadge(undefined);
+  };
+
+  const handleSizeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedSize(e.target.value);
+  };
 
   return (
-    <div className="relative min-h-screen border p-4 md:p-8">
-      <div className="rounded-xl bg-white/50 p-5 backdrop-blur-md md:p-10">
+    <div className="relative min-h-screen   p-4 md:p-8">
+      <div className="relative rounded-xl bg-white/50 p-5 backdrop-blur-md md:p-10">
         <Header
           pageTitle={
             viewTable ? 'NovaLabs - Users List' : 'QEF Accreditation Portal'
           }
         />
-        <div className="mt-4 w-full gap-4 md:flex">
+        <div className="mt-4  min-h-screen w-full items-start justify-between gap-4 md:flex  ">
           {/* Tabs Section */}
           <div className="w-full">
             {viewTable ? (
@@ -117,6 +150,7 @@ const Supervisor = () => {
                   <Button
                     className="mb-3 flex items-center justify-center gap-x-2 rounded-lg bg-maroon text-base font-normal text-white"
                     onClick={() => {
+                      setRegistrationStatus(undefined);
                       setInviteUser(true);
                     }}
                   >
@@ -127,8 +161,56 @@ const Supervisor = () => {
                 <SupervisorTable
                   activeTab={'view'}
                   activeUser={activeUser}
-                  onStatusClick={handleModalOpen}
+                  onStatusClick={subRoleCategoryModal}
+                  setInviteUser={setInviteUser}
+                  registrationStatus={registrationStatus}
                   setRegistrationStatus={setRegistrationStatus}
+                  setPrintBadgeModal={setPrintBadgeModal}
+                  printBadgeModal={printBadgeModal}
+                  selctedAllPrintBadge={selctedAllPrintBadge}
+                  setSelctedAllPrintBadge={setSelctedAllPrintBadge}
+                />
+              </>
+            ) : multiplePrint ? (
+              <>
+                <div className="mb-4 flex flex-col  items-start justify-between gap-y-2">
+                  <span className="mb-3 flex items-center justify-center gap-x-2 text-xl text-black">
+                    {PrintMutlipleText.PrintMultipleUserBadges}
+                  </span>
+                  <div className="relative w-full">
+                    <select
+                      className="w-full appearance-none rounded-lg border border-gray-300 bg-white p-3 pt-6 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300"
+                      value={selectedSize || ''}
+                      onChange={handleSizeChange}
+                    >
+                      <option value="" disabled>
+                        {PrintSizeHeading.SelectATemplate}
+                      </option>
+                      {sizes.map((size, index) => (
+                        <option key={index} value={size}>
+                          {size}
+                        </option>
+                      ))}
+                    </select>
+                    <label className="absolute left-3 top-2 text-sm text-gray-400">
+                      {PrintSizeHeading.BadgeConfiguration}
+                    </label>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
+                  </div>
+                </div>
+                <SupervisorTable
+                  activeTab={'print'}
+                  activeUser={activeUser}
+                  onStatusClick={subRoleCategoryModal}
+                  setInviteUser={setInviteUser}
+                  registrationStatus={registrationStatus}
+                  setRegistrationStatus={setRegistrationStatus}
+                  setPrintBadgeModal={setPrintBadgeModal}
+                  printBadgeModal={printBadgeModal}
+                  selctedAllPrintBadge={selctedAllPrintBadge}
+                  setSelctedAllPrintBadge={setSelctedAllPrintBadge}
+                  multiplePrintBadgeModal={multiplePrintBadgeModal}
+                  setMultiplePrintBadgeModal={setMultiplePrintBadgeModal}
                 />
               </>
             ) : (
@@ -153,7 +235,7 @@ const Supervisor = () => {
                   <TabsContent key={index} value={tab}>
                     <SupervisorTable
                       activeTab={tab}
-                      onStatusClick={handleModalOpen}
+                      onStatusClick={subRoleCategoryModal}
                     />
                   </TabsContent>
                 ))}
@@ -174,6 +256,7 @@ const Supervisor = () => {
           {/* Add Users to Sub-Role Category */}
           {inviteUser && (
             <SupervisorAddSubRoleCategories
+              activeUser={activeUser}
               onClose={handleModalClose}
               addUsers={AddNewUser}
               cancelUsers={cancelUser}
@@ -212,10 +295,29 @@ const Supervisor = () => {
               onEditClick={() => {}}
             />
           )}
-          {/* <div className='max-h-[300px] h-full border overflow-hidden'>
-
-                        <PrintBadgeModal userId='12' onClose={() => { }} onPrint={() => { }} isModalOpen={true} />
-                    </div> */}
+          <PrintBadgeModal
+            userId="1"
+            onClose={() => setPrintBadgeModal(undefined)}
+            onPrint={() => {}}
+            isModalOpen={printBadgeModal ? true : false}
+          />
+          {selctedAllPrintBadge && (
+            <CtaToast
+              unSelected={unSelected}
+              printBadge={printBadge}
+              closeToast={closeToast}
+            />
+          )}
+          {multiplePrintBadgeModal && (
+            <BadgePreviewPrintStatic
+              isEditing={true}
+              selectedSize={selectedSize}
+              setMultiplePrintBadgeModal={setMultiplePrintBadgeModal}
+              multiplePrintBadgeModal={multiplePrintBadgeModal}
+              setMultiplePrint={setMultiplePrint}
+              setViewTable={setViewTable}
+            />
+          )}
         </div>
       </div>
     </div>

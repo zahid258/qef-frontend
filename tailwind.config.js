@@ -23,7 +23,8 @@ module.exports = {
         customGreen: '#2DCC85',
         customSlate: '#8FA3B5',
         red: '#FF3B3040',
-        black60: '#6C757D'
+        black60: '#6C757D',
+        black40: '#CED4DA'
       },
       colors: {
         tealGreen: '#3EAA9C',

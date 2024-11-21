@@ -22,3 +22,8 @@ export const TABLE_VIEW = [
   { key: 'status', align: 'text-center' },
   { key: 'badge status', align: 'text-center' }
 ];
+export const PRINT_HEADERS = [
+  { key: 'full name', align: 'text-left' },
+  { key: 'Print Count', align: 'text-center w-[220px]' },
+  { key: '', align: 'text-center w-[50px]' }
+];

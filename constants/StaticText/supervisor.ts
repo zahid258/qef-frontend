@@ -45,5 +45,15 @@ export const DiscardSaved = {
 
 export const toastNotification = {
   listedSaved:
-    'Users List was successfully edited. Newly invited Users will be sent a link with the registration for to tournament. Disabled Users will have the status of Inactive.'
+    'Users List was successfully edited. Newly invited Users will be sent a link with the registration for to tournament. Disabled Users will have the status of Inactive.',
+  printed:
+    'Successfully Printed 10 badges. These badges are now ready to be collected.',
+  information: 'Badge Printing is in Progress. 1 out of 10 has been printed.'
+};
+export const PrintMutlipleText = {
+  PrintMultipleUserBadges: 'Print Multiple User Badges'
+};
+export const PrintSizeHeading = {
+  SelectATemplate: 'Select a template',
+  BadgeConfiguration: 'Badge Configuration'
 };

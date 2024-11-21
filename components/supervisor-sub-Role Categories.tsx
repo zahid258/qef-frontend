@@ -8,9 +8,7 @@ interface SupervisorSubRoleCategoriesProps {
   activeTab: string;
   addUsers: (users: any[]) => void;
   viewUsers: (users: any[]) => void;
-  activeUser: {
-    users: any[];
-  };
+  activeUser: any;
 }
 
 const SupervisorSubRoleCategories: React.FC<
@@ -56,7 +54,7 @@ const SupervisorSubRoleCategories: React.FC<
             return (
               <p
                 key={num}
-                className={`rounded-sm px-2 text-center text-sm font-normal uppercase leading-normal ${
+                className={`rounded-sm px-2 py-1 text-center text-xs font-normal uppercase leading-normal ${
                   num === supervisorITRoom.length - 1
                     ? 'text-black'
                     : 'text-white'
@@ -73,7 +71,7 @@ const SupervisorSubRoleCategories: React.FC<
           </span>
           <div className="flex w-full items-center justify-between">
             <span className="text-base text-black ">
-              {activeUser?.users?.length} Users
+              {activeUser?.length} Users
             </span>
             <div className="flex items-end   justify-end gap-3  ">
               {btn.map((item, index) => {

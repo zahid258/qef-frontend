@@ -2,7 +2,7 @@ import React from 'react';
 import moreSqure from '@/public/more-square.svg';
 import Image from 'next/image';
 interface ThreeDotsButtonProps {
-  onClick: () => void;
+  onClick: any;
 }
 
 const ThreeDotsButton: React.FC<ThreeDotsButtonProps> = ({ onClick }) => {

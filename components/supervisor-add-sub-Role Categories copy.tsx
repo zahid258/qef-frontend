@@ -7,23 +7,60 @@ import React, { useState } from 'react';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
+  activeUser: any;
   addUsers: (users: any[]) => void;
   cancelUsers: (users: any[]) => void;
 }
 
 const SupervisorAddSubRoleCategories: React.FC<
   SupervisorAddSubRoleCategoriesProps
-> = ({ onClose, addUsers, cancelUsers }) => {
+> = ({ onClose, addUsers, cancelUsers, activeUser }) => {
   const [userBox, setUserBox] = useState<{ name: string; email: string }[]>([]);
   const [errors, setErrors] = useState<{
     [key: number]: { name?: string; email?: string };
   }>({});
-
+  if (activeUser) {
+    console.log('activeUser', activeUser);
+  }
   // Add a new user object
   const addUser = () => {
     setUserBox((prev) => [
       ...prev,
-      { name: '', email: '', status: 0, bedgeStatus: 2 }
+      {
+        id: Math.random().toString(),
+        subRoleCategoryId: '',
+        parent_id: activeUser[0],
+        name: '',
+        email: '',
+        status: 0,
+        bedgeStatus: 2,
+        roleCategory: 'ali',
+        phoneNumber: '+123123123123',
+        passportNumber: 'Qeoi24',
+        gender: 'Male',
+        collected: false,
+        printCount: 3,
+        affiliation: 'Company Name',
+        badge: {},
+        badgeStatus: 2,
+        createdAt: new Date().toString(), // Assuming you want a dynamic creation date.
+        designation: 'Designation',
+        firstName: '',
+        first_name: 'Example',
+        lastName: '',
+        last_name: 'User',
+        nationality: 'Country',
+        printStatus: true,
+        profileImage: '/default-avatar.png',
+        regNumber: '',
+        roleCategoryId: '',
+        roleCategoryName: '',
+        subRoleCategory: 'Local News',
+        subRoleName: '',
+        supervisor: 'Supervisor Name',
+        userId: '',
+        newField: 'some value' // New static field added
+      }
     ]);
     setErrors((prev) => ({
       ...prev,
@@ -69,7 +106,7 @@ const SupervisorAddSubRoleCategories: React.FC<
   };
 
   return (
-    <div className="w-full max-w-[450px]">
+    <div className="min-h-screen w-full  max-w-[450px]">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <h2 className="pt-2 text-lg text-black">
@@ -79,7 +116,7 @@ const SupervisorAddSubRoleCategories: React.FC<
           <X className="text-gray-500" />
         </button>
       </div>
-      <div className="flex items-center justify-end gap-x-2">
+      <div className="flex items-center  justify-end gap-x-2 self-end">
         <Button className="bg-black50 text-white" onClick={disableUser}>
           - Disable
         </Button>
@@ -90,11 +127,11 @@ const SupervisorAddSubRoleCategories: React.FC<
 
       <div className="flex h-[90%] w-full flex-col items-center justify-between gap-4 py-4">
         {/* Dynamic User Boxes */}
-        <div className="selectscroll flex w-full flex-col gap-y-4 overflow-y-auto py-4">
+        <div className="selectscroll flex min-h-screen w-full flex-col gap-y-4 overflow-y-auto py-4">
           {userBox.map((item, index) => (
             <div
               key={index}
-              className="relative w-full rounded-2xl border-2 border-dashed border-black60 p-4"
+              className="-2 relative w-full rounded-2xl border-dashed border-black60 p-4"
             >
               <div className="absolute -top-3 flex items-center justify-center gap-x-2 rounded-xl bg-black60 px-2 py-1">
                 <div className="rounded-md border-2 border-white p-2"></div>

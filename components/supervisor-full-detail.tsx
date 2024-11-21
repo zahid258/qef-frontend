@@ -3,6 +3,10 @@ import Image from 'next/image';
 import { X } from 'lucide-react';
 import EditIcon from '@/public/edit.svg';
 import DisableIcon from '@/public/lock-slash.svg';
+import {
+  BedgeStatus,
+  status as statusName
+} from '@/constants/StaticText/supervisor';
 interface SupervisorFullDetailProps {
   user: any;
   onClose: () => void;
@@ -14,6 +18,43 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
   onClose,
   onEditClick
 }) => {
+  // Destructuring
+  const {
+    id,
+    parent_id,
+    name,
+    email,
+    phoneNumber,
+    first_name,
+    last_name,
+    profileImage,
+    roleCategoryId,
+    roleCategory,
+    subRoleCategoryId,
+    subRoleCategory,
+    printStatus,
+    printCount,
+    collected,
+    passportNumber,
+    nationality,
+    gender,
+    supervisor,
+    affiliation,
+    designation,
+    userId,
+    regNumber,
+    firstName,
+    lastName,
+    roleCategoryName,
+    subRoleName,
+    badge,
+    status,
+    badgeStatus,
+    createdAt
+  } = user;
+  if (phoneNumber) {
+    console.log(phoneNumber);
+  }
   return (
     <div className="w-[60%]">
       <div className="mb-5 flex items-center justify-between">
@@ -30,13 +71,45 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
           </span>
           <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
             <div className="text-base">Registration Status</div>
-            <div className="tealGreen-style inline-block w-fit  rounded-xl px-3 py-1 text-[14px] font-normal  ">
-              {user.printStatus ? 'Accepted' : 'Not Printed'}
-            </div>
+            {status === 1 ? (
+              <span className="tealGreen-style inline-block w-fit min-w-[120px] rounded-xl px-3 py-1 text-center text-[14px] font-normal text-[#3EAA9C]">
+                {statusName.Accepted}
+              </span>
+            ) : status === 0 ? (
+              <span className="gray-style inline-block w-fit min-w-[120px] rounded-xl px-3 py-1 text-center text-[14px] font-normal ">
+                {statusName.Invited}
+              </span>
+            ) : status === 2 ? (
+              <span className="golden-style inline-block w-fit min-w-[120px] rounded-xl px-3 py-1 text-center text-[14px] font-normal ">
+                {statusName.Pending}
+              </span>
+            ) : status === 3 ? (
+              <span className="red-style inline-block w-fit min-w-[120px] rounded-xl px-3 py-1 text-center text-[14px] font-normal ">
+                {statusName.Rejected}
+              </span>
+            ) : status === 4 ? (
+              <span className="gray-style inline-block w-fit  min-w-[120px] rounded-xl px-3 py-1 text-center text-[14px] font-normal ">
+                {statusName.Inactive}
+              </span>
+            ) : null}
             <div className="text-base">Badge Status</div>
-            <div className="gray-style inline-block w-fit rounded-xl px-3 py-1 text-[14px] font-normal ">
-              {!user.printStatus ? 'Accepted' : 'Not Printed'}
-            </div>
+            {badgeStatus === 1 ? (
+              <span className="tealGreen-style inline-block w-fit min-w-[120px] rounded-xl  px-3 py-1 text-center text-[14px] font-normal ">
+                {BedgeStatus.Printed}
+              </span>
+            ) : badgeStatus === 0 ? (
+              <span className="gray-style inline-block w-fit min-w-[120px] rounded-xl   px-3 py-1 text-center text-[14px] font-normal ">
+                {BedgeStatus.NotPrinted}
+              </span>
+            ) : badgeStatus === 2 ? (
+              <span className="red-style inline-block w-fit min-w-[120px] rounded-xl  px-3 py-1 text-center text-[14px] font-normal ">
+                {BedgeStatus.NotAvailable}
+              </span>
+            ) : badgeStatus === 3 ? (
+              <span className="tealGreen-style inline-block w-fit min-w-[120px] rounded-xl  px-3 py-1 text-center text-[14px] font-normal ">
+                {BedgeStatus.Collected}
+              </span>
+            ) : null}
           </div>
         </div>
         {/* Title and Close Button */}
@@ -54,14 +127,12 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
             />
             <div className="flex-grow">
               <div className="flex items-center space-x-3">
-                <p className="text-xs text-gray-400">{user.userId}</p>
-                <p className="text-sm text-green-500">{user.status}</p>
+                <p className="text-xs text-gray-400">{id}</p>
+                <p className="text-sm text-green-500">{status}</p>
               </div>
-              <h3 className="text-xl font-semibold text-gray-800">
-                {user.name}
-              </h3>
-              <p className="text-gray-600">{user.subRoleCategory}</p>
-              <p className="text-gray-400">{user.roleCategory}</p>
+              <h3 className="text-xl font-semibold text-gray-800">{name}</h3>
+              <p className="text-gray-600">{subRoleCategory}</p>
+              <p className="text-gray-400">{roleCategory}</p>
             </div>
             <div className="flex space-x-3">
               <button
@@ -86,11 +157,11 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
             </h3>
             <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
               <div>Print Status</div>
-              <div>{user.printStatus ? 'Printed' : 'Not Printed'}</div>
+              <div>{printStatus ? 'Printed' : 'Not Printed'}</div>
               <div>Print Count</div>
-              <div>{user.printCount || '0'}</div>
+              <div>{printCount || '0'}</div>
               <div>Collection Status</div>
-              <div>{user.collected ? 'Collected' : 'Not Collected'}</div>
+              <div>{collected ? 'Collected' : 'Not Collected'}</div>
             </div>
           </div>
 
@@ -100,8 +171,8 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
               CONTACT INFORMATION
             </h3>
             <div className="mt-2 text-sm text-gray-700">
-              <p>Email Address: {user.email}</p>
-              <p>Phone Number: {user.phoneNumber || 'N/A'}</p>
+              <p>Email Address: {email}</p>
+              <p>Phone Number: {phoneNumber || 'N/A'}</p>
             </div>
           </div>
 
@@ -112,11 +183,11 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
             </h3>
             <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
               <div>QID/Passport No.</div>
-              <div>{user.passportNumber || 'N/A'}</div>
+              <div>{passportNumber || 'N/A'}</div>
               <div>Nationality</div>
-              <div>{user.nationality || 'N/A'}</div>
+              <div>{nationality || 'N/A'}</div>
               <div>Gender</div>
-              <div>{user.gender || 'N/A'}</div>
+              <div>{gender || 'N/A'}</div>
             </div>
           </div>
         </div>
