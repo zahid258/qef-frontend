@@ -1,6 +1,6 @@
 'use client';
-import ImportUsers from '@/components/import-user';
 import { useRouter } from 'next/navigation';
+import ImportUsers from '@/components/import-user';
 
 const ImportUsersPage = () => {
   const router = useRouter();

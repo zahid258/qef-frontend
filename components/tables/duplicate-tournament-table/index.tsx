@@ -1,4 +1,5 @@
 'use client';
+
 import { CustomUser } from '@/auth.config';
 import { Badge } from '@/components/ui/badge';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
@@ -6,6 +7,7 @@ import { formatDate } from '@/utils/formateDate';
 import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRef, useState } from 'react';
+
 
 const DuplicateTournamentTable = ({ onRowClick }: any) => {
   const [searchText, setSearchText] = useState('');
@@ -36,20 +38,11 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
 
   const handleRowClick = (row: any) => {
     setSelectedRow(row.tournament_id);
+
     if (onRowClick) {
       onRowClick(row);
     }
   };
-  const datacoming = [
-    {
-      tournament_id: 1,
-      official_full_name: 'ali',
-      start_date: '21/1/2023',
-      end_date: '24/1/2023',
-      location: 'dubai',
-      status: 'active'
-    }
-  ];
   // Sort tournaments by latest first (e.g., descending `start_date`)
   const sortedTournaments = data?.tournaments?.sort(
     (a, b) =>
@@ -134,7 +127,7 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
                       {row.status}
                     </Badge>
                   </td>
-                  <td className=" max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black"></td>
+                  <td className=" max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black" />
                 </tr>
               ))
             ) : (

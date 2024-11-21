@@ -1,4 +1,11 @@
 'use client';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Mail } from 'lucide-react';
+import Image from 'next/image';
+import { useForm } from 'react-hook-form';
+import * as z from 'zod';
+import { useEffect } from 'react';
+import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -10,15 +17,8 @@ import {
 import { Input } from '@/components/ui/input';
 import Logo from '@/public/logo.svg';
 import { AuthFormProps } from '@/types';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Mail } from 'lucide-react';
-import Image from 'next/image';
-import { useForm } from 'react-hook-form';
-import * as z from 'zod';
 import { useForgotPassword } from '@/react-query/hooks/auth/forgotPassword';
 import ButtonLoader from '../loaders/ButtonLoader';
-import { useEffect } from 'react';
-import toast from 'react-hot-toast';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email address' })
@@ -49,6 +49,7 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
     if (isError) {
       toast.error('User not found. Please provide correct email.');
     }
+
     if (isSuccess) {
       toast.success('Otp sent to the provided email.');
     }

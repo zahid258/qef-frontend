@@ -1,9 +1,8 @@
 'use client';
-import CreateRoleCategoryForm from '@/components/forms/create-role-category-form';
-import RoleCategoryDetails from '@/components/role-category-details';
-import RoleCategoryTable from '@/components/tables/role-categories-table';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import CreateRoleCategoryForm from '@/components/forms/create-role-category-form';
+import RoleCategoryTable from '@/components/tables/role-categories-table';
 
 export default function RoleCategory() {
   const router = useRouter();

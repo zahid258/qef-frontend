@@ -1,5 +1,5 @@
-import SearchAndFilter from '@/components/search-and-filter';
 import { Metadata } from 'next';
+import SearchAndFilter from '@/components/search-and-filter';
 
 export const metadata: Metadata = {
   title: 'Tournament Management Portal - Super Admin',

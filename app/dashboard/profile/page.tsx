@@ -6,6 +6,7 @@ const breadcrumbItems = [
   { title: 'Dashboard', link: '/dashboard' },
   { title: 'Profile', link: '/dashboard/profile' }
 ];
+
 export default function page() {
   return (
     <PageContainer scrollable={true}>

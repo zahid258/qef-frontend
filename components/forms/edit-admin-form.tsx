@@ -1,16 +1,17 @@
+/* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
 import { Plus, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import ButtonLoader from '../loaders/ButtonLoader';
-import DiscardChangesModal from '../modal/discard-changes-modal';
-import SaveChangesModal from '../modal/save-changes-modal';
+import { CustomUser } from '@/auth.config';
 import { IAdminUser } from '@/interface/admin/getAllAdmins';
 import { useEditAdminUser } from '@/react-query/hooks/admin/useEditAdminDetails';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useTournament } from '@/context/TournamentContext';
+import SaveChangesModal from '../modal/save-changes-modal';
+import ButtonLoader from '../loaders/ButtonLoader';
+import DiscardChangesModal from '../modal/discard-changes-modal';
 
 interface EditAdminFormProps {
   onClose: () => void;
@@ -51,6 +52,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     if (!emailPattern.test(email)) {
       toast.error('Please enter a valid email address');
       return;
@@ -110,6 +112,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
     const categoryToAdd = roleCategories?.data?.find(
       (category) => category.role_category_id === id
     );
+
     if (categoryToAdd) {
       setAssignedCategories((prev) => [
         ...prev,

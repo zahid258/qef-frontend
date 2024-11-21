@@ -1,18 +1,18 @@
 'use client';
-import { CustomUser } from '@/auth.config';
-import { useGetPendingRequestsReport } from '@/react-query/hooks/reports/useGetPendingRequestsReport';
-import { useGetRejectedUsersReport } from '@/react-query/hooks/reports/useGetRejectedUsersReport';
-import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
-import DownloadReportModal from '../components/modal/download-report-modal';
+import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
+import { useGetRejectedUsersReport } from '@/react-query/hooks/reports/useGetRejectedUsersReport';
+import { useGetPendingRequestsReport } from '@/react-query/hooks/reports/useGetPendingRequestsReport';
+import { CustomUser } from '@/auth.config';
 import { useGetBadgePrintingReport } from '@/react-query/hooks/reports/useGetBadgePrintingReport';
 import { useTournament } from '@/context/TournamentContext';
 import { useGetAccessZoneReport } from '@/react-query/hooks/reports/useGetAccessZoneReport';
 import { useGetRoleCategoryReport } from '@/react-query/hooks/reports/useRoleCategoryReport';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import DownloadReportModal from '../components/modal/download-report-modal';
 
 type Report = {
   iconPath: string;
@@ -53,59 +53,39 @@ const TournamentReports: React.FC = () => {
     setIsModalOpen(false);
     setShouldFetch(false);
   };
-  console.log(selectedReportLabel);
 
-  const {
-    data: registrationData,
-    isLoading: isLoadingRegistration,
-    error: registrationError
-  } = useGetUserRegistrationReport({
-    tournamentId,
-    token: token || '',
-    format,
-    shouldFetch: shouldFetch && selectedReportLabel === 'User Registration'
-  });
+  const { data: registrationData, error: registrationError } =
+    useGetUserRegistrationReport({
+      tournamentId,
+      token: token || '',
+      format,
+      shouldFetch: shouldFetch && selectedReportLabel === 'User Registration'
+    });
 
-  const {
-    data: pendingData,
-    isLoading: isLoadingPending,
-    error: pendingError
-  } = useGetPendingRequestsReport({
-    token: token || '',
-    tournamentId,
-    format,
-    shouldFetch: shouldFetch && selectedReportLabel === 'Pending Requests'
-  });
+  const { data: pendingData, error: pendingError } =
+    useGetPendingRequestsReport({
+      token: token || '',
+      tournamentId,
+      format,
+      shouldFetch: shouldFetch && selectedReportLabel === 'Pending Requests'
+    });
 
-  const {
-    data: rejectedData,
-    isLoading: isLoadingRejected,
-    error: rejectedError
-  } = useGetRejectedUsersReport({
-    token: token || '',
-    tournamentId,
-    format,
-    shouldFetch: shouldFetch && selectedReportLabel === 'Rejected Users'
-  });
-  const {
-    data: badgePrinting,
-    isLoading: isLoadingBadgePrinting,
-    error: badgePrintingError
-  } = useGetBadgePrintingReport({
-    token: token || '',
-    format,
-    tournamentId: tournamentId || 0,
-    shouldFetch: shouldFetch && selectedReportLabel === 'Badge Printing'
-  });
+  const { data: rejectedData, error: rejectedError } =
+    useGetRejectedUsersReport({
+      token: token || '',
+      tournamentId,
+      format,
+      shouldFetch: shouldFetch && selectedReportLabel === 'Rejected Users'
+    });
+  const { data: badgePrinting, error: badgePrintingError } =
+    useGetBadgePrintingReport({
+      token: token || '',
+      format,
+      tournamentId: tournamentId || 0,
+      shouldFetch: shouldFetch && selectedReportLabel === 'Badge Printing'
+    });
 
-  useEffect(() => {
-    console.log('badge printing', badgePrinting);
-  }, [badgePrinting]);
-  const {
-    data: accessZone,
-    isLoading: isLoadingAccessZone,
-    error: accessZoneError
-  } = useGetAccessZoneReport({
+  const { data: accessZone, error: accessZoneError } = useGetAccessZoneReport({
     token: token || '',
     format,
     tournamentId: tournamentId || 0,
@@ -113,12 +93,8 @@ const TournamentReports: React.FC = () => {
     shouldFetch: shouldFetch && selectedReportLabel === 'Access Zone'
   });
 
-  useEffect(() => {
-    console.log('badge printing', badgePrinting);
-  }, [badgePrinting]);
   const {
     data: roleCategory,
-    isLoading: isLoadingRoleCategory,
     isSuccess: isRoleCategorySuccess,
     error: roleCategoryError
   } = useGetRoleCategoryReport({
@@ -187,6 +163,7 @@ const TournamentReports: React.FC = () => {
     selectedReportLabel,
     shouldFetch
   ]);
+
   useEffect(() => {
     if (roleCategory?.body?.url && isRoleCategorySuccess) {
       window.open(roleCategory?.body?.url, '_blank');
@@ -211,31 +188,10 @@ const TournamentReports: React.FC = () => {
     }
   };
 
-  const { data: roleCategories, isLoading: roleCategoriesLoading } =
-    useGetRoleCategories({
-      token,
-      tournamentId: String(tournamentId)
-    });
-  useEffect(() => {
-    console.log(
-      'isLoadingRoleCategory',
-      isLoadingRoleCategory,
-      'isLoadingAccessZone',
-      isLoadingAccessZone,
-      'isLoadingBadgePrinting',
-      isLoadingBadgePrinting,
-      'isLoadingRejected',
-      isLoadingRejected,
-      'isLoadingPending',
-      isLoadingPending
-    );
-  }, [
-    isLoadingRoleCategory,
-    isLoadingAccessZone,
-    isLoadingBadgePrinting,
-    isLoadingRejected,
-    isLoadingPending
-  ]);
+  const { data: roleCategories } = useGetRoleCategories({
+    token,
+    tournamentId: String(tournamentId)
+  });
 
   return (
     <div className="flex h-screen max-h-screen w-full flex-col items-center p-6">
@@ -280,5 +236,4 @@ const TournamentReports: React.FC = () => {
     </div>
   );
 };
-
 export default TournamentReports;
