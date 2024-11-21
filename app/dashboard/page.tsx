@@ -90,7 +90,7 @@ export default function Page() {
     }
   }, [roleCategories]);
 
-  const { data } = useGetTournamentById(Number(id));
+  const { data } = useGetTournamentById(Number(id), token);
 
   const dateRange = data?.tournament
     ? calculateDateRange(data.tournament.start_date, data.tournament.end_date)

@@ -19,11 +19,12 @@ interface ITournamentResponse {
 }
 
 export const useGetTournamentById = (
-  id: number
+  id: number,
+  token: string
 ): UseQueryResult<ITournamentResponse, Error> => {
   return useQuery<ITournamentResponse, Error>({
     queryKey: ['tournament', id],
-    queryFn: () => getTournamentById(id),
+    queryFn: () => getTournamentById(id, token),
     enabled: !!id
   });
 };
