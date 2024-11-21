@@ -62,6 +62,7 @@ const SupervisorAddSubRoleCategories: React.FC<
 
   const MAX_USERS_BEFORE_MODAL = 3; // Threshold for showing modal
 
+  // Add a new user object
   const addUser = () => {
     if (userBox.length + 1 > MAX_USERS_BEFORE_MODAL) {
       setIsModalOpen(true);
@@ -114,6 +115,7 @@ const SupervisorAddSubRoleCategories: React.FC<
     }));
   };
 
+  // Disable the selected users
   const disableUser = () => {
     setUserBox((prev) =>
       prev.filter((_, index) => !selectedUsers.includes(index))
@@ -126,6 +128,7 @@ const SupervisorAddSubRoleCategories: React.FC<
     setSelectedUsers([]);
   };
 
+  // Validate fields
   const validateFields = () => {
     const newErrors: { [key: number]: { name?: string; email?: string } } = {};
     userBox.forEach((user, index) => {
@@ -137,22 +140,27 @@ const SupervisorAddSubRoleCategories: React.FC<
       }
     });
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return Object.keys(newErrors).length === 0; // Return true if no errors
   };
 
+  // Save users
   const handleSave = () => {
     if (validateFields()) {
       addUsers(userBox);
     }
   };
 
+  // Cancel users
   const handleCancel = () => {
     cancelUsers(userBox);
   };
 
   const toggleSelectUser = (index: number) => {
-    setSelectedUsers((prev) =>
-      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+    setSelectedUsers(
+      (prev) =>
+        prev.includes(index)
+          ? prev.filter((i) => i !== index) // Unselect
+          : [...prev, index] // Select
     );
   };
 
@@ -179,7 +187,7 @@ const SupervisorAddSubRoleCategories: React.FC<
         </Button>
       </div>
 
-      <div className="flex h-[90%] max-h-[90vh] w-full flex-col items-center justify-between gap-4 py-4">
+      <div className="flex h-full min-h-screen w-full flex-col items-center justify-between gap-4 pt-4">
         {/* Dynamic User Boxes */}
         <div className="selectscroll flex max-h-screen w-full flex-col gap-y-4 overflow-y-auto py-4">
           {userBox.map((item, index) => {
