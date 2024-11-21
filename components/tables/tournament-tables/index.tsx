@@ -46,11 +46,7 @@ const TournamentTable = ({
   const permissions = user?.permissions;
   const userId = user?.user_id;
 
-  const { data, isLoading, isError, isSuccess } = useGetAllTournaments(
-    token,
-    userId,
-    role
-  );
+  const { data, isLoading } = useGetAllTournaments(token, userId, role);
 
   const {
     mutate: deleteTournament,

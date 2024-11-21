@@ -320,11 +320,10 @@ const TournamentReports: React.FC = () => {
     }
   };
 
-  const { data: roleCategories, isLoading: roleCategoriesLoading } =
-    useGetRoleCategories({
-      token,
-      tournamentId: String(tournamentId)
-    });
+  const { data: roleCategories } = useGetRoleCategories({
+    token,
+    tournamentId: String(tournamentId)
+  });
 
   return (
     <div className="flex h-screen max-h-screen w-full flex-col items-center p-6">
