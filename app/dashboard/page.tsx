@@ -57,8 +57,8 @@ export default function Page() {
     if (AllUserRole?.data) {
       if (AllUserRole?.data?.length >= 1) {
         let count = 0;
-        let _stats = { ...userStats };
-        for (let row of AllUserRole?.data) {
+        const _stats = { ...userStats };
+        for (const row of AllUserRole?.data) {
           console.log('row', row);
           if (row?.status == 'pending') {
             _stats.pending += parseInt(row?.total_count);
@@ -86,7 +86,7 @@ export default function Page() {
     }
   }, [roleCategories]);
 
-  const { data } = useGetTournamentById(Number(id), token);
+  const { data } = useGetTournamentById(Number(id));
 
   const dateRange = data?.tournament
     ? calculateDateRange(data.tournament.start_date, data.tournament.end_date)
