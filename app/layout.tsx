@@ -34,20 +34,20 @@ export default async function RootLayout({
       <body className={`${poppins.className}`} suppressHydrationWarning={true}>
         <NextTopLoader color="#881439" showSpinner={false} />
         <Providers session={session}>
-          <UserPermissionsProvider>
-            <TournamentProvider>
-              <QueryProvider>
-                <ShadcnToast />
-                <Toaster
-                  position="top-right"
-                  toastOptions={{
-                    duration: 5000
-                  }}
-                />
-                {children}
-              </QueryProvider>
-            </TournamentProvider>
-          </UserPermissionsProvider>
+          {/* <UserPermissionsProvider> */}
+          <TournamentProvider>
+            <QueryProvider>
+              <ShadcnToast />
+              <Toaster
+                position="top-right"
+                toastOptions={{
+                  duration: 5000
+                }}
+              />
+              {children}
+            </QueryProvider>
+          </TournamentProvider>
+          {/* </UserPermissionsProvider> */}
         </Providers>
       </body>
     </html>

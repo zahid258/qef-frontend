@@ -12,7 +12,8 @@ interface GenerateFormResponse {
 
 export const updateForm = async (
   roleCategoryId: string,
-  formFields: number[]
+  formFields: number[],
+  token: string
 ): Promise<GenerateFormResponse> => {
   try {
     const requestPayload: GenerateFormRequest = {
@@ -22,7 +23,12 @@ export const updateForm = async (
 
     const response = await fetcher.post<GenerateFormResponse>(
       '/api/v1/form/update-form',
-      requestPayload
+      requestPayload,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
     );
 
     if (response.status !== 201) {
