@@ -1,15 +1,14 @@
 'use client';
+import Image from 'next/image';
+import Link from 'next/link';
+import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import Logo from '@/public/logo.svg';
 import { AuthFormProps } from '@/types';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useRef, useState } from 'react';
 import { useVerifyOtp } from '@/react-query/hooks/auth/verifyOtp';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 export default function OTPForm({ onNext }: AuthFormProps) {
-  const [loading, setLoading] = useState(false);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -20,6 +19,7 @@ export default function OTPForm({ onNext }: AuthFormProps) {
       const newOtp = [...otp];
       newOtp[index] = value;
       setOtp(newOtp);
+
       if (value && index < 5) {
         inputRefs.current[index + 1]?.focus();
       }
@@ -46,6 +46,7 @@ export default function OTPForm({ onNext }: AuthFormProps) {
     }
 
     const token = localStorage.getItem('reset-token');
+
     if (!token) {
       alert('No token found. Please request a new OTP.');
       return;

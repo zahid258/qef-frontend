@@ -1,19 +1,18 @@
 'use client';
+
+import Image from 'next/image';
+import React, { useEffect, useState } from 'react';
 import BadgeConfigurationPreview from '@/components/configure-badges';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
-import Image from 'next/image';
-import { useEffect, useState } from 'react';
 
 interface BadgeConfigurationTableProps {
   onCreateClick: () => void;
 }
 
-export default function BadgeConfigurationTable({
-  onCreateClick
-}: BadgeConfigurationTableProps) {
+const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
   const [showPreview, setShowPreview] = useState(false);
   const [isCreated, setIsCreated] = useState(false);
 
@@ -23,11 +22,7 @@ export default function BadgeConfigurationTable({
 
   const { tournamentId } = useTournament();
 
-  const {
-    data: templates,
-    error,
-    isLoading
-  } = useGetAllBadgeTemplates(tournamentId);
+  const { data: templates } = useGetAllBadgeTemplates(tournamentId);
 
   useEffect(() => {
     if (templates && templates?.templates.length === 4) {
@@ -79,4 +74,6 @@ export default function BadgeConfigurationTable({
       </div>
     </div>
   );
-}
+};
+
+export default BadgeConfigurationTable;

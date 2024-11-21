@@ -1,12 +1,12 @@
+import { X } from 'lucide-react';
+import Image from 'next/image';
+import { useRef } from 'react';
+import { useReactToPrint } from 'react-to-print';
 import BadgePreview, { badgeDimensions } from '@/components/badge-preview';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import EditIcon from '@/public/edit.svg';
 import DisableIcon from '@/public/lock-slash.svg';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
-import { X } from 'lucide-react';
-import Image from 'next/image';
-import { useRef } from 'react';
-import { useReactToPrint } from 'react-to-print';
 
 interface UserFullDetailsProps {
   user: IUser;
@@ -21,7 +21,7 @@ const UserFullDetails = ({
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
-  const { mutate: incrementPrint, isPending } = useIncrementPrintCount({
+  const { mutate: incrementPrint } = useIncrementPrintCount({
     token: 'token'
   });
 
@@ -29,8 +29,6 @@ const UserFullDetails = ({
     contentRef: badgeRef,
     documentTitle: `${user.first_name}_${user.last_name}_Badge`,
     onAfterPrint: () => {
-      console.log('Printed successfully!');
-
       // Increment the print count after printing
       incrementPrint({
         userId: Number(user.userId),
@@ -61,7 +59,7 @@ const UserFullDetails = ({
             <Image
               width={80}
               height={80}
-              src={'/profile-image.jpeg'}
+              src="/profile-image.jpeg"
               alt={user.name}
               className="mr-4 h-20 w-20 rounded-full"
             />
@@ -77,10 +75,7 @@ const UserFullDetails = ({
               <p className="text-gray-400">{user.roleCategory}</p>
             </div>
             <div className="flex space-x-3">
-              <button
-                className="text-gray-500 hover:text-gray-700"
-                onClick={() => console.log('Disable action')}
-              >
+              <button className="text-gray-500 hover:text-gray-700">
                 <Image src={DisableIcon} alt="Disable" className="h-5 w-5" />
               </button>
               <button

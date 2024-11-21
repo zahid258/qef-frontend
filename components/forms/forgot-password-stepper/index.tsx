@@ -1,13 +1,13 @@
 // components/forms/forgot-password-stepper.tsx
 'use client';
 
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import CheckEmailForm from '@/components/forms/check-email-form';
 import ForgotPasswordForm from '@/components/forms/forgot-password-form';
 import NewPasswordForm from '@/components/forms/new-password-form';
 import OTPForm from '@/components/forms/otp-form';
 import ResetSuccessForm from '@/components/forms/reset-success-form';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
 
 export default function ForgotPasswordStepper() {
   const router = useRouter();

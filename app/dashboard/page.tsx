@@ -1,27 +1,20 @@
+/* eslint-disable max-lines */
 'use client';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import { PieGraph } from '@/components/charts/pie-graph';
 import PageContainer from '@/components/layout/page-container';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  International,
-  Local,
-  Restaurants,
-  Security,
-  Tournament,
-  VIP
-} from '@/constants/dashboard';
 import { useTournament } from '@/context/TournamentContext';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetTournamentById } from '@/react-query/hooks/tournament/useGetTournamentById';
 import { calculateDateRange } from '@/utils/dateRange';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useState } from 'react';
-import copyIcon from '../../public/icons/copy.svg';
 import { useGetUserCountStatusWise } from '@/react-query/hooks/roleCategories/useGetUserCountStatusWise';
+import copyIcon from '../../public/icons/copy.svg';
 
 export default function Page() {
   const [activeCategory, setActiveCategory] = useState('Madic');
@@ -47,14 +40,12 @@ export default function Page() {
     roleId: activeCategoryId
   });
 
-  console.log('userCountStatusWise', userCountStatusWise);
-
   // const { data: roleCategoryDetails } = useGetRoleCategoryDetails({
   //   token,
   //   roleCategoryId: String(id)
   // });
 
-  const { data, isLoading, isError, error } = useGetTournamentById(Number(id));
+  const { data } = useGetTournamentById(Number(id));
 
   const dateRange = data?.tournament
     ? calculateDateRange(data.tournament.start_date, data.tournament.end_date)
@@ -127,15 +118,15 @@ export default function Page() {
 
                 <div className="flex justify-center gap-3">
                   <div className="flex justify-start gap-3">
-                    <div className="h-[10px] w-[10px] rounded-full bg-[#CFA1B0]"></div>
+                    <div className="h-[10px] w-[10px] rounded-full bg-[#CFA1B0]" />
                     <span className="text-[10px]">Registered</span>
                   </div>
                   <div className="flex justify-start gap-3">
-                    <div className="h-[10px] w-[10px] rounded-full bg-[#881439]"></div>
+                    <div className="h-[10px] w-[10px] rounded-full bg-[#881439]" />
                     <span className="text-[10px]">Accepted</span>
                   </div>
                   <div className="flex justify-start gap-3">
-                    <div className="h-[10px] w-[10px] rounded-full bg-[#360817]"></div>
+                    <div className="h-[10px] w-[10px] rounded-full bg-[#360817]" />
                     <span className="text-[10px]">Pending</span>
                   </div>
                 </div>
@@ -175,7 +166,7 @@ export default function Page() {
                   <div
                     className={`flex ${stat.height} items-center justify-center bg-darkmaroon p-4 ${stat.maxWidth} w-full rounded-xl`}
                   >
-                    <span className={`text-[32px] text-white`}>
+                    <span className="text-[32px] text-white">
                       {stat.statusCount}
                     </span>
                   </div>

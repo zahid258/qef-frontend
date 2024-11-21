@@ -10,18 +10,6 @@ interface FloatingMenuProps {
   isAllSelected: boolean;
 }
 
-export const sampleUser = {
-  registrationNo: 'REG123',
-  name: 'John Doe',
-  printCount: 2,
-  roleCategory: 'Employee',
-  subRoleCategory: 'Developer',
-  supervisor: 'Jane Smith',
-  accessZones: ['Zone A', 'Zone B', 'Zone C'],
-  badgeId: 'BADGE001',
-  profileImageUrl: '/api/placeholder/96/96'
-};
-
 const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
   onClose,
   onPrint,
@@ -32,6 +20,7 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
   // Create portal container on mount
   useEffect(() => {
     const portalContainer = document.getElementById('floating-menu-portal');
+
     if (!portalContainer) {
       const div = document.createElement('div');
       div.id = 'floating-menu-portal';
@@ -41,6 +30,7 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
     // Cleanup on unmount
     return () => {
       const portalContainer = document.getElementById('floating-menu-portal');
+
       if (portalContainer && portalContainer.childNodes.length === 0) {
         document.body.removeChild(portalContainer);
       }
@@ -83,6 +73,7 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
 
   // Get or create portal container
   let portalContainer = document.getElementById('floating-menu-portal');
+
   if (!portalContainer) {
     portalContainer = document.createElement('div');
     portalContainer.id = 'floating-menu-portal';

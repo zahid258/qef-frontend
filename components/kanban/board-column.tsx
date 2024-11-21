@@ -1,22 +1,22 @@
-import { Task } from '@/lib/store';
 import { useDndContext, type UniqueIdentifier } from '@dnd-kit/core';
 import { SortableContext, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { cva } from 'class-variance-authority';
 import { GripVertical } from 'lucide-react';
-import { useMemo } from 'react';
+import React, { useMemo } from 'react';
+import { Task } from '@/lib/store';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { Button } from '../ui/button';
 import { Card, CardContent, CardHeader } from '../ui/card';
 import { ColumnActions } from './column-action';
 import { TaskCard } from './task-card';
-import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 export interface Column {
   id: UniqueIdentifier;
   title: string;
 }
 
-export type ColumnType = 'Column';
+type ColumnType = 'Column';
 
 export interface ColumnDragData {
   type: ColumnType;
@@ -29,7 +29,7 @@ interface BoardColumnProps {
   isOverlay?: boolean;
 }
 
-export function BoardColumn({ column, tasks, isOverlay }: BoardColumnProps) {
+export const BoardColumn = ({ column, tasks, isOverlay }: BoardColumnProps) => {
   const tasksIds = useMemo(() => {
     return tasks.map((task) => task.id);
   }, [tasks]);
@@ -80,7 +80,7 @@ export function BoardColumn({ column, tasks, isOverlay }: BoardColumnProps) {
     >
       <CardHeader className="space-between flex flex-row items-center border-b-2 p-4 text-left font-semibold">
         <Button
-          variant={'ghost'}
+          variant="ghost"
           {...attributes}
           {...listeners}
           className=" relative -ml-2 h-auto cursor-grab p-1 text-primary/50"
@@ -106,9 +106,9 @@ export function BoardColumn({ column, tasks, isOverlay }: BoardColumnProps) {
       </CardContent>
     </Card>
   );
-}
+};
 
-export function BoardContainer({ children }: { children: React.ReactNode }) {
+export const BoardContainer = ({ children }: { children: React.ReactNode }) => {
   const dndContext = useDndContext();
 
   const variations = cva('px-2  pb-4 md:px-0 flex lg:justify-start', {
@@ -134,4 +134,4 @@ export function BoardContainer({ children }: { children: React.ReactNode }) {
       <ScrollBar orientation="horizontal" />
     </ScrollArea>
   );
-}
+};

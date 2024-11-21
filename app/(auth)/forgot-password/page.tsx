@@ -1,7 +1,7 @@
+import { Metadata } from 'next';
 import Banner from '@/components/banner';
 import ForgotPasswordStepper from '@/components/forms/forgot-password-stepper';
 import CopyrightFooter from '@/components/layout/copyright-footer';
-import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Forgot Password - QEF',

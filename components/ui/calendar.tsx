@@ -6,16 +6,17 @@ import { DayPicker } from 'react-day-picker';
 import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
 
-export type CalendarProps = React.ComponentProps<typeof DayPicker> & {
+type CalendarProps = React.ComponentProps<typeof DayPicker> & {
   onSelect?: (date: Date) => void;
 };
-function Calendar({
+
+const Calendar = ({
   className,
   classNames,
   showOutsideDays = true,
   onSelect, // Add onSelect as a prop
   ...props
-}: CalendarProps) {
+}: CalendarProps) => {
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
@@ -69,7 +70,7 @@ function Calendar({
       {...props}
     />
   );
-}
+};
 Calendar.displayName = 'Calendar';
 
 export { Calendar };

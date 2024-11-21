@@ -1,9 +1,8 @@
+/* eslint-disable max-lines */
 'use client';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { Task, useTaskStore } from '@/lib/store';
-import { hasDraggableData } from '@/lib/utils';
 import {
   Announcements,
   DndContext,
@@ -18,6 +17,8 @@ import {
   type DragStartEvent
 } from '@dnd-kit/core';
 import { SortableContext, arrayMove } from '@dnd-kit/sortable';
+import { Task, useTaskStore } from '@/lib/store';
+import { hasDraggableData } from '@/lib/utils';
 import type { Column } from './board-column';
 import { BoardColumn, BoardContainer } from './board-column';
 import NewSectionDialog from './new-section-dialog';
@@ -39,9 +40,9 @@ const defaultCols = [
   }
 ] satisfies Column[];
 
-export type ColumnId = (typeof defaultCols)[number]['id'];
+type ColumnId = (typeof defaultCols)[number]['id'];
 
-export function KanbanBoard() {
+export const KanbanBoard = () => {
   // const [columns, setColumns] = useState<Column[]>(defaultCols);
   const columns = useTaskStore((state) => state.columns);
   const setColumns = useTaskStore((state) => state.setCols);
@@ -52,7 +53,7 @@ export function KanbanBoard() {
   const tasks = useTaskStore((state) => state.tasks);
   const setTasks = useTaskStore((state) => state.setTasks);
   const [activeColumn, setActiveColumn] = useState<Column | null>(null);
-  const [isMounted, setIsMounted] = useState<Boolean>(false);
+  const [isMounted, setIsMounted] = useState<boolean>(false);
 
   const [activeTask, setActiveTask] = useState<Task | null>(null);
 
@@ -87,6 +88,7 @@ export function KanbanBoard() {
   const announcements: Announcements = {
     onDragStart({ active }) {
       if (!hasDraggableData(active)) return;
+
       if (active.data.current?.type === 'Column') {
         const startColumnIdx = columnsId.findIndex((id) => id === active.id);
         const startColumn = columns[startColumnIdx];
@@ -123,6 +125,7 @@ export function KanbanBoard() {
           over.id,
           over.data.current.task.status
         );
+
         if (over.data.current.task.status !== pickedUpTaskColumn.current) {
           return `Task ${
             active.data.current.task.title
@@ -140,6 +143,7 @@ export function KanbanBoard() {
         pickedUpTaskColumn.current = null;
         return;
       }
+
       if (
         active.data.current?.type === 'Column' &&
         over.data.current?.type === 'Column'
@@ -159,6 +163,7 @@ export function KanbanBoard() {
           over.id,
           over.data.current.task.status
         );
+
         if (over.data.current.task.status !== pickedUpTaskColumn.current) {
           return `Task was dropped into column ${column?.title} in position ${
             taskPosition + 1
@@ -226,6 +231,7 @@ export function KanbanBoard() {
   function onDragStart(event: DragStartEvent) {
     if (!hasDraggableData(event.active)) return;
     const data = event.active.data.current;
+
     if (data?.type === 'Column') {
       setActiveColumn(data.column);
       return;
@@ -288,6 +294,7 @@ export function KanbanBoard() {
       const overIndex = tasks.findIndex((t) => t.id === overId);
       const activeTask = tasks[activeIndex];
       const overTask = tasks[overIndex];
+
       if (activeTask && overTask && activeTask.status !== overTask.status) {
         activeTask.status = overTask.status;
         setTasks(arrayMove(tasks, activeIndex, overIndex - 1));
@@ -302,10 +309,11 @@ export function KanbanBoard() {
     if (isActiveATask && isOverAColumn) {
       const activeIndex = tasks.findIndex((t) => t.id === activeId);
       const activeTask = tasks[activeIndex];
+
       if (activeTask) {
         activeTask.status = overId as ColumnId;
         setTasks(arrayMove(tasks, activeIndex, activeIndex));
       }
     }
   }
-}
+};

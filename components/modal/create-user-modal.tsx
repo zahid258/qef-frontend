@@ -19,12 +19,6 @@ const CreateUserModal = ({ isModalOpen, closeModal }: CreateUserModalProps) => {
     }
   };
 
-  const handlePreviousStep = () => {
-    if (step > 1) {
-      setStep(step - 1);
-    }
-  };
-
   const navigateToImport = () => {
     router.push('/dashboard/users/import');
   };
@@ -56,7 +50,7 @@ const CreateUserModal = ({ isModalOpen, closeModal }: CreateUserModalProps) => {
           ))}
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Link href={'/create-user'} passHref>
+          <Link href="/create-user" passHref>
             <Button
               onClick={handleNextStep}
               className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300"
