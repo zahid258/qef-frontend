@@ -2,7 +2,6 @@
 'use client';
 import Header from '@/components/layout/header';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
-import SaveCancelModal from '@/components/modal/save-cancel-modal';
 import SupervisorAddSubRoleCategories from '@/components/supervisor-add-sub-role-categories';
 import SupervisorFullDetail from '@/components/supervisor-full-detail';
 import SupervisorSubRoleCategories from '@/components/supervisor-sub-role-categories';
@@ -12,8 +11,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { demoData } from '@/constants/demo';
 import {
   DiscardSaved,
-  PrintMutlipleText,
-  PrintSizeHeading,
   SupervisorSubRoleText,
   toastNotification
 } from '@/constants/StaticText/supervisor';
@@ -34,10 +31,6 @@ const Superviosr = () => {
   const [registrationStatus, setRegistrationStatus] = useState();
   const [printBadgeModal, setPrintBadgeModal] = useState();
   const [selctedAllPrintBadge, setSelctedAllPrintBadge] = useState();
-  const [multiplePrintBadgeModal, setMultiplePrintBadgeModal] = useState();
-  const [multiplePrint, setMultiplePrint] = useState(false);
-  const sizes = ['A4', 'A5', 'A6', 'A7'];
-  const [selectedSize, setSelectedSize] = useState<string>('A4');
 
   // subRole Category
   const subRoleCategoryModal = (users: any) => {
@@ -107,25 +100,6 @@ const Superviosr = () => {
     setInviteUser(false);
   };
 
-  const unSelected = () => {
-    setInviteUser(false);
-    setSelctedAllPrintBadge(undefined);
-  };
-
-  const printBadge = () => {
-    setViewTable(false);
-    setMultiplePrint(true);
-    setSelctedAllPrintBadge(undefined);
-  };
-
-  const closeToast = () => {
-    setSelctedAllPrintBadge(undefined);
-  };
-
-  const handleSizeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSelectedSize(e.target.value);
-  };
-
   return (
     <div className="relative min-h-screen   p-4 md:p-8">
       <div className="relative rounded-xl bg-white/50 p-5 backdrop-blur-md md:p-10">
@@ -172,48 +146,6 @@ const Superviosr = () => {
                   printBadgeModal={printBadgeModal}
                   selctedAllPrintBadge={selctedAllPrintBadge}
                   setSelctedAllPrintBadge={setSelctedAllPrintBadge}
-                />
-              </>
-            ) : multiplePrint ? (
-              <>
-                <div className="mb-4 flex flex-col  items-start justify-between gap-y-2">
-                  <span className="mb-3 flex items-center justify-center gap-x-2 text-xl text-black">
-                    {PrintMutlipleText.PrintMultipleUserBadges}
-                  </span>
-                  <div className="relative w-full">
-                    <select
-                      className="w-full appearance-none rounded-lg border border-gray-300 bg-white p-3 pt-6 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                      value={selectedSize || ''}
-                      onChange={handleSizeChange}
-                    >
-                      <option value="" disabled>
-                        {PrintSizeHeading.SelectATemplate}
-                      </option>
-                      {sizes.map((size, index) => (
-                        <option key={index} value={size}>
-                          {size}
-                        </option>
-                      ))}
-                    </select>
-                    <label className="absolute left-3 top-2 text-sm text-gray-400">
-                      {PrintSizeHeading.BadgeConfiguration}
-                    </label>
-                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
-                  </div>
-                </div>
-                <SupervisorTable
-                  activeTab="print"
-                  activeUser={activeUser}
-                  onStatusClick={subRoleCategoryModal}
-                  setInviteUser={setInviteUser}
-                  registrationStatus={registrationStatus}
-                  setRegistrationStatus={setRegistrationStatus}
-                  setPrintBadgeModal={setPrintBadgeModal}
-                  printBadgeModal={printBadgeModal}
-                  selctedAllPrintBadge={selctedAllPrintBadge}
-                  setSelctedAllPrintBadge={setSelctedAllPrintBadge}
-                  multiplePrintBadgeModal={multiplePrintBadgeModal}
-                  setMultiplePrintBadgeModal={setMultiplePrintBadgeModal}
                 />
               </>
             ) : (
@@ -266,7 +198,7 @@ const Superviosr = () => {
             />
           )}
           {saveCancelOpen && (
-            <SaveCancelModal
+            <closeSaveCancelModal
               isModalOpen={saveCancelOpen}
               closeModal={closeSaveCancelModal}
               title={savedDiscard ? DiscardSaved.Save : DiscardSaved.Discard}

@@ -5,6 +5,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import React, { useState } from 'react';
 import { Checkbox } from './ui/checkbox';
+import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
@@ -16,16 +17,58 @@ interface SupervisorAddSubRoleCategoriesProps {
 const SupervisorAddSubRoleCategories: React.FC<
   SupervisorAddSubRoleCategoriesProps
 > = ({ onClose, addUsers, cancelUsers, activeUser }) => {
-  const [userBox, setUserBox] = useState<{ name: string; email: string }[]>([]);
+  const [userBox, setUserBox] = useState<any[]>([
+    {
+      id: Math.random().toString(),
+      subRoleCategoryId: '',
+      parent_id: activeUser ? activeUser[0] : 1,
+      name: '',
+      email: '',
+      status: 0,
+      bedgeStatus: 2,
+      roleCategory: 'ali',
+      phoneNumber: '+123123123123',
+      passportNumber: 'Qeoi24',
+      gender: 'Male',
+      collected: false,
+      printCount: 3,
+      affiliation: 'Company Name',
+      badge: {},
+      badgeStatus: 2,
+      createdAt: new Date().toString(),
+      designation: 'Designation',
+      firstName: '',
+      first_name: 'Example',
+      lastName: '',
+      last_name: 'User',
+      nationality: 'Country',
+      printStatus: true,
+      profileImage: '/default-avatar.png',
+      regNumber: '',
+      roleCategoryId: '',
+      roleCategoryName: '',
+      subRoleCategory: 'Local News',
+      subRoleName: '',
+      supervisor: 'Supervisor Name',
+      userId: '',
+      newField: 'some value'
+    }
+  ]);
   const [errors, setErrors] = useState<{
     [key: number]: { name?: string; email?: string };
   }>({});
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
-  if (selectedUsers) {
-    console.log('activeUser', selectedUsers);
-  }
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const MAX_USERS_BEFORE_MODAL = 3; // Threshold for showing modal
 
   const addUser = () => {
+    if (userBox.length + 1 > MAX_USERS_BEFORE_MODAL) {
+      setIsModalOpen(true);
+    }
+    if (userBox.length === 3) {
+      return;
+    }
     setUserBox((prev) => [
       ...prev,
       {
@@ -64,6 +107,7 @@ const SupervisorAddSubRoleCategories: React.FC<
         newField: 'some value'
       }
     ]);
+
     setErrors((prev) => ({
       ...prev,
       [userBox.length]: { name: '', email: '' }
@@ -76,7 +120,7 @@ const SupervisorAddSubRoleCategories: React.FC<
     );
     setErrors((prev) => {
       const updatedErrors = { ...prev };
-      delete updatedErrors[userBox.length - 1];
+      selectedUsers.forEach((index) => delete updatedErrors[index]);
       return updatedErrors;
     });
     setSelectedUsers([]);
@@ -113,7 +157,7 @@ const SupervisorAddSubRoleCategories: React.FC<
   };
 
   return (
-    <div className="min-h-screen w-full  max-w-[450px]">
+    <div className="min-h-screen w-full max-w-[450px]">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <h2 className="pt-2 text-lg text-black">
@@ -123,8 +167,11 @@ const SupervisorAddSubRoleCategories: React.FC<
           <X className="text-gray-500" />
         </button>
       </div>
-      <div className="flex items-center  justify-end gap-x-2 self-end">
-        <Button className="bg-black50 text-white" onClick={disableUser}>
+      <div className="flex items-center justify-end gap-x-2 self-end">
+        <Button
+          className="bg-black50 text-white hover:bg-gray-300"
+          onClick={disableUser}
+        >
           - Disable
         </Button>
         <Button className="bg-maroon text-white" onClick={addUser}>
@@ -134,7 +181,7 @@ const SupervisorAddSubRoleCategories: React.FC<
 
       <div className="flex h-[90%] max-h-[90vh] w-full flex-col items-center justify-between gap-4 py-4">
         {/* Dynamic User Boxes */}
-        <div className="selectscroll flex min-h-screen w-full flex-col gap-y-4 overflow-y-auto py-4">
+        <div className="selectscroll flex max-h-screen w-full flex-col gap-y-4 overflow-y-auto py-4">
           {userBox.map((item, index) => {
             const selected = selectedUsers.includes(index);
             return (
@@ -203,7 +250,10 @@ const SupervisorAddSubRoleCategories: React.FC<
 
         {/* Save/Cancel Buttons */}
         <div className="flex w-full items-center justify-end gap-x-2">
-          <Button className="bg-black50 text-white" onClick={handleCancel}>
+          <Button
+            className="bg-black50 text-white hover:bg-gray-300"
+            onClick={handleCancel}
+          >
             Cancel
           </Button>
           <Button className="bg-maroon text-white" onClick={handleSave}>
@@ -211,6 +261,12 @@ const SupervisorAddSubRoleCategories: React.FC<
           </Button>
         </div>
       </div>
+
+      {/* Modal */}
+      <CloseSubRoleCategoryModal
+        isModalOpen={isModalOpen}
+        closeModal={() => setIsModalOpen(false)}
+      />
     </div>
   );
 };
