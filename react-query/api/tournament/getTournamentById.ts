@@ -18,11 +18,17 @@ interface ITournamentResponse {
 }
 
 export const getTournamentById = async (
-  id: number
+  id: number,
+  token: string
 ): Promise<ITournamentResponse> => {
   try {
     const response = await fetcher.get<ITournamentResponse>(
-      `/api/v1/tournaments/${id}`
+      `/api/v1/tournaments/${id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
     );
 
     if (response.status !== 200) {

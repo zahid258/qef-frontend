@@ -1,18 +1,23 @@
 import fetcher from '@/lib/axios/axiosFetcher';
 
 interface IGetRejectedUsersReportRequest {
+  tournamentId: any;
   format: 'pdf' | 'csv' | 'excel';
 }
 
 export const getRejectedUsersReport = async (
-  { format }: IGetRejectedUsersReportRequest,
+  { tournamentId, format }: IGetRejectedUsersReportRequest,
   token: string
 ) => {
   try {
     const response = await fetcher.get(
-      '/api/v1/reports/rejected-users-report',
+      '/api/v1/reports/user-registration-report',
       {
-        params: { format: format.toLowerCase() },
+        params: {
+          tournamentId,
+          format: format.toLowerCase(),
+          isUser: 'rejected'
+        },
         headers: {
           Authorization: `Bearer ${token}`
         }

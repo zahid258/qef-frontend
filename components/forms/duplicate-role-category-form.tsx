@@ -1,9 +1,9 @@
 'use client';
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Switch } from '../ui/switch';
 import RadioGray from '../../public/inputs/RadioGray.svg';
 import RadioYellow from '../../public/inputs/RadioYellow.svg';
-import Image from 'next/image';
 
 const DuplicateRoleCategoryForm = () => {
   const [selectedYesNo, setSelectedYesNo] = useState<{

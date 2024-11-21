@@ -1,10 +1,10 @@
 import { create } from 'zustand';
 import { v4 as uuid } from 'uuid';
 import { persist } from 'zustand/middleware';
-import { Column } from '@/components/kanban/board-column';
 import { UniqueIdentifier } from '@dnd-kit/core';
+import { Column } from '@/components/kanban/board-column';
 
-export type Status = 'TODO' | 'IN_PROGRESS' | 'DONE';
+type Status = 'TODO' | 'IN_PROGRESS' | 'DONE';
 
 const defaultCols = [
   {
@@ -13,8 +13,6 @@ const defaultCols = [
   }
 ] satisfies Column[];
 
-export type ColumnId = (typeof defaultCols)[number]['id'];
-
 export type Task = {
   id: string;
   title: string;
@@ -22,7 +20,7 @@ export type Task = {
   status: Status;
 };
 
-export type State = {
+type State = {
   tasks: Task[];
   columns: Column[];
   draggedTask: string | null;
@@ -41,7 +39,7 @@ const initialTasks: Task[] = [
   }
 ];
 
-export type Actions = {
+type Actions = {
   addTask: (title: string, description?: string) => void;
   addCol: (title: string) => void;
   dragTask: (id: string | null) => void;

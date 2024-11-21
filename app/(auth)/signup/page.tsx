@@ -1,7 +1,7 @@
+import { Metadata } from 'next';
 import Banner from '@/components/banner';
 import UserSignupForm from '@/components/forms/user-signup-form';
 import CopyrightFooter from '@/components/layout/copyright-footer';
-import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Signup - QEF',

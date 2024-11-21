@@ -3,20 +3,22 @@ import { useQuery, UseQueryResult } from '@tanstack/react-query';
 
 interface UseGetPendingRequestsReportOptions {
   token: string;
+  tournamentId: any;
   format: 'pdf' | 'csv' | 'excel';
   shouldFetch: boolean;
 }
 
 export const useGetPendingRequestsReport = ({
   token,
+  tournamentId,
   format,
   shouldFetch
 }: UseGetPendingRequestsReportOptions): UseQueryResult<any, Error> => {
   const queryResult = useQuery({
     queryKey: ['pendingRequestsReport', format],
-    queryFn: () => getPendingRequestsReport({ format }, token),
+    queryFn: () => getPendingRequestsReport({ tournamentId, format }, token),
     enabled: !!token && shouldFetch,
-    staleTime: 5 * 60 * 1000
+    staleTime: 0
   });
 
   return queryResult;

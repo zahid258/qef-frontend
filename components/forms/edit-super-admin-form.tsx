@@ -1,13 +1,13 @@
 'use client';
 import { X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import DiscardChangesModal from '../modal/discard-changes-modal';
-import SaveChangesModal from '../modal/save-changes-modal';
-import { useUpdateAdminUserProfile } from '@/react-query/hooks/adminUser/useEditAdminDetails';
-import ButtonLoader from '../loaders/ButtonLoader';
 import { useSession } from 'next-auth/react';
 import toast from 'react-hot-toast';
+import { useUpdateAdminUserProfile } from '@/react-query/hooks/adminUser/useEditAdminDetails';
 import { CustomUser } from '@/auth.config';
+import DiscardChangesModal from '../modal/discard-changes-modal';
+import SaveChangesModal from '../modal/save-changes-modal';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 interface InviteSuperAdminFormProps {
   onClose: () => void;

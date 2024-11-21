@@ -1,4 +1,13 @@
+/* eslint-disable max-lines */
 'use client';
+import { MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,13 +35,6 @@ import { useGenerateForm } from '@/react-query/hooks/form/useGenerateForm';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
-import { MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 
 interface SubRoleCategory {
@@ -78,18 +80,19 @@ export const CreateRoleCategory: React.FC = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [, setCroppedImage] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [roleCategoryId, setRoleCategoryId] = useState<number | null>(null);
   const [selectedFields, setSelectedFields] = useState<number[]>([]);
+  const [isOpen, setIsOpen] = useState(false);
 
+  const [selectedItems, setSelectedItems] = useState([]);
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
-  const loggedInUserEmail = user?.email;
 
   const { data: adminsData } = useGetAdminUsers({ token });
   const admins = adminsData?.adminUsers;
@@ -105,21 +108,18 @@ export const CreateRoleCategory: React.FC = () => {
     mutateAsync: createRoleCategory,
     isPending,
     isSuccess,
-    isError,
-    error
+    isError
   } = useCreateRoleCategory();
 
   const {
     mutateAsync: createSubRole,
     isPending: isCreatingSubRole,
     isError: subRoleCategoryFail,
-    isSuccess: subRoleCategorySuccess,
-    error: subRoleCategoryError
+    isSuccess: subRoleCategorySuccess
   } = useCreateSubRoleCategory();
 
   const {
     mutateAsync: generateForm,
-    isPending: generatingForm,
     isSuccess: formSuccess,
     isError: formError
   } = useGenerateForm();
@@ -207,12 +207,14 @@ export const CreateRoleCategory: React.FC = () => {
           toast.error('English name is required for all sub-role categories');
           return;
         }
+
         if (!subRole.supervisorName) {
           toast.error(
             'Supervisor name is required for all sub-role categories'
           );
           return;
         }
+
         if (!subRole.supervisorEmail) {
           toast.error(
             'Supervisor email is required for all sub-role categories'
@@ -278,15 +280,6 @@ export const CreateRoleCategory: React.FC = () => {
     }
   };
 
-  // Handle file selection
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (selectedFile) {
-      setFile(selectedFile);
-      setIsModalOpen(true); // Open the cropping modal
-    }
-  };
-
   // Simulating crop confirmation (for now, just using the original image URL)
   const createCroppedImage = async () => {
     if (file) {
@@ -330,14 +323,18 @@ export const CreateRoleCategory: React.FC = () => {
     const roleCategoryIdToUse = roleCategoryId !== null ? roleCategoryId : 0;
     await generateForm({
       roleCategoryId: String(roleCategoryIdToUse),
-      formFields: selectedFields
+      formFields: selectedFields,
+      token
     });
   };
 
+  const toggleDropdown = () => {
+    setIsOpen((prev) => !prev);
+  };
   return (
     <div className="mx-auto">
       {/* Stepper */}
-      <div className="mb-8 flex items-center justify-between">
+      <div className="mb-8 flex items-center justify-between ">
         <p className="mr-3 text-sm text-black">Create New Role Category</p>
         {steps.map((step, index) => (
           <div key={index} className="flex items-center">
@@ -361,10 +358,8 @@ export const CreateRoleCategory: React.FC = () => {
 
       <Form {...form}>
         <form
-          onSubmit={form.handleSubmit((data) => {
-            console.log(data);
-          })}
-          className="space-y-8"
+          onSubmit={form.handleSubmit(() => {})}
+          className="relative space-y-8"
         >
           {/* General Information Step */}
           {currentStep === 0 && (
@@ -419,37 +414,97 @@ export const CreateRoleCategory: React.FC = () => {
                       Assigned Admins
                     </FormLabel>
                     <FormControl>
-                      <div className="flex flex-wrap gap-2">
-                        {admins?.map((admin) => {
-                          const fullName = `${admin.first_name} ${admin.last_name}`; // Combine first and last name
-
-                          return (
-                            <button
-                              key={admin.user_id} // Use admin's unique identifier
-                              className={cn(
-                                'rounded border px-3 py-1 text-xs text-black',
-                                field.value.includes(String(admin.user_id)) // Check if admin is selected
-                                  ? 'bg-gray-300' // Highlight selected admin
-                                  : 'bg-white'
-                              )}
-                              onClick={() => {
-                                const adminId = String(admin.user_id); // Ensure ID is a string
-                                if (field.value.includes(adminId)) {
-                                  // If yes, remove it from the selection
-                                  field.onChange(
-                                    field.value.filter((id) => id !== adminId)
+                      <div className=" flex   justify-between">
+                        <div className="flex flex-wrap gap-2">
+                          {selectedItems?.map((item, index) => {
+                            return (
+                              <button
+                                key={index}
+                                className={cn(
+                                  'rounded border px-3 py-1 text-xs text-black',
+                                  field.value.includes(String(item))
+                                    ? 'bg-gray-300'
+                                    : 'bg-white'
+                                )}
+                                onClick={() => {
+                                  setSelectedItems((prev) =>
+                                    prev.filter(
+                                      (selectedItem) => selectedItem !== item
+                                    )
                                   );
-                                } else {
-                                  // If no, add it to the selection
-                                  field.onChange([...field.value, adminId]);
-                                }
-                              }}
-                              type="button"
-                            >
-                              {fullName} {/* Display the full name */}
-                            </button>
-                          );
-                        })}
+                                  field.onChange(
+                                    field.value.filter(
+                                      (id) => id !== String(item)
+                                    )
+                                  );
+                                }}
+                                type="button"
+                              >
+                                {item}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {isOpen && (
+                          <div className="absolute left-0 top-[280px] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 ">
+                            {admins?.slice(0).map((admin) => {
+                              const fullName = `${admin.first_name} ${admin.last_name}`;
+                              return (
+                                <button
+                                  key={admin.user_id}
+                                  className={cn(
+                                    'w-fit rounded px-3 py-1 text-xs text-black',
+                                    field.value.includes(String(admin.user_id)) // Check if admin is selected
+                                      ? 'bg-gray-300' // Highlight selected admin
+                                      : 'bg-white'
+                                  )}
+                                  onClick={() => {
+                                    const adminId = String(admin.user_id); // Ensure ID is a string
+
+                                    if (field.value.includes(adminId)) {
+                                      // If adminId is in the field.value, remove it
+                                      field.onChange(
+                                        field.value.filter(
+                                          (id) => id !== adminId
+                                        )
+                                      );
+
+                                      // Remove the fullName from selectedItems
+                                      setSelectedItems((prev) =>
+                                        prev.filter((item) => item !== fullName)
+                                      );
+                                    } else {
+                                      // If adminId is not in the field.value, add it
+                                      field.onChange([...field.value, adminId]);
+
+                                      // Add the fullName to selectedItems
+                                      setSelectedItems((prev: any) => {
+                                        if (!prev.includes(fullName)) {
+                                          return [...prev, fullName];
+                                        }
+                                        return prev; // No changes if already present
+                                      });
+                                    }
+                                  }}
+                                  type="button"
+                                >
+                                  {fullName} {/* Display the full name */}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                        <button
+                          className="inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700 "
+                          onClick={toggleDropdown}
+                        >
+                          {isOpen ? (
+                            <ChevronUp className="ml-2 h-6 w-6" />
+                          ) : (
+                            <ChevronDown className="ml-2 h-6 w-6" />
+                          )}
+                        </button>
                       </div>
                     </FormControl>
                     <FormMessage>{errors.assignedAdmins?.message}</FormMessage>
@@ -610,6 +665,7 @@ export const CreateRoleCategory: React.FC = () => {
                                       }}
                                       onClick={() => {
                                         const zoneId = String(zone.zone_id);
+
                                         if (isSelected) {
                                           field.onChange(
                                             field.value.filter(
@@ -739,7 +795,7 @@ export const CreateRoleCategory: React.FC = () => {
                       <th className="px-2 py-2 text-sm text-gray-600">
                         WEIGHT
                       </th>
-                      <th className="px-2 py-2 text-sm text-gray-600"></th>
+                      <th className="px-2 py-2 text-sm text-gray-600" />
                     </tr>
                   </thead>
                   <tbody>
