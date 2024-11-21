@@ -11,7 +11,6 @@ import { useRef, useState } from 'react';
 import personalCard from '@/public/personalcardIcon.svg';
 import profileCard from '@/public/profileIcon.svg';
 import Image from 'next/image';
-import { staticTournaments } from '@/constants/demo';
 import { PRINT_HEADERS, TABLE_HEADERS, TABLE_VIEW } from '@/constants/tabs';
 import { BedgeStatus, status } from '@/constants/StaticText/supervisor';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
@@ -53,7 +52,11 @@ const SupervisorTable = ({
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
   }>({});
-  const { data, isLoading, isError, isSuccess } = useGetAllTournaments();
+  const token = 'xyz';
+  const userId = 'xyz';
+  const role = 'xyz';
+
+  const { data } = useGetAllTournaments(token, userId, role);
 
   const pageSize = 10;
 
@@ -81,26 +84,21 @@ const SupervisorTable = ({
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
 
-  // Get the tournaments to display based on pagination
   const tournamentsToDisplay = filteredTournaments.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   );
   const toggleDropdown = (id: number) => {
     setDropdownStates((prev) => {
-      // Create a new state object
       const newState = { ...prev };
 
-      // If the dropdown is already open, close it
       if (newState[id]) {
         newState[id] = false;
       } else {
-        // Close all dropdowns first
         Object.keys(newState).forEach((key) => {
           newState[+key] = false;
         });
 
-        // Toggle the clicked dropdown
         newState[id] = true;
       }
 
@@ -235,10 +233,10 @@ const SupervisorTable = ({
                       <tr
                         onClick={(e: any) => {
                           e.stopPropagation();
-                          setInviteUser(false); // Prevent click propagation
+                          setInviteUser(false);
                           if (!selected) {
-                            setRegistrationStatus(users); // Set registrationStatus to selected user
-                            setPrintBadgeModal(undefined); // Clear printBadgeModal when registrationStatus is selected
+                            setRegistrationStatus(users);
+                            setPrintBadgeModal(undefined);
                           }
                         }}
                         key={users.id}
@@ -250,10 +248,10 @@ const SupervisorTable = ({
                           <Checkbox
                             checked={selectedUser}
                             onClick={(e: any) => {
-                              e.stopPropagation(); // Prevent parent row click
+                              e.stopPropagation();
                               if (!selectedUser) {
-                                setPrintBadgeModal(users); // Set printBadgeModal to selected user
-                                setRegistrationStatus(undefined); // Clear registrationStatus when printBadgeModal is selected
+                                setPrintBadgeModal(users);
+                                setRegistrationStatus(undefined);
                               }
                             }}
                             className={`flex h-[18px] w-[18px] justify-start border border-black bg-transparent ${
@@ -396,7 +394,7 @@ const SupervisorTable = ({
                     return (
                       <tr
                         onClick={() => {
-                          setSelectedRow(tournament.tournament_id); // Set the selected row
+                          setSelectedRow(tournament.tournament_id);
                           onStatusClick({
                             tournamentId: tournament.tournament_id,
                             officialFullName: tournament.official_full_name
