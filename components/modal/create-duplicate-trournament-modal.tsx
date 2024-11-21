@@ -1,9 +1,5 @@
-import Link from 'next/link';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
-import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
-import { useRouter } from 'next/navigation';
-import toast from 'react-hot-toast';
 
 type CreateDuplicateTournamentModalProps = {
   isModalOpen: boolean;

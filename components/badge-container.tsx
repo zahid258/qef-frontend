@@ -1,9 +1,10 @@
+/* eslint-disable max-lines */
 'use client';
-import { IUserResponse } from '@/interface/users/mutliUsers';
-import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { X } from 'lucide-react';
 import Link from 'next/link';
-import { useRef } from 'react';
+import React, { useRef } from 'react';
+import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
+import { IUserResponse } from '@/interface/users/mutliUsers';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 import { Button } from './ui/button';
 
@@ -26,7 +27,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 }) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
-  const { mutate: incrementPrint, isPending } = useIncrementPrintCount({
+  const { mutate: incrementPrint } = useIncrementPrintCount({
     token: 'token'
   });
 
@@ -69,13 +70,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
         }%;  transform-origin: top left;">
           <div style="display: flex; width: 50%; height: 100%; justify-content: start; align-items: flex-start; transform: scale(${scale}); ">
             <div class="badge-background" style="border-radius: 10px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;">
-              
+
               <!-- Overlay Access Zones and Badge Information -->
               <div class="overlay" style="display: flex; flex-direction: column; gap: 10px;">
-                
+
                 <!-- Access Zones and Profile Image Section -->
                 <div class="access-profile-container" style="display: flex; align-items: flex-start; gap: 20px; padding-left:20px">
-                  
+
                   <!-- Access Zones -->
                   <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 160px;">
                     ${user?.accessZones
@@ -95,7 +96,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                       )
                       .join('')}
                   </div>
-  
+
                   <!-- Profile Image and Badge Information -->
                   <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: left;">
                     <div class="profile-image" style="padding-left: 10px; width: 160px; height: 160px; background-color: #6b7280; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: black;">
@@ -107,7 +108,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                     </div>
                   </div>
                 </div>
-  
+
                 <!-- User Details Section -->
                 <div class="user-details" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; width: 100%; padding-left: 20px;">
                   ${[
@@ -137,6 +138,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       `;
 
       const printWindow = window.open('', '', 'width=800,height=600');
+
       if (printWindow) {
         printWindow.document.write(
           '<html><head><title>Print Badge</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">'
@@ -346,6 +348,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   const handlePrint = () => {
     const printUserBadges = (index: number): string => {
       const user = users[index];
+
       if (user) {
         const scale =
           selectedSize === 'A4'
@@ -368,11 +371,11 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           }%; transform-origin: top left; page-break-after: always;">
             <div style="display: flex; width: 50%; height: 100%; justify-content: start; align-items: flex-start; transform: scale(${scale});">
               <div class="badge-background" style="border-radius: 10px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;">
-                
+
                 <div class="overlay" style="display: flex; flex-direction: column; gap: 10px;">
-                  
+
                   <div class="access-profile-container" style="display: flex; align-items: flex-start; gap: 20px; padding-left:20px">
-                    
+
                     <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 160px;">
                       ${user?.accessZones
                         ?.slice(0, 8)
@@ -390,7 +393,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                         )
                         .join('')}
                     </div>
-    
+
                     <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: left;">
                       <div class="profile-image" style="padding-left: 10px; width: 160px; height: 160px; background-color: #6b7280; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: black;">
                         <span>Uploaded Image</span>
@@ -401,7 +404,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                       </div>
                     </div>
                   </div>
-    
+
                   <div class="user-details" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; width: 100%; padding-left: 20px;">
                     ${[
                       { label: 'FULL NAME', value: user.name },
@@ -438,6 +441,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     const allBadges = users.map((_, index) => printUserBadges(index)).join('');
 
     const printWindow = window.open('', '', 'width=800,height=600');
+
     if (printWindow) {
       printWindow.document.write(
         '<html><head><title>Print Badge</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">'
@@ -552,7 +556,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       }`}
     >
       {singleBadge ? (
-        <></>
+        false
       ) : (
         <div className="mb-5 flex items-center justify-between">
           <h1 className="text-xl font-normal text-gray-900">Badge Preview</h1>

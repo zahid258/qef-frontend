@@ -1,8 +1,8 @@
-import { ColumnDragData } from '@/components/kanban/board-column';
-import { TaskDragData } from '@/components/kanban/task-card';
 import { Active, DataRef, Over } from '@dnd-kit/core';
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
+import { TaskDragData } from '@/components/kanban/task-card';
+import { ColumnDragData } from '@/components/kanban/board-column';
 
 type DraggableData = ColumnDragData | TaskDragData;
 

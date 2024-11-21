@@ -1,16 +1,13 @@
+/* eslint-disable max-lines */
 'use client';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import { PieGraph } from '@/components/charts/pie-graph';
 import PageContainer from '@/components/layout/page-container';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  International,
-  Local,
-  Restaurants,
-  Security,
-  Tournament,
-  VIP
-} from '@/constants/dashboard';
 import { useTournament } from '@/context/TournamentContext';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
@@ -23,6 +20,7 @@ import { useEffect, useState } from 'react';
 import copyIcon from '../../public/icons/copy.svg';
 import { useGetUserCountStatusWise } from '@/react-query/hooks/roleCategories/useGetUserCountStatusWise';
 import { useGetAllUsersStats } from '@/react-query/hooks/roleCategories/useAllUserstats';
+
 
 export default function Page() {
   const [activeCategory, setActiveCategory] = useState('Madic');
@@ -94,7 +92,7 @@ export default function Page() {
     }
   }, [roleCategories]);
 
-  const { data, isLoading, isError, error } = useGetTournamentById(Number(id));
+  const { data } = useGetTournamentById(Number(id));
 
   const dateRange = data?.tournament
     ? calculateDateRange(data.tournament.start_date, data.tournament.end_date)

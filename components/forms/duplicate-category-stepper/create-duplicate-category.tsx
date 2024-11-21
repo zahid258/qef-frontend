@@ -1,16 +1,22 @@
+/* eslint-disable max-lines */
 'use client';
-import { useRef, useState } from 'react';
+import React, { useState } from 'react';
+import toast from 'react-hot-toast';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import 'react-phone-input-2/lib/style.css';
+import DuplicateTournamentTable from '@/components/tables/duplicate-tournament-table';
+import { duplicateSteps } from '@/constants/steps';
 import DuplicateTournamentForm from '../duplicate-tournament-form';
 import DuplicateRoleCategoryForm from '../duplicate-role-category-form';
-import Image from 'next/image';
 import tick from '../../../public/tick-circle.svg';
 import CreateDuplicateTournamentModal from '@/components/modal/create-duplicate-trournament-modal';
 import DuplicateTournamentTable from '@/components/tables/duplicate-tournament-table';
 import { duplicateSteps } from '@/constants/steps';
 import toast from 'react-hot-toast';
+import { useUserPermissions } from '@/context/UserPermissionsContext';
+import { useRouter } from 'next/navigation';
 
 interface TableRowData {
   name: string;
@@ -45,6 +51,7 @@ export const CreateDuplicateCategory: React.FC = () => {
     if (currentStep > 0) {
       setCurrentStep(currentStep - 1);
     }
+
     if (currentStep > 0 && currentStep < 2) {
       setIsTableRowData(undefined);
     }
@@ -55,20 +62,23 @@ export const CreateDuplicateCategory: React.FC = () => {
     setCurrentStep(0);
   };
 
-  const closeModalFunc = () => {
-    setIsModalOpen(false);
-  };
-
   const onRowData = (tableRowData: any) => {
     setIsTableRowData(tableRowData);
   };
-
   const formRef = useRef<{ handleDuplicate: () => void }>(null);
 
   const submitDuplicate = () => {
     console.log('clicked in parent');
   };
 
+  const { hasPermission } = useUserPermissions();
+  const router = useRouter();
+
+  // If the user does not have the required permission, redirect them
+  if (!hasPermission('Duplicate Tournaments')) {
+    router.push('/portal');
+    return null;
+  }
   return (
     <div className="mx-auto flex w-full flex-col  ">
       {/* Stepper */}

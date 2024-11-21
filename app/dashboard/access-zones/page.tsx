@@ -1,8 +1,8 @@
 'use client';
+import { useState } from 'react';
 import CreateAccessZoneForm from '@/components/forms/create-access-zone-form';
 import EditAccessZoneForm from '@/components/forms/edit-access-zone-form';
 import AccessZoneTable from '@/components/tables/access-zone-table';
-import { useState } from 'react';
 
 export default function AccessZone() {
   const [activeModal, setActiveModal] = useState<'create' | 'edit' | null>(

@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 'use client';
 import {
   ColumnDef,
@@ -10,6 +11,12 @@ import {
 } from '@tanstack/react-table';
 import React from 'react';
 
+import {
+  DoubleArrowLeftIcon,
+  DoubleArrowRightIcon
+} from '@radix-ui/react-icons';
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -27,12 +34,6 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table';
-import {
-  DoubleArrowLeftIcon,
-  DoubleArrowRightIcon
-} from '@radix-ui/react-icons';
-import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 
 interface DataTableProps<TData, TValue> {
@@ -48,15 +49,13 @@ interface DataTableProps<TData, TValue> {
   };
 }
 
-export function EmployeeTable<TData, TValue>({
+export const EmployeeTable = <TData, TValue>({
   columns,
   data,
-  pageNo,
   searchKey,
-  totalUsers,
   pageCount,
   pageSizeOptions = [10, 20, 30, 40, 50]
-}: DataTableProps<TData, TValue>) {
+}: DataTableProps<TData, TValue>) => {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -69,7 +68,7 @@ export function EmployeeTable<TData, TValue>({
   const perPageAsNumber = Number(per_page);
   const fallbackPerPage = isNaN(perPageAsNumber) ? 10 : perPageAsNumber;
 
-  /* this can be used to get the selectedrows 
+  /* this can be used to get the selectedrows
   console.log("value", table.getFilteredSelectedRowModel()); */
 
   // Create query string
@@ -168,6 +167,7 @@ export function EmployeeTable<TData, TValue>({
         }
       );
     }
+
     if (searchValue?.length === 0 || searchValue === undefined) {
       router.push(
         `${pathname}?${createQueryString({
@@ -328,4 +328,4 @@ export function EmployeeTable<TData, TValue>({
       </div>
     </>
   );
-}
+};

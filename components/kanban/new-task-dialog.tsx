@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -11,9 +12,8 @@ import {
   DialogTrigger
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '../ui/textarea';
-
 import { useTaskStore } from '@/lib/store';
+import { Textarea } from '../ui/textarea';
 
 export default function NewTaskDialog() {
   const addTask = useTaskStore((state) => state.addTask);

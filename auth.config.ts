@@ -5,11 +5,13 @@ import GithubProvider from 'next-auth/providers/github';
 
 export interface CustomUser extends User {
   token: string;
+  user_id: string;
   role: string;
   first_name: string;
   last_name: string;
   email: string;
   created_at: string;
+  permissions: string[];
 }
 
 const authConfig: NextAuthConfig = {
@@ -39,7 +41,15 @@ const authConfig: NextAuthConfig = {
           );
 
           const { token, user } = response.data;
-          const { first_name, last_name, email, created_at, role } = user;
+          const {
+            user_id,
+            first_name,
+            last_name,
+            email,
+            created_at,
+            role,
+            permissions
+          } = user;
 
           console.log('Response status:', response.status);
           console.log('Response data:', response.data);
@@ -48,10 +58,12 @@ const authConfig: NextAuthConfig = {
             return {
               token,
               role,
+              user_id,
               first_name,
               last_name,
               email,
-              created_at
+              created_at,
+              permissions
             } as CustomUser;
           } else {
             console.log('Authorization failed: Invalid response');
@@ -80,17 +92,21 @@ const authConfig: NextAuthConfig = {
       if (user) {
         const customUser = user as unknown as CustomUser;
         token.token = customUser.token;
+        token.user_id = customUser.user_id;
         token.first_name = customUser.first_name;
         token.last_name = customUser.last_name;
         token.email = customUser.email;
         token.created_at = customUser.created_at;
         token.role = customUser.role;
+        token.permissions = customUser.permissions;
       }
       return token;
     },
     async session({ session, token }) {
       if (token) {
         (session.user as unknown as CustomUser).token = token.token as string;
+        (session.user as unknown as CustomUser).user_id =
+          token.user_id as string;
         (session.user as unknown as CustomUser).first_name =
           token.first_name as string;
         (session.user as unknown as CustomUser).last_name =
@@ -99,6 +115,8 @@ const authConfig: NextAuthConfig = {
         (session.user as unknown as CustomUser).created_at =
           token.created_at as string;
         (session.user as unknown as CustomUser).role = token.role as string;
+        (session.user as unknown as CustomUser).permissions =
+          token.permissions as string[];
       }
       return session;
     }
