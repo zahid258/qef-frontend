@@ -8,7 +8,6 @@ import { useState } from 'react';
 import { ChevronDown, ChevronLeft, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SupervisorAddSubRoleCategories from '@/components/supervisor-add-sub-Role Categories copy';
-import SaveCancelModal from '@/components/modal/save-cancel-modal';
 import toast from 'react-hot-toast';
 import {
   SupervisorSubRoleText,
@@ -22,6 +21,8 @@ import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import { demoData } from '@/constants/demo';
 import CtaToast from '@/components/toast/cta-toast';
 import BadgePreviewPrintStatic from '@/components/badge-preview-print-static';
+import SaveChangesModal from '@/components/modal/save-changes-modal';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 
 const SupervisorProfile = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
@@ -60,13 +61,13 @@ const SupervisorProfile = () => {
   const AddUser = () => {
     console.log('Add Users:', activeUser);
     // setActiveUser(null);
+    setStatus(false);
+    setViewTable(true);
+    setInviteUser(true);
   };
   // view table
   const ViewUser = (users: any[]) => {
     console.log('View Users:', users);
-    // setActiveUser(users);
-    setStatus(false);
-    setViewTable(true);
   };
 
   const AddNewUser = (userData: any) => {
@@ -262,32 +263,23 @@ const SupervisorProfile = () => {
               cancelUsers={cancelUser}
             />
           )}
-          {saveCancelOpen && (
-            <SaveCancelModal
+          {saveCancelOpen && savedDiscard ? (
+            <SaveChangesModal
+              supervisor={true}
+              entityName="User List ?"
               isModalOpen={saveCancelOpen}
               closeModal={closeSaveCancelModal}
-              title={savedDiscard ? DiscardSaved.Save : DiscardSaved.Discard}
-              description={
-                savedDiscard
-                  ? DiscardSaved.SaveDescription
-                  : DiscardSaved.DiscardDescription
-              }
-              actions={[
-                {
-                  label: savedDiscard
-                    ? DiscardSaved.SavedChanges
-                    : DiscardSaved.DiscardChanges,
-                  onClick: savedDiscard ? handleSaved : handleDiscard,
-                  className: 'bg-maroon text-white '
-                },
-                {
-                  label: DiscardSaved.Cancel,
-                  onClick: closeSaveCancelModal,
-                  className: 'bg-gray-200 text-gray-800 hover:bg-gray-300'
-                }
-              ]}
+              handleSave={handleSaved}
+            />
+          ) : (
+            <DiscardChangesModal
+              supervisor={true}
+              entityName="User List ?"
+              isModalOpen={saveCancelOpen}
+              closeModal={closeSaveCancelModal}
             />
           )}
+
           {registrationStatus && (
             <SupervisorFullDetail
               user={registrationStatus}
