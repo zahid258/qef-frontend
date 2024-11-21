@@ -197,7 +197,8 @@ export const EditRoleCategory: React.FC = () => {
   const handleUpdateForm = async () => {
     await updateForm({
       roleCategoryId: String(categoryId),
-      formFields: selectedFields
+      formFields: selectedFields,
+      token
     });
   };
 

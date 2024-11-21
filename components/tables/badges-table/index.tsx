@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 interface BadgeConfigurationTableProps {
   onCreateClick: () => void;
@@ -20,9 +22,13 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
     setShowPreview(true);
   };
 
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
   const { tournamentId } = useTournament();
 
-  const { data: templates } = useGetAllBadgeTemplates(tournamentId);
+  const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
   useEffect(() => {
     if (templates && templates?.templates.length === 4) {

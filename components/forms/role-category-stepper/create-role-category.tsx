@@ -323,7 +323,8 @@ export const CreateRoleCategory: React.FC = () => {
     const roleCategoryIdToUse = roleCategoryId !== null ? roleCategoryId : 0;
     await generateForm({
       roleCategoryId: String(roleCategoryIdToUse),
-      formFields: selectedFields
+      formFields: selectedFields,
+      token
     });
   };
 
