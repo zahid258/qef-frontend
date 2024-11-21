@@ -108,108 +108,108 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     setIsVerifyModalOpen(true);
   };
 
-  const usersToDisplay: IUser[] = [
-    {
-      userId: 1 as Key,
-      firstName: 'John',
-      lastName: 'Doe',
-      email: 'john.doe@example.com',
-      regNumber: 'REG123',
-      roleCategoryName: 'Category A',
-      subRoleName: 'Subcategory A',
-      status: 'approved',
-      printStatus: true,
-      printCount: 2,
-      collected: false,
-      createdAt: new Date(),
-      profileImage: '',
-      phoneNumber: '',
-      passportNumber: '',
-      nationality: '',
-      gender: '',
-      supervisor: '',
-      affiliation: '',
-      designation: '',
-      id: '',
-      first_name: '',
-      last_name: '',
-      name: '',
-      roleCategoryId: '',
-      roleCategory: '',
-      subRoleCategoryId: '',
-      subRoleCategory: ''
-    },
-    {
-      userId: 2 as Key,
-      firstName: 'Jane',
-      lastName: 'Smith',
-      email: 'jane.smith@example.com',
-      regNumber: 'REG124',
-      roleCategoryName: 'Category B',
-      subRoleName: 'Subcategory B',
-      status: 'pending',
-      printStatus: false,
-      printCount: 1,
-      collected: true,
-      createdAt: new Date(),
-      profileImage: '',
-      phoneNumber: '',
-      passportNumber: '',
-      nationality: '',
-      gender: '',
-      supervisor: '',
-      affiliation: '',
-      designation: '',
-      id: '',
-      first_name: '',
-      last_name: '',
-      name: '',
-      roleCategoryId: '',
-      roleCategory: '',
-      subRoleCategoryId: '',
-      subRoleCategory: ''
-    },
-    {
-      userId: 3 as Key,
-      firstName: 'Bob',
-      lastName: 'Johnson',
-      email: 'bob.johnson@example.com',
-      regNumber: 'REG125',
-      roleCategoryName: 'Category C',
-      subRoleName: 'Subcategory C',
-      status: 'approved',
-      printStatus: true,
-      printCount: 3,
-      collected: false,
-      createdAt: new Date(),
-      profileImage: '',
-      phoneNumber: '',
-      passportNumber: '',
-      nationality: '',
-      gender: '',
-      supervisor: '',
-      affiliation: '',
-      designation: '',
-      id: '',
-      first_name: '',
-      last_name: '',
-      name: '',
-      roleCategoryId: '',
-      roleCategory: '',
-      subRoleCategoryId: '',
-      subRoleCategory: ''
-    }
-  ];
+  //   const usersToDisplay: IUser[] = [
+  //     {
+  //       userId: 1 as Key,
+  //       firstName: 'John',
+  //       lastName: 'Doe',
+  //       email: 'john.doe@example.com',
+  //       regNumber: 'REG123',
+  //       roleCategoryName: 'Category A',
+  //       subRoleName: 'Subcategory A',
+  //       status: 'approved',
+  //       printStatus: true,
+  //       printCount: 2,
+  //       collected: false,
+  //       createdAt: new Date(),
+  //       profileImage: '',
+  //       phoneNumber: '',
+  //       passportNumber: '',
+  //       nationality: '',
+  //       gender: '',
+  //       supervisor: '',
+  //       affiliation: '',
+  //       designation: '',
+  //       id: '',
+  //       first_name: '',
+  //       last_name: '',
+  //       name: '',
+  //       roleCategoryId: '',
+  //       roleCategory: '',
+  //       subRoleCategoryId: '',
+  //       subRoleCategory: ''
+  //     },
+  //     {
+  //       userId: 2 as Key,
+  //       firstName: 'Jane',
+  //       lastName: 'Smith',
+  //       email: 'jane.smith@example.com',
+  //       regNumber: 'REG124',
+  //       roleCategoryName: 'Category B',
+  //       subRoleName: 'Subcategory B',
+  //       status: 'pending',
+  //       printStatus: false,
+  //       printCount: 1,
+  //       collected: true,
+  //       createdAt: new Date(),
+  //       profileImage: '',
+  //       phoneNumber: '',
+  //       passportNumber: '',
+  //       nationality: '',
+  //       gender: '',
+  //       supervisor: '',
+  //       affiliation: '',
+  //       designation: '',
+  //       id: '',
+  //       first_name: '',
+  //       last_name: '',
+  //       name: '',
+  //       roleCategoryId: '',
+  //       roleCategory: '',
+  //       subRoleCategoryId: '',
+  //       subRoleCategory: ''
+  //     },
+  //     {
+  //       userId: 3 as Key,
+  //       firstName: 'Bob',
+  //       lastName: 'Johnson',
+  //       email: 'bob.johnson@example.com',
+  //       regNumber: 'REG125',
+  //       roleCategoryName: 'Category C',
+  //       subRoleName: 'Subcategory C',
+  //       status: 'approved',
+  //       printStatus: true,
+  //       printCount: 3,
+  //       collected: false,
+  //       createdAt: new Date(),
+  //       profileImage: '',
+  //       phoneNumber: '',
+  //       passportNumber: '',
+  //       nationality: '',
+  //       gender: '',
+  //       supervisor: '',
+  //       affiliation: '',
+  //       designation: '',
+  //       id: '',
+  //       first_name: '',
+  //       last_name: '',
+  //       name: '',
+  //       roleCategoryId: '',
+  //       roleCategory: '',
+  //       subRoleCategoryId: '',
+  //       subRoleCategory: ''
+  //     }
+  //   ];
 
-  //   const usersToDisplay = data
-  //   ? data.data
-  //       .slice()
-  //       .sort(
-  //         (a, b) =>
-  //           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  //       )
-  //       .slice((0 - 1) * 10, 0 * 10) //TODO: Implement pagination
-  //   : [];
+  const usersToDisplay = data
+    ? data.data
+        .slice()
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+        .slice((0 - 1) * 10, 0 * 10) //TODO: Implement pagination
+    : [];
 
   const handleDisableUser = (userId: Key) => {
     updateAdminStatus({ userId: +userId, status: 'pending' });

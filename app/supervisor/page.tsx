@@ -1,7 +1,8 @@
-/* eslint-disable max-lines */
 'use client';
 import Header from '@/components/layout/header';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import SaveChangesModal from '@/components/modal/save-changes-modal';
 import SupervisorAddSubRoleCategories from '@/components/supervisor-add-sub-role-categories';
 import SupervisorFullDetail from '@/components/supervisor-full-detail';
 import SupervisorSubRoleCategories from '@/components/supervisor-sub-role-categories';
@@ -10,16 +11,15 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { demoData } from '@/constants/demo';
 import {
-  DiscardSaved,
   SupervisorSubRoleText,
   toastNotification
 } from '@/constants/StaticText/supervisor';
 import { supervisorTabs } from '@/constants/tabs';
-import { ChevronDown, ChevronLeft } from 'lucide-react';
-import React, { useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 
-const Superviosr = () => {
+const SupervisorProfile = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
   const [status, setStatus] = useState(false);
   const [activeUser, setActiveUser] = useState<any | null>(null);
@@ -82,11 +82,11 @@ const Superviosr = () => {
     setSaveCancelOpen(false);
   };
 
-  const handleDiscard = () => {
-    setNewInviteUser([]);
-    setSaveCancelOpen(false);
-    setInviteUser(false);
-  };
+  // const handleDiscard = () => {
+  //   setNewInviteUser([]);
+  //   setSaveCancelOpen(false);
+  //   setInviteUser(false);
+  // };
 
   const handleSaved = () => {
     console.log(newInviteUser);
@@ -197,30 +197,20 @@ const Superviosr = () => {
               cancelUsers={cancelUser}
             />
           )}
-          {saveCancelOpen && (
-            <closeSaveCancelModal
+          {saveCancelOpen && savedDiscard ? (
+            <SaveChangesModal
+              supervisor={true}
+              entityName="User List ?"
               isModalOpen={saveCancelOpen}
               closeModal={closeSaveCancelModal}
-              title={savedDiscard ? DiscardSaved.Save : DiscardSaved.Discard}
-              description={
-                savedDiscard
-                  ? DiscardSaved.SaveDescription
-                  : DiscardSaved.DiscardDescription
-              }
-              actions={[
-                {
-                  label: savedDiscard
-                    ? DiscardSaved.SavedChanges
-                    : DiscardSaved.DiscardChanges,
-                  onClick: savedDiscard ? handleSaved : handleDiscard,
-                  className: 'bg-maroon text-white '
-                },
-                {
-                  label: DiscardSaved.Cancel,
-                  onClick: closeSaveCancelModal,
-                  className: 'bg-gray-200 text-gray-800 hover:bg-gray-300'
-                }
-              ]}
+              handleSave={handleSaved}
+            />
+          ) : (
+            <DiscardChangesModal
+              supervisor={true}
+              entityName="User List ?"
+              isModalOpen={saveCancelOpen}
+              closeModal={closeSaveCancelModal}
             />
           )}
           {registrationStatus && (
@@ -242,4 +232,4 @@ const Superviosr = () => {
   );
 };
 
-export default Superviosr;
+export default SupervisorProfile;
