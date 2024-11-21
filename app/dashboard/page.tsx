@@ -3,7 +3,6 @@
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import { PieGraph } from '@/components/charts/pie-graph';
 import PageContainer from '@/components/layout/page-container';
@@ -13,14 +12,10 @@ import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZo
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetTournamentById } from '@/react-query/hooks/tournament/useGetTournamentById';
 import { calculateDateRange } from '@/utils/dateRange';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import copyIcon from '../../public/icons/copy.svg';
 import { useGetUserCountStatusWise } from '@/react-query/hooks/roleCategories/useGetUserCountStatusWise';
 import { useGetAllUsersStats } from '@/react-query/hooks/roleCategories/useAllUserstats';
-
 
 export default function Page() {
   const [activeCategory, setActiveCategory] = useState('Madic');

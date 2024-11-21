@@ -108,38 +108,6 @@ const TournamentReports: React.FC = () => {
     isSuccess: isAccessZoneSuccess,
     error: accessZoneError
   } = useGetAccessZoneReport({
-  const { data: registrationData, error: registrationError } =
-    useGetUserRegistrationReport({
-      tournamentId,
-      token: token || '',
-      format,
-      shouldFetch: shouldFetch && selectedReportLabel === 'User Registration'
-    });
-
-  const { data: pendingData, error: pendingError } =
-    useGetPendingRequestsReport({
-      token: token || '',
-      tournamentId,
-      format,
-      shouldFetch: shouldFetch && selectedReportLabel === 'Pending Requests'
-    });
-
-  const { data: rejectedData, error: rejectedError } =
-    useGetRejectedUsersReport({
-      token: token || '',
-      tournamentId,
-      format,
-      shouldFetch: shouldFetch && selectedReportLabel === 'Rejected Users'
-    });
-  const { data: badgePrinting, error: badgePrintingError } =
-    useGetBadgePrintingReport({
-      token: token || '',
-      format,
-      tournamentId: tournamentId || 0,
-      shouldFetch: shouldFetch && selectedReportLabel === 'Badge Printing'
-    });
-
-  const { data: accessZone, error: accessZoneError } = useGetAccessZoneReport({
     token: token || '',
     format,
     tournamentId: tournamentId || 0,
@@ -284,8 +252,7 @@ const TournamentReports: React.FC = () => {
       roleCategory?.body?.url &&
       roleCategory?.statusCode == 200 &&
       isRoleCategorySuccess &&
-      !roleCategoryError &&
-      !isLoadingRoleCategory
+      !roleCategoryError
     ) {
       window.open(roleCategory?.body?.url, '_blank');
     }

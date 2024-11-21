@@ -36,7 +36,6 @@ const TournamentTable = ({
   const [selectedTournamentId, setSelectedTournamentId] = useState<
     string | null
   >(null);
-  const { data, isLoading } = useGetAllTournaments();
   const { setTournamentDetails } = useTournament();
   const router = useRouter();
 
