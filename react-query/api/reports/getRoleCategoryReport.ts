@@ -11,7 +11,7 @@ export const getRoleCategoryReport = async (
   token: string
 ) => {
   try {
-    const response = await fetcher.get(`/api/v1/reports/sub-role-categories`, {
+    const response = await fetcher.get(`/api/v1/reports/role-category-report`, {
       params: {
         format: format.toLowerCase(),
         tournamentId: tournamentId,
