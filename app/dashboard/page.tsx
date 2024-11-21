@@ -54,40 +54,39 @@ export default function Page() {
 
   useEffect(() => {
     console.log('AllUserRole?.data', AllUserRole?.data);
-    //@ts-ignore
-    if (AllUserRole?.data?.length >= 1) {
-      let count = 0;
-      let _stats = { ...userStats };
-      //@ts-ignore
-      for (let row of AllUserRole?.data) {
-        console.log('row', row);
-        if (row?.status == 'pending') {
-          _stats.pending += parseInt(row?.total_count);
-        }
-        if (row?.status == 'approved') {
-          _stats.accepted += parseInt(row?.total_count);
+    if (AllUserRole?.data) {
+      if (AllUserRole?.data?.length >= 1) {
+        let count = 0;
+        let _stats = { ...userStats };
+        for (let row of AllUserRole?.data) {
+          console.log('row', row);
+          if (row?.status == 'pending') {
+            _stats.pending += parseInt(row?.total_count);
+          }
+          if (row?.status == 'approved') {
+            _stats.accepted += parseInt(row?.total_count);
+          }
+
+          count += parseInt(row?.total_count);
         }
 
-        count += parseInt(row?.total_count);
+        _stats.all += count;
+
+        setUserStats({ ..._stats });
       }
-
-      _stats.all += count;
-
-      setUserStats({ ..._stats });
     }
   }, [AllUserRole]);
 
   useEffect(() => {
-    //@ts-ignore
-    if (roleCategories?.data?.length >= 1) {
-      //@ts-ignore
-      setActiveCategoryId(roleCategories?.data?.[0]?.role_category_id);
-      //@ts-ignore
-      setActiveCategory(roleCategories?.data?.[0]?.eng_name);
+    if (roleCategories?.data) {
+      if (roleCategories?.data?.length >= 1) {
+        setActiveCategoryId(roleCategories?.data?.[0]?.role_category_id);
+        setActiveCategory(roleCategories?.data?.[0]?.eng_name);
+      }
     }
   }, [roleCategories]);
 
-  const { data } = useGetTournamentById(Number(id));
+  const { data } = useGetTournamentById(Number(id), token);
 
   const dateRange = data?.tournament
     ? calculateDateRange(data.tournament.start_date, data.tournament.end_date)
