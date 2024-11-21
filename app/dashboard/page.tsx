@@ -3,7 +3,6 @@
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import { PieGraph } from '@/components/charts/pie-graph';
 import PageContainer from '@/components/layout/page-container';
@@ -13,14 +12,10 @@ import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZo
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetTournamentById } from '@/react-query/hooks/tournament/useGetTournamentById';
 import { calculateDateRange } from '@/utils/dateRange';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import copyIcon from '../../public/icons/copy.svg';
 import { useGetUserCountStatusWise } from '@/react-query/hooks/roleCategories/useGetUserCountStatusWise';
 import { useGetAllUsersStats } from '@/react-query/hooks/roleCategories/useAllUserstats';
-
 
 export default function Page() {
   const [activeCategory, setActiveCategory] = useState('Madic');
@@ -59,36 +54,39 @@ export default function Page() {
 
   useEffect(() => {
     console.log('AllUserRole?.data', AllUserRole?.data);
-    //@ts-ignore
-    if (AllUserRole?.data?.length >= 1) {
-      let count = 0;
-      let _stats = { ...userStats };
-      //@ts-ignore
-      for (let row of AllUserRole?.data) {
-        console.log('row', row);
-        if (row?.status == 'pending') {
-          _stats.pending += parseInt(row?.total_count);
-        }
-        if (row?.status == 'approved') {
-          _stats.accepted += parseInt(row?.total_count);
+    if (AllUserRole?.data && Array.isArray(AllUserRole.data)) {
+      if (AllUserRole.data.length >= 1) {
+        let count = 0;
+        const _stats = { ...userStats };
+
+        for (const row of AllUserRole.data) {
+          console.log('row', row);
+
+          // Safely check row properties
+          if (row?.status === 'pending' && row?.total_count) {
+            _stats.pending += parseInt(row.total_count, 10);
+          }
+          if (row?.status === 'approved' && row?.total_count) {
+            _stats.accepted += parseInt(row.total_count, 10);
+          }
+
+          if (row?.total_count) {
+            count += parseInt(row.total_count, 10);
+          }
         }
 
-        count += parseInt(row?.total_count);
+        _stats.all += count;
+        setUserStats({ ..._stats });
       }
-
-      _stats.all += count;
-
-      setUserStats({ ..._stats });
     }
   }, [AllUserRole]);
 
   useEffect(() => {
-    //@ts-ignore
-    if (roleCategories?.data?.length >= 1) {
-      //@ts-ignore
-      setActiveCategoryId(roleCategories?.data?.[0]?.role_category_id);
-      //@ts-ignore
-      setActiveCategory(roleCategories?.data?.[0]?.eng_name);
+    if (roleCategories?.data) {
+      if (roleCategories?.data?.length >= 1) {
+        setActiveCategoryId(roleCategories?.data?.[0]?.role_category_id);
+        setActiveCategory(roleCategories?.data?.[0]?.eng_name);
+      }
     }
   }, [roleCategories]);
 
