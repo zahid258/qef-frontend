@@ -19,7 +19,8 @@ interface PrintUserBadgeModalProps {
 const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
   isModalOpen,
   onClose,
-  userId
+  userId,
+  onPrint
 }) => {
   const [isMounted, setIsMounted] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<
@@ -35,7 +36,7 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
   const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
   const { data, error, isLoading } = useGetUserById({
-    token: 'token',
+    token,
     userId: userId,
     tournamentId: String(tournamentId)
   });
