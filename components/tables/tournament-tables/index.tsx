@@ -323,9 +323,7 @@ const TournamentTable = ({
                                 <li className="hover:bg-gray-100">
                                   <button
                                     onClick={() => {
-                                      handleDuplicateTournament(
-                                        tournament.tournament_id
-                                      );
+                                      handleDuplicateTournament();
                                       closeAllDropdowns();
                                     }}
                                     className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"

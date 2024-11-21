@@ -246,7 +246,7 @@ export const EmployeeForm: React.FC<ProductFormProps> = ({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {categories.map((category) => (
+                      {categories.map((category: any) => (
                         <SelectItem key={category._id} value={category._id}>
                           {category.name}
                         </SelectItem>
