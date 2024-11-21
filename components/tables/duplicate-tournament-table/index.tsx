@@ -8,7 +8,6 @@ import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRef, useState } from 'react';
 
-
 const DuplicateTournamentTable = ({ onRowClick }: any) => {
   const [searchText, setSearchText] = useState('');
   const [selectedRow, setSelectedRow] = useState<any>(null);
@@ -21,11 +20,7 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
   const role = user?.role;
   const userId = user?.user_id;
 
-  const { data, isLoading, isError, isSuccess } = useGetAllTournaments(
-    token,
-    userId,
-    role
-  );
+  const { data } = useGetAllTournaments(token, userId, role);
 
   const TABLE_HEADERS = [
     { label: 'Name of Tournament', className: ' text-left' },
