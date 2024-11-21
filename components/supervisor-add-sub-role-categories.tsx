@@ -132,7 +132,7 @@ const SupervisorAddSubRoleCategories: React.FC<
         </Button>
       </div>
 
-      <div className="flex h-[90%] w-full flex-col items-center justify-between gap-4 py-4">
+      <div className="flex h-[90%] max-h-[90vh] w-full flex-col items-center justify-between gap-4 py-4">
         {/* Dynamic User Boxes */}
         <div className="selectscroll flex min-h-screen w-full flex-col gap-y-4 overflow-y-auto py-4">
           {userBox.map((item, index) => {

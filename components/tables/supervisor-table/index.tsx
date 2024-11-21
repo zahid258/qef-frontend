@@ -16,6 +16,10 @@ import { BedgeStatus, status } from '@/constants/StaticText/supervisor';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import minusCirlce from '@/public/minus-cirlce.svg';
+import SupervisorUserTable from '../supervisor-user-table';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 type SupervisorTableProps = {
   onStatusClick: (status: any) => void;
@@ -52,9 +56,25 @@ const SupervisorTable = ({
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
   }>({});
-  const token = 'xyz';
-  const userId = 'xyz';
-  const role = 'xyz';
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+  const role = user?.role;
+  const permissions = user?.permissions;
+  const userId = user?.user_id;
+  const [searchText] = useState('');
+  const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
+  const [editingUser, setEditingUser] = useState<IUser | null>(null);
+  const [newUserModalOpen, setNewUserModalOpen] = useState(false);
+
+  const handleRowClick = (user: IUser) => {
+    setSelectedUser(user);
+  };
+
+  const handleEditUser = (user: IUser) => {
+    setEditingUser(user);
+    setNewUserModalOpen(true);
+  };
 
   const { data } = useGetAllTournaments(token, userId, role);
 
@@ -168,34 +188,8 @@ const SupervisorTable = ({
             <table className="h-full w-full bg-charcoal">
               <thead>
                 <tr className="text-sm uppercase text-gray-400 ">
-                  {activeTab === 'view' ? (
-                    <>
-                      <th className="w-fit border-b p-3 font-normal">
-                        <Checkbox
-                          checked={selctedAllPrintBadge !== undefined}
-                          onClick={() => {
-                            if (selctedAllPrintBadge) {
-                              setSelctedAllPrintBadge(undefined);
-                            } else {
-                              setSelctedAllPrintBadge(activeUser);
-                            }
-                          }}
-                          className={`flex h-[18px] w-[18px] justify-start border border-black bg-transparent ${
-                            selctedAllPrintBadge ? '!bg-gold' : ''
-                          }`}
-                          aria-label="Select All Users"
-                        />
-                      </th>
-                      {TABLE_VIEW.map((header, index) => (
-                        <th
-                          key={index}
-                          className={`border-b p-3 text-sm  font-normal ${header.align} `}
-                        >
-                          {header.key}
-                        </th>
-                      ))}
-                      <th className="border-b p-3"></th>
-                    </>
+                  {activeTab === 'users' ? (
+                    <></>
                   ) : activeTab === 'print' ? (
                     PRINT_HEADERS.map((header, index) => (
                       <th
@@ -220,135 +214,15 @@ const SupervisorTable = ({
                 </tr>
               </thead>
               <tbody>
-                {activeTab === 'view' ? (
-                  activeUser?.map((users: any) => {
-                    const selected =
-                      registrationStatus?.id === users.id ||
-                      selctedAllPrintBadge !== undefined;
-                    const selectedUser =
-                      printBadgeModal?.id === users.id ||
-                      selctedAllPrintBadge !== undefined;
-
-                    return (
-                      <tr
-                        onClick={(e: any) => {
-                          e.stopPropagation();
-                          setInviteUser(false);
-                          if (!selected) {
-                            setRegistrationStatus(users);
-                            setPrintBadgeModal(undefined);
-                          }
-                        }}
-                        key={users.id}
-                        className={`border-b border-gray-300 hover:bg-gray-100 ${
-                          selectedUser || selected ? 'bg-gray-100' : ''
-                        }`}
-                      >
-                        <td className="cursor-pointer p-3 text-gray-800">
-                          <Checkbox
-                            checked={selectedUser}
-                            onClick={(e: any) => {
-                              e.stopPropagation();
-                              if (!selectedUser) {
-                                setPrintBadgeModal(users);
-                                setRegistrationStatus(undefined);
-                              }
-                            }}
-                            className={`flex h-[18px] w-[18px] justify-start border border-black bg-transparent ${
-                              selectedUser ? '!bg-gold' : ''
-                            }`}
-                            aria-label="Select All Users"
-                          />
-                        </td>
-                        <td className="cursor-pointer p-4 text-gray-800">
-                          {users.name}
-                        </td>
-                        <td className="p-4 text-start text-gray-800">
-                          {users.email}
-                        </td>
-                        <td className="p-3 text-center">
-                          {users.status === 1 ? (
-                            <span className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal text-[#3EAA9C]">
-                              {status.Accepted}
-                            </span>
-                          ) : users.status === 0 ? (
-                            <span className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal ">
-                              {status.Invited}
-                            </span>
-                          ) : users.status === 2 ? (
-                            <span className="golden-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal ">
-                              {status.Pending}
-                            </span>
-                          ) : users.status === 3 ? (
-                            <span className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal ">
-                              {status.Rejected}
-                            </span>
-                          ) : users.status === 4 ? (
-                            <span className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal ">
-                              {status.Inactive}
-                            </span>
-                          ) : null}
-                        </td>
-                        <td className="p-3 text-center">
-                          {users.badgeStatus === 1 ? (
-                            <span className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal ">
-                              {BedgeStatus.Printed}
-                            </span>
-                          ) : users.badgeStatus === 0 ? (
-                            <span className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal ">
-                              {BedgeStatus.NotPrinted}
-                            </span>
-                          ) : users.badgeStatus === 2 ? (
-                            <span className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal ">
-                              {BedgeStatus.NotAvailable}
-                            </span>
-                          ) : users.badgeStatus === 3 ? (
-                            <span className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal ">
-                              {BedgeStatus.Collected}
-                            </span>
-                          ) : null}
-                        </td>
-                        <td className="relative text-right">
-                          <div
-                            ref={(ref) =>
-                              (dropdownRefs.current[users.id] = ref)
-                            }
-                          >
-                            <ThreeDotsButton
-                              onClick={(e: any) => {
-                                e.stopPropagation();
-                                toggleDropdown(users.id);
-                              }}
-                            />
-                            {dropdownStates[users.id] && (
-                              <div className="absolute right-4 z-10 mt-2 w-[227px] rounded-lg bg-charcoal py-3 shadow-md">
-                                <ul className="flex flex-col">
-                                  <li className="hover:bg-gray-100">
-                                    <button className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600">
-                                      <Image
-                                        src={profileCard}
-                                        alt="profile Card"
-                                      />
-                                      <span>Preview User Details</span>
-                                    </button>
-                                  </li>
-                                  <li className="hover:bg-gray-100">
-                                    <button className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600">
-                                      <Image
-                                        src={personalCard}
-                                        alt="personal Card"
-                                      />
-                                      <span>Preview Badge</span>
-                                    </button>
-                                  </li>
-                                </ul>
-                              </div>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
+                {activeTab === 'users' ? (
+                  <SupervisorUserTable
+                    searchText={searchText}
+                    onRowClick={handleRowClick}
+                    onEditUser={handleEditUser}
+                    selectedUser={selectedUser}
+                    editingUser={editingUser}
+                    newUserModalOpen={newUserModalOpen}
+                  />
                 ) : activeTab === 'print' ? (
                   activeUser?.map((users: any) => {
                     const selected = users?.id === multiplePrintBadgeModal?.id;

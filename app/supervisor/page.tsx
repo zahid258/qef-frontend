@@ -1,6 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import BadgePreviewPrintStatic from '@/components/badge-preview-print-static';
 import Header from '@/components/layout/header';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import SaveCancelModal from '@/components/modal/save-cancel-modal';
@@ -8,7 +7,6 @@ import SupervisorAddSubRoleCategories from '@/components/supervisor-add-sub-role
 import SupervisorFullDetail from '@/components/supervisor-full-detail';
 import SupervisorSubRoleCategories from '@/components/supervisor-sub-role-categories';
 import SupervisorTable from '@/components/tables/supervisor-table';
-import CtaToast from '@/components/toast/cta-toast';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { demoData } from '@/constants/demo';
@@ -164,7 +162,7 @@ const Superviosr = () => {
                   </Button>
                 </div>
                 <SupervisorTable
-                  activeTab="view"
+                  activeTab="users"
                   activeUser={activeUser}
                   onStatusClick={subRoleCategoryModal}
                   setInviteUser={setInviteUser}
@@ -306,23 +304,6 @@ const Superviosr = () => {
             onPrint={() => {}}
             isModalOpen={printBadgeModal ? true : false}
           />
-          {selctedAllPrintBadge && (
-            <CtaToast
-              unSelected={unSelected}
-              printBadge={printBadge}
-              closeToast={closeToast}
-            />
-          )}
-          {multiplePrintBadgeModal && (
-            <BadgePreviewPrintStatic
-              isEditing={true}
-              selectedSize={selectedSize}
-              setMultiplePrintBadgeModal={setMultiplePrintBadgeModal}
-              multiplePrintBadgeModal={multiplePrintBadgeModal}
-              setMultiplePrint={setMultiplePrint}
-              setViewTable={setViewTable}
-            />
-          )}
         </div>
       </div>
     </div>

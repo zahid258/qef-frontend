@@ -1,15 +1,15 @@
 'use client';
+import { CustomUser } from '@/auth.config';
+import LogoutModal from '@/components/modal/logout-modal';
+import SuperAdminIcon from '@/public/crown.svg';
+import Logo from '@/public/logo.svg';
+import LogOutIcon from '@/public/logout.svg';
+import ProfileIcon from '@/public/profile-circle.svg';
 import { Menu } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { CustomUser } from '@/auth.config';
-import LogoutModal from '@/components/modal/logout-modal';
-import SuperAdmin from '@/public/crown.svg';
-import Logo from '@/public/logo.svg';
-import LogOutIcon from '@/public/logout.svg';
-import ProfileIcon from '@/public/profile-circle.svg';
 
 interface HeaderProps {
   pageTitle: string;
@@ -59,7 +59,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
         dropdownRef.current &&
         !dropdownRef.current.contains(event.target as Node)
       ) {
-        // setDropdownOpen(false);
+        setDropdownOpen(false);
       }
     };
 
@@ -108,76 +108,85 @@ const Header = ({ pageTitle }: HeaderProps) => {
           {/* Dropdown Menu */}
           {dropdownOpen && (
             <div
-              className="absolute right-0 top-full z-50 mt-2 flex w-80 flex-col items-start rounded-xl bg-[#F8F9FA] shadow-[27px_42px_14px_0px_rgba(0,0,0,0.00),_18px_27px_13px_0px_rgba(0,0,0,0.01),_10px_15px_11px_0px_rgba(0,0,0,0.05),_4px_7px_8px_0px_rgba(0,0,0,0.09),_1px_2px_4px_0px_rgba(0,0,0,0.10)]"
+              className="absolute right-0 top-full z-50 mt-2 flex w-80 flex-col items-start rounded-xl bg-[#F8F9FA] shadow-lg"
               ref={dropdownRef}
             >
               <ul className="w-full py-3">
-                {/* <Link href="/portal">
-                  <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                    <Image
-                      src={ProfileIcon}
-                      alt="Home"
-                      className="mr-2 size-5"
-                    />
-                    <span className="text-black">Home</span>
-                  </li>
-                </Link> */}
+                {/* Super Admin Menu */}
                 {role === 'Super Admin' && (
-                  <Link href="/super-admin">
-                    <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                      <Image
-                        src={SuperAdmin}
-                        alt="Super Admin"
-                        className="mr-2 size-5"
-                      />
-                      <span className="text-black">Super Admin Management</span>
-                    </li>
-                  </Link>
+                  <>
+                    <Link href="/super-admin">
+                      <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                        <Image
+                          src={SuperAdminIcon}
+                          alt="Super Admin Management"
+                          className="mr-2 size-5"
+                        />
+                        <span className="text-black">
+                          Super Admin Management
+                        </span>
+                      </li>
+                    </Link>
+                    <Link href="/super-admin-profile">
+                      <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                        <Image
+                          src={ProfileIcon}
+                          alt="Profile"
+                          className="mr-2 size-5"
+                        />
+                        <span className="text-black">Profile</span>
+                      </li>
+                    </Link>
+                  </>
                 )}
+
+                {/* Supervisor Menu */}
                 {role === 'Supervisor' && (
-                  <Link href="/supervisor-profile">
+                  <>
+                    <Link href="/supervisor-profile">
+                      <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                        <Image
+                          src={ProfileIcon}
+                          alt="Profile"
+                          className="mr-2 size-5"
+                        />
+                        <span className="text-black">Profile</span>
+                      </li>
+                    </Link>
+                  </>
+                )}
+
+                {/* Admin Menu */}
+                {role === 'Admin' && (
+                  <Link href="/admin-profile">
                     <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
                       <Image
-                        src={SuperAdmin}
-                        alt="Supervisor"
+                        src={ProfileIcon}
+                        alt="Profile"
                         className="mr-2 size-5"
                       />
-                      <span className="text-black">Supervisor Managment</span>
+                      <span className="text-black">Profile</span>
                     </li>
                   </Link>
                 )}
-                <Link
-                  href={
-                    role === 'Super Admin'
-                      ? '/super-admin-profile'
-                      : '/admin-profile'
-                  }
-                >
-                  <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                    <Image
-                      src={ProfileIcon}
-                      alt="Profile"
-                      className="mr-2 size-5"
-                    />
-                    <span className="text-black">Profile</span>
-                  </li>
-                </Link>
-                <Link
-                  href={
-                    role === 'Supervisor'
-                      ? '/supervisor-profile'
-                      : '/Supervisor-profile'
-                  }
-                >
-                  <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                    <Image
-                      src={ProfileIcon}
-                      alt="Profile"
-                      className="mr-2 size-5"
-                    />
-                    <span className="text-black">Profile</span>
-                  </li>
-                </Link>
+
+                {/* Default Profile for other roles */}
+                {role !== 'Super Admin' &&
+                  role !== 'Supervisor' &&
+                  role !== 'Admin' && (
+                    <Link href="/profile">
+                      <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                        <Image
+                          src={ProfileIcon}
+                          alt="Profile"
+                          className="mr-2 size-5"
+                        />
+                        <span className="text-black">Profile</span>
+                      </li>
+                    </Link>
+                  )}
+
+                {/* Logout option */}
                 <li
                   className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
                   onClick={toggleLogoutModal}
