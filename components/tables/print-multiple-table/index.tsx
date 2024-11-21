@@ -1,5 +1,4 @@
 'use client';
-import { IUserResponse } from '@/interface/users/mutliUsers';
 import {
   ChevronFirst,
   ChevronLast,
@@ -7,7 +6,8 @@ import {
   ChevronRight,
   MinusCircle
 } from 'lucide-react';
-import React, { useState } from 'react';
+import React from 'react';
+import { IUserResponse } from '@/interface/users/mutliUsers';
 
 interface PrintMultipleTableProps {
   users: IUserResponse[];
@@ -86,7 +86,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
             <tr className="font-medium uppercase text-gray-400">
               <th className="p-4 text-left">Registration ID & Name</th>
               <th className="p-4 text-center">Print Count</th>
-              <th className="p-4 text-right"></th>
+              <th className="p-4 text-right" />
             </tr>
           </thead>
           <tbody>

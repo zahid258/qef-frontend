@@ -1,12 +1,5 @@
+/* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
-import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
-import Spinner from '@/components/spinner';
-import { Badge } from '@/components/ui/badge';
-import { useTournament } from '@/context/TournamentContext';
-import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
-import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
-import { formatDate } from '@/utils/formateDate';
 import {
   ChevronFirst,
   ChevronLast,
@@ -17,8 +10,15 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import moreSqure from '@/public/more-square.svg';
-import Image from 'next/image';
+import { CustomUser } from '@/auth.config';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
+import Spinner from '@/components/spinner';
+import { Badge } from '@/components/ui/badge';
+import { useTournament } from '@/context/TournamentContext';
+import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
+import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
+import { formatDate } from '@/utils/formateDate';
+import { hasPermission } from '@/utils/hasPermission';
 
 const TournamentTable = ({
   activeTab,
@@ -36,17 +36,20 @@ const TournamentTable = ({
   const [selectedTournamentId, setSelectedTournamentId] = useState<
     string | null
   >(null);
-  const { data, isLoading, isError, isSuccess } = useGetAllTournaments();
   const { setTournamentDetails } = useTournament();
   const router = useRouter();
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const role = user?.role;
+  const permissions = user?.permissions;
+  const userId = user?.user_id;
+
+  const { data, isLoading } = useGetAllTournaments(token, userId, role);
 
   const {
     mutate: deleteTournament,
-    isPending,
     isError: deleteError,
     isSuccess: deleteSuccess
   } = useDeleteTournament();
@@ -76,7 +79,6 @@ const TournamentTable = ({
   };
 
   const toggleDropdown = (id: number) => {
-    console.log('Dropdown toggled for index:', id);
     setDropdownStates((prev) => ({
       ...prev,
       [id]: !prev[id]
@@ -92,7 +94,7 @@ const TournamentTable = ({
     setIsVerifyModalOpen(true);
   };
 
-  const handleDuplicateTournament = (tournamentId: number) => {
+  const handleDuplicateTournament = () => {
     router.push(`/duplicate`);
   };
 
@@ -124,13 +126,29 @@ const TournamentTable = ({
     official_full_name: string
   ) => {
     setTournamentDetails(tournament_id, official_full_name);
-    router.push('/dashboard');
+
+    if (role === 'Super Admin') {
+      router.push('/dashboard');
+    }
+
+    if (role === 'Admin') {
+      router.push('/dashboard');
+    }
+
+    if (role === 'Supervisor') {
+      router.push('/dashboard/role-categories');
+    }
+
+    if (role === 'User') {
+      router.push('/dashboard/users');
+    }
   };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       Object.keys(dropdownRefs.current).forEach((key) => {
         const ref = dropdownRefs.current[parseInt(key)];
+
         if (ref && !ref.contains(event.target as Node)) {
           setDropdownStates((prev) => ({ ...prev, [parseInt(key)]: false }));
         }
@@ -207,7 +225,7 @@ const TournamentTable = ({
                   <th className="p-3 text-center  font-normal">End Date</th>
                   <th className="p-3 text-center  font-normal">Location</th>
                   <th className="w-5 p-3 text-center font-normal">Status</th>
-                  <th className="p-3 text-left font-normal"></th>
+                  <th className="p-3 text-left font-normal" />
                 </>
               ) : (
                 <>
@@ -218,7 +236,7 @@ const TournamentTable = ({
                   <th className="p-3 text-center font-normal">Start Date</th>
                   <th className="p-3 text-center font-normal">End Date</th>
                   <th className="p-3 text-center font-normal">Location</th>
-                  <th className="p-3 text-left font-normal"></th>
+                  <th className="p-3 text-left font-normal" />
                 </>
               )}
             </tr>
@@ -289,54 +307,51 @@ const TournamentTable = ({
                         )}
                       </td>
                     )}
-                    <td className="relative p-3 text-right">
-                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                        <button
-                          className="flex h-10 w-10 items-start justify-center  text-xl font-bold text-gray-700 focus:outline-none"
-                          onClick={() => toggleDropdown(index)}
-                        >
-                          {/* <span className="text-xl font-bold">...</span> */}
-                          <Image
-                            src={moreSqure}
-                            alt=""
-                            width={54}
-                            height={54}
-                          />
-                        </button>
-                        {dropdownStates[index] && (
-                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                            <ul className="flex flex-col">
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    handleDuplicateTournament(
-                                      tournament.tournament_id
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <span>Duplicate</span>
-                                </button>
-                              </li>
-                              <li className="rounded-2xl hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    openVerifyIdentityModal(
-                                      tournament.tournament_id
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <span>Delete</span>
-                                </button>
-                              </li>
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    </td>
+                    {hasPermission(permissions, [
+                      'Delete Tournaments',
+                      'Duplicate Tournaments'
+                    ]) && (
+                      <td className="relative p-4 text-right">
+                        <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                          <button
+                            className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+                            onClick={() => toggleDropdown(index)}
+                          >
+                            <span className="text-xl font-bold">...</span>
+                          </button>
+                          {dropdownStates[index] && (
+                            <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                              <ul className="flex flex-col">
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      handleDuplicateTournament();
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <span>Duplicate</span>
+                                  </button>
+                                </li>
+                                <li className="rounded-2xl hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      openVerifyIdentityModal(
+                                        tournament.tournament_id
+                                      );
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <span>Delete</span>
+                                  </button>
+                                </li>
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
             )}

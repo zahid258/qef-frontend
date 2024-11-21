@@ -1,9 +1,9 @@
 'use client';
 
+import Image from 'next/image';
 import Banner from '@/components/banner';
 import { Button } from '@/components/ui/button';
 import Logo from '@/public/logo.svg';
-import Image from 'next/image';
 
 export default function RegistrationFilled() {
   return (

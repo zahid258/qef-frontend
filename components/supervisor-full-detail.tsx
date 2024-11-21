@@ -7,6 +7,7 @@ import {
   BedgeStatus,
   status as statusName
 } from '@/constants/StaticText/supervisor';
+
 interface SupervisorFullDetailProps {
   user: any;
   onClose: () => void;
@@ -18,19 +19,12 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
   onClose,
   onEditClick
 }) => {
-  // Destructuring
   const {
     id,
-    parent_id,
     name,
     email,
     phoneNumber,
-    first_name,
-    last_name,
-    profileImage,
-    roleCategoryId,
     roleCategory,
-    subRoleCategoryId,
     subRoleCategory,
     printStatus,
     printCount,
@@ -38,19 +32,8 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
     passportNumber,
     nationality,
     gender,
-    supervisor,
-    affiliation,
-    designation,
-    userId,
-    regNumber,
-    firstName,
-    lastName,
-    roleCategoryName,
-    subRoleName,
-    badge,
     status,
-    badgeStatus,
-    createdAt
+    badgeStatus
   } = user;
   if (phoneNumber) {
     console.log(phoneNumber);

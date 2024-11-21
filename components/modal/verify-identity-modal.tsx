@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
@@ -44,7 +44,7 @@ const VerifyIdentityModal = ({
               onChange={handlePasswordChange}
               className="mt-4 w-full rounded-md border border-gray-300 p-2"
               placeholder="Enter your password"
-              label={''}
+              label=""
             />
           </div>
           <div className="mt-6 flex flex-col space-y-4">

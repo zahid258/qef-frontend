@@ -1,15 +1,5 @@
+/* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
-import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
-import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
-import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
-import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
-import { formatDate } from '@/utils/formateDate';
 import {
   BanIcon,
   CheckCircle,
@@ -26,6 +16,17 @@ import {
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
+import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
+import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
+import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
+import { formatDate } from '@/utils/formateDate';
 import ThreeDotsButton from '../../ui/three-dots-button';
 
 interface SuperAdminTableProps {
@@ -34,18 +35,9 @@ interface SuperAdminTableProps {
   onSuperAdminClick: () => void;
 }
 
-interface SuperAdmin {
-  id: number;
-  fullName: string;
-  email: string;
-  createdOn: string;
-  status: string;
-}
-
 const SuperAdminTable = ({
   onInviteClick,
-  onEditClick,
-  onSuperAdminClick
+  onEditClick
 }: SuperAdminTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
@@ -122,9 +114,11 @@ const SuperAdminTable = ({
   const onConfirmEnable = () => {
     if (selectedUserId) {
       updateAdminStatus({ userId: selectedUserId, status: 'approved' });
+
       if (isSuccess) {
         toast.success('Admin enabled successfully.');
       }
+
       if (isError) {
         toast.error('Admin not enabled');
       }
@@ -135,9 +129,11 @@ const SuperAdminTable = ({
   const onConfirmDisable = () => {
     if (selectedUserId) {
       updateAdminStatus({ userId: selectedUserId, status: 'pending' });
+
       if (isSuccess) {
         toast.success('Admin disabled successfully.');
       }
+
       if (isError) {
         toast.error('Admin not disabled');
       }
@@ -229,6 +225,7 @@ const SuperAdminTable = ({
     const handleClickOutside = (event: MouseEvent) => {
       Object.keys(dropdownRefs.current).forEach((key) => {
         const ref = dropdownRefs.current[parseInt(key)];
+
         if (ref && !ref.contains(event.target as Node)) {
           setDropdownStates((prev) => ({ ...prev, [parseInt(key)]: false }));
         }
@@ -336,7 +333,7 @@ const SuperAdminTable = ({
                 <th className="p-4 text-left">Email Address</th>
                 <th className="p-4 text-left">Created on</th>
                 <th className="w-32 p-4 text-center">Status</th>
-                <th className="p-4 text-right"></th>
+                <th className="p-4 text-right" />
               </tr>
             </thead>
             <tbody>
@@ -460,7 +457,7 @@ const SuperAdminTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={closeVerifyIdentityModal}
         entityName="Super Admin"
-        onDelete={() => console.log('clicked')}
+        onDelete={() => {}}
       />
       <EnableSuperAdminModal
         isModalOpen={isEnableModalOpen}

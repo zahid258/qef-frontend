@@ -1,10 +1,10 @@
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Task } from '@/lib/store';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { cva } from 'class-variance-authority';
 import { GripVertical } from 'lucide-react';
+import { Task } from '@/lib/store';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Badge } from '../ui/badge';
 
 // export interface Task {
@@ -18,14 +18,14 @@ interface TaskCardProps {
   isOverlay?: boolean;
 }
 
-export type TaskType = 'Task';
+type TaskType = 'Task';
 
 export interface TaskDragData {
   type: TaskType;
   task: Task;
 }
 
-export function TaskCard({ task, isOverlay }: TaskCardProps) {
+export const TaskCard = ({ task, isOverlay }: TaskCardProps) => {
   const {
     setNodeRef,
     attributes,
@@ -68,7 +68,7 @@ export function TaskCard({ task, isOverlay }: TaskCardProps) {
     >
       <CardHeader className="space-between relative flex flex-row border-b-2 border-secondary px-3 py-3">
         <Button
-          variant={'ghost'}
+          variant="ghost"
           {...attributes}
           {...listeners}
           className="-ml-2 h-auto cursor-grab p-1 text-secondary-foreground/50"
@@ -76,7 +76,7 @@ export function TaskCard({ task, isOverlay }: TaskCardProps) {
           <span className="sr-only">Move task</span>
           <GripVertical />
         </Button>
-        <Badge variant={'outline'} className="ml-auto font-semibold">
+        <Badge variant="outline" className="ml-auto font-semibold">
           Task
         </Badge>
       </CardHeader>
@@ -85,4 +85,4 @@ export function TaskCard({ task, isOverlay }: TaskCardProps) {
       </CardContent>
     </Card>
   );
-}
+};

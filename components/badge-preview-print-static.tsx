@@ -11,16 +11,7 @@ const badgePreviewPrintStatic = ({
   selectedSize,
   setMultiplePrint
 }: any) => {
-  const {
-    id,
-    email,
-    designation,
-    affiliation,
-    last_name,
-    lastName,
-    nationality,
-    name
-  } = multiplePrintBadgeModal;
+  const { name } = multiplePrintBadgeModal;
 
   const buttonActions = [
     {

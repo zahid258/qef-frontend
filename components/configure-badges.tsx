@@ -1,4 +1,9 @@
+/* eslint-disable max-lines */
 'use client';
+import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import DisableBadgeModal from '@/components/modal/disable-badge-modal';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
@@ -14,16 +19,11 @@ import { useSetBadgeTemplateInactive } from '@/react-query/hooks/badges/useDisab
 import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableBadgeTemplate';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadgeTemplate';
-import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { useEffect, useRef, useState } from 'react';
-import { toast } from 'react-hot-toast';
-import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
+import { badgeDimensions, BadgeSize } from './badge-preview';
 import ButtonLoader from './loaders/ButtonLoader';
 
 import BadgePreviewStatic from './badge-preview-static';
 
-import { IUser } from '@/interface/role-categories/getRoleCategories';
 import ThreeDotsButton from './ui/three-dots-button';
 
 interface BadgeConfigurationPreviewProps {
@@ -70,11 +70,7 @@ export default function BadgeConfigurationPreview({
   const { mutateAsync: createBadgeTemplate, isPending } =
     useCreateBadgeTemplate();
 
-  const {
-    data: templates,
-    error,
-    isLoading
-  } = useGetAllBadgeTemplates(tournamentId);
+  const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
   useEffect(() => {
     if (templates && templates?.templates.length > 0) {
@@ -160,6 +156,7 @@ export default function BadgeConfigurationPreview({
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
+
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
@@ -271,6 +268,7 @@ export default function BadgeConfigurationPreview({
 
   const handleCreateClick = async () => {
     let allFilesPresent = true;
+
     for (const [size, file] of Object.entries(badgeFiles)) {
       if (!file) {
         toast.error(`Image is required for the ${size} badge.`);
@@ -305,13 +303,6 @@ export default function BadgeConfigurationPreview({
 
   const handleDiscardClick = () => {
     setIsDiscardModalOpen(true);
-  };
-
-  const handleConfirmDiscard = () => {
-    setIsEditing(false);
-    setIsCreated(true);
-    setIsDiscardModalOpen(false);
-    toast.success('Changes discarded.');
   };
 
   //save updated information
@@ -432,7 +423,8 @@ export default function BadgeConfigurationPreview({
   const handleConfirmDeleteAll = async () => {
     if (templates) {
       setIsVerifyModalOpen(false);
-      for (const template of templates?.templates) {
+
+      for (const template of templates.templates) {
         const templateId = String(template.badge_template_id);
         await deleteBadgeTemplate({ token, templateId });
       }
@@ -452,7 +444,8 @@ export default function BadgeConfigurationPreview({
   const handleConfirmEnableAll = async () => {
     if (templates) {
       setIsEnableModalOpen(false);
-      for (const template of templates?.templates) {
+
+      for (const template of templates.templates) {
         const templateId = String(template.badge_template_id);
         await enableBadgeTemplate({ token, templateId });
       }
@@ -464,7 +457,8 @@ export default function BadgeConfigurationPreview({
   const handleConfirmDisableAll = async () => {
     if (templates) {
       setIsModalOpen(false);
-      for (const template of templates?.templates) {
+
+      for (const template of templates.templates) {
         const templateId = String(template.badge_template_id);
         await disableBadgeTemplate({ token, templateId });
       }
@@ -564,7 +558,7 @@ export default function BadgeConfigurationPreview({
                   <h3 className="font-medium text-gray-400">{`Update Badge Background for ${template.fields.size} Badge`}</h3>
                   <input
                     type="file"
-                    accept=".jpg, .png"
+                    accept=".jpg, .jpeg, .png"
                     onChange={(e) =>
                       handleFileChange(
                         e,
@@ -574,6 +568,7 @@ export default function BadgeConfigurationPreview({
                     }
                     className="mb-2"
                   />
+
                   <div className="h-5 w-full overflow-hidden">
                     {template.fields.logo ? (
                       <p className="max-w-full truncate text-sm text-black">
@@ -610,7 +605,7 @@ export default function BadgeConfigurationPreview({
                   <h3 className="font-medium text-gray-400">{`Upload ${size} Background`}</h3>
                   <input
                     type="file"
-                    accept=".jpg, .png"
+                    accept=".jpg, .jpeg, .png"
                     onChange={(e) => handleFileChange(e, size as BadgeSize)}
                     className="mb-2"
                   />

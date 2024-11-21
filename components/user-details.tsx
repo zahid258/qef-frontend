@@ -1,11 +1,11 @@
 'use client';
+import { X } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
 import PreviewBadges from '@/public/personalcard.svg';
-import { X } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
 
 interface UserDetailsProps {
   user: IUser;
@@ -14,12 +14,7 @@ interface UserDetailsProps {
   onEditUser: (user: IUser) => void;
 }
 
-const UserDetails = ({
-  user,
-  onClose,
-  onUpdate,
-  onEditUser
-}: UserDetailsProps) => {
+const UserDetails = ({ user, onClose, onEditUser }: UserDetailsProps) => {
   return (
     <div className="w-full rounded-lg px-3 pb-5">
       {/* Header */}
@@ -37,7 +32,7 @@ const UserDetails = ({
           <Image
             width={64}
             height={64}
-            src={'/profile-image.jpeg'}
+            src="/profile-image.jpeg"
             alt={`${user?.firstName} ${user?.lastName}`}
             className="mr-4 h-16 w-16 rounded-full"
           />
@@ -77,10 +72,7 @@ const UserDetails = ({
             </Link>
 
             {/* Disable */}
-            <button
-              onClick={() => console.log('Disable action')}
-              className="hover:text-gray-700"
-            >
+            <button className="hover:text-gray-700">
               <Image src={Disable} alt="Disable" className="h-5 w-5" />
             </button>
 

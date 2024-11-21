@@ -1,10 +1,5 @@
-// SearchAndFilter.tsx
+/* eslint-disable max-lines */
 'use client';
-import EditUserForm from '@/components/forms/edit-user-form';
-import { Button } from '@/components/ui/button';
-import UserDetails from '@/components/user-details';
-import { IUser } from '@/interface/role-categories/getRoleCategories';
-import Filter from '@/public/filter.svg';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,14 +7,20 @@ import {
 } from '@radix-ui/react-dropdown-menu';
 import { Search, X } from 'lucide-react';
 import Image from 'next/image';
-import { useRef, useState } from 'react';
-import CreateUserStepper from './forms/create-user-stepper';
-import UserTable from './tables/users-table';
-import { CustomUser } from '@/auth.config';
+import React, { useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
+import Filter from '@/public/filter.svg';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import UserDetails from '@/components/user-details';
+import { Button } from '@/components/ui/button';
+import EditUserForm from '@/components/forms/edit-user-form';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useTournament } from '@/context/TournamentContext';
 import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
+import { hasPermission } from '@/utils/hasPermission';
+import UserTable from './tables/users-table';
+import CreateUserStepper from './forms/create-user-stepper';
 
 interface Filters {
   roleCategory: string;
@@ -52,6 +53,7 @@ const SearchAndFilter = () => {
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const permissions = user?.permissions;
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
@@ -254,18 +256,22 @@ const SearchAndFilter = () => {
               )}
             </div>
 
-            {/* export New Button */}
-            <Button className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100">
-              Export
-            </Button>
+            {hasPermission(permissions, ['Create Users']) && (
+              <>
+                {/* export New Button */}
+                <Button className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100">
+                  Export
+                </Button>
 
-            {/* Create New Button */}
-            <Button
-              onClick={handleShowNewUserModal}
-              className="bg-maroon text-white"
-            >
-              Create New
-            </Button>
+                {/* Create New Button */}
+                <Button
+                  onClick={handleShowNewUserModal}
+                  className="bg-maroon text-white"
+                >
+                  Create New
+                </Button>
+              </>
+            )}
           </div>
         </div>
 

@@ -2,6 +2,7 @@
 import { DotsHorizontalIcon } from '@radix-ui/react-icons';
 import * as React from 'react';
 
+import { UniqueIdentifier } from '@dnd-kit/core';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -21,17 +22,15 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/components/ui/use-toast';
 import { useTaskStore } from '@/lib/store';
-import { UniqueIdentifier } from '@dnd-kit/core';
 import { Input } from '../ui/input';
 
-export function ColumnActions({
+export const ColumnActions = ({
   title,
   id
 }: {
   title: string;
   id: UniqueIdentifier;
-}) {
-  const [open, setIsOpen] = React.useState(false);
+}) => {
   const [name, setName] = React.useState(title);
   const updateCol = useTaskStore((state) => state.updateCol);
   const removeCol = useTaskStore((state) => state.removeCol);
@@ -122,4 +121,4 @@ export function ColumnActions({
       </AlertDialog>
     </>
   );
-}
+};

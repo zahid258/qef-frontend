@@ -8,6 +8,7 @@ import { updateForm } from '@/react-query/api/form/updateForm';
 interface UseGenerateFormOptions {
   roleCategoryId: string;
   formFields: number[];
+  token: string;
 }
 
 interface GenerateFormResponse {
@@ -24,8 +25,11 @@ export const useUpdateForm = (): UseMutationResult<
 
   return useMutation({
     mutationKey: ['generateForm'],
-    mutationFn: ({ roleCategoryId, formFields }: UseGenerateFormOptions) =>
-      updateForm(roleCategoryId, formFields),
+    mutationFn: ({
+      roleCategoryId,
+      formFields,
+      token
+    }: UseGenerateFormOptions) => updateForm(roleCategoryId, formFields, token),
     onSuccess: () => {
       queryClient.refetchQueries({
         queryKey: ['roleCategories']

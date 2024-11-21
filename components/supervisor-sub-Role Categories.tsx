@@ -1,4 +1,5 @@
 'use client';
+import React from 'react';
 import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { supervisorITRoom, supervisorRolestexts } from '@/constants/supervisor';
 import { X } from 'lucide-react';
@@ -13,7 +14,7 @@ interface SupervisorSubRoleCategoriesProps {
 
 const SupervisorSubRoleCategories: React.FC<
   SupervisorSubRoleCategoriesProps
-> = ({ onClose, activeTab, addUsers, viewUsers, activeUser }) => {
+> = ({ onClose, addUsers, viewUsers, activeUser }) => {
   const btn = [
     { text: 'View Users', onclick: viewUsers },
     { text: 'Add Users', onclick: addUsers }

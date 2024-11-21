@@ -1,15 +1,15 @@
 'use client';
+import { Menu } from 'lucide-react';
+import { signOut, useSession } from 'next-auth/react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import LogoutModal from '@/components/modal/logout-modal';
 import SuperAdmin from '@/public/crown.svg';
 import Logo from '@/public/logo.svg';
 import LogOutIcon from '@/public/logout.svg';
 import ProfileIcon from '@/public/profile-circle.svg';
-import { Menu } from 'lucide-react';
-import { signOut, useSession } from 'next-auth/react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
 
 interface HeaderProps {
   pageTitle: string;
