@@ -72,13 +72,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             <div class="badge-background" style="border-radius: 10px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;">
 
               <!-- Overlay Access Zones and Badge Information -->
-              <div class="overlay" style="display: flex; flex-direction: column; gap: 10px;">
-
+              <div class="overlay" style="display: flex; flex-direction: column; gap: 10px; width: 80%">
+                
                 <!-- Access Zones and Profile Image Section -->
-                <div class="access-profile-container" style="display: flex; align-items: flex-start; gap: 20px; padding-left:20px">
-
+                <div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between;">
+                  
                   <!-- Access Zones -->
-                  <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 160px;">
+                  <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 100%;">
                     ${user?.accessZones
                       ?.slice(0, 8)
                       .map(
@@ -110,7 +110,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                 </div>
 
                 <!-- User Details Section -->
-                <div class="user-details" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; width: 100%; padding-left: 20px;">
+                <div class="user-details" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; width: 100%;">
                   ${[
                     { label: 'FULL NAME', value: user.name },
                     { label: 'AFFILIATION', value: user.affiliation },
@@ -145,6 +145,10 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
         );
         printWindow.document.write(`
           <style>
+            @page {
+              margin: 0;
+              size: landscape;
+            }
             body {
               font-family: 'Poppins', Arial, sans-serif;
               margin: 0;
@@ -213,7 +217,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
               flex-direction: column;
               gap: 10px;
               width: 100%;
-              padding-left: 20px;
+              margin-right: 10px;
             }
             .detail-item {
               background-color: rgba(0, 0, 0, 0.4);
@@ -371,12 +375,12 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           }%; transform-origin: top left; page-break-after: always;">
             <div style="display: flex; width: 50%; height: 100%; justify-content: start; align-items: flex-start; transform: scale(${scale});">
               <div class="badge-background" style="border-radius: 10px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;">
-
-                <div class="overlay" style="display: flex; flex-direction: column; gap: 10px;">
-
-                  <div class="access-profile-container" style="display: flex; align-items: flex-start; gap: 20px; padding-left:20px">
-
-                    <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 160px;">
+                
+                <div class="overlay" style="display: flex; flex-direction: column; gap: 10px; width: 80%">
+                  
+                  <div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between;">
+                    
+                    <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 100%;">
                       ${user?.accessZones
                         ?.slice(0, 8)
                         .map(
@@ -404,8 +408,8 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                       </div>
                     </div>
                   </div>
-
-                  <div class="user-details" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; width: 100%; padding-left: 20px;">
+    
+                  <div class="user-details" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; width: 100%;">
                     ${[
                       { label: 'FULL NAME', value: user.name },
                       { label: 'AFFILIATION', value: user.affiliation },
@@ -448,6 +452,10 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       );
       printWindow.document.write(`
         <style>
+         @page {
+              margin: 0;
+              size: landscape;
+            }
           body {
             font-family: 'Poppins', Arial, sans-serif;
             margin: 0;
@@ -514,7 +522,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             flex-direction: column;
             gap: 10px;
             width: 100%;
-            padding-left: 20px;
+            margin-right: 10px;
           }
           .detail-item {
             background-color: rgba(0, 0, 0, 0.4);
