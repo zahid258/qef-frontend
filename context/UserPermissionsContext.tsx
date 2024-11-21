@@ -1,7 +1,7 @@
 // context/UserPermissionsContext.tsx
 'use client';
 import { CustomUser } from '@/auth.config';
-import { signOut, useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import React, {
   createContext,
   useContext,
@@ -33,15 +33,9 @@ export const UserPermissionsProvider: React.FC<{ children: ReactNode }> = ({
   useEffect(() => {
     const fetchPermissions = async () => {
       try {
-        if (!userPermissions || userPermissions.length === 0) {
-          console.warn('No permissions found for the user, signing out...');
-          await signOut();
-          return;
-        }
         setPermissions(userPermissions || []);
       } catch (error) {
         console.error('Failed to fetch user session:', error);
-        await signOut();
       } finally {
         setLoading(false);
       }
@@ -49,6 +43,7 @@ export const UserPermissionsProvider: React.FC<{ children: ReactNode }> = ({
 
     fetchPermissions();
   }, [userPermissions]);
+
   const hasPermission = (permission: string | string[]) => {
     if (permissions.includes('All Permissions')) return true;
 
