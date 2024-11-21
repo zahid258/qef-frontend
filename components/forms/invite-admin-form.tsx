@@ -1,16 +1,16 @@
 'use client';
-import { CustomUser } from '@/auth.config';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import ButtonLoader from '../loaders/ButtonLoader';
-import DiscardInviteModal from '../modal/discard-invite-modal';
-import InviteAdminModal from '../modal/invite-admin-modal';
-import { Input } from '../ui/input';
+import { CustomUser } from '@/auth.config';
 import { useInviteAdmin } from '@/react-query/hooks/admin/useInviteAdmin';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useTournament } from '@/context/TournamentContext';
+import ButtonLoader from '../loaders/ButtonLoader';
+import InviteAdminModal from '../modal/invite-admin-modal';
+import { Input } from '../ui/input';
+import DiscardInviteModal from '../modal/discard-invite-modal';
 
 interface InviteAdminFormProps {
   onClose: () => void;
@@ -58,6 +58,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
 
     // Check for valid email format
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     if (!emailPattern.test(email)) {
       toast.error('Please enter a valid email address');
       return;
@@ -89,6 +90,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
       onClose();
       setInviteModalOpen(false);
     }
+
     if (isError) {
       toast.error('Failed to send invite. Please try again.');
     }

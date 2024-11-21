@@ -1,4 +1,9 @@
 'use client';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Lock } from 'lucide-react';
+import Image from 'next/image';
+import { useForm } from 'react-hook-form';
+import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -10,11 +15,6 @@ import {
 import { Input } from '@/components/ui/input';
 import Logo from '@/public/logo.svg';
 import { AuthFormProps } from '@/types';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock } from 'lucide-react';
-import Image from 'next/image';
-import { useForm } from 'react-hook-form';
-import * as z from 'zod';
 import { useResetPassword } from '@/react-query/hooks/auth/updatePassword';
 import ButtonLoader from '../loaders/ButtonLoader';
 
@@ -46,6 +46,7 @@ export default function NewPasswordForm({ onNext }: AuthFormProps) {
     const { newPassword, confirmPassword } = data;
 
     const token = localStorage.getItem('reset-token');
+
     if (!token) {
       alert('No token found. Please request a new OTP.');
       return;

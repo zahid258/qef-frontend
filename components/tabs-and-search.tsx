@@ -1,16 +1,15 @@
 'use client';
-import { Button } from '@/components/ui/button';
 import { Search, X } from 'lucide-react';
 import { useRef, useState } from 'react';
-import CreateTournamentModal from './modal/create-tournament-modal';
-import TournamentTable from './tables/tournament-tables';
 import { useSession } from 'next-auth/react';
+import { Button } from '@/components/ui/button';
 import { CustomUser } from '@/auth.config';
 import { hasPermission } from '@/utils/hasPermission';
+import TournamentTable from './tables/tournament-tables';
+import CreateTournamentModal from './modal/create-tournament-modal';
 
 const TabsAndSearch = () => {
   const [activeTab, setActiveTab] = useState('current');
-  const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -20,17 +19,17 @@ const TabsAndSearch = () => {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const toggleSearch = () => {
-    setSearchActive((prev) => !prev);
-    setSearchText('');
+  // const toggleSearch = () => {
+  //   setSearchActive((prev) => !prev);
+  //   setSearchText('');
 
-    // Focus on the search input when search is activated
-    if (!searchActive) {
-      setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 0);
-    }
-  };
+  //   // Focus on the search input when search is activated
+  //   if (!searchActive) {
+  //     setTimeout(() => {
+  //       searchInputRef.current?.focus();
+  //     }, 0);
+  //   }
+  // };
 
   const openModal = () => {
     setIsModalOpen(true);

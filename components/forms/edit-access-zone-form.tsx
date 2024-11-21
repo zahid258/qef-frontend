@@ -1,9 +1,10 @@
-import { CustomUser } from '@/auth.config';
-import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
+/* eslint-disable max-lines */
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
+import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
 import SaveAccessZoneModal from '../modal/save-access-zone-modal';
 import { Input } from '../ui/input';

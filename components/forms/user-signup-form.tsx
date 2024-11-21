@@ -1,15 +1,5 @@
+/* eslint-disable max-lines */
 'use client';
-import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { SignupSchema } from '@/lib/signup-schema';
-import Logo from '@/public/logo.svg';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Briefcase,
@@ -27,6 +17,17 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import Logo from '@/public/logo.svg';
+import { SignupSchema } from '@/lib/signup-schema';
+import { Input } from '@/components/ui/input';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage
+} from '@/components/ui/form';
+import { Button } from '@/components/ui/button';
 
 type UserFormValue = z.infer<typeof SignupSchema>;
 

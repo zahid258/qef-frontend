@@ -1,5 +1,5 @@
-import { BannerProps } from '@/types';
 import Image from 'next/image';
+import { BannerProps } from '@/types';
 import LoginBanner from '../public/login-banner.jpeg';
 
 const Banner = ({ image }: BannerProps) => {

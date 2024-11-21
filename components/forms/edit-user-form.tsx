@@ -1,20 +1,18 @@
+/* eslint-disable max-lines */
 'use client';
-import DiscardChangesModal from '@/components/modal/discard-changes-modal';
-import SaveChangesModal from '@/components/modal/save-changes-modal';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
-import ButtonLoader from '../loaders/ButtonLoader';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
-import { useTournament } from '@/context/TournamentContext';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import SaveChangesModal from '@/components/modal/save-changes-modal';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 interface EditUserFormProps {
   user: IUser;
@@ -32,23 +30,12 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
 
-  const { data: session } = useSession();
-  const person = session?.user as CustomUser;
-  const token = person?.token;
+  const { mutateAsync: updateUserProfile, isPending: isUpdating } =
+    useUpdateUserProfile({
+      token: 'token'
+    });
 
-  const {
-    mutateAsync: updateUserProfile,
-    isPending: isUpdating,
-    isError
-  } = useUpdateUserProfile({
-    token: 'token'
-  });
-
-  const {
-    data: formFieldsData,
-    isLoading,
-    error
-  } = useGetFormFieldsForRoleCategory({
+  const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
     roleCategoryId: user.roleCategoryId
   });
 
@@ -84,11 +71,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
       toast.error('Error updating user. Please try again.');
       setIsSubmitting(false);
     }
-  };
-
-  const handleDiscard = () => {
-    setIsDiscardModalOpen(false);
-    onClose();
   };
 
   return (
@@ -150,7 +132,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
           {fieldNames.includes('Phone Number') && (
             <div className="relative">
               <PhoneInput
-                country={'qa'}
+                country="qa"
                 value={formData.phoneNumber || ''}
                 placeholder="Phone Number"
                 onChange={(value: string) =>

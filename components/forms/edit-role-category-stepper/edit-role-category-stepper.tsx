@@ -1,4 +1,13 @@
+/* eslint-disable max-lines */
 'use client';
+import { MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,14 +37,6 @@ import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormField
 import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
-import { MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 
 interface SubRoleCategory {
@@ -73,7 +74,7 @@ export const EditRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -87,12 +88,11 @@ export const EditRoleCategory: React.FC = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [, setCroppedImage] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [formData, setFormData] = useState<Record<string, string>>({});
-  const [roleCategoryId, setRoleCategoryId] = useState<number | null>(null);
   const [selectedFields, setSelectedFields] = useState<number[]>([]);
 
   const { data: session } = useSession();
@@ -100,11 +100,10 @@ export const EditRoleCategory: React.FC = () => {
   const token = user?.token;
   const loggedInUserEmail = user?.email;
 
-  const { data: roleCategoryDetails, isLoading: isLoadingDetails } =
-    useGetRoleCategoryDetails({
-      token,
-      roleCategoryId: categoryId
-    });
+  const { data: roleCategoryDetails } = useGetRoleCategoryDetails({
+    token,
+    roleCategoryId: categoryId
+  });
 
   const { data: adminsData } = useGetAdminUsers({ token });
   const admins = adminsData?.adminUsers;
@@ -153,10 +152,8 @@ export const EditRoleCategory: React.FC = () => {
 
   const {
     mutateAsync: editSubRoleCategory,
-    isPending: isEditingSubRole,
     isSuccess: subRoleEditSuccess,
-    isError: subRoleEditError,
-    error: subRoleEditErrorDetail
+    isError: subRoleEditError
   } = useEditSubRoleCategory();
 
   const { data: FormFields } = useGetFormFields();
@@ -165,13 +162,11 @@ export const EditRoleCategory: React.FC = () => {
     mutateAsync: editRoleCategory,
     isPending: isEditingRole,
     isSuccess: roleEditSuccess,
-    isError: roleEditError,
-    error: roleEditErrorDetail
+    isError: roleEditError
   } = useEditRoleCategory();
 
   const {
     mutateAsync: updateForm,
-    isPending: generatingForm,
     isSuccess: formSuccess,
     isError: formError
   } = useUpdateForm();
@@ -294,15 +289,6 @@ export const EditRoleCategory: React.FC = () => {
     }
   }, [subRoleEditError, subRoleEditSuccess]);
 
-  // Handle file selection
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (selectedFile) {
-      setFile(selectedFile);
-      setIsModalOpen(true); // Open the cropping modal
-    }
-  };
-
   // Simulating crop confirmation (for now, just using the original image URL)
   const createCroppedImage = async () => {
     if (file) {
@@ -368,12 +354,7 @@ export const EditRoleCategory: React.FC = () => {
       </div>
 
       <Form {...form}>
-        <form
-          onSubmit={form.handleSubmit((data) => {
-            console.log(data);
-          })}
-          className="space-y-8"
-        >
+        <form onSubmit={form.handleSubmit(() => {})} className="space-y-8">
           {/* General Information Step */}
           {currentStep === 0 && (
             <>
@@ -442,6 +423,7 @@ export const EditRoleCategory: React.FC = () => {
                               )}
                               onClick={() => {
                                 const adminId = String(admin.user_id); // Ensure ID is a string
+
                                 if (field.value.includes(adminId)) {
                                   // If yes, remove it from the selection
                                   field.onChange(
@@ -755,7 +737,7 @@ export const EditRoleCategory: React.FC = () => {
                       <th className="px-2 py-2 text-sm text-gray-600">
                         WEIGHT
                       </th>
-                      <th className="px-2 py-2 text-sm text-gray-600"></th>
+                      <th className="px-2 py-2 text-sm text-gray-600" />
                     </tr>
                   </thead>
                   <tbody>

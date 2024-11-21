@@ -1,13 +1,12 @@
 'use client';
-import { CustomUser } from '@/auth.config';
-import { Input } from '@/components/ui/input';
-import { ERROR_MESSAGES } from '@/constants/errorMessage';
-import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
-import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
+import { Input } from '@/components/ui/input';
+import { ERROR_MESSAGES } from '@/constants/errorMessage';
+import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
 import DateRangeSelector from '../date-range-picker-calander';
 import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
 import { Switch } from '../ui/switch';
@@ -53,17 +52,10 @@ const DuplicateTournamentForm = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const resetForm = () => {
-    setTournamentName('');
-    setTournamentShortName('');
-    setLocation('');
-    setStartDate(undefined);
-    setEndDate(undefined);
-  };
-
   useEffect(() => {
     if (checkValidation) {
       const res = validateForm();
+
       if (!res) {
         setcheckValidation(false);
         return;
@@ -81,40 +73,39 @@ const DuplicateTournamentForm = ({
     setEndDate(new Date(rowEndDate));
   }, [name, rowLocation, rowStartDate, rowEndDate]);
 
-  const { mutate: createTournament } = useCreateTournament();
-
-  const {
-    mutateAsync: duplicate,
-    isPending,
-    isError,
-    isSuccess
-  } = useDuplicateTournament();
+  const { mutateAsync: duplicate } = useDuplicateTournament();
 
   const validateForm = () => {
     if (!tournamentName.trim()) {
       toast.error(ERROR_MESSAGES.required.tournamentName);
       return false;
     }
+
     if (!tournamentShortName.trim()) {
       toast.error(ERROR_MESSAGES.required.tournamentShortName);
       return false;
     }
+
     if (!location.trim()) {
       toast.error(ERROR_MESSAGES.required.location);
       return false;
     }
+
     if (!/^[a-zA-Z,]*$/.test(location)) {
       toast.error(ERROR_MESSAGES.invalid.location);
       return false;
     }
+
     if (!startDate) {
       toast.error(ERROR_MESSAGES.required.startDate);
       return false;
     }
+
     if (!endDate) {
       toast.error(ERROR_MESSAGES.required.endDate);
       return false;
     }
+
     if (startDate && endDate && startDate >= endDate) {
       toast.error(ERROR_MESSAGES.invalid.dateRange);
       return false;
