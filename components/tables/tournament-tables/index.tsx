@@ -36,7 +36,6 @@ const TournamentTable = ({
   const [selectedTournamentId, setSelectedTournamentId] = useState<
     string | null
   >(null);
-  const { data, isLoading } = useGetAllTournaments();
   const { setTournamentDetails } = useTournament();
   const router = useRouter();
 
@@ -45,6 +44,9 @@ const TournamentTable = ({
   const token = user?.token;
   const role = user?.role;
   const permissions = user?.permissions;
+  const userId = user?.user_id;
+
+  const { data, isLoading } = useGetAllTournaments(token, userId, role);
 
   const {
     mutate: deleteTournament,

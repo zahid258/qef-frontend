@@ -9,6 +9,7 @@ import Providers from '@/components/layout/providers';
 import QueryProvider from '@/components/QueryProvider';
 import { Toaster as ShadcnToast } from '@/components/ui/toaster';
 import { TournamentProvider } from '@/context/TournamentContext';
+import { UserPermissionsProvider } from '@/context/UserPermissionsContext';
 import '@uploadthing/react/styles.css';
 import './globals.css';
 
@@ -33,18 +34,20 @@ export default async function RootLayout({
       <body className={`${poppins.className}`} suppressHydrationWarning={true}>
         <NextTopLoader color="#881439" showSpinner={false} />
         <Providers session={session}>
-          <TournamentProvider>
-            <QueryProvider>
-              <ShadcnToast />
-              <Toaster
-                position="top-right"
-                toastOptions={{
-                  duration: 5000
-                }}
-              />
-              {children}
-            </QueryProvider>
-          </TournamentProvider>
+          <UserPermissionsProvider>
+            <TournamentProvider>
+              <QueryProvider>
+                <ShadcnToast />
+                <Toaster
+                  position="top-right"
+                  toastOptions={{
+                    duration: 5000
+                  }}
+                />
+                {children}
+              </QueryProvider>
+            </TournamentProvider>
+          </UserPermissionsProvider>
         </Providers>
       </body>
     </html>

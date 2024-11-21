@@ -18,7 +18,7 @@ export const useGetRejectedUsersReport = ({
     queryKey: ['rejectedUsersReport', format],
     queryFn: () => getRejectedUsersReport({ tournamentId, format }, token),
     enabled: !!token && shouldFetch,
-    staleTime: 5 * 60 * 1000
+    staleTime: 0
   });
 
   return queryResult;

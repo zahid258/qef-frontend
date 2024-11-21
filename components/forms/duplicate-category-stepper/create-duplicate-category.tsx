@@ -11,6 +11,8 @@ import { duplicateSteps } from '@/constants/steps';
 import DuplicateTournamentForm from '../duplicate-tournament-form';
 import DuplicateRoleCategoryForm from '../duplicate-role-category-form';
 import tick from '../../../public/tick-circle.svg';
+import { useUserPermissions } from '@/context/UserPermissionsContext';
+import { useRouter } from 'next/navigation';
 
 interface TableRowData {
   name: string;
@@ -60,6 +62,14 @@ export const CreateDuplicateCategory: React.FC = () => {
     setIsTableRowData(tableRowData);
   };
 
+  const { hasPermission } = useUserPermissions();
+  const router = useRouter();
+
+  // If the user does not have the required permission, redirect them
+  if (!hasPermission('Duplicate Tournaments')) {
+    router.push('/portal');
+    return null;
+  }
   return (
     <div className="mx-auto flex w-full flex-col  ">
       {/* Stepper */}

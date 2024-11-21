@@ -18,10 +18,10 @@ export const useGetRoleCategoryReport = ({
   shouldFetch
 }: UseGetUserRegistrationReportOptions): UseQueryResult<any, Error> => {
   const queryResult = useQuery({
-    queryKey: ['userRegistrationReport', format],
+    queryKey: ['roleCategoryReport', format],
     queryFn: () => getRoleCategoryReport({ format, tournamentId, type }, token),
     enabled: !!token && shouldFetch,
-    staleTime: 5 * 60 * 1000
+    staleTime: 0
   });
 
   return queryResult;

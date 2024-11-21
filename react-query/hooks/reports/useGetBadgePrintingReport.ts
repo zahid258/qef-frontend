@@ -15,10 +15,10 @@ export const useGetBadgePrintingReport = ({
   shouldFetch
 }: UseGetUserRegistrationReportOptions): UseQueryResult<any, Error> => {
   const queryResult = useQuery({
-    queryKey: ['userRegistrationReport', format],
+    queryKey: ['badgePrintingReport', format],
     queryFn: () => getBadgePrintingReport({ format, tournamentId }, token),
     enabled: !!token && shouldFetch,
-    staleTime: 5 * 60 * 1000
+    staleTime: 0
   });
 
   return queryResult;
