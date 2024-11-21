@@ -19,8 +19,7 @@ interface PrintUserBadgeModalProps {
 const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
   isModalOpen,
   onClose,
-  userId,
-  onPrint
+  userId
 }) => {
   const [isMounted, setIsMounted] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<

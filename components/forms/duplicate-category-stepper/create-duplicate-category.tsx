@@ -12,7 +12,6 @@ import DuplicateTournamentForm from '../duplicate-tournament-form';
 import DuplicateRoleCategoryForm from '../duplicate-role-category-form';
 import tick from '../../../public/tick-circle.svg';
 // import { useUserPermissions } from '@/context/UserPermissionsContext';
-import { useRouter } from 'next/navigation';
 
 interface TableRowData {
   name: string;
