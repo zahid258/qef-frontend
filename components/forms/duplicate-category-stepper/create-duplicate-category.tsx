@@ -11,10 +11,6 @@ import { duplicateSteps } from '@/constants/steps';
 import DuplicateTournamentForm from '../duplicate-tournament-form';
 import DuplicateRoleCategoryForm from '../duplicate-role-category-form';
 import tick from '../../../public/tick-circle.svg';
-import CreateDuplicateTournamentModal from '@/components/modal/create-duplicate-trournament-modal';
-import DuplicateTournamentTable from '@/components/tables/duplicate-tournament-table';
-import { duplicateSteps } from '@/constants/steps';
-import toast from 'react-hot-toast';
 import { useUserPermissions } from '@/context/UserPermissionsContext';
 import { useRouter } from 'next/navigation';
 
@@ -64,11 +60,6 @@ export const CreateDuplicateCategory: React.FC = () => {
 
   const onRowData = (tableRowData: any) => {
     setIsTableRowData(tableRowData);
-  };
-  const formRef = useRef<{ handleDuplicate: () => void }>(null);
-
-  const submitDuplicate = () => {
-    console.log('clicked in parent');
   };
 
   const { hasPermission } = useUserPermissions();
