@@ -241,7 +241,7 @@ const SuperAdminTable = ({
 
   return (
     <div>
-      <div className="my-6 flex flex-col justify-between md:flex-row md:items-center">
+      <div className="my-6 flex flex-row justify-between md:flex-row md:items-center">
         <p className="text-xl font-normal text-black">Super Admins</p>
         <div className="flex items-center space-x-4">
           {searchActive && (

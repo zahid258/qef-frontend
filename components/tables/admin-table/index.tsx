@@ -266,7 +266,7 @@ const AdminTable = ({
 
   return (
     <div>
-      <div className="mb-4 flex flex-col justify-between md:flex-row md:items-center">
+      <div className="mb-4 flex flex-row justify-between md:flex-row md:items-center">
         <p className="text-xl font-normal text-black">Admin Management</p>
         <div className="flex items-center space-x-4">
           {searchActive && (
