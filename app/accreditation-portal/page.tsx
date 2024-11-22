@@ -15,12 +15,8 @@ const AccreditationPortal = () => {
   const [tournaments, setTournaments] = useState<any>([]);
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
   const [activeModal, setActiveModal] = useState<string | null>(null);
-  const [activeTournament, setActiveTournament] = useState<any>();
-  const [activeId, setActiveId] = useState<any>();
   const [userDetails, setUserDetails] = useState<any>([]);
   const [shouldFetch, setShouldFetch] = useState(false);
-  const [shouldFetchUser, setFetchUser] = useState(false);
-  const { tournamentId } = useTournament();
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
@@ -34,8 +30,6 @@ const AccreditationPortal = () => {
   } = useGetAllTournaments(token, userId, role, activeModalTab, shouldFetch);
   const handleModalOpen = async (statuType: string, id: any) => {
     setActiveModal(statuType);
-    setActiveId(id);
-    setFetchUser(true);
     try {
       const res = await getUserDetailsByTournamentId(token, userId, id);
       if (res?.user?.userId) {
@@ -64,8 +58,12 @@ const AccreditationPortal = () => {
       !isTournamentLoading &&
       isTournamentSuccess
     ) {
-      if (tournamentData?.tournaments?.length) {
-        setTournaments([...tournamentData?.tournaments]);
+      if (
+        tournamentData &&
+        tournamentData.tournaments &&
+        tournamentData.tournaments.length
+      ) {
+        setTournaments([...tournamentData.tournaments]);
       } else {
         setTournaments([]);
       }
@@ -96,7 +94,6 @@ const AccreditationPortal = () => {
                       setTournaments([]);
                       setActiveModalTab(tab);
                       setActiveModal(null);
-                      setActiveTournament(null);
                       setUserDetails(null);
                     }}
                     className={`rounded-xl !bg-transparent  bg-none px-4 py-2 !text-black ${
@@ -111,10 +108,8 @@ const AccreditationPortal = () => {
               {accreditationPortalTabs.map((tab, index) => (
                 <TabsContent key={index} value={tab}>
                   <AccreditationTable
-                    activeTab={tab}
                     onStatusClick={handleModalOpen}
                     tournaments={tournaments}
-                    setActiveTournament={setActiveTournament}
                   />
                 </TabsContent>
               ))}
@@ -124,8 +119,6 @@ const AccreditationPortal = () => {
             <AccreditationStatus
               activeTab={activeModalTab}
               onClose={handleModalClose}
-              activeStatus={activeModal}
-              tournament={activeTournament}
               userDetails={userDetails}
             />
           )}

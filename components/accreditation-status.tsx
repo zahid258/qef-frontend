@@ -7,34 +7,20 @@ import BadgePreviewStatic from './badge-preview-static';
 interface AccreditationStatusProps {
   onClose: () => void;
   activeTab: string;
-  activeStatus: string;
-  tournament: any;
   userDetails: any;
 }
 
 const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
   onClose,
   activeTab,
-  activeStatus,
-  tournament,
   userDetails
 }) => {
-  const [previewImage, setPreviewImage] = useState<string | null>(
-    '/images.jpg'
-  );
+  const previewImage: any = '/images.jpg';
   const isEditing = false;
 
-  const status: 'Accepted' | 'Pending' | 'Rejected' | 'Printed' | 'Collected' =
-    'Accepted' as 'Accepted' | 'Pending' | 'Rejected' | 'Printed' | 'Collected';
   const notes =
     'Your registration has been approved. Please proceed to collect your badge at the registration counter during office hours (9 AM - 5 PM).';
-  useEffect(() => {
-    if (userDetails?.user_id?.profileImage) {
-      // setPreviewImage(null)
-    } else {
-      // setPreviewImage(null)
-    }
-  }, [userDetails]);
+
   return (
     <div className=" w-full max-w-[450px] ">
       {/* Header */}

@@ -5,20 +5,16 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 type AccreditationTableProps = {
   onStatusClick: (status: string, id: any) => void;
-  activeTab: string;
   tournaments: any;
-  setActiveTournament: (tournament: any) => void;
 };
 
 const AccreditationTable = ({
   onStatusClick,
-  activeTab,
-  tournaments,
-  setActiveTournament
+  tournaments
 }: AccreditationTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
@@ -118,7 +114,6 @@ const AccreditationTable = ({
                         tournament.status,
                         tournament.tournament_id
                       );
-                      setActiveTournament(tournament);
                     }}
                     key={tournament.id}
                     className="cursor-pointer border-b border-gray-300 hover:bg-gray-100"

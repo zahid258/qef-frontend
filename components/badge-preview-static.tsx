@@ -28,24 +28,6 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
     },
     ref
   ) => {
-    const btn = [
-      {
-        text: 'Ser', // Button text
-        color: 'bg-blue-200 text-white',
-        onClick: () => {}
-      },
-      {
-        text: 'It',
-        color: 'bg-[#3EAA9C] text-white',
-        onClick: () => {}
-      },
-      {
-        text: 'Cr',
-        color: 'bg-green-300 text-black',
-        onClick: () => {}
-      }
-    ];
-
     return (
       <div className="flex h-full w-full flex-col gap-8 overflow-hidden">
         <div className="flex w-full items-center justify-start bg-black px-4 py-2">
@@ -92,19 +74,17 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                   {accreditionPortal ? (
                     <div className="grid grid-cols-2 gap-1">
                       {userDetails?.accessZones?.length > 0 &&
-                        userDetails?.accessZones.map(
-                          (item: any, index: number) => (
-                            <button
-                              key={item?.zone_id}
-                              className={`rounded-xl px-8  py-2 uppercase text-white`}
-                              style={{
-                                backgroundColor: item?.access_zone_color
-                              }}
-                            >
-                              {item?.name}
-                            </button>
-                          )
-                        )}
+                        userDetails?.accessZones.map((item: any) => (
+                          <button
+                            key={item?.zone_id}
+                            className={`rounded-xl px-8  py-2 uppercase text-white`}
+                            style={{
+                              backgroundColor: item?.access_zone_color
+                            }}
+                          >
+                            {item?.name}
+                          </button>
+                        ))}
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-1">
