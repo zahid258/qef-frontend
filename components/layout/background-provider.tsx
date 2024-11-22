@@ -62,8 +62,8 @@ export const BackgroundProvider: React.FC<{ children: React.ReactNode }> = ({
         setIsLoading(false);
         setTimeout(() => {
           setShowLoader(false);
-        }, 500);
-      }, 500);
+        }, 700);
+      }, 700);
     }
   }, [imageLoaded, contentLoaded]);
 
