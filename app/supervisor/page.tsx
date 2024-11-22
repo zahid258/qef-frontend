@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import Header from '@/components/layout/header';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
-import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
 import SupervisorAddSubRoleCategories from '@/components/supervisor-add-sub-role-categories';
 import SupervisorFullDetail from '@/components/supervisor-full-detail';
@@ -30,7 +29,7 @@ const SupervisorProfile = () => {
   const [newInviteUser, setNewInviteUser] = useState<any[]>([]);
   const [savedDiscard, setSavedDiscard] = useState(false);
   const [registrationStatus, setRegistrationStatus] = useState();
-  const [printBadgeModal, setPrintBadgeModal] = useState();
+  const [printBadgeModal] = useState();
   const [categoryDetails, setCategoryDetails] = useState<any>({});
 
   // subRole Category

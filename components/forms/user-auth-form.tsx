@@ -4,7 +4,6 @@ import { Key, Lock, Mail } from 'lucide-react';
 import { signIn } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -38,7 +37,6 @@ const individualFormSchema = z.object({
 });
 
 export default function UserAuthForm() {
-  const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [selectedRole, setSelectedRole] = useState('individual');
   const currentSchema =

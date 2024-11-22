@@ -21,7 +21,7 @@ interface SupervisorAddSubRoleCategoriesProps {
 
 const SupervisorAddSubRoleCategories: React.FC<
   SupervisorAddSubRoleCategoriesProps
-> = ({ onClose, addUsers, cancelUsers, activeUser, categoryDetails }) => {
+> = ({ onClose, cancelUsers, activeUser, categoryDetails }) => {
   const [userBox, setUserBox] = useState<any[]>([
     {
       id: Math.random().toString(),
@@ -130,33 +130,33 @@ const SupervisorAddSubRoleCategories: React.FC<
   };
 
   // Validate fields
-  const validateFields = () => {
-    const newErrors: { [key: number]: { name?: string; email?: string } } = {};
+  // const validateFields = () => {
+  //   const newErrors: { [key: number]: { name?: string; email?: string } } = {};
 
-    userBox.forEach((user, index) => {
-      // Check if name is provided
-      if (!user.name) {
-        newErrors[index] = { ...newErrors[index], name: 'Name is required' };
-      }
+  //   userBox.forEach((user, index) => {
+  //     // Check if name is provided
+  //     if (!user.name) {
+  //       newErrors[index] = { ...newErrors[index], name: 'Name is required' };
+  //     }
 
-      // Check if email is valid
-      if (!user.email) {
-        newErrors[index] = {
-          ...newErrors[index],
-          email: 'Please fill out this field'
-        };
-      } else if (!isValidEmail(user.email)) {
-        newErrors[index] = {
-          ...newErrors[index],
-          email:
-            'Invalid email: no special characters, spaces, or uppercase letters allowed.'
-        };
-      }
-    });
+  //     // Check if email is valid
+  //     if (!user.email) {
+  //       newErrors[index] = {
+  //         ...newErrors[index],
+  //         email: 'Please fill out this field'
+  //       };
+  //     } else if (!isValidEmail(user.email)) {
+  //       newErrors[index] = {
+  //         ...newErrors[index],
+  //         email:
+  //           'Invalid email: no special characters, spaces, or uppercase letters allowed.'
+  //       };
+  //     }
+  //   });
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0; // Return true if no errors
-  };
+  //   setErrors(newErrors);
+  //   return Object.keys(newErrors).length === 0; // Return true if no errors
+  // };
 
   // Save users
   // const handleSave = () => {
