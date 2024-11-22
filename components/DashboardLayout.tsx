@@ -4,11 +4,9 @@ import Banner from '@/components/banner';
 import Header from '@/components/layout/header';
 import Sidebar from '@/components/layout/sidebar';
 import { useTournament } from '@/context/TournamentContext';
-import { useBackground } from '@/components/layout/background-provider';
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { officialFullName } = useTournament();
-  const { isLoading } = useBackground();
 
   return (
     <div className="p-4">
