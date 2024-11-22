@@ -7,11 +7,15 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
+import { TABLE_VIEW } from '@/constants/tabs';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
 import NotPrinted from '@/public/notPrint.svg';
+import personalCard from '@/public/personalcardIcon.svg';
+import profileCard from '@/public/profileIcon.svg';
+
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
@@ -93,10 +97,21 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   });
 
   const toggleDropdown = (id: number) => {
-    setDropdownStates((prev) => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
+    setDropdownStates((prev) => {
+      const newState = { ...prev };
+
+      if (newState[id]) {
+        newState[id] = false;
+      } else {
+        Object.keys(newState).forEach((key) => {
+          newState[+key] = false;
+        });
+
+        newState[id] = true;
+      }
+
+      return newState;
+    });
   };
 
   const closeAllDropdowns = () => {
@@ -108,98 +123,163 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     setIsVerifyModalOpen(true);
   };
 
-  //   const usersToDisplay: IUser[] = [
-  //     {
-  //       userId: 1 as Key,
-  //       firstName: 'John',
-  //       lastName: 'Doe',
-  //       email: 'john.doe@example.com',
-  //       regNumber: 'REG123',
-  //       roleCategoryName: 'Category A',
-  //       subRoleName: 'Subcategory A',
-  //       status: 'approved',
-  //       printStatus: true,
-  //       printCount: 2,
-  //       collected: false,
-  //       createdAt: new Date(),
-  //       profileImage: '',
-  //       phoneNumber: '',
-  //       passportNumber: '',
-  //       nationality: '',
-  //       gender: '',
-  //       supervisor: '',
-  //       affiliation: '',
-  //       designation: '',
-  //       id: '',
-  //       first_name: '',
-  //       last_name: '',
-  //       name: '',
-  //       roleCategoryId: '',
-  //       roleCategory: '',
-  //       subRoleCategoryId: '',
-  //       subRoleCategory: ''
-  //     },
-  //     {
-  //       userId: 2 as Key,
-  //       firstName: 'Jane',
-  //       lastName: 'Smith',
-  //       email: 'jane.smith@example.com',
-  //       regNumber: 'REG124',
-  //       roleCategoryName: 'Category B',
-  //       subRoleName: 'Subcategory B',
-  //       status: 'pending',
-  //       printStatus: false,
-  //       printCount: 1,
-  //       collected: true,
-  //       createdAt: new Date(),
-  //       profileImage: '',
-  //       phoneNumber: '',
-  //       passportNumber: '',
-  //       nationality: '',
-  //       gender: '',
-  //       supervisor: '',
-  //       affiliation: '',
-  //       designation: '',
-  //       id: '',
-  //       first_name: '',
-  //       last_name: '',
-  //       name: '',
-  //       roleCategoryId: '',
-  //       roleCategory: '',
-  //       subRoleCategoryId: '',
-  //       subRoleCategory: ''
-  //     },
-  //     {
-  //       userId: 3 as Key,
-  //       firstName: 'Bob',
-  //       lastName: 'Johnson',
-  //       email: 'bob.johnson@example.com',
-  //       regNumber: 'REG125',
-  //       roleCategoryName: 'Category C',
-  //       subRoleName: 'Subcategory C',
-  //       status: 'approved',
-  //       printStatus: true,
-  //       printCount: 3,
-  //       collected: false,
-  //       createdAt: new Date(),
-  //       profileImage: '',
-  //       phoneNumber: '',
-  //       passportNumber: '',
-  //       nationality: '',
-  //       gender: '',
-  //       supervisor: '',
-  //       affiliation: '',
-  //       designation: '',
-  //       id: '',
-  //       first_name: '',
-  //       last_name: '',
-  //       name: '',
-  //       roleCategoryId: '',
-  //       roleCategory: '',
-  //       subRoleCategoryId: '',
-  //       subRoleCategory: ''
-  //     }
-  //   ];
+  // const usersToDisplay: IUser[] = [
+  //   {
+  //     userId: 1 as Key,
+  //     firstName: 'John',
+  //     lastName: 'Doe',
+  //     email: 'john.doe@example.com',
+  //     regNumber: 'REG123',
+  //     roleCategoryName: 'Category A',
+  //     subRoleName: 'Subcategory A',
+  //     status: 'Accepted',
+  //     badgeStatus: 'Collected',
+  //     printStatus: true,
+  //     printCount: 2,
+  //     collected: false,
+  //     createdAt: new Date(),
+  //     profileImage: '',
+  //     phoneNumber: '',
+  //     passportNumber: '',
+  //     nationality: '',
+  //     gender: '',
+  //     supervisor: '',
+  //     affiliation: '',
+  //     designation: '',
+  //     id: '',
+  //     first_name: '',
+  //     last_name: '',
+  //     name: '',
+  //     roleCategoryId: '',
+  //     roleCategory: '',
+  //     subRoleCategoryId: '',
+  //     subRoleCategory: ''
+  //   },
+  //   {
+  //     userId: 2 as Key,
+  //     firstName: 'Jane',
+  //     lastName: 'Smith',
+  //     email: 'jane.smith@example.com',
+  //     regNumber: 'REG124',
+  //     roleCategoryName: 'Category B',
+  //     subRoleName: 'Subcategory B',
+  //     status: 'Rejected',
+  //     badgeStatus: 'Not Available',
+  //     printStatus: false,
+  //     printCount: 1,
+  //     collected: true,
+  //     createdAt: new Date(),
+  //     profileImage: '',
+  //     phoneNumber: '',
+  //     passportNumber: '',
+  //     nationality: '',
+  //     gender: '',
+  //     supervisor: '',
+  //     affiliation: '',
+  //     designation: '',
+  //     id: '',
+  //     first_name: '',
+  //     last_name: '',
+  //     name: '',
+  //     roleCategoryId: '',
+  //     roleCategory: '',
+  //     subRoleCategoryId: '',
+  //     subRoleCategory: ''
+  //   },
+  //   {
+  //     userId: 3 as Key,
+  //     firstName: 'Bob',
+  //     lastName: 'Johnson',
+  //     email: 'bob.johnson@example.com',
+  //     regNumber: 'REG125',
+  //     roleCategoryName: 'Category C',
+  //     subRoleName: 'Subcategory C',
+  //     status: 'Pending',
+  //     badgeStatus: 'Not Printed',
+  //     printStatus: true,
+  //     printCount: 3,
+  //     collected: false,
+  //     createdAt: new Date(),
+  //     profileImage: '',
+  //     phoneNumber: '',
+  //     passportNumber: '',
+  //     nationality: '',
+  //     gender: '',
+  //     supervisor: '',
+  //     affiliation: '',
+  //     designation: '',
+  //     id: '',
+  //     first_name: '',
+  //     last_name: '',
+  //     name: '',
+  //     roleCategoryId: '',
+  //     roleCategory: '',
+  //     subRoleCategoryId: '',
+  //     subRoleCategory: ''
+  //   },
+  //   {
+  //     userId: 4 as Key,
+  //     firstName: 'BobB',
+  //     lastName: 'Johnson',
+  //     email: 'bob.johnson@example.com',
+  //     regNumber: 'REG125',
+  //     roleCategoryName: 'Category C',
+  //     subRoleName: 'Subcategory C',
+  //     status: 'Inactive',
+  //     badgeStatus: 'Printed',
+  //     printStatus: true,
+  //     printCount: 3,
+  //     collected: false,
+  //     createdAt: new Date(),
+  //     profileImage: '',
+  //     phoneNumber: '',
+  //     passportNumber: '',
+  //     nationality: '',
+  //     gender: '',
+  //     supervisor: '',
+  //     affiliation: '',
+  //     designation: '',
+  //     id: '',
+  //     first_name: '',
+  //     last_name: '',
+  //     name: '',
+  //     roleCategoryId: '',
+  //     roleCategory: '',
+  //     subRoleCategoryId: '',
+  //     subRoleCategory: ''
+  //   },
+  //   {
+  //     userId: 5 as Key,
+  //     firstName: 'BobB',
+  //     lastName: 'Johnson',
+  //     email: 'bob.johnson@example.com',
+  //     regNumber: 'REG125',
+  //     roleCategoryName: 'Category C',
+  //     subRoleName: 'Subcategory C',
+  //     status: 'Invited',
+  //     badgeStatus: 'Printed',
+  //     printStatus: true,
+  //     printCount: 3,
+  //     collected: false,
+  //     createdAt: new Date(),
+  //     profileImage: '',
+  //     phoneNumber: '',
+  //     passportNumber: '',
+  //     nationality: '',
+  //     gender: '',
+  //     supervisor: '',
+  //     affiliation: '',
+  //     designation: '',
+  //     id: '',
+  //     first_name: '',
+  //     last_name: '',
+  //     name: '',
+  //     roleCategoryId: '',
+  //     roleCategory: '',
+  //     subRoleCategoryId: '',
+  //     subRoleCategory: ''
+  //   }
+  // ];
 
   const usersToDisplay = data
     ? data.data
@@ -284,37 +364,33 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
 
   return (
     <>
-      <div className="mt-6 min-h-[79vh] rounded-xl border border-gray-300 bg-charcoal">
+      <div className=" min-h-[79vh] rounded-xl  bg-charcoal">
         <table className="min-w-full  bg-charcoal">
           <thead>
             <tr className="!font-normal uppercase text-[#ADB5BD]">
-              <th className="p-4 text-left">
-                <div onClick={(e) => e.stopPropagation()}>
+              <th className="pl-3 text-left ">
+                <div className="" onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={isSelectAll}
                     onCheckedChange={handleSelectAllChange}
                     aria-label="Select All Users"
-                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                    className={`h-[24px] w-[24px]  rounded-sm   border-gray-300 ${
                       isSelectAll ? '!bg-gold' : 'bg-none'
                     }`}
                   />
                 </div>
               </th>
-
-              <th className="p-3 text-left font-normal">
-                Registration ID & Name
-              </th>
               {/* Only show extra columns when the right panel is not open */}
               {!(isUserDetailsOpen || newUserModalOpen || isEditUserOpen) && (
                 <>
-                  <th className="p-3 text-left font-normal">Role Category</th>
-                  <th className="p-3 text-left font-normal">
-                    Sub-Role Category
-                  </th>
-                  <th className="p-3 text-center font-normal">Status</th>
-                  <th className="p-3 text-center font-normal">Print Status</th>
-                  <th className="p-3 text-center font-normal">Print Count</th>
-                  <th className="p-3 text-center font-normal">Collected</th>
+                  {TABLE_VIEW.map((header, index) => (
+                    <th
+                      key={index}
+                      className={`border-b p-3 text-sm  font-normal ${header.align} `}
+                    >
+                      {header.key}
+                    </th>
+                  ))}
                 </>
               )}
               <th className="p-3 text-right" />
@@ -358,7 +434,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                     className="cursor-pointer p-3 text-gray-800"
                     onClick={() => onRowClick(user)}
                   >
-                    <div className="text-[#ADB5BD]">{user.regNumber}</div>
                     <div>
                       {user.firstName} {user.lastName}
                     </div>
@@ -371,137 +446,85 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                   ) && (
                     <>
                       <td className="p-3 text-gray-800">
-                        {user.roleCategoryName || 'N/A'}
+                        {user.email || 'N/A'}
                       </td>
-                      <td className="p-3 text-gray-800">
-                        {user.subRoleName || 'N/A'}
-                      </td>
-                      {/* TODO:// */}
+
                       <td className="p-3 text-center">
-                        <Badge
-                          className={`flex min-w-[100px] items-center justify-center border ${
-                            user.status === 'approved'
-                              ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
-                              : 'border-[#6C757D]  bg-gray-200 text-[#6C757D]'
-                          } `}
-                          variant={
-                            user.status === 'approved'
-                              ? 'secondary'
-                              : 'inactive'
-                          }
-                        >
-                          {user.status === 'approved' ? 'Active' : 'Inactive'}
-                        </Badge>
-                        {/* <div className="flex items-center justify-center">
-                            {user.printStatus ? (
-                              <Printer className="text-green-500" />
-                            ) : (
-                              <EyeOff className="text-gray-500" />
-                            )}
-                          </div> */}
+                        {user.status === 'Accepted' ? (
+                          <Badge className="tealGreen-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
+                            {user.status}
+                          </Badge>
+                        ) : user.status === 'Invited' ? (
+                          <Badge className="gray-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
+                            {user.status}
+                          </Badge>
+                        ) : user.status === 'Pending' ? (
+                          <Badge className="golden-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#CF951740] ">
+                            {user.status}
+                          </Badge>
+                        ) : user.status === 'Rejected' ? (
+                          <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-red ">
+                            {user.status}
+                          </Badge>
+                        ) : user.status === 'Inactive' ? (
+                          <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
+                            {user.status}
+                          </Badge>
+                        ) : null}
                       </td>
-                      <td className="p-3 text-center text-black">
-                        <div className="flex items-center justify-center">
-                          {user.printStatus ? (
-                            <Printer className="text-tealGreen" />
-                          ) : (
-                            <Image
-                              src={NotPrinted}
-                              alt="not printed"
-                              width={24}
-                              height={24}
-                            />
-                          )}
-                        </div>
-                      </td>
-                      <td className="p-3 text-center text-black">
-                        {user.printCount}
+                      <td className="p-3 text-center">
+                        {user.badgeStatus === 'Printed' ? (
+                          <Badge className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
+                            {user.badgeStatus}
+                          </Badge>
+                        ) : user.badgeStatus === 'Not Printed' ? (
+                          <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
+                            {user.badgeStatus}
+                          </Badge>
+                        ) : user.badgeStatus === 'Not Available' ? (
+                          <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-red ">
+                            {user.badgeStatus}
+                          </Badge>
+                        ) : user.badgeStatus === 'Collected' ? (
+                          <Badge className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
+                            {user.badgeStatus}
+                          </Badge>
+                        ) : null}
                       </td>
                     </>
                   )}
-                  <td className="p-3 text-center">
-                    {/* <Badge
-                      variant={
-                        user.status === 'approved' ? 'secondary' : 'inactive'
+                  <td className="relative flex justify-end p-3  ">
+                    <div
+                      ref={(ref) =>
+                        (dropdownRefs.current[Number(user.userId)] = ref)
                       }
                     >
-                      {user.status}
-                    </Badge> */}
-
-                    <Checkbox
-                      checked={user.collected}
-                      onCheckedChange={() => {}}
-                      className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
-                        user.collected ? '!bg-gold' : 'bg-none'
-                      }`}
-                    />
+                      <ThreeDotsButton
+                        onClick={(e: any) => {
+                          e.stopPropagation();
+                          toggleDropdown(Number(user.userId));
+                        }}
+                      />
+                      {dropdownStates[Number(user.userId)] && (
+                        <div className="absolute right-4 z-10 mt-2 w-[227px] rounded-lg bg-charcoal py-3 shadow-md">
+                          <ul className="flex flex-col">
+                            <li className="hover:bg-gray-100">
+                              <button className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600">
+                                <Image src={profileCard} alt="profile Card" />
+                                <span>Preview User Details</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600">
+                                <Image src={personalCard} alt="personal Card" />
+                                <span>Preview Badge</span>
+                              </button>
+                            </li>
+                          </ul>
+                        </div>
+                      )}
+                    </div>
                   </td>
-                  {hasPermission(permissions, ['Create Users']) && (
-                    <td className="relative p-3 text-right">
-                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                        <ThreeDotsButton
-                          onClick={() => toggleDropdown(index)}
-                        />
-                        {dropdownStates[index] && (
-                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
-                            <ul className="flex flex-col">
-                              <li className="hover:bg-gray-100"></li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    openVerifyIdentityModal(
-                                      String(user.userId)
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Trash className="h-4 w-4" />
-                                  <span>Delete</span>
-                                </button>
-                              </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => onEditClick(user)}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Image src={Edit} alt="Edit" />
-                                  <span>Edit</span>
-                                </button>
-                              </li>
-                              {user.status === 'approved' ? (
-                                <li className="rounded-lg hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      handleDisableUser(user.userId);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <Image src={Disable} alt="Disable" />
-                                    <span>Disable</span>
-                                  </button>
-                                </li>
-                              ) : (
-                                <li className="rounded-2xl hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      handleDisableAdmin(+user.userId);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <CheckCircle className="h-4 w-4" />
-                                    <span>Enable</span>
-                                  </button>
-                                </li>
-                              )}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                  )}
                 </tr>
               ))
             )}

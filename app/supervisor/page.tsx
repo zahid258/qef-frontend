@@ -52,14 +52,15 @@ const SupervisorProfile = () => {
   const AddUser = () => {
     console.log('Add Users:', activeUser);
     // setActiveUser(null);
+    setStatus(false);
+    setViewTable(true);
+    setInviteUser(true);
   };
 
   // view table
   const ViewUser = (users: any[]) => {
     console.log('View Users:', users);
     // setActiveUser(users);
-    setStatus(false);
-    setViewTable(true);
   };
 
   const AddNewUser = (userData: any) => {

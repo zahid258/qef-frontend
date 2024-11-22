@@ -10,6 +10,7 @@ import React from 'react';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 
 interface PrintMultipleTableProps {
+  supervisor?: boolean;
   users: IUserResponse[];
   currentPage: number;
   setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
@@ -22,7 +23,8 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
   currentPage,
   setCurrentPage,
   onRowClick,
-  onRemoveUser
+  onRemoveUser,
+  supervisor
 }) => {
   const itemsPerPage = 10;
   const totalPages = Math.ceil(users.length / itemsPerPage);
@@ -40,7 +42,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
   };
 
   return (
-    <div className="min-h-[84vh] rounded-lg bg-charcoal p-5">
+    <div className="min-h-screen rounded-lg bg-charcoal p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -83,10 +85,12 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
       <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
         <table className="min-w-full bg-charcoal">
           <thead>
-            <tr className="font-medium uppercase text-gray-400">
-              <th className="p-4 text-left">Registration ID & Name</th>
-              <th className="p-4 text-center">Print Count</th>
-              <th className="p-4 text-right" />
+            <tr className="border-b uppercase text-gray-400">
+              <th className="p-3 text-left font-normal">
+                {supervisor ? 'full name' : 'Registration ID & Name'}
+              </th>
+              <th className="p-3 text-center font-normal">Print Count</th>
+              <th className="p-3 text-right font-normal" />
             </tr>
           </thead>
           <tbody>
@@ -114,7 +118,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
                   </td>
                   <td className="p-4 text-center">
                     <MinusCircle
-                      className="cursor-pointer rounded-full bg-red-500 text-white"
+                      className="bg-red-500 cursor-pointer rounded-full text-white"
                       onClick={() => onRemoveUser(String(user.userId))}
                     />
                   </td>
