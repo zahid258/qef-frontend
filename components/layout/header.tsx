@@ -65,8 +65,6 @@ const Header = ({ pageTitle }: HeaderProps) => {
 
     if (dropdownOpen) {
       document.addEventListener('mousedown', handleClickOutside);
-    } else {
-      document.removeEventListener('mousedown', handleClickOutside);
     }
 
     return () => {
@@ -98,83 +96,66 @@ const Header = ({ pageTitle }: HeaderProps) => {
             })`}</p>
             <p>{currentDateTime}</p>
           </div>
-          <button
-            onClick={toggleDropdown}
-            className="relative focus:outline-none"
-          >
-            <Menu className="size-6 text-black" />
-          </button>
 
-          {/* Dropdown Menu */}
-          {dropdownOpen && (
-            <div
-              className="absolute right-0 top-full z-50 mt-2 flex w-80 flex-col items-start rounded-xl bg-[#F8F9FA] shadow-lg"
-              ref={dropdownRef}
+          <div className="relative" ref={dropdownRef}>
+            <button
+              onClick={toggleDropdown}
+              className="relative focus:outline-none"
             >
-              <ul className="w-full py-3">
-                {/* Super Admin Menu */}
-                {role === 'Super Admin' && (
-                  <>
-                    <Link href="/super-admin">
-                      <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                        <Image
-                          src={SuperAdminIcon}
-                          alt="Super Admin Management"
-                          className="mr-2 size-5"
-                        />
-                        <span className="text-black">
-                          Super Admin Management
-                        </span>
-                      </li>
-                    </Link>
-                    <Link href="/super-admin-profile">
-                      <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                        <Image
-                          src={ProfileIcon}
-                          alt="Profile"
-                          className="mr-2 size-5"
-                        />
-                        <span className="text-black">Profile</span>
-                      </li>
-                    </Link>
-                  </>
-                )}
+              <Menu className="size-6 text-black" />
+            </button>
 
-                {/* Supervisor Menu */}
-                {role === 'Supervisor' && (
-                  <>
-                    <Link href="/supervisor-profile">
-                      <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                        <Image
-                          src={ProfileIcon}
-                          alt="Profile"
-                          className="mr-2 size-5"
-                        />
-                        <span className="text-black">Profile</span>
-                      </li>
-                    </Link>
-                  </>
-                )}
+            {/* Dropdown Menu */}
+            {dropdownOpen && (
+              <div className="absolute right-0 top-full z-50 mt-2 flex w-80 flex-col items-start rounded-xl bg-[#F8F9FA] shadow-lg">
+                <ul className="w-full py-3">
+                  {/* Super Admin Menu */}
+                  {role === 'Super Admin' && (
+                    <>
+                      <Link href="/super-admin">
+                        <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                          <Image
+                            src={SuperAdminIcon}
+                            alt="Super Admin Management"
+                            className="mr-2 size-5"
+                          />
+                          <span className="text-black">
+                            Super Admin Management
+                          </span>
+                        </li>
+                      </Link>
+                      <Link href="/super-admin-profile">
+                        <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                          <Image
+                            src={ProfileIcon}
+                            alt="Profile"
+                            className="mr-2 size-5"
+                          />
+                          <span className="text-black">Profile</span>
+                        </li>
+                      </Link>
+                    </>
+                  )}
 
-                {/* Admin Menu */}
-                {role === 'Admin' && (
-                  <Link href="/admin-profile">
-                    <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
-                      <Image
-                        src={ProfileIcon}
-                        alt="Profile"
-                        className="mr-2 size-5"
-                      />
-                      <span className="text-black">Profile</span>
-                    </li>
-                  </Link>
-                )}
+                  {/* Supervisor Menu */}
+                  {role === 'Supervisor' && (
+                    <>
+                      <Link href="/supervisor-profile">
+                        <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                          <Image
+                            src={ProfileIcon}
+                            alt="Profile"
+                            className="mr-2 size-5"
+                          />
+                          <span className="text-black">Profile</span>
+                        </li>
+                      </Link>
+                    </>
+                  )}
 
-                {/* Default Profile for other roles */}
-                {role !== 'Super Admin' &&
-                  role !== 'Supervisor' &&
-                  role !== 'Admin' && (
-                    <Link href="/profile">
+                  {/* Admin Menu */}
+                  {role === 'Admin' && (
+                    <Link href="/admin-profile">
                       <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
                         <Image
                           src={ProfileIcon}
@@ -186,21 +167,38 @@ const Header = ({ pageTitle }: HeaderProps) => {
                     </Link>
                   )}
 
-                {/* Logout option */}
-                <li
-                  className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
-                  onClick={toggleLogoutModal}
-                >
-                  <Image
-                    src={LogOutIcon}
-                    alt="Logout"
-                    className="mr-2 size-5"
-                  />
-                  <span className="text-black">Logout</span>
-                </li>
-              </ul>
-            </div>
-          )}
+                  {/* Default Profile for other roles */}
+                  {role !== 'Super Admin' &&
+                    role !== 'Supervisor' &&
+                    role !== 'Admin' && (
+                      <Link href="/profile">
+                        <li className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100">
+                          <Image
+                            src={ProfileIcon}
+                            alt="Profile"
+                            className="mr-2 size-5"
+                          />
+                          <span className="text-black">Profile</span>
+                        </li>
+                      </Link>
+                    )}
+
+                  {/* Logout option */}
+                  <li
+                    className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+                    onClick={toggleLogoutModal}
+                  >
+                    <Image
+                      src={LogOutIcon}
+                      alt="Logout"
+                      className="mr-2 size-5"
+                    />
+                    <span className="text-black">Logout</span>
+                  </li>
+                </ul>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
