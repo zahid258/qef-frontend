@@ -46,7 +46,7 @@ const HeaderProfileDropdown = ({ toggleLogoutModal }: HeaderProfileProps) => {
   return (
     <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
       <DropdownMenuTrigger asChild>
-        <div className="flex cursor-pointer justify-center gap-2 self-end">
+        <div className="ml-auto flex cursor-pointer justify-center gap-2 self-end">
           <div className="flex flex-col items-end gap-1 text-sm text-gray-600 md:text-center">
             <p>{`${firstName || 'Full'} ${lastName || 'Name'} (${
               role || 'User'
