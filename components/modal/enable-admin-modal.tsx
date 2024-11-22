@@ -22,14 +22,17 @@ const EnableAdminModal = ({
         </DialogHeader>
         <div className="text-sm text-gray-700">
           <p>
-            Borem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
-            vulputate libero et velit interdum, ac aliquet odio mattis.
+            You are about to restore administrative privileges to this account.
+            Once enabled, the admin will have access to system management
+            features and user controls according to their assigned role
+            permissions. Please confirm that you want to proceed with enabling
+            this admin account.
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button
             onClick={onConfirm}
-            className="w-full bg-red-600 text-white hover:bg-red-900"
+            className="bg-red-600 hover:bg-red-900 w-full text-white"
           >
             Enable Admin
           </Button>

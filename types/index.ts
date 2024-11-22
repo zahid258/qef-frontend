@@ -9,23 +9,7 @@ export interface NavItem {
   icon: StaticImport | string;
   label?: string;
   description?: string;
-}
-
-export interface NavItemWithChildren extends NavItem {
-  items: NavItemWithChildren[];
-}
-
-export interface NavItemWithOptionalChildren extends NavItem {
-  items?: NavItemWithChildren[];
-}
-
-export interface FooterItem {
-  title: string;
-  items: {
-    title: string;
-    href: string;
-    external?: boolean;
-  }[];
+  requiredPermissions?: string[];
 }
 
 export type AuthFormProps = {
@@ -35,7 +19,3 @@ export type AuthFormProps = {
 export type BannerProps = {
   image?: string | StaticImageData;
 };
-
-export type MainNavItem = NavItemWithOptionalChildren;
-
-export type SidebarNavItem = NavItemWithChildren;

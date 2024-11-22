@@ -17,9 +17,7 @@ const SuperAdminDetails = ({
   const handleDisableClose = () => setIsDisableModalOpen(false);
   const handleDisableOpen = () => setIsDisableModalOpen(true);
 
-  const handleConfirm = () => {
-    console.log('On confirm click!!!');
-  };
+  const handleConfirm = () => {};
 
   return (
     <div className="p-5 md:w-1/3">

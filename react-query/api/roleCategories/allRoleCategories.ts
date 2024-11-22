@@ -8,6 +8,7 @@ export interface IRoleCategory {
   role_category_id: number;
   eng_name: string;
   subRoleCategories: ISubRoleCategory[];
+  stats: any[];
 }
 
 export interface IRoleCategoriesResponse {

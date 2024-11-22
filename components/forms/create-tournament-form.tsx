@@ -1,14 +1,15 @@
+/* eslint-disable max-lines */
 'use client';
 
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import DateRangeSelector from '../date-range-picker-calander';
 import ButtonLoader from '../loaders/ButtonLoader';
 
@@ -71,6 +72,7 @@ const CreateTournamentForm = () => {
       newErrors.location = ERROR_MESSAGES.invalid.location;
     if (!startDate) newErrors.startDate = ERROR_MESSAGES.required.startDate;
     if (!endDate) newErrors.endDate = ERROR_MESSAGES.required.endDate;
+
     if (startDate && endDate && startDate >= endDate) {
       newErrors.startDate = ERROR_MESSAGES.invalid.dateRange;
       newErrors.endDate = ERROR_MESSAGES.invalid.dateRange;
@@ -128,6 +130,12 @@ const CreateTournamentForm = () => {
       toast.error('An error occurred while creating the tournament.');
     }
   }, [isSuccess, isError]);
+
+  // If the user does not have the required permission, redirect them
+  // if (!hasPermission('Create Tournaments')) {
+  //   router.push('/portal');
+  //   return null;
+  // }
 
   return (
     <div className="w-full max-w-[715px] rounded-lg py-5 md:p-6 md:py-0">
@@ -224,6 +232,7 @@ const CreateTournamentForm = () => {
           onDateChange={(newStartDate, newEndDate) => {
             setStartDate(newStartDate);
             setEndDate(newEndDate);
+
             if (errors.startDate || errors.endDate) {
               setErrors((prev) => ({ ...prev, startDate: '', endDate: '' }));
             }

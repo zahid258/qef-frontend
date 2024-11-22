@@ -1,11 +1,11 @@
 'use client';
+import { useState } from 'react';
 import Banner from '@/components/banner';
 import EditSuperAdminForm from '@/components/forms/edit-super-admin-form';
 import InviteSuperAdminForm from '@/components/forms/invite-super-admin-form';
 import Header from '@/components/layout/header';
 import SuperAdminDetails from '@/components/super-admin-details';
 import SuperAdminTable from '@/components/tables/super-admin-tables';
-import { useState } from 'react';
 
 const SuperAdmin = () => {
   const [activeModal, setActiveModal] = useState<
@@ -18,6 +18,7 @@ const SuperAdmin = () => {
     userId?: number
   ) => {
     setActiveModal(modalType);
+
     if (modalType === 'edit' && userId) {
       setEditingUserId(userId);
     }
@@ -32,7 +33,7 @@ const SuperAdmin = () => {
     <div className="relative min-h-screen p-4 md:p-8">
       <Banner />
       <div className="rounded-xl bg-white/50 p-5 backdrop-blur-md md:p-10">
-        <Header pageTitle={'Super Admin Management'} />
+        <Header pageTitle="Super Admin Management" />
         <div className="md:flex">
           <div className="flex-grow">
             <SuperAdminTable

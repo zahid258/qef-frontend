@@ -26,6 +26,7 @@ export interface IUser {
   subRoleCategoryId: string;
   subRoleCategory: string;
   status: string;
+  badgeStatus?: string;
   printStatus: boolean;
   printCount: number;
   collected: boolean;

@@ -1,7 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
-import { useState } from 'react';
-import { badgeDimensions, BadgeSize } from './badge-preview';
+import React, { useState } from 'react';
+import { badgeDimensions } from './badge-preview';
 import BadgePreviewStatic from './badge-preview-static';
 
 interface AccreditationStatusProps {
@@ -13,10 +13,7 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
   onClose,
   activeTab
 }) => {
-  const [previewImage, setPreviewImage] = useState<string | null>(
-    '/images.jpg'
-  );
-  const selectedSize: BadgeSize = 'A4';
+  const [previewImage] = useState<string | null>('/images.jpg');
   const isEditing = false;
 
   const status: 'Accepted' | 'Pending' | 'Rejected' | 'Printed' | 'Collected' =
@@ -74,7 +71,7 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
               <BadgePreviewStatic
                 previewImage={previewImage}
                 isEditing={isEditing}
-                selectedSize={'A5'}
+                selectedSize="A5"
                 badgeDimensions={badgeDimensions}
                 hideTitle={true}
                 accreditionPortal={true}

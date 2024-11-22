@@ -1,4 +1,13 @@
+/* eslint-disable max-lines */
 'use client';
+import { MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import {
@@ -105,7 +114,7 @@ export const CreateRoleCategory: React.FC = () => {
   const [currentStep, setCurrentStep] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [croppedImage, setCroppedImage] = useState<string | null>(null);
+  const [, setCroppedImage] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -118,7 +127,6 @@ export const CreateRoleCategory: React.FC = () => {
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
-  const loggedInUserEmail = user?.email;
 
   const { data: adminsData } = useGetAdminUsers({ token });
   const admins = adminsData?.adminUsers;
@@ -184,21 +192,18 @@ export const CreateRoleCategory: React.FC = () => {
     mutateAsync: createRoleCategory,
     isPending,
     isSuccess,
-    isError,
-    error
+    isError
   } = useCreateRoleCategory();
 
   const {
     mutateAsync: createSubRole,
     isPending: isCreatingSubRole,
     isError: subRoleCategoryFail,
-    isSuccess: subRoleCategorySuccess,
-    error: subRoleCategoryError
+    isSuccess: subRoleCategorySuccess
   } = useCreateSubRoleCategory();
 
   const {
     mutateAsync: generateForm,
-    isPending: generatingForm,
     isSuccess: formSuccess,
     isError: formError
   } = useGenerateForm();
@@ -286,12 +291,14 @@ export const CreateRoleCategory: React.FC = () => {
           toast.error('English name is required for all sub-role categories');
           return;
         }
+
         if (!subRole.supervisorName) {
           toast.error(
             'Supervisor name is required for all sub-role categories'
           );
           return;
         }
+
         if (!subRole.supervisorEmail) {
           toast.error(
             'Supervisor email is required for all sub-role categories'
@@ -357,15 +364,6 @@ export const CreateRoleCategory: React.FC = () => {
     }
   };
 
-  // Handle file selection
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (selectedFile) {
-      setFile(selectedFile);
-      setIsModalOpen(true); // Open the cropping modal
-    }
-  };
-
   // Simulating crop confirmation (for now, just using the original image URL)
   const createCroppedImage = async () => {
     if (file) {
@@ -409,7 +407,8 @@ export const CreateRoleCategory: React.FC = () => {
     const roleCategoryIdToUse = roleCategoryId !== null ? roleCategoryId : 0;
     await generateForm({
       roleCategoryId: String(roleCategoryIdToUse),
-      formFields: selectedFields
+      formFields: selectedFields,
+      token
     });
   };
 
@@ -443,9 +442,7 @@ export const CreateRoleCategory: React.FC = () => {
 
       <Form {...form}>
         <form
-          onSubmit={form.handleSubmit((data) => {
-            console.log(data);
-          })}
+          onSubmit={form.handleSubmit(() => {})}
           className="relative space-y-8"
         >
           {/* General Information Step */}
@@ -504,7 +501,6 @@ export const CreateRoleCategory: React.FC = () => {
                       <div className=" flex   justify-between">
                         <div className="flex flex-wrap gap-2">
                           {selectedItems?.map((item, index) => {
-                            console.log(item);
                             return (
                               <button
                                 key={index}
@@ -549,6 +545,7 @@ export const CreateRoleCategory: React.FC = () => {
                                   )}
                                   onClick={() => {
                                     const adminId = String(admin.user_id); // Ensure ID is a string
+
                                     if (field.value.includes(adminId)) {
                                       // If adminId is in the field.value, remove it
                                       field.onChange(
@@ -752,6 +749,7 @@ export const CreateRoleCategory: React.FC = () => {
                                       }}
                                       onClick={() => {
                                         const zoneId = String(zone.zone_id);
+
                                         if (isSelected) {
                                           field.onChange(
                                             field.value.filter(

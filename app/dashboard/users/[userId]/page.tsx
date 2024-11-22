@@ -1,11 +1,13 @@
 'use client';
 
+import { Key } from 'readline';
+import { useRouter } from 'next/navigation';
 import UserFullDetails from '@/components/user-full-details';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
-import { useRouter } from 'next/navigation';
-import { Key } from 'readline';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
   const router = useRouter();
@@ -13,8 +15,12 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
 
   const { tournamentId } = useTournament();
 
-  const { data, error, isLoading } = useGetUserById({
-    token: 'token',
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
+
+  const { data } = useGetUserById({
+    token,
     userId: userId,
     tournamentId: String(tournamentId)
   });
@@ -57,7 +63,7 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     <UserFullDetails
       user={user as IUser}
       onClose={() => router.back()}
-      onEditClick={() => console.log('Edit user clicked')}
+      onEditClick={() => {}}
     />
   );
 };

@@ -22,8 +22,7 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
   setFormat,
   selectedType,
   setSelectedType,
-  roleCategories,
-  tournamentId
+  roleCategories
 }) => {
   const [selectedFormat, setSelectedFormat] = useState<'pdf' | 'csv' | 'excel'>(
     'pdf'
@@ -37,6 +36,7 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
 
   const handleDownloadClick = () => {
     onDownload();
+    setSelectedFormat('pdf');
   };
 
   return (
@@ -69,18 +69,14 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
                   <option value={0}>Restricted Access</option>
                 </>
               ) : (
-                <>
-                  {roleCategories?.data?.length > 0 &&
-                    roleCategories.data.map((roleCategory: any) => {
-                      return (
-                        <>
-                          <option value={roleCategory.role_category_id}>
-                            {roleCategory?.eng_name}
-                          </option>
-                        </>
-                      );
-                    })}
-                </>
+                roleCategories?.data?.length > 0 &&
+                roleCategories.data.map((roleCategory: any, index: number) => {
+                  return (
+                    <option value={roleCategory.role_category_id} key={index}>
+                      {roleCategory?.eng_name}
+                    </option>
+                  );
+                })
               )}
             </select>
           </div>

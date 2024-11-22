@@ -18,10 +18,10 @@ export const useGetAccessZoneReport = ({
   shouldFetch
 }: UseGetUserRegistrationReportOptions): UseQueryResult<any, Error> => {
   const queryResult = useQuery({
-    queryKey: ['userRegistrationReport', format],
+    queryKey: [`accessZoneReport${type}`, format],
     queryFn: () => getAccessZoneReport({ format, tournamentId, type }, token),
     enabled: !!token && shouldFetch,
-    staleTime: 5 * 60 * 1000
+    staleTime: 0
   });
 
   return queryResult;

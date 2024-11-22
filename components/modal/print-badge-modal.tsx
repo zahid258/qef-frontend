@@ -1,11 +1,13 @@
+import React, { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useTournament } from '@/context/TournamentContext';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
-import { useEffect, useRef, useState } from 'react';
 import BadgeContainer from '../badge-container';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
-import { ChevronDown } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 interface PrintUserBadgeModalProps {
   isModalOpen: boolean;
@@ -17,21 +19,23 @@ interface PrintUserBadgeModalProps {
 const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
   isModalOpen,
   onClose,
-  onPrint,
   userId
 }) => {
   const [isMounted, setIsMounted] = useState(false);
-  const badgeRef = useRef(null);
   const [selectedTemplate, setSelectedTemplate] = useState<
     BadgeTemplate | undefined
   >();
 
   const { tournamentId } = useTournament();
 
-  const { data: templates } = useGetAllBadgeTemplates(tournamentId);
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
+
+  const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
   const { data, error, isLoading } = useGetUserById({
-    token: 'token',
+    token,
     userId: userId,
     tournamentId: String(tournamentId)
   });

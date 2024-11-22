@@ -1,4 +1,3 @@
-import toast from 'react-hot-toast';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
@@ -23,14 +22,17 @@ const DisableSuperAdminModal = ({
         </DialogHeader>
         <div className="text-sm text-gray-700">
           <p>
-            Borem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
-            vulputate libero et velit interdum, ac aliquet odio mattis.
+            Warning: You are about to disable a super admin account. This is a
+            critical action that will immediately revoke all system-wide
+            administrative privileges. Only another active super admin can
+            restore these privileges. Please ensure this action is authorized
+            and necessary before proceeding.
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button
             onClick={onConfirm}
-            className="w-full bg-red-600 text-white hover:bg-red-900"
+            className="bg-red-600 hover:bg-red-900 w-full text-white"
           >
             Disable Super Admin
           </Button>

@@ -1,14 +1,5 @@
+/* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
-import DisableRoleCategoryModal from '@/components/modal/disable-role-catergory-modal';
-import Spinner from '@/components/spinner';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import ThreeDotsButton from '@/components/ui/three-dots-button';
-import { useTournament } from '@/context/TournamentContext';
-import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteRoleCategory';
-import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
-import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
 import {
   BanIcon,
   ChevronFirst,
@@ -24,6 +15,17 @@ import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
+import DisableRoleCategoryModal from '@/components/modal/disable-role-catergory-modal';
+import Spinner from '@/components/spinner';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import ThreeDotsButton from '@/components/ui/three-dots-button';
+import { useTournament } from '@/context/TournamentContext';
+import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteRoleCategory';
+import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
+import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
+import { hasPermission } from '@/utils/hasPermission';
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
@@ -31,11 +33,7 @@ type RoleCategoryTableProps = {
   onRoleClick: () => void;
 };
 
-const RoleCategoryTable = ({
-  onEditClick,
-  onCreateClick,
-  onRoleClick
-}: RoleCategoryTableProps) => {
+const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
   }>({});
@@ -43,7 +41,6 @@ const RoleCategoryTable = ({
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
-  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedRoleCategoryId, setSelectedRoleCategoryId] = useState<
     string | null
   >(null);
@@ -56,10 +53,11 @@ const RoleCategoryTable = ({
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const permissions = user?.permissions;
 
   const { tournamentId } = useTournament();
 
-  const { data, isLoading, error, isError, isSuccess } =
+  const { data, isLoading, isError, isSuccess } =
     useGetRoleCategoriesByTournament({
       token,
       tournamentId: String(tournamentId),
@@ -70,14 +68,12 @@ const RoleCategoryTable = ({
 
   const {
     mutate: updateRoleCategoryStatus,
-    isPending: isUpdatingStatus,
     isError: updateRoleError,
     isSuccess: updateRoleSuccess
   } = useUpdateRoleCategoryStatus();
 
   const {
     mutate: deleteRoleCategory,
-    isPending: isDeleting,
     isError: deleteError,
     isSuccess: deleteSuccess
   } = useDeleteRoleCategory();
@@ -119,12 +115,9 @@ const RoleCategoryTable = ({
     setIsDisableModalOpen(true);
   };
 
-  const openVerifyIdentifyModal = () => {
-    setIsVerifyModalOpen(true);
-  };
-
   const handleDisable = () => {
     setIsDisableModalOpen(false);
+
     if (selectedRoleCategoryId !== null) {
       updateRoleCategoryStatus({
         token,
@@ -165,6 +158,7 @@ const RoleCategoryTable = ({
     const handleClickOutside = (event: MouseEvent) => {
       Object.keys(dropdownRefs.current).forEach((key) => {
         const ref = dropdownRefs.current[parseInt(key)];
+
         if (ref && !ref.contains(event.target as Node)) {
           setDropdownStates((prev) => ({ ...prev, [parseInt(key)]: false }));
         }
@@ -218,7 +212,7 @@ const RoleCategoryTable = ({
   return (
     <div>
       {/* Search bar and buttons */}
-      <div className="mb-6 flex flex-col justify-between md:flex-row md:items-center">
+      <div className="mb-6 flex justify-between md:flex-row md:items-center">
         <p className="text-xl font-normal text-black">Role Categories</p>
         <div className="flex items-center space-x-4">
           {searchActive && (
@@ -241,11 +235,13 @@ const RoleCategoryTable = ({
           >
             {searchActive ? <X /> : <Search />}
           </button>
-          <Link href={'/dashboard/create-role-category'}>
-            <Button className="bg-maroon text-xs text-white md:text-sm">
-              Create Role Category
-            </Button>
-          </Link>
+          {hasPermission(permissions, ['Create Role Categories']) && (
+            <Link href="/dashboard/create-role-category">
+              <Button className="bg-maroon text-xs text-white md:text-sm">
+                Create Role Category
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
 
@@ -307,7 +303,7 @@ const RoleCategoryTable = ({
                 <th className="p-4 text-left">SUB-ROLE</th>
                 <th className="p-4 text-left">FORM LINK</th>
                 <th className="w-32 p-4 text-center">STATUS</th>
-                <th className="p-4 text-right"></th>
+                <th className="p-4 text-right" />
               </tr>
             </thead>
             <tbody>
@@ -350,77 +346,81 @@ const RoleCategoryTable = ({
                         {category.status ? 'Active' : 'Inactive'}
                       </Badge>
                     </td>
-                    <td className="relative p-4 text-right">
-                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                        <ThreeDotsButton
-                          onClick={() => toggleDropdown(index)}
-                        />
+                    {hasPermission(permissions, [
+                      'Create Subrole Categories'
+                    ]) && (
+                      <td className="relative p-4 text-right">
+                        <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                          <ThreeDotsButton
+                            onClick={() => toggleDropdown(index)}
+                          />
 
-                        {dropdownStates[index] && (
-                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                            <ul className="flex flex-col">
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    onEditClick(
-                                      String(category.role_category_id)
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Edit className="h-4 w-4" />
-                                  <span>Edit</span>
-                                </button>
-                              </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    setSelectedRoleCategoryId(
-                                      String(category.role_category_id)
-                                    );
-                                    openDisableModal();
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <BanIcon className="h-4 w-4" />
-                                  <span>Disable</span>
-                                </button>
-                              </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    handleEnable(
-                                      String(category.role_category_id)
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <BanIcon className="h-4 w-4" />
-                                  <span>Enable</span>
-                                </button>
-                              </li>
-                              <li className="rounded-2xl hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    handleDeleteRoleCategory(
-                                      String(category.role_category_id)
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <BanIcon className="h-4 w-4" />
-                                  <span>Delete</span>
-                                </button>
-                              </li>
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    </td>
+                          {dropdownStates[index] && (
+                            <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                              <ul className="flex flex-col">
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      onEditClick(
+                                        String(category.role_category_id)
+                                      );
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                    <span>Edit</span>
+                                  </button>
+                                </li>
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      setSelectedRoleCategoryId(
+                                        String(category.role_category_id)
+                                      );
+                                      openDisableModal();
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <BanIcon className="h-4 w-4" />
+                                    <span>Disable</span>
+                                  </button>
+                                </li>
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      handleEnable(
+                                        String(category.role_category_id)
+                                      );
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <BanIcon className="h-4 w-4" />
+                                    <span>Enable</span>
+                                  </button>
+                                </li>
+                                <li className="rounded-2xl hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      handleDeleteRoleCategory(
+                                        String(category.role_category_id)
+                                      );
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <BanIcon className="h-4 w-4" />
+                                    <span>Delete</span>
+                                  </button>
+                                </li>
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

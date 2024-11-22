@@ -1,12 +1,15 @@
+import { CustomUser } from '@/auth.config';
 import BadgePreview, { badgeDimensions } from '@/components/badge-preview';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import EditIcon from '@/public/edit.svg';
 import DisableIcon from '@/public/lock-slash.svg';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
+import PrintBadgeModal from './modal/print-badge-modal';
 
 interface UserFullDetailsProps {
   user: IUser;
@@ -21,16 +24,18 @@ const UserFullDetails = ({
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
-  const { mutate: incrementPrint, isPending } = useIncrementPrintCount({
-    token: 'token'
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
+
+  const { mutate: incrementPrint } = useIncrementPrintCount({
+    token
   });
 
   const handlePrint = useReactToPrint({
     contentRef: badgeRef,
     documentTitle: `${user.first_name}_${user.last_name}_Badge`,
     onAfterPrint: () => {
-      console.log('Printed successfully!');
-
       // Increment the print count after printing
       incrementPrint({
         userId: Number(user.userId),
@@ -38,6 +43,8 @@ const UserFullDetails = ({
       });
     }
   });
+
+  const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
 
   return (
     <div className="flex h-screen w-full space-x-4 px-6">
@@ -61,7 +68,7 @@ const UserFullDetails = ({
             <Image
               width={80}
               height={80}
-              src={'/profile-image.jpeg'}
+              src="/profile-image.jpeg"
               alt={user.name}
               className="mr-4 h-20 w-20 rounded-full"
             />
@@ -77,10 +84,7 @@ const UserFullDetails = ({
               <p className="text-gray-400">{user.roleCategory}</p>
             </div>
             <div className="flex space-x-3">
-              <button
-                className="text-gray-500 hover:text-gray-700"
-                onClick={() => console.log('Disable action')}
-              >
+              <button className="text-gray-500 hover:text-gray-700">
                 <Image src={DisableIcon} alt="Disable" className="h-5 w-5" />
               </button>
               <button
@@ -177,11 +181,18 @@ const UserFullDetails = ({
 
         <button
           className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
-          onClick={() => handlePrint()}
+          onClick={() => setIsPrintModalOpen(true)}
         >
           Print Badge
         </button>
       </div>
+
+      <PrintBadgeModal
+        isModalOpen={isPrintModalOpen}
+        onClose={() => setIsPrintModalOpen(false)}
+        onPrint={handlePrint}
+        userId={user.userId as string}
+      />
     </div>
   );
 };
