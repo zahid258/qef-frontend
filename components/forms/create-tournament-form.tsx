@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
 import DateRangeSelector from '../date-range-picker-calander';
-import { useUserPermissions } from '@/context/UserPermissionsContext';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 const CreateTournamentForm = () => {
@@ -52,8 +51,6 @@ const CreateTournamentForm = () => {
       endDate: ''
     });
   };
-
-  const { hasPermission } = useUserPermissions();
 
   const {
     mutate: createTournament,
@@ -135,10 +132,10 @@ const CreateTournamentForm = () => {
   }, [isSuccess, isError]);
 
   // If the user does not have the required permission, redirect them
-  if (!hasPermission('Create Tournaments')) {
-    router.push('/portal');
-    return null;
-  }
+  // if (!hasPermission('Create Tournaments')) {
+  //   router.push('/portal');
+  //   return null;
+  // }
 
   return (
     <div className="w-full max-w-[715px] rounded-lg py-5 md:p-6 md:py-0">
