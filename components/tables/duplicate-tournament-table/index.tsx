@@ -7,6 +7,7 @@ import { CustomUser } from '@/auth.config';
 import { Badge } from '@/components/ui/badge';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
+import { TableHeaders } from '@/components/ui/table';
 
 const DuplicateTournamentTable = ({ onRowClick }: any) => {
   const [searchText, setSearchText] = useState('');
@@ -21,15 +22,6 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
   const userId = user?.user_id;
 
   const { data } = useGetAllTournaments(token, userId, role);
-
-  const TABLE_HEADERS = [
-    { label: 'Name of Tournament', className: ' text-left' },
-    { label: 'Start Date', className: ' text-center' },
-    { label: 'End Date', className: ' text-center' },
-    { label: 'Location', className: ' text-center' },
-    { label: 'Status', className: ' text-center' },
-    { label: '', className: ' text-center' }
-  ];
 
   const handleRowClick = (row: any) => {
     setSelectedRow(row.tournament_id);
@@ -72,18 +64,16 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
       </div>
       <div className="flex-shrink-0 flex-grow basis-0 rounded-xl border">
         <table className="min-w-full">
-          <thead>
-            <tr className=" border-b border-gray-300  uppercase text-gray-400">
-              {TABLE_HEADERS.map((header, index) => (
-                <th
-                  key={index}
-                  className={` p-3   font-normal leading-normal ${header.className}`}
-                >
-                  {header.label}
-                </th>
-              ))}
-            </tr>
-          </thead>
+          <TableHeaders
+            headers={[
+              { title: 'Name of Tournament', className: 'text-left' },
+              { title: 'Start Date', className: 'text-center' },
+              { title: 'End Date', className: 'text-center' },
+              { title: 'Location', className: 'text-center' },
+              { title: 'Status', className: 'text-center' },
+              { title: '', className: 'text-center' }
+            ]}
+          />
           <tbody className="overflow-y-auto">
             {filteredTournaments && filteredTournaments.length > 0 ? (
               filteredTournaments.map((row, rowIndex) => (

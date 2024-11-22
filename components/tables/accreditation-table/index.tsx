@@ -6,7 +6,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { useState } from 'react';
-import { Table } from '@/components/ui/table';
+import { Table, TableHeaders } from '@/components/ui/table';
 
 type AccreditationTableProps = {
   onStatusClick: (status: string, id: any) => void;
@@ -29,14 +29,6 @@ const AccreditationTable = ({
   const handleNextPage = () => {
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
-
-  const TABLE_HEADERS = [
-    { key: 'Name of Tournament', align: 'text-left' },
-    { key: 'Start Date', align: 'text-center' },
-    { key: 'End Date', align: 'text-center' },
-    { key: 'Location', align: 'text-center' },
-    { key: 'Status', align: 'text-center', width: 'w-5' }
-  ];
 
   return (
     <div>
@@ -91,20 +83,16 @@ const AccreditationTable = ({
 
         {/* Table */}
         <Table>
-          <thead>
-            <tr className="uppercase text-gray-400">
-              {TABLE_HEADERS.map((header, index) => (
-                <th
-                  key={index}
-                  className={`border-b p-3 font-normal ${header.align} ${
-                    header.width || ''
-                  }`}
-                >
-                  {header.key}
-                </th>
-              ))}
-            </tr>
-          </thead>
+          <TableHeaders
+            headers={[
+              { title: 'Name of Tournament', className: 'text-left' },
+              { title: 'Start Date', className: 'text-center' },
+              { title: 'End Date', className: 'text-center' },
+              { title: 'Location', className: 'text-center' },
+              { title: 'Status', className: 'text-center w-5' }
+            ]}
+          />
+
           <tbody>
             {tournaments?.map((tournament: any) => (
               <tr

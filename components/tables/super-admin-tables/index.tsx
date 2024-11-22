@@ -27,8 +27,8 @@ import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnab
 import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 import { formatDate } from '@/utils/formateDate';
+import { Table, TableHeaders } from '@/components/ui/table';
 import ThreeDotsButton from '../../ui/three-dots-button';
-import { Table } from '@/components/ui/table';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
@@ -324,18 +324,16 @@ const SuperAdminTable = ({
         </div>
 
         <Table>
-          <thead>
-            <tr className="font-medium uppercase text-gray-400">
-              <th className="p-4 text-left">
-                <Checkbox />
-              </th>
-              <th className="p-4 text-left">Full Name</th>
-              <th className="p-4 text-left">Email Address</th>
-              <th className="p-4 text-left">Created on</th>
-              <th className="w-32 p-4 text-center">Status</th>
-              <th className="p-4 text-right" />
-            </tr>
-          </thead>
+          <TableHeaders
+            headers={[
+              { title: <Checkbox />, className: 'text-left' },
+              { title: 'Full Name', className: 'text-left' },
+              { title: 'Email Address', className: 'text-left' },
+              { title: 'Created on', className: 'text-left' },
+              { title: 'Status', className: 'text-center w-32' },
+              { title: '', className: 'text-right' }
+            ]}
+          />
           <tbody>
             {currentUsers && currentUsers.length > 0 ? (
               currentUsers.map((admin) => (

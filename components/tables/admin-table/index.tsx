@@ -29,7 +29,7 @@ import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { formatDate } from '@/utils/formateDate';
-import { Table } from '@/components/ui/table';
+import { Table, TableHeaders } from '@/components/ui/table';
 import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
 
 interface AdminTableProps {
@@ -349,19 +349,17 @@ const AdminTable = ({
         </div>
 
         <Table minWidth="65rem">
-          <thead>
-            <tr className="font-medium uppercase text-gray-400">
-              <th className="p-4 text-left">
-                <Checkbox />
-              </th>
-              <th className="p-4 text-left">Name</th>
-              <th className="p-4 text-left">Email Address</th>
-              <th className="p-4 text-left">Role Categories</th>
-              <th className="p-4 text-left">Created on</th>
-              <th className="w-32 p-4 text-center">Status</th>
-              <th className="p-4 text-right" />
-            </tr>
-          </thead>
+          <TableHeaders
+            headers={[
+              { title: <Checkbox />, className: 'text-left' },
+              { title: 'Name.', className: 'text-left' },
+              { title: 'Email Address', className: 'text-left' },
+              { title: 'Role Categories', className: 'text-left' },
+              { title: 'Created on', className: 'text-left' },
+              { title: 'Status', className: 'text-center w-32' },
+              { title: '', className: 'text-right' }
+            ]}
+          />
           <tbody>
             {adminUsers && adminUsers.length > 0 ? (
               sortedAdmins?.map((admin) => (

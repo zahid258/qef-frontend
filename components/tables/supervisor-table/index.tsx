@@ -9,14 +9,13 @@ import {
 import { useState } from 'react';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
-import { PRINT_HEADERS, TABLE_HEADERS } from '@/constants/tabs';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import minusCirlce from '@/public/minus-cirlce.svg';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { CustomUser } from '@/auth.config';
 import { useTournament } from '@/context/TournamentContext';
-import { Table } from '@/components/ui/table';
+import { Table, TableHeaders } from '@/components/ui/table';
 import SupervisorUserTable from '../supervisor-user-table';
 
 type SupervisorTableProps = {
@@ -155,33 +154,26 @@ const SupervisorTable = ({
 
       {/* Table */}
       <Table>
-        <thead>
-          <tr className="text-sm uppercase text-gray-400 ">
-            {activeTab === 'users' ? (
-              <></>
-            ) : activeTab === 'print' ? (
-              PRINT_HEADERS.map((header, index) => (
-                <th
-                  key={index}
-                  className={`border-b p-3 text-sm font-normal   ${header.align} `}
-                >
-                  {header.key}
-                </th>
-              ))
-            ) : (
-              TABLE_HEADERS.map((header, index) => (
-                <th
-                  key={index}
-                  className={`border-b p-3 text-sm font-normal  ${
-                    header.align
-                  } ${header.width || ''}`}
-                >
-                  {header.key}
-                </th>
-              ))
-            )}
-          </tr>
-        </thead>
+        <TableHeaders
+          headers={
+            activeTab === 'users'
+              ? []
+              : activeTab === 'print'
+              ? [
+                  { title: 'Full Name', className: 'text-left' },
+                  { title: 'Print Count', className: 'text-center w-[220px]' },
+                  { title: '', className: 'text-center w-[50px]' }
+                ]
+              : [
+                  { title: 'Name of Tournament', className: 'text-left' },
+                  { title: 'Start Date', className: 'text-center' },
+                  { title: 'End Date', className: 'text-center' },
+                  { title: 'Location', className: 'text-center' },
+                  { title: 'Status', className: 'text-center w-5' }
+                ]
+          }
+        />
+
         <tbody>
           {activeTab === 'users' ? (
             <SupervisorUserTable

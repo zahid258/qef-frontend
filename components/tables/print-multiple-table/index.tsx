@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import { IUserResponse } from '@/interface/users/mutliUsers';
-import { Table } from '@/components/ui/table';
+import { Table, TableHeaders } from '@/components/ui/table';
 
 interface PrintMultipleTableProps {
   supervisor?: boolean;
@@ -84,15 +84,16 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
       </div>
 
       <Table>
-        <thead>
-          <tr className="border-b uppercase text-gray-400">
-            <th className="p-3 text-left font-normal">
-              {supervisor ? 'full name' : 'Registration ID & Name'}
-            </th>
-            <th className="p-3 text-center font-normal">Print Count</th>
-            <th className="p-3 text-right font-normal" />
-          </tr>
-        </thead>
+        <TableHeaders
+          headers={[
+            {
+              title: supervisor ? 'full name' : 'Registration ID & Name',
+              className: 'text-left'
+            },
+            { title: 'Print Count', className: 'text-center' },
+            { title: '', className: 'text-right' }
+          ]}
+        />
         <tbody>
           {usersToDisplay.length === 0 ? (
             <tr>

@@ -19,7 +19,7 @@ import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTou
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import { hasPermission } from '@/utils/hasPermission';
-import { Table } from '@/components/ui/table';
+import { Table, TableHeaders } from '@/components/ui/table';
 
 const TournamentTable = ({
   activeTab,
@@ -205,34 +205,28 @@ const TournamentTable = ({
       </div>
 
       <Table minWidth="65rem">
-        <thead>
-          <tr className=" border-b border-gray-300 uppercase text-gray-400">
-            {activeTab === 'current' ? (
-              <>
-                <th className="p-3 text-left font-normal">#</th>
-                <th className="p-3 text-left font-normal">
-                  Name of Tournament
-                </th>
-                <th className="p-3 text-center  font-normal">Start Date</th>
-                <th className="p-3 text-center  font-normal">End Date</th>
-                <th className="p-3 text-center  font-normal">Location</th>
-                <th className="w-5 p-3 text-center font-normal">Status</th>
-                <th className="p-3 text-left font-normal" />
-              </>
-            ) : (
-              <>
-                <th className="p-3 text-left font-normal">#</th>
-                <th className="p-3 text-left font-normal">
-                  Name of Tournament
-                </th>
-                <th className="p-3 text-center font-normal">Start Date</th>
-                <th className="p-3 text-center font-normal">End Date</th>
-                <th className="p-3 text-center font-normal">Location</th>
-                <th className="p-3 text-left font-normal" />
-              </>
-            )}
-          </tr>
-        </thead>
+        <TableHeaders
+          headers={
+            activeTab === 'current'
+              ? [
+                  { title: '#', className: 'text-left' },
+                  { title: 'Name of Tournament', className: 'text-left' },
+                  { title: 'Start Date', className: 'text-center' },
+                  { title: 'End Date', className: 'text-center' },
+                  { title: 'Location', className: 'text-center' },
+                  { title: 'Status', className: 'text-center w-5' },
+                  { title: '', className: 'text-right' }
+                ]
+              : [
+                  { title: '#', className: 'text-left' },
+                  { title: 'Name of Tournament', className: 'text-left' },
+                  { title: 'Start Date', className: 'text-center' },
+                  { title: 'End Date', className: 'text-center' },
+                  { title: 'Location', className: 'text-center' },
+                  { title: '', className: 'text-right' }
+                ]
+          }
+        />
         <tbody>
           {isLoading ? (
             <tr>
@@ -289,7 +283,7 @@ const TournamentTable = ({
                     {tournament.location}
                   </td>
                   {activeTab === 'current' && (
-                    <td className="p-3">
+                    <td className="p-3 text-center">
                       {tournament.status === 'active' ? (
                         <Badge variant="active">Active</Badge>
                       ) : (

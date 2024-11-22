@@ -26,7 +26,7 @@ import { useDeleteAccessZone } from '@/react-query/hooks/accessZone/useDeleteAcc
 import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
 import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
 import { hasPermission } from '@/utils/hasPermission';
-import { Table } from '@/components/ui/table';
+import { Table, TableHeaders } from '@/components/ui/table';
 
 type AccessZoneTableProps = {
   onCreateClick: () => void;
@@ -291,16 +291,16 @@ const AccessZoneTable = ({
           </p>
         </div>
         <Table>
-          <thead>
-            <tr className="font-medium uppercase text-gray-400">
-              <th className="p-4 text-left">ICON</th>
-              <th className="p-4 text-left">ABRV</th>
-              <th className="p-4 text-left">NAME</th>
-              <th className="w-44 p-4 text-center">PROTECTED ZONE</th>
-              <th className="w-32 p-4 text-center">STATUS</th>
-              <th className="p-4 text-right" />
-            </tr>
-          </thead>
+          <TableHeaders
+            headers={[
+              { title: 'ICON', className: 'text-left' },
+              { title: 'ABRV.', className: 'text-left' },
+              { title: 'NAME', className: 'text-left' },
+              { title: 'PROTECTED ZONE', className: 'text-left w-44' },
+              { title: 'STATUS', className: 'text-left w-32' },
+              { title: '', className: 'text-right' }
+            ]}
+          />
           <tbody>
             {data?.accessZones.accessZones.length ? (
               data.accessZones.accessZones
@@ -310,7 +310,7 @@ const AccessZoneTable = ({
                     new Date(a.created_at).getTime()
                 )
                 .map((zone, index) => (
-                  <tr key={zone.zone_id} className="border-t border-gray-300">
+                  <tr key={zone.zone_id}>
                     <td className="h-8 w-8 p-4 text-black">
                       {zone.icon && zone.icon.trim() !== '' ? (
                         <img

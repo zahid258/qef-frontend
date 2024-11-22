@@ -31,7 +31,7 @@ import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
-import { Table } from '@/components/ui/table';
+import { Table, TableHeaders } from '@/components/ui/table';
 
 interface Filters {
   roleCategory: string;
@@ -55,9 +55,6 @@ const UserTable: React.FC<UserTableProps> = ({
   searchText,
   onRowClick,
   onEditUser,
-  selectedUser,
-  editingUser,
-  newUserModalOpen,
   filters
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -73,9 +70,6 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [printed, setPrinted] = useState<boolean | undefined>(undefined);
-
-  const isUserDetailsOpen = selectedUser !== null;
-  const isEditUserOpen = editingUser !== null;
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -267,38 +261,32 @@ const UserTable: React.FC<UserTableProps> = ({
       </div>
 
       <Table showMinHeight minWidth="65rem">
-        <thead>
-          <tr className="!font-normal uppercase text-[#ADB5BD]">
-            <th className="p-4 text-left">
-              <div onClick={(e) => e.stopPropagation()}>
-                <Checkbox
-                  checked={isSelectAll}
-                  onCheckedChange={handleSelectAllChange}
-                  aria-label="Select All Users"
-                  className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
-                    isSelectAll ? '!bg-gold' : 'bg-none'
-                  }`}
-                />
-              </div>
-            </th>
-
-            <th className="p-3 text-left font-normal">
-              Registration ID & Name
-            </th>
-            {/* Only show extra columns when the right panel is not open */}
-            {!(isUserDetailsOpen || newUserModalOpen || isEditUserOpen) && (
-              <>
-                <th className="p-3 text-left font-normal">Role Category</th>
-                <th className="p-3 text-left font-normal">Sub-Role Category</th>
-                <th className="p-3 text-center font-normal">Status</th>
-                <th className="p-3 text-center font-normal">Print Status</th>
-                <th className="p-3 text-center font-normal">Print Count</th>
-                <th className="p-3 text-center font-normal">Collected</th>
-              </>
-            )}
-            <th className="p-3 text-right" />
-          </tr>
-        </thead>
+        <TableHeaders
+          headers={[
+            {
+              title: (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <Checkbox
+                    checked={isSelectAll}
+                    onCheckedChange={handleSelectAllChange}
+                    aria-label="Select All Users"
+                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                      isSelectAll ? '!bg-gold' : 'bg-none'
+                    }`}
+                  />
+                </div>
+              ),
+              className: 'text-left'
+            },
+            { title: 'Role Category', className: 'text-left' },
+            { title: 'Sub-Role Category', className: 'text-left' },
+            { title: 'Status', className: 'text-center' },
+            { title: 'Print Status', className: 'text-center' },
+            { title: 'Print Count', className: 'text-center' },
+            { title: 'Collected', className: 'text-center' },
+            { title: '', className: 'text-right' }
+          ]}
+        />
         <tbody className="overflow-hidden">
           {usersToDisplay.length === 0 ? (
             <tr className="border-t">
@@ -342,56 +330,53 @@ const UserTable: React.FC<UserTableProps> = ({
                     {user.firstName} {user.lastName}
                   </div>
                 </td>
-                {/* Only show extra columns when the right panel is not open */}
-                {!(isUserDetailsOpen || newUserModalOpen || isEditUserOpen) && (
-                  <>
-                    <td className="p-3 text-gray-800">
-                      {user.roleCategoryName || 'N/A'}
-                    </td>
-                    <td className="p-3 text-gray-800">
-                      {user.subRoleName || 'N/A'}
-                    </td>
-                    {/* TODO:// */}
-                    <td className="p-3 text-center">
-                      <Badge
-                        className={`flex min-w-[100px] items-center justify-center border ${
-                          user.status === 'approved'
-                            ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
-                            : 'border-[#6C757D]  bg-gray-200 text-[#6C757D]'
-                        } `}
-                        variant={
-                          user.status === 'approved' ? 'secondary' : 'inactive'
-                        }
-                      >
-                        {user.status === 'approved' ? 'Active' : 'Inactive'}
-                      </Badge>
-                      {/* <div className="flex items-center justify-center">
+
+                <td className="p-3 text-gray-800">
+                  {user.roleCategoryName || 'N/A'}
+                </td>
+                <td className="p-3 text-gray-800">
+                  {user.subRoleName || 'N/A'}
+                </td>
+                {/* TODO:// */}
+                <td className="p-3 text-center">
+                  <Badge
+                    className={`flex min-w-[100px] items-center justify-center border ${
+                      user.status === 'approved'
+                        ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
+                        : 'border-[#6C757D]  bg-gray-200 text-[#6C757D]'
+                    } `}
+                    variant={
+                      user.status === 'approved' ? 'secondary' : 'inactive'
+                    }
+                  >
+                    {user.status === 'approved' ? 'Active' : 'Inactive'}
+                  </Badge>
+                  {/* <div className="flex items-center justify-center">
                             {user.printStatus ? (
                               <Printer className="text-green-500" />
                             ) : (
                               <EyeOff className="text-gray-500" />
                             )}
                           </div> */}
-                    </td>
-                    <td className="p-3 text-center text-black">
-                      <div className="flex items-center justify-center">
-                        {user.printStatus ? (
-                          <Printer className="text-tealGreen" />
-                        ) : (
-                          <Image
-                            src={NotPrinted}
-                            alt="not printed"
-                            width={24}
-                            height={24}
-                          />
-                        )}
-                      </div>
-                    </td>
-                    <td className="p-3 text-center text-black">
-                      {user.printCount}
-                    </td>
-                  </>
-                )}
+                </td>
+                <td className="p-3 text-center text-black">
+                  <div className="flex items-center justify-center">
+                    {user.printStatus ? (
+                      <Printer className="text-tealGreen" />
+                    ) : (
+                      <Image
+                        src={NotPrinted}
+                        alt="not printed"
+                        width={24}
+                        height={24}
+                      />
+                    )}
+                  </div>
+                </td>
+                <td className="p-3 text-center text-black">
+                  {user.printCount}
+                </td>
+
                 <td className="p-3 text-center">
                   {/* <Badge
                       variant={

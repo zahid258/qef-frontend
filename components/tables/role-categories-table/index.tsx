@@ -26,7 +26,7 @@ import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDel
 import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
 import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
 import { hasPermission } from '@/utils/hasPermission';
-import { Table } from '@/components/ui/table';
+import { Table, TableHeaders } from '@/components/ui/table';
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
@@ -297,15 +297,15 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
 
         {/* Role category table */}
         <Table>
-          <thead>
-            <tr className="font-medium uppercase text-gray-400">
-              <th className="p-4 text-left">NAME</th>
-              <th className="p-4 text-left">SUB-ROLE</th>
-              <th className="p-4 text-left">FORM LINK</th>
-              <th className="w-32 p-4 text-center">STATUS</th>
-              <th className="p-4 text-right" />
-            </tr>
-          </thead>
+          <TableHeaders
+            headers={[
+              { title: 'NAME', className: 'text-left' },
+              { title: 'SUB-ROLE', className: 'text-left' },
+              { title: 'FORM LINK', className: 'text-left' },
+              { title: 'STATUS', className: 'text-center w-32' },
+              { title: '', className: 'text-right' }
+            ]}
+          />
           <tbody>
             {isLoading ? (
               <tr>
