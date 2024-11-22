@@ -189,6 +189,7 @@ const SupervisorProfile = () => {
               onClose={handleModalClose}
               addUsers={AddNewUser}
               cancelUsers={cancelUser}
+              categoryDetails={categoryDetails}
             />
           )}
           {saveCancelOpen && savedDiscard ? (

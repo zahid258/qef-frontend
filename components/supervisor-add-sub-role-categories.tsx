@@ -3,55 +3,38 @@ import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { X } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import React, { useState } from 'react';
-import { Checkbox } from './ui/checkbox';
+import React, { useEffect, useState } from 'react';
+// import { Checkbox } from './ui/checkbox';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
+import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
+import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
+import ButtonLoader from './loaders/ButtonLoader';
+import toast from 'react-hot-toast';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
   activeUser: any;
   addUsers: (users: any[]) => void;
   cancelUsers: (users: any[]) => void;
+  categoryDetails: any;
 }
 
 const SupervisorAddSubRoleCategories: React.FC<
   SupervisorAddSubRoleCategoriesProps
-> = ({ onClose, addUsers, cancelUsers, activeUser }) => {
+> = ({ onClose, addUsers, cancelUsers, activeUser, categoryDetails }) => {
   const [userBox, setUserBox] = useState<any[]>([
     {
       id: Math.random().toString(),
       subRoleCategoryId: '',
-      parent_id: activeUser ? activeUser[0] : 1,
-      name: '',
-      email: '',
-      status: 0,
-      bedgeStatus: 2,
-      roleCategory: 'ali',
-      phoneNumber: '+123123123123',
-      passportNumber: 'Qeoi24',
-      gender: 'Male',
-      collected: false,
-      printCount: 3,
-      affiliation: 'Company Name',
-      badge: {},
-      badgeStatus: 2,
-      createdAt: new Date().toString(),
-      designation: 'Designation',
       firstName: '',
-      first_name: 'Example',
       lastName: '',
-      last_name: 'User',
-      nationality: 'Country',
-      printStatus: true,
-      profileImage: '/default-avatar.png',
-      regNumber: '',
-      roleCategoryId: '',
-      roleCategoryName: '',
-      subRoleCategory: 'Local News',
-      subRoleName: '',
-      supervisor: 'Supervisor Name',
-      userId: '',
-      newField: 'some value'
+      email: '',
+      phoneNumber: '',
+      designation: '',
+      nationalId: '',
+      affiliation: '',
+      nationality: '',
+      profileImage: null
     }
   ]);
   const [errors, setErrors] = useState<{
@@ -61,6 +44,24 @@ const SupervisorAddSubRoleCategories: React.FC<
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const MAX_USERS_BEFORE_MODAL = 3; // Threshold for showing modal
+
+  const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
+    roleCategoryId: categoryDetails.roleCategoryId
+  });
+
+  const fieldNames: string[] =
+    formFieldsData?.formFields.map((field) => field.field_name) || [];
+
+  console.log('Form', fieldNames);
+
+  // Todo: dynamic form field for each role category
+
+  const {
+    mutate: registerUser,
+    isPending,
+    isError: registrationError,
+    isSuccess: registrationSuccess
+  } = useRegisterUser();
 
   // Add a new user object
   const addUser = () => {
@@ -158,25 +159,25 @@ const SupervisorAddSubRoleCategories: React.FC<
   };
 
   // Save users
-  const handleSave = () => {
-    if (validateFields()) {
-      addUsers(userBox);
-    }
-  };
+  // const handleSave = () => {
+  //   if (validateFields()) {
+  //     addUsers(userBox);
+  //   }
+  // };
 
   // Cancel users
   const handleCancel = () => {
     cancelUsers(userBox);
   };
 
-  const toggleSelectUser = (index: number) => {
-    setSelectedUsers(
-      (prev) =>
-        prev.includes(index)
-          ? prev.filter((i) => i !== index) // Unselect
-          : [...prev, index] // Select
-    );
-  };
+  // const toggleSelectUser = (index: number) => {
+  //   setSelectedUsers(
+  //     (prev) =>
+  //       prev.includes(index)
+  //         ? prev.filter((i) => i !== index) // Unselect
+  //         : [...prev, index] // Select
+  //   );
+  // };
 
   const isValidEmail = (email: string): boolean => {
     // Remove spaces and convert to lowercase
@@ -199,6 +200,61 @@ const SupervisorAddSubRoleCategories: React.FC<
       email === email.toLowerCase() // Ensure email is all lowercase
     );
   };
+
+  const handleInputChange = (
+    index: number,
+    field: string,
+    value: string | File
+  ) => {
+    setUserBox((prev) =>
+      prev.map((user, i) => (i === index ? { ...user, [field]: value } : user))
+    );
+  };
+
+  // const validateUser = (user: any) => {
+  //   const error: { [field: string]: string } = {};
+  //   if (fieldNames.includes('First Name') && !user.firstName) {
+  //     error.firstName = 'First name is required';
+  //   }
+  //   if (fieldNames.includes('Last Name') && !user.lastName) {
+  //     error.lastName = 'Last name is required';
+  //   }
+  //   if (
+  //     fieldNames.includes('Email Address') &&
+  //     (!user.email || !/\S+@\S+\.\S+/.test(user.email))
+  //   ) {
+  //     error.email = 'Valid email is required';
+  //   }
+  //   if (fieldNames.includes('Sub Role') && !user.subRoleCategoryId) {
+  //     error.subRoleCategoryId = 'Sub-role category is required';
+  //   }
+  //   return error;
+  // };
+
+  const handleSubmit = () => {
+    userBox.forEach((user) => {
+      const registrationData = {
+        email: user.email,
+        first_name: user.firstName,
+        last_name: user.lastName,
+        phone_number: user.phoneNumber,
+        occupation: user.designation,
+        national_id: user.nationalId,
+        roleCategoryId: categoryDetails.roleCategoryId,
+        subRoleCategoryId: categoryDetails.subRoleCategoryId
+      };
+      registerUser(registrationData);
+    });
+  };
+
+  useEffect(() => {
+    if (registrationSuccess) {
+      toast.success('User registered successfully.');
+    }
+    if (registrationError) {
+      toast.error('Failed registered users.');
+    }
+  }, [registrationSuccess, registrationError]);
 
   return (
     <div className="min-h-screen w-full max-w-[450px]">
@@ -226,7 +282,37 @@ const SupervisorAddSubRoleCategories: React.FC<
       <div className="flex h-full min-h-screen w-full flex-col items-center justify-between gap-4 pt-4">
         {/* Dynamic User Boxes */}
         <div className="selectscroll flex max-h-screen w-full flex-col gap-y-4 overflow-y-auto py-4">
-          {userBox.map((item, index) => {
+          {userBox.map((user, index) => (
+            <div key={user.id} className="flex flex-col space-y-4">
+              <Input
+                placeholder="First Name"
+                value={user.firstName || ''}
+                onChange={(e) =>
+                  handleInputChange(index, 'firstName', e.target.value)
+                }
+              />
+
+              <Input
+                placeholder="Last Name"
+                value={user.lastName || ''}
+                onChange={(e) =>
+                  handleInputChange(index, 'lastName', e.target.value)
+                }
+              />
+
+              <Input
+                placeholder="Email"
+                value={user.email || ''}
+                onChange={(e) =>
+                  handleInputChange(index, 'email', e.target.value)
+                }
+              />
+              {errors[index]?.email && (
+                <p className="text-sm text-red-500">{errors[index].email}</p>
+              )}
+            </div>
+          ))}
+          {/* {userBox.map((item, index) => {
             const selected = selectedUsers.includes(index);
             return (
               <div
@@ -288,7 +374,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                 </div>
               </div>
             );
-          })}
+          })} */}
         </div>
 
         {/* Action Buttons */}
@@ -299,8 +385,8 @@ const SupervisorAddSubRoleCategories: React.FC<
           >
             Cancel
           </Button>
-          <Button className="bg-maroon text-white" onClick={handleSave}>
-            Save
+          <Button className="bg-maroon text-white" onClick={handleSubmit}>
+            {isPending ? <ButtonLoader /> : 'Save'}
           </Button>
         </div>
       </div>
