@@ -1,13 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import { MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import {
@@ -53,7 +45,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
