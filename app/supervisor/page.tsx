@@ -31,13 +31,12 @@ const SupervisorProfile = () => {
   const [savedDiscard, setSavedDiscard] = useState(false);
   const [registrationStatus, setRegistrationStatus] = useState();
   const [printBadgeModal, setPrintBadgeModal] = useState();
+  const [categoryDetails, setCategoryDetails] = useState<any>({});
 
   // subRole Category
-  const subRoleCategoryModal = (users: any) => {
-    setActiveTournament(users);
-    const filteredUsers = demoData.filter(
-      (user) => user.parent_id === users.tournamentId
-    );
+  const subRoleCategoryModal = (tournament: any) => {
+    setActiveTournament(tournament);
+    const filteredUsers = demoData.filter((user) => user.parent_id === 1);
     setActiveUser(filteredUsers);
     setStatus(true);
   };
@@ -49,16 +48,17 @@ const SupervisorProfile = () => {
   };
 
   // Add user logic
-  const AddUser = () => {
-    // setActiveUser(null);
+  const AddUser = (details: any) => {
+    setCategoryDetails(details);
     setStatus(false);
     setViewTable(true);
     setInviteUser(true);
   };
 
   // view table
-  const ViewUser = () => {
-    // setActiveUser(users);
+  const ViewUser = (details: any) => {
+    setCategoryDetails(details);
+    setViewTable(true);
   };
 
   const AddNewUser = (userData: any) => {
@@ -136,6 +136,8 @@ const SupervisorProfile = () => {
                   onStatusClick={subRoleCategoryModal}
                   setRegistrationStatus={setRegistrationStatus}
                   printBadgeModal={printBadgeModal}
+                  categoryDetails={categoryDetails}
+                  tournamentId={activeTournament?.tournament_id}
                 />
               </>
             ) : (
@@ -161,6 +163,8 @@ const SupervisorProfile = () => {
                     <SupervisorTable
                       activeTab={tab}
                       onStatusClick={subRoleCategoryModal}
+                      categoryDetails={categoryDetails}
+                      tournamentId={activeTournament?.tournament_id}
                     />
                   </TabsContent>
                 ))}
@@ -210,12 +214,12 @@ const SupervisorProfile = () => {
               onEditClick={() => {}}
             />
           )}
-          <PrintBadgeModal
+          {/* <PrintBadgeModal
             userId="1"
             onClose={() => setPrintBadgeModal(undefined)}
             onPrint={() => {}}
             isModalOpen={printBadgeModal ? true : false}
-          />
+          /> */}
         </div>
       </div>
     </div>

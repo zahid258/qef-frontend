@@ -8,7 +8,6 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { TABLE_VIEW } from '@/constants/tabs';
-import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import personalCard from '@/public/personalcardIcon.svg';
 import profileCard from '@/public/profileIcon.svg';
@@ -29,6 +28,8 @@ interface UserTableProps {
   selectedUser: IUser | null;
   editingUser: IUser | null;
   newUserModalOpen: boolean;
+  categoryDetails: any;
+  tournamentId: any;
 }
 
 const SupervisorUserTable: React.FC<UserTableProps> = ({
@@ -36,7 +37,9 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   onRowClick,
   selectedUser,
   editingUser,
-  newUserModalOpen
+  newUserModalOpen,
+  categoryDetails,
+  tournamentId
 }) => {
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -49,7 +52,9 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
-  const [printed] = useState<boolean | undefined>(undefined);
+  const [id, setId] = useState(null);
+  const [roleId, setRoleId] = useState(null);
+  const [subRoleId, setSubRoleId] = useState(null);
 
   const isUserDetailsOpen = selectedUser !== null;
   const isEditUserOpen = editingUser !== null;
@@ -57,9 +62,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
-
-  const { tournamentId } = useTournament();
-
   const router = useRouter();
 
   const { mutate: deleteUser } = useDeleteAdminUser();
@@ -75,15 +77,22 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   }, [searchText]);
 
   useEffect(() => {
+    setId(tournamentId);
+    setRoleId(categoryDetails?.roleCategoryId);
+    setSubRoleId(categoryDetails?.subRoleCategoryId);
+  }, [tournamentId, categoryDetails]);
+
+  useEffect(() => {
     setIsFloatingMenuVisible(selectedUserIds.size > 0);
   }, [selectedUserIds]);
 
-  // Fetch users using the custom hook
+  // Fetch users using the custom hook for that sub role category
   const { data } = useGetAllUsers({
     token,
     search: debouncedSearchText,
-    tournamentId: String(tournamentId),
-    printed
+    tournamentId: String(id),
+    roleCategoryId: String(roleId),
+    subRoleCategoryId: String(subRoleId)
   });
 
   const toggleDropdown = (id: number) => {
@@ -104,15 +113,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     });
   };
 
-  const usersToDisplay = data
-    ? data.data
-        .slice()
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        )
-        .slice((0 - 1) * 10, 0 * 10) //TODO: Implement pagination
-    : [];
+  const usersToDisplay = data ? data.data : [];
 
   const handlePrintBadges = () => {
     const userIds = Array.from(selectedUserIds);
@@ -172,7 +173,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                 <div className="" onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={isSelectAll}
-                    onCheckedChange={handleSelectAllChange}
+                    // onCheckedChange={handleSelectAllChange}
                     aria-label="Select All Users"
                     className={`h-[24px] w-[24px]  rounded-sm   border-gray-300 ${
                       isSelectAll ? '!bg-gold' : 'bg-none'
@@ -250,7 +251,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                       </td>
 
                       <td className="p-3 text-center">
-                        {user.status === 'Accepted' ? (
+                        {user.status === 'approved' ? (
                           <Badge className="tealGreen-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
                             {user.status}
                           </Badge>
@@ -258,11 +259,11 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                           <Badge className="gray-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
                             {user.status}
                           </Badge>
-                        ) : user.status === 'Pending' ? (
+                        ) : user.status === 'pending' ? (
                           <Badge className="golden-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#CF951740] ">
                             {user.status}
                           </Badge>
-                        ) : user.status === 'Rejected' ? (
+                        ) : user.status === 'rejected' ? (
                           <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-red ">
                             {user.status}
                           </Badge>
@@ -273,7 +274,16 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                         ) : null}
                       </td>
                       <td className="p-3 text-center">
-                        {user.badgeStatus === 'Printed' ? (
+                        {user.printStatus ? (
+                          <Badge className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
+                            Printed
+                          </Badge>
+                        ) : (
+                          <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
+                            Not Printed
+                          </Badge>
+                        )}
+                        {/* {user.badgeStatus === 'Printed' ? (
                           <Badge className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
                             {user.badgeStatus}
                           </Badge>
@@ -289,7 +299,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                           <Badge className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
                             {user.badgeStatus}
                           </Badge>
-                        ) : null}
+                        ) : null} */}
                       </td>
                     </>
                   )}

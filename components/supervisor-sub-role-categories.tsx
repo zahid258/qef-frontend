@@ -5,19 +5,18 @@ import { X } from 'lucide-react';
 interface SupervisorSubRoleCategoriesProps {
   onClose: () => void;
   activeTab: string;
-  addUsers: (users: any[]) => void;
-  viewUsers: (users: any[]) => void;
+  addUsers: (details: any) => void;
+  viewUsers: (details: any) => void;
   activeTournament: any;
 }
 
 const SupervisorSubRoleCategories: React.FC<
   SupervisorSubRoleCategoriesProps
 > = ({ onClose, addUsers, viewUsers, activeTournament }) => {
-  const btn = [
-    { text: 'View Users', onclick: viewUsers },
-    { text: 'Add Users', onclick: addUsers }
-  ];
-  console.log('active tournament', activeTournament);
+  // const btn = [
+  //   { text: 'View Users', onclick: viewUsers },
+  //   { text: 'Add Users', onclick: addUsers }
+  // ];
 
   return (
     <div className=" w-full max-w-[450px] ">
@@ -149,7 +148,32 @@ const SupervisorSubRoleCategories: React.FC<
 
                   {/* Action Buttons */}
                   <div className="flex items-center justify-end gap-3">
-                    {btn.map((item, btnIndex) => (
+                    {/* Action Buttons */}
+                    <div className="flex items-center justify-end gap-3">
+                      <button
+                        className="text-maroon"
+                        onClick={() =>
+                          addUsers({
+                            roleCategoryId: roleCategory.role_category_id,
+                            subRoleCategoryId: subRole.sub_role_category_id
+                          })
+                        }
+                      >
+                        Add Users
+                      </button>
+                      <button
+                        className="text-maroon"
+                        onClick={() =>
+                          viewUsers({
+                            roleCategoryId: roleCategory.role_category_id,
+                            subRoleCategoryId: subRole.sub_role_category_id
+                          })
+                        }
+                      >
+                        View Users
+                      </button>
+                    </div>
+                    {/* {btn.map((item, btnIndex) => (
                       <button
                         key={btnIndex}
                         className="text-maroon"
@@ -157,7 +181,7 @@ const SupervisorSubRoleCategories: React.FC<
                       >
                         {item.text}
                       </button>
-                    ))}
+                    ))} */}
                   </div>
                 </div>
               ))}
