@@ -1,16 +1,16 @@
 /* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
+import { useEffect, useState } from 'react';
+import { Link } from 'lucide-react';
+import { signOut, useSession } from 'next-auth/react';
+import { toast } from 'react-hot-toast';
+import { CustomUser } from '@/auth.config'; // Custom imports after external libraries
 import Banner from '@/components/banner';
 import Header from '@/components/layout/header';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
 import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
 import { formatDate } from '@/utils/formateDate';
-import { Link } from 'lucide-react';
-import { signOut, useSession } from 'next-auth/react';
-import { useEffect, useState } from 'react';
-import { toast } from 'react-hot-toast';
 
 const SupervisorProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);

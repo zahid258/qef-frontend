@@ -1,6 +1,4 @@
 'use client';
-import { Checkbox } from '@/components/ui/checkbox';
-import ThreeDotsButton from '@/components/ui/three-dots-button';
 import {
   ChevronFirst,
   ChevronLast,
@@ -8,11 +6,8 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import personalCard from '@/public/personalcardIcon.svg';
-import profileCard from '@/public/profileIcon.svg';
 import Image from 'next/image';
-import { PRINT_HEADERS, TABLE_HEADERS, TABLE_VIEW } from '@/constants/tabs';
-import { BedgeStatus, status } from '@/constants/StaticText/supervisor';
+import { PRINT_HEADERS, TABLE_HEADERS } from '@/constants/tabs';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import minusCirlce from '@/public/minus-cirlce.svg';
@@ -26,12 +21,7 @@ type SupervisorTableProps = {
   activeTab: string;
   activeUser?: any;
   setRegistrationStatus?: any;
-  setPrintBadgeModal?: any;
   printBadgeModal?: any;
-  registrationStatus?: any;
-  setInviteUser?: any;
-  selctedAllPrintBadge?: any;
-  setSelctedAllPrintBadge?: any;
   multiplePrintBadgeModal?: any;
   setMultiplePrintBadgeModal?: any;
 };
@@ -41,21 +31,12 @@ const SupervisorTable = ({
   activeUser,
   activeTab,
   setRegistrationStatus,
-  setPrintBadgeModal,
-  registrationStatus,
-  printBadgeModal,
-  setInviteUser,
-  setSelctedAllPrintBadge,
-  selctedAllPrintBadge,
   setMultiplePrintBadgeModal,
   multiplePrintBadgeModal
 }: SupervisorTableProps) => {
-  const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [dropdownStates, setDropdownStates] = useState<{
-    [key: number]: boolean;
-  }>({});
+
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
@@ -108,23 +89,6 @@ const SupervisorTable = ({
     (currentPage - 1) * pageSize,
     currentPage * pageSize
   );
-  const toggleDropdown = (id: number) => {
-    setDropdownStates((prev) => {
-      const newState = { ...prev };
-
-      if (newState[id]) {
-        newState[id] = false;
-      } else {
-        Object.keys(newState).forEach((key) => {
-          newState[+key] = false;
-        });
-
-        newState[id] = true;
-      }
-
-      return newState;
-    });
-  };
 
   return (
     <div>

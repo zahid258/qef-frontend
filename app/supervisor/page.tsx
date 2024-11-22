@@ -1,4 +1,5 @@
 'use client';
+import { useState } from 'react';
 import Header from '@/components/layout/header';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
@@ -16,7 +17,6 @@ import {
 } from '@/constants/StaticText/supervisor';
 import { supervisorTabs } from '@/constants/tabs';
 import { ChevronLeft } from 'lucide-react';
-import { useState } from 'react';
 import toast from 'react-hot-toast';
 
 const SupervisorProfile = () => {
@@ -38,7 +38,6 @@ const SupervisorProfile = () => {
       (user) => user.parent_id === users.tournamentId
     );
     setActiveUser(filteredUsers);
-    console.log('Filtered Users:', filteredUsers);
     setStatus(true);
   };
 
@@ -50,7 +49,6 @@ const SupervisorProfile = () => {
 
   // Add user logic
   const AddUser = () => {
-    console.log('Add Users:', activeUser);
     // setActiveUser(null);
     setStatus(false);
     setViewTable(true);
@@ -59,7 +57,6 @@ const SupervisorProfile = () => {
 
   // view table
   const ViewUser = (users: any[]) => {
-    console.log('View Users:', users);
     // setActiveUser(users);
   };
 
@@ -67,7 +64,6 @@ const SupervisorProfile = () => {
     setSaveCancelOpen(true);
     setSavedDiscard(true);
     setNewInviteUser(userData);
-    console.log(userData);
   };
 
   // cancel user to store in array
@@ -75,7 +71,6 @@ const SupervisorProfile = () => {
     setSaveCancelOpen(true);
     setSavedDiscard(false);
     setNewInviteUser(userData);
-    console.log(userData);
   };
 
   //  close modal save and cancel
@@ -90,8 +85,6 @@ const SupervisorProfile = () => {
   // };
 
   const handleSaved = () => {
-    console.log(newInviteUser);
-    console.log(activeUser);
     setActiveUser((prevActiveUser: any) => [
       ...prevActiveUser,
       ...newInviteUser
@@ -140,13 +133,8 @@ const SupervisorProfile = () => {
                   activeTab="users"
                   activeUser={activeUser}
                   onStatusClick={subRoleCategoryModal}
-                  setInviteUser={setInviteUser}
-                  registrationStatus={registrationStatus}
                   setRegistrationStatus={setRegistrationStatus}
-                  setPrintBadgeModal={setPrintBadgeModal}
                   printBadgeModal={printBadgeModal}
-                  selctedAllPrintBadge={selctedAllPrintBadge}
-                  setSelctedAllPrintBadge={setSelctedAllPrintBadge}
                 />
               </>
             ) : (

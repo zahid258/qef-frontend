@@ -131,14 +131,28 @@ const SupervisorAddSubRoleCategories: React.FC<
   // Validate fields
   const validateFields = () => {
     const newErrors: { [key: number]: { name?: string; email?: string } } = {};
+
     userBox.forEach((user, index) => {
+      // Check if name is provided
       if (!user.name) {
         newErrors[index] = { ...newErrors[index], name: 'Name is required' };
       }
+
+      // Check if email is valid
       if (!user.email) {
-        newErrors[index] = { ...newErrors[index], email: 'Email is required' };
+        newErrors[index] = {
+          ...newErrors[index],
+          email: 'Please fill out this field'
+        };
+      } else if (!isValidEmail(user.email)) {
+        newErrors[index] = {
+          ...newErrors[index],
+          email:
+            'Invalid email: no special characters, spaces, or uppercase letters allowed.'
+        };
       }
     });
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0; // Return true if no errors
   };
@@ -161,6 +175,28 @@ const SupervisorAddSubRoleCategories: React.FC<
         prev.includes(index)
           ? prev.filter((i) => i !== index) // Unselect
           : [...prev, index] // Select
+    );
+  };
+
+  const isValidEmail = (email: string): boolean => {
+    // Remove spaces and convert to lowercase
+    email = email.trim();
+
+    // Regular expression to allow only alphanumeric, @, and .
+    const emailRegex = /^[a-z0-9@.]+$/;
+
+    // Basic structure check for email
+    const atIndex = email.indexOf('@');
+    const dotIndex = email.lastIndexOf('.');
+
+    // Ensure no uppercase letters, spaces, and special characters other than @ and .
+    return (
+      emailRegex.test(email) &&
+      atIndex > 0 &&
+      dotIndex > atIndex &&
+      dotIndex < email.length - 1 &&
+      !email.includes(' ') && // Ensure no spaces in the email
+      email === email.toLowerCase() // Ensure email is all lowercase
     );
   };
 
@@ -226,8 +262,9 @@ const SupervisorAddSubRoleCategories: React.FC<
                     }
                   />
                   {errors[index]?.name && (
-                    <p className="text-sm text-red-500">{errors[index].name}</p>
+                    <p className="text-red-500">{errors[index].name}</p>
                   )}
+
                   <Input
                     label="Email"
                     required
@@ -246,9 +283,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                     }
                   />
                   {errors[index]?.email && (
-                    <p className="text-sm text-red-500">
-                      {errors[index].email}
-                    </p>
+                    <p className="text-red-500">{errors[index].email}</p>
                   )}
                 </div>
               </div>
@@ -256,7 +291,7 @@ const SupervisorAddSubRoleCategories: React.FC<
           })}
         </div>
 
-        {/* Save/Cancel Buttons */}
+        {/* Action Buttons */}
         <div className="flex w-full items-center justify-end gap-x-2">
           <Button
             className="bg-black50 text-white hover:bg-gray-300"
@@ -271,10 +306,12 @@ const SupervisorAddSubRoleCategories: React.FC<
       </div>
 
       {/* Modal */}
-      <CloseSubRoleCategoryModal
-        isModalOpen={isModalOpen}
-        closeModal={() => setIsModalOpen(false)}
-      />
+      {isModalOpen && (
+        <CloseSubRoleCategoryModal
+          isModalOpen={isModalOpen}
+          closeModal={() => setIsModalOpen(false)}
+        />
+      )}
     </div>
   );
 };
