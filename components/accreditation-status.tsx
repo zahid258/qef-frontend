@@ -64,11 +64,12 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
                   ? 'bg-green-100 text-green-700'
                   : userDetails?.status?.toLowerCase() === 'pending'
                   ? 'border border-[#A67712] bg-lightYellow text-gold'
-                  : 'bg-red-100 text-red-700'
+                  : 'bg-red-400 text-red-700'
               }`}
             >
-              {userDetails?.printCount > 0 ? (
-                <>Printed</>
+              {userDetails?.printCount > 0 &&
+              (activeTab == 'Printed' || activeTab == 'Collected') ? (
+                <>{activeTab}</>
               ) : (
                 <>
                   {userDetails?.status?.charAt(0)?.toUpperCase() +
@@ -85,7 +86,8 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
       </div>
 
       {/* Badge Preview Section */}
-      {(userDetails?.printCount > 0 ||
+      {((userDetails?.printCount > 0 &&
+        (activeTab == 'Collected' || activeTab == 'Printed')) ||
         userDetails?.status?.toLowerCase() === 'approved') && (
         <div className="relative mt-4  rounded-md bg-white shadow-md">
           <div className="mt-4 rounded-md p-3 text-white shadow-md">
