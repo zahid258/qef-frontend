@@ -49,6 +49,8 @@ export const useGetAllUsers = ({
         printed
       ),
     enabled: !!token,
+    staleTime: 0,
+    gcTime: 0,
     placeholderData: keepPreviousData
   });
 };
