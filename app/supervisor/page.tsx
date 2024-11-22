@@ -30,7 +30,6 @@ const SupervisorProfile = () => {
   const [savedDiscard, setSavedDiscard] = useState(false);
   const [registrationStatus, setRegistrationStatus] = useState();
   const [printBadgeModal, setPrintBadgeModal] = useState();
-  const [selctedAllPrintBadge, setSelctedAllPrintBadge] = useState();
 
   // subRole Category
   const subRoleCategoryModal = (users: any) => {
@@ -56,7 +55,7 @@ const SupervisorProfile = () => {
   };
 
   // view table
-  const ViewUser = (users: any[]) => {
+  const ViewUser = () => {
     // setActiveUser(users);
   };
 

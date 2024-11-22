@@ -5,7 +5,7 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import { PRINT_HEADERS, TABLE_HEADERS } from '@/constants/tabs';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
@@ -41,7 +41,6 @@ const SupervisorTable = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
   const role = user?.role;
-  const permissions = user?.permissions;
   const userId = user?.user_id;
   const [searchText] = useState('');
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);

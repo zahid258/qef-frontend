@@ -10,23 +10,17 @@ import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { TABLE_VIEW } from '@/constants/tabs';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
-import Edit from '@/public/edit.svg';
-import Disable from '@/public/lock-slash.svg';
-import NotPrinted from '@/public/notPrint.svg';
 import personalCard from '@/public/personalcardIcon.svg';
 import profileCard from '@/public/profileIcon.svg';
-
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
-import { hasPermission } from '@/utils/hasPermission';
-import { CheckCircle, Printer, Trash } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Key } from 'readline';
+
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
+import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 
 interface UserTableProps {
   searchText: string;
@@ -40,7 +34,6 @@ interface UserTableProps {
 const SupervisorUserTable: React.FC<UserTableProps> = ({
   searchText,
   onRowClick,
-  onEditUser,
   selectedUser,
   editingUser,
   newUserModalOpen
@@ -50,7 +43,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   }>({});
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
-  const [selectedUserId, setSelectedUserId] = useState<string>('');
+  const [selectedUserId] = useState<string>('');
   const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
   const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
@@ -64,15 +57,12 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
-  const permissions = user?.permissions;
 
   const { tournamentId } = useTournament();
 
   const router = useRouter();
 
   const { mutate: deleteUser } = useDeleteAdminUser();
-
-  const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -114,173 +104,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     });
   };
 
-  const closeAllDropdowns = () => {
-    setDropdownStates({});
-  };
-
-  const openVerifyIdentityModal = (userId: string) => {
-    setSelectedUserId(userId);
-    setIsVerifyModalOpen(true);
-  };
-
-  // const usersToDisplay: IUser[] = [
-  //   {
-  //     userId: 1 as Key,
-  //     firstName: 'John',
-  //     lastName: 'Doe',
-  //     email: 'john.doe@example.com',
-  //     regNumber: 'REG123',
-  //     roleCategoryName: 'Category A',
-  //     subRoleName: 'Subcategory A',
-  //     status: 'Accepted',
-  //     badgeStatus: 'Collected',
-  //     printStatus: true,
-  //     printCount: 2,
-  //     collected: false,
-  //     createdAt: new Date(),
-  //     profileImage: '',
-  //     phoneNumber: '',
-  //     passportNumber: '',
-  //     nationality: '',
-  //     gender: '',
-  //     supervisor: '',
-  //     affiliation: '',
-  //     designation: '',
-  //     id: '',
-  //     first_name: '',
-  //     last_name: '',
-  //     name: '',
-  //     roleCategoryId: '',
-  //     roleCategory: '',
-  //     subRoleCategoryId: '',
-  //     subRoleCategory: ''
-  //   },
-  //   {
-  //     userId: 2 as Key,
-  //     firstName: 'Jane',
-  //     lastName: 'Smith',
-  //     email: 'jane.smith@example.com',
-  //     regNumber: 'REG124',
-  //     roleCategoryName: 'Category B',
-  //     subRoleName: 'Subcategory B',
-  //     status: 'Rejected',
-  //     badgeStatus: 'Not Available',
-  //     printStatus: false,
-  //     printCount: 1,
-  //     collected: true,
-  //     createdAt: new Date(),
-  //     profileImage: '',
-  //     phoneNumber: '',
-  //     passportNumber: '',
-  //     nationality: '',
-  //     gender: '',
-  //     supervisor: '',
-  //     affiliation: '',
-  //     designation: '',
-  //     id: '',
-  //     first_name: '',
-  //     last_name: '',
-  //     name: '',
-  //     roleCategoryId: '',
-  //     roleCategory: '',
-  //     subRoleCategoryId: '',
-  //     subRoleCategory: ''
-  //   },
-  //   {
-  //     userId: 3 as Key,
-  //     firstName: 'Bob',
-  //     lastName: 'Johnson',
-  //     email: 'bob.johnson@example.com',
-  //     regNumber: 'REG125',
-  //     roleCategoryName: 'Category C',
-  //     subRoleName: 'Subcategory C',
-  //     status: 'Pending',
-  //     badgeStatus: 'Not Printed',
-  //     printStatus: true,
-  //     printCount: 3,
-  //     collected: false,
-  //     createdAt: new Date(),
-  //     profileImage: '',
-  //     phoneNumber: '',
-  //     passportNumber: '',
-  //     nationality: '',
-  //     gender: '',
-  //     supervisor: '',
-  //     affiliation: '',
-  //     designation: '',
-  //     id: '',
-  //     first_name: '',
-  //     last_name: '',
-  //     name: '',
-  //     roleCategoryId: '',
-  //     roleCategory: '',
-  //     subRoleCategoryId: '',
-  //     subRoleCategory: ''
-  //   },
-  //   {
-  //     userId: 4 as Key,
-  //     firstName: 'BobB',
-  //     lastName: 'Johnson',
-  //     email: 'bob.johnson@example.com',
-  //     regNumber: 'REG125',
-  //     roleCategoryName: 'Category C',
-  //     subRoleName: 'Subcategory C',
-  //     status: 'Inactive',
-  //     badgeStatus: 'Printed',
-  //     printStatus: true,
-  //     printCount: 3,
-  //     collected: false,
-  //     createdAt: new Date(),
-  //     profileImage: '',
-  //     phoneNumber: '',
-  //     passportNumber: '',
-  //     nationality: '',
-  //     gender: '',
-  //     supervisor: '',
-  //     affiliation: '',
-  //     designation: '',
-  //     id: '',
-  //     first_name: '',
-  //     last_name: '',
-  //     name: '',
-  //     roleCategoryId: '',
-  //     roleCategory: '',
-  //     subRoleCategoryId: '',
-  //     subRoleCategory: ''
-  //   },
-  //   {
-  //     userId: 5 as Key,
-  //     firstName: 'BobB',
-  //     lastName: 'Johnson',
-  //     email: 'bob.johnson@example.com',
-  //     regNumber: 'REG125',
-  //     roleCategoryName: 'Category C',
-  //     subRoleName: 'Subcategory C',
-  //     status: 'Invited',
-  //     badgeStatus: 'Printed',
-  //     printStatus: true,
-  //     printCount: 3,
-  //     collected: false,
-  //     createdAt: new Date(),
-  //     profileImage: '',
-  //     phoneNumber: '',
-  //     passportNumber: '',
-  //     nationality: '',
-  //     gender: '',
-  //     supervisor: '',
-  //     affiliation: '',
-  //     designation: '',
-  //     id: '',
-  //     first_name: '',
-  //     last_name: '',
-  //     name: '',
-  //     roleCategoryId: '',
-  //     roleCategory: '',
-  //     subRoleCategoryId: '',
-  //     subRoleCategory: ''
-  //   }
-  // ];
-
   const usersToDisplay = data
     ? data.data
         .slice()
@@ -290,16 +113,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         )
         .slice((0 - 1) * 10, 0 * 10) //TODO: Implement pagination
     : [];
-
-  const handleDisableUser = (userId: Key) => {
-    updateAdminStatus({ userId: +userId, status: 'pending' });
-    toast.success('User disabled successfully.');
-  };
-
-  const handleDisableAdmin = (userId: number) => {
-    updateAdminStatus({ userId: +userId, status: 'approved' });
-    toast.success('User Enable successfully.');
-  };
 
   const handlePrintBadges = () => {
     const userIds = Array.from(selectedUserIds);
@@ -311,19 +124,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     } else if (selectedUserIds.size === 1) {
       setIsPrintBadgeModalOpen(true);
     }
-  };
-
-  // const handlePrintBadges = () => {
-  //   if (selectedUserIds.size > 1) {
-  //     window.location.href = '/dashboard/print-multiple';
-  //   } else if (selectedUserIds.size === 1) {
-  //     setIsPrintBadgeModalOpen(true);
-  //   }
-  // };
-
-  const onEditClick = (user: IUser) => {
-    onEditUser(user); // Use the prop to set the editing user
-    closeAllDropdowns();
   };
 
   const handleSelectAllChange = (checked: boolean) => {
