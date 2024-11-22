@@ -8,6 +8,7 @@ import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import tick from '../../../public/tick-circle.svg';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import {
@@ -36,6 +37,10 @@ import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormField
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import 'react-phone-input-2/lib/style.css';
+import { RoleSteps } from '@/constants/steps';
+import Image from 'next/image';
+import Slash from '@/public/slash.svg';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface SubRoleCategory {
   subRoleCategoryName: string;
@@ -88,8 +93,10 @@ export const CreateRoleCategory: React.FC = () => {
   const [roleCategoryId, setRoleCategoryId] = useState<number | null>(null);
   const [selectedFields, setSelectedFields] = useState<number[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-
+  const [isRoleOpen, setIsRoleOpen] = useState(false);
+  const [selectedSubRole, setSelectedSubRole] = useState<number[]>([]);
   const [selectedItems, setSelectedItems] = useState([]);
+  const [selectedRoleItems, setSelectedRoleItems] = useState([]);
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
@@ -157,11 +164,7 @@ export const CreateRoleCategory: React.FC = () => {
     }
   }, [subRoleCategoryFail, subRoleCategorySuccess]);
 
-  const steps = [
-    'General Information',
-    'Sub-Role Categories',
-    'Generated Form Structure'
-  ];
+  const steps = RoleSteps;
 
   const handleCreate = () => {
     handleGenerateForm();
@@ -200,9 +203,22 @@ export const CreateRoleCategory: React.FC = () => {
       }
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues(); // Get all subRoleCategories from form
-
       // Validate subRoleCategories to ensure required fields are present
       for (const subRole of subRoleCategories) {
+        if (subRole.assignedZones.length === 0) {
+          toast.error('At least one access zone must be assigned.');
+          return;
+        }
+        if (!subRole.arabicSubRoleCategoryName) {
+          toast.error('Arabic sub-role category name is required.');
+          return;
+        }
+
+        if (!subRole.maxIndividuals) {
+          toast.error('Max individuals not set. Please define it.');
+          return;
+        }
+
         if (!subRole.subRoleCategoryName) {
           toast.error('English name is required for all sub-role categories');
           return;
@@ -218,6 +234,13 @@ export const CreateRoleCategory: React.FC = () => {
         if (!subRole.supervisorEmail) {
           toast.error(
             'Supervisor email is required for all sub-role categories'
+          );
+          return;
+        }
+        const emailPattern = /^[a-z0-9@.]+$/;
+        if (!emailPattern.test(subRole.supervisorEmail)) {
+          toast.error(
+            'Supervisor email must only contain lowercase letters, numbers, "@" or ".", and must not include spaces or other special characters.'
           );
           return;
         }
@@ -246,6 +269,7 @@ export const CreateRoleCategory: React.FC = () => {
 
         for (const subRole of subRoleData) {
           // Call createSubRole to create the sub-role category for each item
+
           await createSubRole({
             token,
             roleCategoryId: roleCategoryIdToUse, // Use the roleCategoryId created in step 0
@@ -331,35 +355,204 @@ export const CreateRoleCategory: React.FC = () => {
   const toggleDropdown = () => {
     setIsOpen((prev) => !prev);
   };
+  const toggleSubRoleDropdown = () => {
+    setIsRoleOpen((prev) => !prev);
+  };
+  const discardField = () => {
+    if (currentStep === 0) {
+      form.reset();
+      setSelectedItems([]);
+    } else if (currentStep === 1) {
+      fields.forEach((_, index) => remove(index));
+    }
+  };
+  const handleEmailChange = (email: string) => {
+    const updatedSubRoles = fields.map((field, index) => ({
+      ...field,
+      supervisorEmail: email
+    }));
+    form.setValue('subRoleCategories', updatedSubRoles);
+  };
+  const toggleSelectSubRole = (index: number) => {
+    setSelectedSubRole(
+      (prev) =>
+        prev.includes(index)
+          ? prev.filter((i) => i !== index) // Unselect
+          : [...prev, index] // Select
+    );
+  };
   return (
-    <div className="mx-auto">
+    <div className="w-full ">
       {/* Stepper */}
-      <div className="mb-8 flex items-center justify-between ">
-        <p className="mr-3 text-sm text-black">Create New Role Category</p>
+      <div className="mb-8 flex w-full items-center  justify-start ">
+        <p className="mr-3 text-nowrap text-base text-black">
+          Create New Role Category
+        </p>
+
         {steps.map((step, index) => (
-          <div key={index} className="flex items-center">
-            <div
-              className={cn(
-                'flex size-8 min-w-8 items-center justify-center rounded-full',
-                currentStep === index
-                  ? 'bg-red-600 text-white'
-                  : 'bg-white text-black'
-              )}
-            >
-              {index + 1}
-            </div>
-            <span className="ml-2 text-xs text-black">{step}</span>
-            {index < steps.length - 1 && (
-              <div className="mx-4 w-16 border-t-4 border-white" />
+          <>
+            {step.step === 'General Information' && currentStep === 0 && (
+              <div key={index} className="flex w-full  items-center gap-[12px]">
+                <div
+                  className={cn(
+                    'flex size-8 min-w-8 items-center justify-center rounded-full',
+                    currentStep === index
+                      ? 'bg-[#881439] text-white'
+                      : 'bg-white text-black'
+                  )}
+                >
+                  {index + 1}
+                </div>
+                {(currentStep === index ||
+                  (currentStep === 0 && index === 0)) && (
+                  <span className="text-nowrap text-[16px] text-black">
+                    {step.step}
+                  </span>
+                )}
+                {(currentStep === index ||
+                  (currentStep === 0 && index === 0)) && (
+                  <div className="flex w-full ">
+                    <div className="h-[3px] flex-grow bg-white" />
+                  </div>
+                )}
+                <div
+                  className={cn(
+                    'flex size-8 min-w-8 items-center justify-center rounded-full',
+                    currentStep !== index
+                      ? 'bg-[#881439] text-white'
+                      : 'bg-white text-black'
+                  )}
+                >
+                  2
+                </div>
+                {(currentStep === index ||
+                  (currentStep === 0 && index === 0)) && (
+                  <div className="flex w-full ">
+                    <div className="h-[3px] flex-grow bg-white" />
+                  </div>
+                )}
+                <div
+                  className={cn(
+                    'flex size-8 min-w-8 items-center justify-center rounded-full',
+                    currentStep !== index
+                      ? 'bg-[#881439] text-white'
+                      : 'bg-white text-black'
+                  )}
+                >
+                  3
+                </div>
+              </div>
             )}
-          </div>
+            {step.step === 'Sub-Role Categories' && currentStep === 1 && (
+              <div key={index} className="flex w-full  items-center gap-[12px]">
+                <div
+                  className={cn(
+                    'flex size-8 min-w-8 items-center justify-center rounded-full',
+                    currentStep === index
+                      ? 'bg-[#881439] text-white'
+                      : 'bg-white text-black'
+                  )}
+                >
+                  <Image src={tick} alt="" width={20} height={20} />
+                </div>
+                {(currentStep === index ||
+                  (currentStep === 1 && index === 0)) && (
+                  <div className="flex w-full items-center  justify-start gap-[12px]">
+                    <div className="h-[3px] flex-grow bg-[#881439]" />
+                  </div>
+                )}
+                <div
+                  className={cn(
+                    'flex size-8 min-w-8 items-center justify-center rounded-full',
+                    currentStep === index
+                      ? 'bg-[#881439] text-white'
+                      : 'bg-white text-black'
+                  )}
+                >
+                  {index + 1}
+                </div>
+                {(currentStep === index ||
+                  (currentStep === 1 && index === 0)) && (
+                  <span className=" text-nowrap  text-[16px] font-normal text-black">
+                    {step.step}
+                  </span>
+                )}
+                {(currentStep === index ||
+                  (currentStep === 1 && index === 0)) && (
+                  <div className="h-[3px] w-full   bg-white" />
+                )}
+                <div
+                  className={cn(
+                    'flex size-8 min-w-8 items-center justify-center rounded-full',
+                    currentStep !== index
+                      ? 'bg-[#881439] text-white'
+                      : 'bg-white text-black'
+                  )}
+                >
+                  3
+                </div>
+              </div>
+            )}
+            {step.step === 'Generated Form Structure' && currentStep === 2 && (
+              <div key={index} className="flex w-full  items-center gap-[12px]">
+                <div
+                  className={cn(
+                    'flex size-8 min-w-8  items-center justify-center rounded-full',
+                    currentStep === index
+                      ? 'bg-[#881439] text-white'
+                      : 'bg-white text-black'
+                  )}
+                >
+                  <Image src={tick} alt="" width={20} height={20} />
+                </div>
+                {(currentStep === index ||
+                  (currentStep === 2 && index === 0)) && (
+                  <div className="h-[3px] w-full bg-[#881439]" />
+                )}
+                <div
+                  className={cn(
+                    'flex size-8 min-w-8 items-center justify-center rounded-full',
+                    currentStep === index
+                      ? 'bg-[#881439] text-white'
+                      : 'bg-white text-black'
+                  )}
+                >
+                  <Image src={tick} alt="" width={25} height={25} />
+                </div>
+                {(currentStep === index ||
+                  (currentStep === 2 && index === 0)) && (
+                  <div className="h-[3px] w-full bg-[#881439]" />
+                )}
+                <div
+                  className={cn(
+                    'flex size-8 min-w-8 items-center justify-center rounded-full',
+                    currentStep === index
+                      ? 'bg-[#881439] text-white'
+                      : 'bg-white text-black'
+                  )}
+                >
+                  {index + 1}
+                </div>
+                {(currentStep === index ||
+                  (currentStep === 2 && index === 0)) && (
+                  <div className="flex w-full items-center  justify-start gap-[12px]">
+                    <span className="text-nowrap  text-[16px] font-normal text-black">
+                      {step.step}
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
         ))}
       </div>
 
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(() => {})}
-          className="relative space-y-8"
+          className={`"  space-y-8 ${
+            currentStep === 0 && 'relative max-w-[50%]'
+          }`}
         >
           {/* General Information Step */}
           {currentStep === 0 && (
@@ -414,7 +607,7 @@ export const CreateRoleCategory: React.FC = () => {
                       Assigned Admins
                     </FormLabel>
                     <FormControl>
-                      <div className=" flex   justify-between">
+                      <div className=" flex  justify-between">
                         <div className="flex flex-wrap gap-2">
                           {selectedItems?.map((item, index) => {
                             return (
@@ -454,7 +647,7 @@ export const CreateRoleCategory: React.FC = () => {
                                 <button
                                   key={admin.user_id}
                                   className={cn(
-                                    'w-fit rounded px-3 py-1 text-xs text-black',
+                                    ' w-full rounded px-3 py-1 text-start text-xs text-black',
                                     field.value.includes(String(admin.user_id)) // Check if admin is selected
                                       ? 'bg-gray-300' // Highlight selected admin
                                       : 'bg-white'
@@ -517,24 +710,9 @@ export const CreateRoleCategory: React.FC = () => {
           {currentStep === 1 && (
             <div className="text-center">
               {fields.length === 0 ? (
-                <div className="flex flex-col items-center justify-center space-y-6">
-                  <div className="rounded-full bg-gray-200 p-10">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth="1.5"
-                      stroke="currentColor"
-                      className="h-16 w-16 text-gray-400"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M12 4.5v15m7.5-7.5h-15"
-                      />
-                    </svg>
-                  </div>
-                  <p className="text-lg font-semibold text-gray-700">
+                <div className="flex min-h-screen flex-col items-center justify-center space-y-6">
+                  <Image src={Slash} alt="" width={200} height={200} />
+                  <p className="text-[20px] font-normal text-gray-700">
                     There are no Sub-Role Categories
                   </p>
                   <Button
@@ -554,205 +732,323 @@ export const CreateRoleCategory: React.FC = () => {
                   </Button>
                 </div>
               ) : (
-                <div>
-                  {fields.map((field, index) => (
-                    <div
-                      key={field.id}
-                      className="grid grid-cols-1 gap-4 md:grid-cols-2"
-                    >
-                      {/* English Sub-Role Category Name */}
-                      <FormField
-                        control={control}
-                        name={`subRoleCategories.${index}.subRoleCategoryName`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Input
-                                required
-                                className="mt-1"
-                                label="English Sub-Role Category Name"
-                                placeholder="Novalabs"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage>
-                              {
-                                errors.subRoleCategories?.[index]
-                                  ?.subRoleCategoryName?.message
-                              }
-                            </FormMessage>
-                          </FormItem>
-                        )}
-                      />
-                      {/* Arabic Sub-Role Category Name */}
-                      <FormField
-                        control={control}
-                        name={`subRoleCategories.${index}.arabicSubRoleCategoryName`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Input
-                                arabic
-                                className="mt-1"
-                                label="Arabic Sub-Role Category Name"
-                                placeholder="دعم تكنولوجيا المعلومات"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage>
-                              {
-                                errors.subRoleCategories?.[index]
-                                  ?.arabicSubRoleCategoryName?.message
-                              }
-                            </FormMessage>
-                          </FormItem>
-                        )}
-                      />
-                      {/* Maximum Number of Individuals */}
-                      <FormField
-                        control={control}
-                        name={`subRoleCategories.${index}.maxIndividuals`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Input
-                                required
-                                type="number"
-                                className="mt-1"
-                                label="Maximum Number of Individuals with this Sub-Role"
-                                placeholder="10"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage>
-                              {
-                                errors.subRoleCategories?.[index]
-                                  ?.maxIndividuals?.message
-                              }
-                            </FormMessage>
-                          </FormItem>
-                        )}
-                      />
+                <div
+                  className={`${
+                    fields.length > 2 ? 'max-h-screen' : 'min-h-screen'
+                  } selectscroll overflow-y-auto px-1 py-4`}
+                >
+                  {fields.map((field, index) => {
+                    const selected = selectedSubRole.includes(index);
+                    return (
+                      <div
+                        key={field.id}
+                        className="relative mb-4 grid w-full grid-cols-1 gap-3 rounded-2xl border border-dashed border-black60 p-3 md:grid-cols-2"
+                      >
+                        <div className="absolute -top-3 start-3 flex items-center justify-center gap-x-2 rounded-xl bg-black50 px-2 py-1">
+                          <Checkbox
+                            checked={selected}
+                            onClick={() => toggleSelectSubRole(index)}
+                            className={`rounded-md border-2 border-white !bg-transparent p-1 ${
+                              selected && '!bg-gold'
+                            }`}
+                          />
+                          <span className="text-xs text-white">
+                            sub role category {index + 1}
+                          </span>
+                        </div>
+                        {/* English Sub-Role Category Name */}
+                        <FormField
+                          control={control}
+                          name={`subRoleCategories.${index}.subRoleCategoryName`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <Input
+                                  required
+                                  className="mt-1"
+                                  label="English Sub-Role Category Name"
+                                  placeholder="Novalabs"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage>
+                                {
+                                  errors.subRoleCategories?.[index]
+                                    ?.subRoleCategoryName?.message
+                                }
+                              </FormMessage>
+                            </FormItem>
+                          )}
+                        />
+                        {/* Arabic Sub-Role Category Name */}
+                        <FormField
+                          control={control}
+                          name={`subRoleCategories.${index}.arabicSubRoleCategoryName`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <Input
+                                  arabic
+                                  required
+                                  className="mt-1"
+                                  label="Arabic Sub-Role Category Name"
+                                  placeholder="دعم تكنولوجيا المعلومات"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage>
+                                {
+                                  errors.subRoleCategories?.[index]
+                                    ?.arabicSubRoleCategoryName?.message
+                                }
+                              </FormMessage>
+                            </FormItem>
+                          )}
+                        />
+                        {/* Maximum Number of Individuals */}
+                        <FormField
+                          control={control}
+                          name={`subRoleCategories.${index}.maxIndividuals`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <Input
+                                  required
+                                  type="number"
+                                  className="mt-1"
+                                  label="Maximum Number of Individuals with this Sub-Role"
+                                  placeholder="10"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage>
+                                {
+                                  errors.subRoleCategories?.[index]
+                                    ?.maxIndividuals?.message
+                                }
+                              </FormMessage>
+                            </FormItem>
+                          )}
+                        />
 
-                      {/* Assigned Zones */}
-                      <FormField
-                        control={control}
-                        name={`subRoleCategories.${index}.assignedZones`}
-                        render={({ field }) => (
-                          <FormItem className="flex flex-col items-start rounded-lg bg-white px-3 pb-3 pt-1">
-                            <FormLabel className="text-left font-normal text-gray-500">
-                              Assigned Access Zones
-                            </FormLabel>
-                            <FormControl>
-                              <div className="flex flex-wrap gap-2">
-                                {accessZones?.accessZones?.map((zone) => {
-                                  const isSelected = field.value?.includes(
-                                    String(zone.zone_id)
-                                  );
-                                  return (
-                                    <button
-                                      key={zone.zone_id}
-                                      className={cn(
-                                        'rounded border px-3 py-1 text-xs font-medium',
-                                        isSelected
-                                          ? 'border-black'
-                                          : 'border-transparent'
-                                      )}
-                                      style={{
-                                        backgroundColor:
-                                          zone.access_zone_color || '#FFFFFF',
-                                        color: '#000000'
-                                      }}
-                                      onClick={() => {
-                                        const zoneId = String(zone.zone_id);
+                        {/* Assigned Zones */}
+                        {/* Assigned Zones */}
+                        <FormField
+                          control={control}
+                          name={`subRoleCategories.${index}.assignedZones`}
+                          render={({ field }) => (
+                            <FormItem className="relative flex flex-col items-start rounded-lg bg-white px-3 pb-3 pt-1">
+                              <FormLabel className="text-left font-normal text-gray-500">
+                                Assigned Access Zones
+                              </FormLabel>
+                              <FormControl>
+                                <div className="flex w-full justify-end gap-2">
+                                  {selectedRoleItems &&
+                                    accessZones?.accessZones?.map((zone) => {
+                                      const isSelected = field.value?.includes(
+                                        String(zone.zone_id)
+                                      );
+                                      return (
+                                        <>
+                                          <div className="flex w-full justify-between">
+                                            <div className="flex gap-x-1">
+                                              {selectedRoleItems?.map(
+                                                (item, idx) => (
+                                                  <button
+                                                    key={idx}
+                                                    className={cn(
+                                                      'rounded border px-3 py-1 text-xs text-black',
+                                                      field.value.includes(
+                                                        String(item)
+                                                      )
+                                                        ? 'bg-gray-300'
+                                                        : 'bg-white'
+                                                    )}
+                                                    onClick={() => {
+                                                      setSelectedRoleItems(
+                                                        (prev) =>
+                                                          prev.filter(
+                                                            (selectedItem) =>
+                                                              selectedItem !==
+                                                              item
+                                                          )
+                                                      );
+                                                      const zoneId = String(
+                                                        zone.zone_id
+                                                      );
+                                                      if (isSelected) {
+                                                        field.onChange(
+                                                          field.value.filter(
+                                                            (id) =>
+                                                              id !== zoneId
+                                                          )
+                                                        );
+                                                      } else {
+                                                        field.onChange([
+                                                          ...(field.value ||
+                                                            []),
+                                                          zoneId
+                                                        ]);
+                                                      }
+                                                    }}
+                                                    type="button"
+                                                  >
+                                                    {item}
+                                                  </button>
+                                                )
+                                              )}
+                                            </div>
 
-                                        if (isSelected) {
-                                          field.onChange(
-                                            field.value.filter(
-                                              (id) => id !== zoneId
-                                            )
-                                          );
-                                        } else {
-                                          field.onChange([
-                                            ...(field.value || []),
-                                            zoneId
-                                          ]);
-                                        }
-                                      }}
-                                      type="button"
-                                    >
-                                      {zone.name}
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            </FormControl>
-                            <FormMessage>
-                              {
-                                errors.subRoleCategories?.[index]?.assignedZones
-                                  ?.message
-                              }
-                            </FormMessage>
-                          </FormItem>
-                        )}
-                      />
+                                            <button
+                                              className="inline-flex items-center text-lg font-medium text-gray-700"
+                                              onClick={toggleSubRoleDropdown}
+                                            >
+                                              {isRoleOpen ? (
+                                                <ChevronUp className="ml-2 h-6 w-6" />
+                                              ) : (
+                                                <ChevronDown className="ml-2 h-6 w-6" />
+                                              )}
+                                            </button>
+                                          </div>
+                                          {isRoleOpen && (
+                                            <div className="absolute left-0 top-[68px] z-40 flex w-full flex-col rounded bg-white p-4">
+                                              {accessZones?.accessZones?.map(
+                                                (zone) => {
+                                                  const isSelected =
+                                                    field.value?.includes(
+                                                      String(zone.zone_id)
+                                                    );
+                                                  return (
+                                                    <button
+                                                      key={zone.zone_id}
+                                                      className={cn(
+                                                        'w-fit rounded border px-3 py-1 text-xs font-medium',
+                                                        isSelected
+                                                          ? 'border-black'
+                                                          : 'border-transparent'
+                                                      )}
+                                                      style={{
+                                                        backgroundColor:
+                                                          zone.access_zone_color ||
+                                                          '#FFFFFF',
+                                                        color: '#000000'
+                                                      }}
+                                                      onClick={() => {
+                                                        setSelectedRoleItems(
+                                                          (prev: any) => {
+                                                            if (
+                                                              !prev.includes(
+                                                                zone.name
+                                                              )
+                                                            ) {
+                                                              return [
+                                                                ...prev,
+                                                                zone.name
+                                                              ];
+                                                            }
+                                                            return prev; // No changes if already present
+                                                          }
+                                                        );
+                                                        const zoneId = String(
+                                                          zone.zone_id
+                                                        );
+                                                        if (isSelected) {
+                                                          field.onChange(
+                                                            field.value.filter(
+                                                              (id) =>
+                                                                id !== zoneId
+                                                            )
+                                                          );
+                                                        } else {
+                                                          field.onChange([
+                                                            ...(field.value ||
+                                                              []),
+                                                            zoneId
+                                                          ]);
+                                                        }
+                                                      }}
+                                                      type="button"
+                                                    >
+                                                      {zone.name}
+                                                    </button>
+                                                  );
+                                                }
+                                              )}
+                                            </div>
+                                          )}
+                                        </>
+                                      );
+                                    })}
+                                </div>
+                              </FormControl>
+                              <FormMessage>
+                                {
+                                  errors.subRoleCategories?.[index]
+                                    ?.assignedZones?.message
+                                }
+                              </FormMessage>
+                            </FormItem>
+                          )}
+                        />
 
-                      {/* Supervisor Name */}
-                      <FormField
-                        control={control}
-                        name={`subRoleCategories.${index}.supervisorName`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Input
-                                required
-                                className="mt-1"
-                                label="Name of Supervisor"
-                                placeholder="Jason Stephen"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage>
-                              {
-                                errors.subRoleCategories?.[index]
-                                  ?.supervisorName?.message
-                              }
-                            </FormMessage>
-                          </FormItem>
-                        )}
-                      />
+                        {/* Supervisor Name */}
+                        <FormField
+                          control={control}
+                          name={`subRoleCategories.${index}.supervisorName`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <Input
+                                  required
+                                  className="mt-1"
+                                  label="Name of Supervisor"
+                                  placeholder="Jason Stephen"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage>
+                                {
+                                  errors.subRoleCategories?.[index]
+                                    ?.supervisorName?.message
+                                }
+                              </FormMessage>
+                            </FormItem>
+                          )}
+                        />
 
-                      {/* Supervisor Email */}
-                      <FormField
-                        control={control}
-                        name={`subRoleCategories.${index}.supervisorEmail`}
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormControl>
-                              <Input
-                                required
-                                type="email"
-                                className="mt-1"
-                                label="Email Address of Supervisor"
-                                placeholder="jstephen@novalabs-qa.com"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage>
-                              {
-                                errors.subRoleCategories?.[index]
-                                  ?.supervisorEmail?.message
-                              }
-                            </FormMessage>
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                  ))}
+                        {/* Supervisor Email */}
+                        <FormField
+                          control={control}
+                          name={`subRoleCategories.${index}.supervisorEmail`}
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <Input
+                                  required
+                                  type="email"
+                                  className="mt-1"
+                                  // disabled={index !== 0} // Disable for fields other than the first one
+                                  label="Email Address of Supervisor"
+                                  placeholder="jstephen@novalabs-qa.com"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage>
+                                {
+                                  errors.subRoleCategories?.[index]
+                                    ?.supervisorEmail?.message
+                                }
+                              </FormMessage>
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    );
+                  })}
                   {/* Add and Remove Buttons */}
-                  <div className="mt-4 flex justify-center space-x-3">
+                  <div className="mt-4  flex justify-center space-x-4">
                     <Button
-                      className="bg-maroon text-white"
+                      className="min-w-[100px] bg-maroon text-white"
                       onClick={() =>
                         append({
                           subRoleCategoryName: '',
@@ -764,14 +1060,20 @@ export const CreateRoleCategory: React.FC = () => {
                         })
                       }
                     >
-                      Add
+                      + Add
                     </Button>
                     <Button
-                      className="bg-maroon text-white"
-                      onClick={() => remove(fields.length - 1)}
-                      disabled={fields.length === 0}
+                      className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
+                      onClick={() => {
+                        const updatedFields = fields.filter(
+                          (_, index) => !selectedSubRole.includes(index)
+                        );
+                        setSelectedSubRole([]);
+                        form.setValue('subRoleCategories', updatedFields); // Update form values
+                      }}
+                      disabled={selectedSubRole.length === 0}
                     >
-                      Remove
+                      - Remove
                     </Button>
                   </div>
                 </div>
@@ -983,38 +1285,74 @@ export const CreateRoleCategory: React.FC = () => {
             </div>
           )}
           {/* Action Buttons */}
-          <div className="mt-8 flex justify-between">
-            <Button
-              className="bg-gray-300 text-black"
-              onClick={prevStep}
-              disabled={currentStep === 0}
-            >
-              {currentStep === 0 ? 'Discard' : 'Back'}
-            </Button>
-
-            {currentStep !== steps.length - 1 && (
-              <div>
-                <Button
-                  className="mr-2 bg-maroon text-white"
-                  onClick={handleSkip}
-                >
-                  Skip
-                </Button>
-                <Button
-                  className="bg-maroon text-white"
-                  onClick={nextStep}
-                  disabled={isPending || isCreatingSubRole}
-                >
-                  Create
-                </Button>
-              </div>
-            )}
-
-            {currentStep === steps.length - 1 && (
-              <Button className="bg-maroon text-white" onClick={handleCreate}>
-                Create
+          {/* //: TODO */}
+          <div
+            className={`mt-8 flex w-full justify-end  ${
+              currentStep !== 0 ? 'justify-between' : 'justify-end'
+            } `}
+          >
+            {currentStep !== 0 && (
+              <Button
+                className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
+                onClick={discardField}
+                disabled={currentStep === 0}
+              >
+                Discard
               </Button>
             )}
+            <div className="flex items-center justify-between gap-2">
+              {/* {currentStep !== 0 && ( */}
+              <div>
+                <Button
+                  className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
+                  // onClick={currentStep === 0 ? prevStep : handleSkip}
+                  onClick={currentStep === 0 ? discardField : prevStep}
+                >
+                  {currentStep === 0 ? 'Discard' : 'Back'}
+                </Button>
+              </div>
+
+              <div className="flex items-center justify-between gap-2">
+                {currentStep === 1 && fields.length === 0 && (
+                  <Button
+                    className={`mr-2 bg-black40 text-black70 hover:bg-black50`}
+                    onClick={handleSkip}
+                  >
+                    Skip
+                  </Button>
+                )}
+                {currentStep === 1 && fields.length > 0 && (
+                  <>
+                    <Button
+                      className={`mr-2 bg-black40 text-black70 hover:bg-black50`}
+                      onClick={handleSkip}
+                    >
+                      Skip
+                    </Button>
+                    <Button
+                      className={`bg-maroon text-white`}
+                      onClick={nextStep}
+                      disabled={isPending || isCreatingSubRole}
+                    >
+                      Next
+                    </Button>
+                  </>
+                )}
+                {currentStep === 0 && (
+                  <Button className={`bg-maroon text-white`} onClick={nextStep}>
+                    Next
+                  </Button>
+                )}
+              </div>
+
+              {/* // )} */}
+
+              {currentStep === steps.length - 1 && (
+                <Button className="bg-maroon text-white" onClick={handleCreate}>
+                  Create
+                </Button>
+              )}
+            </div>
           </div>
         </form>
       </Form>

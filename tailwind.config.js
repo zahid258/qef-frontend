@@ -36,6 +36,7 @@ module.exports = {
         extralightmaroon: '#E7D0D7',
         charcoal: '#F8F9FA',
         black50: '#ADB5BD',
+        black70: '#495057',
 
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

@@ -9,7 +9,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { officialFullName } = useTournament();
   return (
     <div className="p-4">
-      <Banner />
+      {/* <Banner /> */}
       <div className="flex flex-col rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">
         <Header pageTitle={officialFullName || 'Tournament Dashboard'} />
         <main className="z-10 flex w-full py-4">
