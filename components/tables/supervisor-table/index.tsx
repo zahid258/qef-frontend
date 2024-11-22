@@ -232,10 +232,7 @@ const SupervisorTable = ({
                       <tr
                         onClick={() => {
                           setSelectedRow(tournament.tournament_id);
-                          onStatusClick({
-                            tournamentId: tournament.tournament_id,
-                            officialFullName: tournament.official_full_name
-                          });
+                          onStatusClick(tournament);
                         }}
                         key={tournament.tournament_id}
                         className={`border-b border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${

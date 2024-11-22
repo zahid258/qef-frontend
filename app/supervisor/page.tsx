@@ -23,6 +23,7 @@ const SupervisorProfile = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
   const [status, setStatus] = useState(false);
   const [activeUser, setActiveUser] = useState<any | null>(null);
+  const [activeTournament, setActiveTournament] = useState<any | null>(null);
   const [viewTable, setViewTable] = useState(false);
   const [inviteUser, setInviteUser] = useState(false);
   const [saveCancelOpen, setSaveCancelOpen] = useState(false);
@@ -33,6 +34,7 @@ const SupervisorProfile = () => {
 
   // subRole Category
   const subRoleCategoryModal = (users: any) => {
+    setActiveTournament(users);
     const filteredUsers = demoData.filter(
       (user) => user.parent_id === users.tournamentId
     );
@@ -173,7 +175,7 @@ const SupervisorProfile = () => {
               onClose={handleModalClose}
               addUsers={AddUser}
               viewUsers={ViewUser}
-              activeUser={activeUser}
+              activeTournament={activeTournament}
             />
           )}
           {/* Add Users to Sub-Role Category */}
