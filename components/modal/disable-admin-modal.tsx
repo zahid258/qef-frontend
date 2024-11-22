@@ -22,14 +22,16 @@ const DisableAdminModal = ({
         </DialogHeader>
         <div className="text-sm text-gray-700">
           <p>
-            Borem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
-            vulputate libero et velit interdum, ac aliquet odio mattis.
+            Are you sure you want to disable this admin account? This action
+            will revoke their administrative privileges and prevent them from
+            accessing the system. The admin will need to contact a super admin
+            to restore their access.
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button
             onClick={onConfirm}
-            className="w-full bg-red-600 text-white hover:bg-red-900"
+            className="bg-red-600 hover:bg-red-900 w-full text-white"
           >
             Disable Admin
           </Button>

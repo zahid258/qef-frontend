@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
 type SaveChangesModalProps = {
   isModalOpen: boolean;
+  supervisor?: boolean;
   closeModal: () => void;
   handleSave: () => void;
   entityName: string;
@@ -12,7 +13,8 @@ const SaveChangesModal = ({
   isModalOpen,
   closeModal,
   handleSave,
-  entityName
+  entityName,
+  supervisor
 }: SaveChangesModalProps) => {
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
@@ -23,15 +25,24 @@ const SaveChangesModal = ({
           </DialogTitle>
         </DialogHeader>
         <div className="text-sm text-gray-700">
-          <p>
-            You have updated this {entityName.toLowerCase()} with new
-            information. Are you sure you want to save these changes?
-          </p>
+          {supervisor ? (
+            <p>
+              You have updated this list with new users. Are you sure you want
+              to save these changes?
+            </p>
+          ) : (
+            <p>
+              You have updated this {entityName.toLowerCase()} with new
+              information. Are you sure you want to save these changes?
+            </p>
+          )}
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button
             onClick={handleSave}
-            className="w-full bg-red-600 text-white hover:bg-red-900"
+            className={`bg-red-600 hover:bg-red-900 w-full text-white ${
+              supervisor && 'bg-maroon hover:!bg-darkmaroon '
+            }`}
           >
             Save Changes
           </Button>
