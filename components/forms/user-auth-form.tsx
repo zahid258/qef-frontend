@@ -39,7 +39,6 @@ const individualFormSchema = z.object({
 
 export default function UserAuthForm() {
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl');
   const [loading, setLoading] = useState(false);
   const [selectedRole, setSelectedRole] = useState('individual');
   const currentSchema =
@@ -67,7 +66,7 @@ export default function UserAuthForm() {
         toast.error('Incorrect email or password. Please Try Again.');
       } else {
         toast.success('Login successful!');
-        window.location.href = callbackUrl || '/portal';
+        // window.location.href = callbackUrl || '/portal';
       }
     } catch (error) {
       console.error('Error during sign-in:', error);
