@@ -1,6 +1,6 @@
 'use client';
 import { X } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { badgeDimensions } from './badge-preview';
 import BadgePreviewStatic from './badge-preview-static';
 

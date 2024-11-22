@@ -7,7 +7,6 @@ import AccreditationTable from '@/components/tables/accreditation-table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { accreditationPortalTabs } from '@/constants/tabs';
 import { useSession } from 'next-auth/react';
-import { useTournament } from '@/context/TournamentContext';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { getUserDetailsByTournamentId } from '@/react-query/api/accreditation-portal/getUserDetailsByTournamentId';
 
