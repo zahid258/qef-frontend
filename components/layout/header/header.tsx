@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { useState } from 'react';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
-import HeaderProfileDropdown from './HeaderProfileDropdown';
 import SidebarMD from '../sidebar/SidebarMD';
+import HeaderProfileDropdown from './HeaderProfileDropdown';
 
 interface HeaderProps {
   pageTitle: string;
