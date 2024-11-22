@@ -1,23 +1,23 @@
 'use client';
 import { X } from 'lucide-react';
-import React, { useState } from 'react';
+import React from 'react';
 import { badgeDimensions } from './badge-preview';
 import BadgePreviewStatic from './badge-preview-static';
 
 interface AccreditationStatusProps {
   onClose: () => void;
   activeTab: string;
+  userDetails: any;
 }
 
 const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
   onClose,
-  activeTab
+  activeTab,
+  userDetails
 }) => {
-  const [previewImage] = useState<string | null>('/images.jpg');
+  const previewImage: any = '/images.jpg';
   const isEditing = false;
 
-  const status: 'Accepted' | 'Pending' | 'Rejected' | 'Printed' | 'Collected' =
-    'Accepted' as 'Accepted' | 'Pending' | 'Rejected' | 'Printed' | 'Collected';
   const notes =
     'Your registration has been approved. Please proceed to collect your badge at the registration counter during office hours (9 AM - 5 PM).';
 
@@ -40,19 +40,30 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
           <span className="mr-3 text-sm font-medium text-gray-700">
             Registration Status
           </span>
-          <span
-            className={`inline-block rounded-xl px-3 py-1 text-sm font-medium ${
-              activeTab === 'Accepted' ||
-              activeTab === 'Collected' ||
-              activeTab === 'Printed'
-                ? 'bg-green-100 text-green-700'
-                : activeTab === 'Pending'
-                ? 'border border-[#A67712] bg-lightYellow text-gold'
-                : 'bg-red-100 text-red-700'
-            }`}
-          >
-            {activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
-          </span>
+
+          {userDetails?.status && (
+            <span
+              className={`inline-block rounded-xl px-3 py-1 text-sm font-medium ${
+                userDetails?.status?.toLowerCase() === 'approved' ||
+                userDetails?.status?.toLowerCase() === 'Collected' ||
+                userDetails?.status?.toLowerCase() === 'printed'
+                  ? 'bg-green-100 text-green-700'
+                  : userDetails?.status?.toLowerCase() === 'pending'
+                  ? 'border border-[#A67712] bg-lightYellow text-gold'
+                  : 'bg-red-400 text-red-700'
+              }`}
+            >
+              {userDetails?.printCount > 0 &&
+              (activeTab == 'Printed' || activeTab == 'Collected') ? (
+                <>{activeTab}</>
+              ) : (
+                <>
+                  {userDetails?.status?.charAt(0)?.toUpperCase() +
+                    userDetails?.status?.slice(1)}
+                </>
+              )}
+            </span>
+          )}
         </div>
 
         {/* Notes Section */}
@@ -61,7 +72,9 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
       </div>
 
       {/* Badge Preview Section */}
-      {status === 'Accepted' && (
+      {((userDetails?.printCount > 0 &&
+        (activeTab == 'Collected' || activeTab == 'Printed')) ||
+        userDetails?.status?.toLowerCase() === 'approved') && (
         <div className="relative mt-4  rounded-md bg-white shadow-md">
           <div className="mt-4 rounded-md p-3 text-white shadow-md">
             <p className="mb-2 text-xs font-medium uppercase text-gray-500">
@@ -71,7 +84,7 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
               <BadgePreviewStatic
                 previewImage={previewImage}
                 isEditing={isEditing}
-                selectedSize="A5"
+                selectedSize={userDetails?.badge?.size ?? 'A5'}
                 badgeDimensions={badgeDimensions}
                 hideTitle={true}
                 accreditionPortal={true}
@@ -81,7 +94,7 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
         </div>
       )}
 
-      {status === 'Pending' && (
+      {userDetails?.status?.toLowerCase() === 'pending' && (
         <div className="relative mt-4 h-[65%] rounded-md bg-white p-3 shadow-md">
           {/* Title at the top left */}
           <p className="absolute left-3 top-3 text-xs font-medium uppercase text-gray-500">

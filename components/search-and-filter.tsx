@@ -7,7 +7,7 @@ import {
 } from '@radix-ui/react-dropdown-menu';
 import { Search, X } from 'lucide-react';
 import Image from 'next/image';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import Filter from '@/public/filter.svg';
@@ -21,6 +21,7 @@ import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCatego
 import { hasPermission } from '@/utils/hasPermission';
 import UserTable from './tables/users-table';
 import CreateUserStepper from './forms/create-user-stepper';
+import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 
 interface Filters {
   roleCategory: string;
@@ -37,6 +38,7 @@ const SearchAndFilter = () => {
   const [editingUser, setEditingUser] = useState<IUser | null>(null);
   const [showNewUserModal, setShowNewUserModal] = useState(false);
   const [subRoleOptions, setSubRoleOptions] = useState<ISubRoleCategory[]>([]);
+  const [shouldFetch, setShouldFetch] = useState<any>(false);
 
   const { tournamentId } = useTournament();
 
@@ -115,6 +117,42 @@ const SearchAndFilter = () => {
     // Update sub-role options
     setSubRoleOptions(selectedCategoryData?.subRoleCategories || []);
   };
+
+  const {
+    data: registrationData,
+    isLoading: isLoadingRegistration,
+    isSuccess: isRegistrationSuccess,
+    error: registrationError
+  } = useGetUserRegistrationReport({
+    tournamentId,
+    token: token || '',
+    format: 'excel',
+    shouldFetch: shouldFetch
+  });
+  useEffect(() => {
+    if (
+      shouldFetch &&
+      registrationData &&
+      !isLoadingRegistration &&
+      isRegistrationSuccess &&
+      !registrationError
+    ) {
+      if (registrationData?.body?.url) {
+        window.open(registrationData?.body?.url, '_blank');
+        setShouldFetch(false);
+        // toast.success('Your report has been downloaded.');
+      } else {
+        setShouldFetch(false);
+      }
+    } else {
+      setShouldFetch(false);
+    }
+  }, [
+    registrationData,
+    isLoadingRegistration,
+    isRegistrationSuccess,
+    registrationError
+  ]);
 
   return (
     <div className="flex h-full">
@@ -259,7 +297,12 @@ const SearchAndFilter = () => {
             {hasPermission(permissions, ['Create Users']) && (
               <>
                 {/* export New Button */}
-                <Button className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100">
+                <Button
+                  className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100"
+                  onClick={() => {
+                    setShouldFetch(true);
+                  }}
+                >
                   Export
                 </Button>
 
