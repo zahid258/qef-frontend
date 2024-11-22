@@ -50,6 +50,7 @@ import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
+
 interface SubRoleCategory {
   subRoleCategoryName: string;
   arabicSubRoleCategoryName: string;
