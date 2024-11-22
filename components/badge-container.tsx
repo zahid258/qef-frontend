@@ -7,6 +7,8 @@ import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPr
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 import { Button } from './ui/button';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 interface BadgeContainerProps {
   onClose: () => void;
@@ -27,8 +29,12 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 }) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
+
   const { mutate: incrementPrint } = useIncrementPrintCount({
-    token: 'token'
+    token
   });
 
   //TODO: remove comments
@@ -241,7 +247,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
           // Increment the print count for the user
           incrementPrint({
-            userId: Number(user.id),
+            userId: Number(user.id) || Number(user.userId),
             subRoleCategoryId: Number(user.subRoleCategoryId)
           });
         };

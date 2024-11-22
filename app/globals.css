@@ -73,14 +73,45 @@
   }
 }
 
+@layer utilities {
+  .golden-style {
+    @apply border border-gold bg-[#CF951740] text-gold;
+  }
+
+  .red-style {
+    @apply border border-[#FF3B30] bg-red text-red-500;
+  }
+
+  .gray-style {
+    @apply border border-black bg-[#6C757D40] text-black;
+  }
+
+  .tealGreen-style {
+    @apply border border-[#3EAA9C] bg-[#4DD4C340] text-[#3EAA9C];
+  }
+}
+
+html,
 body {
-  background-image: url('../public/login-banner.jpeg');
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
   width: 100%;
-  height: 100%;
   overflow-x: hidden;
+  position: relative;
+}
+
+body[data-loaded='true'] {
+  background-image: url('/login-banner.jpeg');
   background-repeat: no-repeat;
-  background-position: center;
+  background-position: center center;
   background-size: cover;
+  background-attachment: fixed;
+  transition: opacity 0.5s ease-in-out;
 }
 
 .rdrMonthsHorizontal .rdrMonth {

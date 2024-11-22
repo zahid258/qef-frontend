@@ -32,6 +32,17 @@ const HeaderProfileDropdown = ({ toggleLogoutModal }: HeaderProfileProps) => {
 
   const today = new Date();
 
+  const profileRoute =
+    role === 'Super Admin'
+      ? '/super-admin'
+      : role === 'Supervisor'
+      ? '/supervisor-profile'
+      : role === 'Admin'
+      ? '/admin-profile'
+      : role !== 'Super Admin' && role !== 'Supervisor' && role !== 'Admin'
+      ? '/profile'
+      : null;
+
   return (
     <DropdownMenu open={isMenuOpen} onOpenChange={setIsMenuOpen}>
       <DropdownMenuTrigger asChild>
@@ -57,17 +68,15 @@ const HeaderProfileDropdown = ({ toggleLogoutModal }: HeaderProfileProps) => {
           </DropdownMenuItem>
         )}
 
-        <DropdownMenuItem
-          className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
-          onClick={() =>
-            router.push(
-              role === 'Super Admin' ? '/super-admin-profile' : '/admin-profile'
-            )
-          }
-        >
-          <Image src={ProfileIcon} alt="Profile" className="mr-2 size-5" />
-          <span className="text-black">Profile</span>
-        </DropdownMenuItem>
+        {profileRoute && (
+          <DropdownMenuItem
+            className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
+            onClick={() => router.push(profileRoute)}
+          >
+            <Image src={ProfileIcon} alt="Profile" className="mr-2 size-5" />
+            <span className="text-black">Profile</span>
+          </DropdownMenuItem>
+        )}
 
         <DropdownMenuItem
           className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"

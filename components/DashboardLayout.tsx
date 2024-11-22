@@ -7,6 +7,7 @@ import { useTournament } from '@/context/TournamentContext';
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { officialFullName } = useTournament();
+
   return (
     <div className="p-4">
       <Banner />

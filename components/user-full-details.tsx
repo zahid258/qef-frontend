@@ -1,12 +1,15 @@
-import { X } from 'lucide-react';
-import Image from 'next/image';
-import { useRef } from 'react';
-import { useReactToPrint } from 'react-to-print';
+import { CustomUser } from '@/auth.config';
 import BadgePreview, { badgeDimensions } from '@/components/badge-preview';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import EditIcon from '@/public/edit.svg';
 import DisableIcon from '@/public/lock-slash.svg';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
+import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRef, useState } from 'react';
+import { useReactToPrint } from 'react-to-print';
+import PrintBadgeModal from './modal/print-badge-modal';
 
 interface UserFullDetailsProps {
   user: IUser;
@@ -21,8 +24,12 @@ const UserFullDetails = ({
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
+
   const { mutate: incrementPrint } = useIncrementPrintCount({
-    token: 'token'
+    token
   });
 
   const handlePrint = useReactToPrint({
@@ -36,6 +43,8 @@ const UserFullDetails = ({
       });
     }
   });
+
+  const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
 
   return (
     <div className="flex h-screen w-full space-x-4 px-6">
@@ -172,11 +181,18 @@ const UserFullDetails = ({
 
         <button
           className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
-          onClick={() => handlePrint()}
+          onClick={() => setIsPrintModalOpen(true)}
         >
           Print Badge
         </button>
       </div>
+
+      <PrintBadgeModal
+        isModalOpen={isPrintModalOpen}
+        onClose={() => setIsPrintModalOpen(false)}
+        onPrint={handlePrint}
+        userId={user.userId as string}
+      />
     </div>
   );
 };

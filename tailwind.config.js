@@ -18,7 +18,13 @@ module.exports = {
     },
     extend: {
       backgroundColor: {
-        lightYellow: 'rgba(207, 149, 23, 0.25)'
+        lightYellow: 'rgba(207, 149, 23, 0.25)',
+        customCyan: '#41848D',
+        customGreen: '#2DCC85',
+        customSlate: '#8FA3B5',
+        red: '#FF3B3040',
+        black60: '#6C757D',
+        black40: '#CED4DA'
       },
       colors: {
         tealGreen: '#3EAA9C',
@@ -29,6 +35,8 @@ module.exports = {
         lightmaroon: '#B87288',
         extralightmaroon: '#E7D0D7',
         charcoal: '#F8F9FA',
+        black50: '#ADB5BD',
+
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -67,6 +75,9 @@ module.exports = {
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)'
+      },
+      borderColor: {
+        black60: '#6C757D'
       },
       keyframes: {
         'accordion-down': {

@@ -134,14 +134,6 @@ const TournamentTable = ({
     if (role === 'Admin') {
       router.push('/dashboard');
     }
-
-    if (role === 'Supervisor') {
-      router.push('/dashboard/role-categories');
-    }
-
-    if (role === 'User') {
-      router.push('/dashboard/users');
-    }
   };
 
   useEffect(() => {
