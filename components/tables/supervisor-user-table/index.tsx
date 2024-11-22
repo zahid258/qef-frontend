@@ -119,7 +119,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     sessionStorage.setItem('selectedUserIds', JSON.stringify(userIds));
 
     if (selectedUserIds.size > 1) {
-      router.push('/dashboard/print-multiple');
+      router.push('/print-multiple');
     } else if (selectedUserIds.size === 1) {
       setIsPrintBadgeModalOpen(true);
     }
