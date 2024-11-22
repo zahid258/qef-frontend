@@ -31,6 +31,7 @@ import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
+import NProgress from 'nprogress';
 
 interface Filters {
   roleCategory: string;
@@ -177,22 +178,15 @@ const UserTable: React.FC<UserTableProps> = ({
     sessionStorage.setItem('selectedUserIds', JSON.stringify(userIds));
 
     if (selectedUserIds.size > 1) {
+      NProgress.start();
       router.push('/dashboard/print-multiple');
     } else if (selectedUserIds.size === 1) {
       setIsPrintBadgeModalOpen(true);
     }
   };
 
-  // const handlePrintBadges = () => {
-  //   if (selectedUserIds.size > 1) {
-  //     window.location.href = '/dashboard/print-multiple';
-  //   } else if (selectedUserIds.size === 1) {
-  //     setIsPrintBadgeModalOpen(true);
-  //   }
-  // };
-
   const onEditClick = (user: IUser) => {
-    onEditUser(user); // Use the prop to set the editing user
+    onEditUser(user);
     closeAllDropdowns();
   };
 

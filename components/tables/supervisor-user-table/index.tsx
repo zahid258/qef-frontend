@@ -21,6 +21,7 @@ import { Key } from 'readline';
 
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
+import NProgress from 'nprogress';
 
 interface UserTableProps {
   searchText: string;
@@ -120,6 +121,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     sessionStorage.setItem('selectedUserIds', JSON.stringify(userIds));
 
     if (selectedUserIds.size > 1) {
+      NProgress.start();
       router.push('/print-multiple');
     } else if (selectedUserIds.size === 1) {
       setIsPrintBadgeModalOpen(true);

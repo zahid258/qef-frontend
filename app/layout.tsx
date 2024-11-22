@@ -11,6 +11,7 @@ import { Toaster as ShadcnToast } from '@/components/ui/toaster';
 import { TournamentProvider } from '@/context/TournamentContext';
 import '@uploadthing/react/styles.css';
 import './globals.css';
+import './nprogress.css';
 
 const poppins = Poppins({
   subsets: ['latin'],
