@@ -192,7 +192,6 @@ const SupervisorTable = ({
               return (
                 <tr
                   onClick={() => {
-                    console.log('calling');
                     setRegistrationStatus(undefined);
                     setMultiplePrintBadgeModal(users);
                   }}

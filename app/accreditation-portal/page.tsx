@@ -1,12 +1,12 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import AccreditationStatus from '@/components/accreditation-status';
 import Header from '@/components/layout/header';
 import { CustomUser } from '@/auth.config';
 import AccreditationTable from '@/components/tables/accreditation-table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { accreditationPortalTabs } from '@/constants/tabs';
-import { useSession } from 'next-auth/react';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { getUserDetailsByTournamentId } from '@/react-query/api/accreditation-portal/getUserDetailsByTournamentId';
 
@@ -27,10 +27,13 @@ const AccreditationPortal = () => {
     isError: isTournamentError,
     isSuccess: isTournamentSuccess
   } = useGetAllTournaments(token, userId, role, activeModalTab, shouldFetch);
+
   const handleModalOpen = async (statuType: string, id: any) => {
     setActiveModal(statuType);
+
     try {
       const res = await getUserDetailsByTournamentId(token, userId, id);
+
       if (res?.user?.userId) {
         setUserDetails({ ...res.user });
       } else {

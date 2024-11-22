@@ -3,6 +3,7 @@
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import { PieGraph } from '@/components/charts/pie-graph';
 import PageContainer from '@/components/layout/page-container';
@@ -12,10 +13,9 @@ import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZo
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetTournamentById } from '@/react-query/hooks/tournament/useGetTournamentById';
 import { calculateDateRange } from '@/utils/dateRange';
-import { useEffect, useState } from 'react';
-import copyIcon from '../../public/icons/copy.svg';
 import { useGetUserCountStatusWise } from '@/react-query/hooks/roleCategories/useGetUserCountStatusWise';
 import { useGetAllUsersStats } from '@/react-query/hooks/roleCategories/useAllUserstats';
+import copyIcon from '../../public/icons/copy.svg';
 
 export default function Page() {
   const [activeCategory, setActiveCategory] = useState('Madic');
@@ -53,19 +53,17 @@ export default function Page() {
   });
 
   useEffect(() => {
-    console.log('AllUserRole?.data', AllUserRole?.data);
     if (AllUserRole?.data && Array.isArray(AllUserRole.data)) {
       if (AllUserRole.data.length >= 1) {
         let count = 0;
         const _stats = { ...userStats };
 
         for (const row of AllUserRole.data) {
-          console.log('row', row);
-
           // Safely check row properties
           if (row?.status === 'pending' && row?.total_count) {
             _stats.pending += parseInt(row.total_count, 10);
           }
+
           if (row?.status === 'approved' && row?.total_count) {
             _stats.accepted += parseInt(row.total_count, 10);
           }
@@ -163,19 +161,19 @@ export default function Page() {
 
                 <div className="flex justify-center gap-3">
                   <div className="flex justify-start gap-3">
-                    <div className="h-[10px] w-[10px] rounded-full bg-[#CFA1B0]"></div>
+                    <div className="h-[10px] w-[10px] rounded-full bg-[#CFA1B0]" />
                     <span className="text-[10px]">
                       Registered({userStats?.all})
                     </span>
                   </div>
                   <div className="flex justify-start gap-3">
-                    <div className="h-[10px] w-[10px] rounded-full bg-[#881439]"></div>
+                    <div className="h-[10px] w-[10px] rounded-full bg-[#881439]" />
                     <span className="text-[10px]">
                       Accepted({userStats?.accepted})
                     </span>
                   </div>
                   <div className="flex justify-start gap-3">
-                    <div className="h-[10px] w-[10px] rounded-full bg-[#360817]"></div>
+                    <div className="h-[10px] w-[10px] rounded-full bg-[#360817]" />
                     <span className="text-[10px]">
                       Pending({userStats?.pending})
                     </span>
@@ -221,7 +219,7 @@ export default function Page() {
                       stat?.total_user ?? 0
                     } w-full rounded-xl`}
                   >
-                    <span className={`text-[32px] text-white`}>
+                    <span className="text-[32px] text-white">
                       {stat?.total_user}
                     </span>
                   </div>

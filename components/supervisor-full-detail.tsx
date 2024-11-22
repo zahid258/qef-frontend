@@ -35,6 +35,7 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
     status,
     badgeStatus
   } = user;
+
   if (phoneNumber) {
     console.log(phoneNumber);
   }
