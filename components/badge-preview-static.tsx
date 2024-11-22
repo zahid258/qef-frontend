@@ -13,26 +13,40 @@ interface BadgePreviewStaticProps {
   onPrint?: () => void;
   hideTitle?: boolean;
   accreditionPortal?: boolean;
-  userDetails: any;
 }
 
 const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
   (
-    {
-      previewImage,
-      isEditing,
-      selectedSize,
-      hideTitle,
-      accreditionPortal,
-      userDetails
-    },
+    { previewImage, isEditing, selectedSize, hideTitle, accreditionPortal },
     ref
   ) => {
+    const btn = [
+      {
+        text: 'Ser', // Button text
+        color: 'bg-blue-200 text-white',
+        onClick: () => {}
+      },
+      {
+        text: 'It',
+        color: 'bg-[#3EAA9C] text-white',
+        onClick: () => {}
+      },
+      {
+        text: 'Cr',
+        color: 'bg-green-300 text-black',
+        onClick: () => {}
+      }
+    ];
+
     return (
       <div className="flex h-full w-full flex-col gap-8 overflow-hidden">
-        <div className="flex w-full items-center justify-start bg-black px-4 py-2">
-          <span className="text-lg font-normal text-white">Badge Preview</span>
-        </div>
+        {!hideTitle && (
+          <div className="flex w-full items-center justify-start bg-black px-4 py-2">
+            <span className="text-lg font-normal text-white">
+              Badge Preview
+            </span>
+          </div>
+        )}
         <div
           ref={ref}
           className={`relative flex ${
@@ -73,22 +87,18 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                 <div className="flex items-start  space-x-1 px-4 text-black">
                   {accreditionPortal ? (
                     <div className="grid grid-cols-2 gap-1">
-                      {userDetails?.accessZones?.length > 0 &&
-                        userDetails?.accessZones.map((item: any) => (
-                          <button
-                            key={item?.zone_id}
-                            className={`rounded-xl px-8  py-2 uppercase text-white`}
-                            style={{
-                              backgroundColor: item?.access_zone_color
-                            }}
-                          >
-                            {item?.name}
-                          </button>
-                        ))}
+                      {btn.map((item: any, index: number) => (
+                        <button
+                          key={index}
+                          className={`${item.color} rounded-xl px-8  py-2 uppercase`}
+                        >
+                          {item.text}
+                        </button>
+                      ))}
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-1">
-                      {userDetails?.accessZones?.map((_: any, index: any) => (
+                      {[...Array(10)].map((_, index) => (
                         <div
                           key={index}
                           className="flex min-w-[100px] items-center justify-center rounded-md bg-gray-500 p-1 text-xs"
@@ -112,14 +122,14 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                         width: '160px'
                       }}
                     >
-                      {previewImage && <img src={previewImage} />}
+                      <span>Uploaded Image</span>
                     </div>
                     <span className="flex">
                       <p
                         className="text-xs text-gray-500 "
                         style={{ fontSize: '0.75rem' }}
                       >
-                        {userDetails?.userId && <>ID: {userDetails.userId}</>}
+                        ID: 000000000
                       </p>
                       <p
                         className="ml-1 text-xs text-gray-500"
@@ -135,74 +145,43 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                     accreditionPortal ? 'mx-auto' : ''
                   }   flex-col items-start space-y-1 px-4 text-black`}
                 >
-                  {userDetails?.name && (
+                  {(accreditionPortal
+                    ? [
+                        'ADRIEN FORTIER',
+                        'Novalabs',
+                        'senior it technician',
+                        'it support',
+                        'nova labs'
+                      ]
+                    : [
+                        'FULL NAME',
+                        'AFFILIATION',
+                        'DESIGNATION',
+                        'Role Category',
+                        'Sub-Role Category'
+                      ]
+                  ).map((field, index) => (
                     <div
-                      className={`w-full rounded-md text-center ${
-                        accreditionPortal
-                          ? 'bg-transparent text-white'
-                          : 'bg-gray-500 text-black'
-                      }`}
-                      // style={{
-                      //   padding: selectedSize === 'A7' ? '4px' : '8px',
-                      //   fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'
-                      // }}
-                    >
-                      <p className={`!text-2xl text-sm font-bold`}>
-                        {userDetails?.name}
-                      </p>
-                    </div>
-                  )}
-                  {userDetails?.designation && (
-                    <div
-                      className={`w-full rounded-md text-center ${
-                        accreditionPortal
-                          ? 'bg-transparent text-white'
-                          : 'bg-gray-500 text-black'
-                      }`}
-                      style={{
-                        padding: '4px',
-                        fontSize: '0.8rem'
-                      }}
-                    >
-                      <p className={`text-sm font-bold`}>
-                        {userDetails?.designation}
-                      </p>
-                    </div>
-                  )}
-                  {userDetails?.roleCategory && (
-                    <div
+                      key={index}
                       className={`w-full rounded-md text-center ${
                         accreditionPortal
                           ? 'bg-transparent text-white'
                           : 'bg-gray-500 text-black'
                       }`}
                       style={{
-                        padding: '4px',
-                        fontSize: '0.8rem'
+                        padding: selectedSize === 'A7' ? '4px' : '8px',
+                        fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'
                       }}
                     >
-                      <p className={`text-sm font-bold`}>
-                        {userDetails?.roleCategory}
+                      <p
+                        className={`text-sm font-bold ${
+                          accreditionPortal && index === 0 && ' !text-2xl'
+                        } `}
+                      >
+                        {field}
                       </p>
                     </div>
-                  )}
-                  {userDetails?.subRoleCategory && (
-                    <div
-                      className={`w-full rounded-md text-center ${
-                        accreditionPortal
-                          ? 'bg-transparent text-white'
-                          : 'bg-gray-500 text-black'
-                      }`}
-                      style={{
-                        padding: '4px',
-                        fontSize: '0.8rem'
-                      }}
-                    >
-                      <p className={`text-sm font-bold`}>
-                        {userDetails?.subRoleCategory}
-                      </p>
-                    </div>
-                  )}
+                  ))}
                 </div>
               </div>
             </div>

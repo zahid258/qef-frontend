@@ -88,7 +88,6 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
                 badgeDimensions={badgeDimensions}
                 hideTitle={true}
                 accreditionPortal={true}
-                userDetails={userDetails}
               />
             </div>
           </div>
