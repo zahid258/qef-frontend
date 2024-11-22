@@ -42,7 +42,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
   };
 
   return (
-    <div className="min-h-screen rounded-lg bg-charcoal p-5">
+    <div className="min-h-[84vh] rounded-lg bg-charcoal p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
