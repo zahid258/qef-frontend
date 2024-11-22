@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 'use client';
 import {
   ChevronFirst,
@@ -7,15 +8,16 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
+import { useSession } from 'next-auth/react';
 import { PRINT_HEADERS, TABLE_HEADERS } from '@/constants/tabs';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import minusCirlce from '@/public/minus-cirlce.svg';
-import SupervisorUserTable from '../supervisor-user-table';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
-import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import { useTournament } from '@/context/TournamentContext';
+import { Table } from '@/components/ui/table';
+import SupervisorUserTable from '../supervisor-user-table';
 
 type SupervisorTableProps = {
   onStatusClick: (status: any) => void;
@@ -97,193 +99,187 @@ const SupervisorTable = ({
   );
 
   return (
-    <div>
-      <div className="min-h-screen rounded-xl border bg-charcoal p-5">
-        {/* Pagination Controls */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-1">
-            <button
-              onClick={() => setCurrentPage(1)}
-              disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
-            >
-              <ChevronFirst className="size-5" />
-            </button>
-            <button
-              onClick={handlePrevPage}
-              disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
-            >
-              <ChevronLeft className="size-5" />
-            </button>
-            <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
-              {currentPage}
-            </div>
-            <button
-              onClick={handleNextPage}
-              disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
-            >
-              <ChevronRight className="size-5" />
-            </button>
-            <button
-              onClick={() => setCurrentPage(totalPages)}
-              disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
-            >
-              <ChevronLast className="size-5" />
-            </button>
+    <div className="min-h-screen rounded-xl border bg-charcoal p-5">
+      {/* Pagination Controls */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-1">
+          <button
+            onClick={() => setCurrentPage(1)}
+            disabled={currentPage === 1}
+            className={`rounded-full text-gray-600 ${
+              currentPage === 1 ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronFirst className="size-5" />
+          </button>
+          <button
+            onClick={handlePrevPage}
+            disabled={currentPage === 1}
+            className={`rounded-full text-gray-600 ${
+              currentPage === 1 ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronLeft className="size-5" />
+          </button>
+          <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
+            {currentPage}
           </div>
-          <p className="text-black">
-            {currentPage} -{' '}
-            {totalPages && tournamentsToDisplay?.length > 0
-              ? tournamentsToDisplay?.length
-              : activeUser?.length}{' '}
-            {/* {activeUser && }{' '} */}
-            of {totalPages || 0}
-          </p>
+          <button
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+            className={`rounded-full text-gray-600 ${
+              currentPage === totalPages ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronRight className="size-5" />
+          </button>
+          <button
+            onClick={() => setCurrentPage(totalPages)}
+            disabled={currentPage === totalPages}
+            className={`rounded-full text-gray-600 ${
+              currentPage === totalPages ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronLast className="size-5" />
+          </button>
         </div>
-
-        {/* Table */}
-        <div className="mt-6 min-h-screen rounded-xl border border-gray-300">
-          <div className="h-full rounded-xl bg-charcoal p-0">
-            <table className="h-full w-full bg-charcoal">
-              <thead>
-                <tr className="text-sm uppercase text-gray-400 ">
-                  {activeTab === 'users' ? (
-                    <></>
-                  ) : activeTab === 'print' ? (
-                    PRINT_HEADERS.map((header, index) => (
-                      <th
-                        key={index}
-                        className={`border-b p-3 text-sm font-normal   ${header.align} `}
-                      >
-                        {header.key}
-                      </th>
-                    ))
-                  ) : (
-                    TABLE_HEADERS.map((header, index) => (
-                      <th
-                        key={index}
-                        className={`border-b p-3 text-sm font-normal  ${
-                          header.align
-                        } ${header.width || ''}`}
-                      >
-                        {header.key}
-                      </th>
-                    ))
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {activeTab === 'users' ? (
-                  <SupervisorUserTable
-                    searchText={searchText}
-                    onRowClick={handleRowClick}
-                    onEditUser={handleEditUser}
-                    selectedUser={selectedUser}
-                    editingUser={editingUser}
-                    newUserModalOpen={newUserModalOpen}
-                    categoryDetails={categoryDetails}
-                    tournamentId={tournamentId}
-                  />
-                ) : activeTab === 'print' ? (
-                  activeUser?.map((users: any) => {
-                    const selected = users?.id === multiplePrintBadgeModal?.id;
-                    return (
-                      <tr
-                        onClick={() => {
-                          console.log('calling');
-                          setRegistrationStatus(undefined);
-                          setMultiplePrintBadgeModal(users);
-                        }}
-                        key={users.id}
-                        className={`border-b border-gray-300  hover:bg-gray-100 ${
-                          selected && 'bg-gray-100'
-                        } `}
-                      >
-                        <td className="cursor-pointer p-4 text-gray-800">
-                          {users.name}
-                        </td>
-                        <td className="cursor-pointer p-4 text-center text-gray-800">
-                          {users.printCount}
-                        </td>
-                        <td className="p-4 text-start text-gray-800">
-                          <Image
-                            src={minusCirlce}
-                            alt="minus-cirlce"
-                            width={30}
-                            height={30}
-                          />
-                        </td>
-                      </tr>
-                    );
-                  })
-                ) : tournamentsToDisplay?.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="p-4 text-center text-black50">
-                      No tournament Found.
-                    </td>
-                  </tr>
-                ) : (
-                  tournamentsToDisplay?.map((tournament) => {
-                    const isSelected = selectedRow === tournament.tournament_id;
-
-                    return (
-                      <tr
-                        onClick={() => {
-                          setSelectedRow(tournament.tournament_id);
-                          onStatusClick(tournament);
-                          setTournamentDetails(
-                            tournament.tournament_id,
-                            tournament.official_full_name
-                          );
-                        }}
-                        key={tournament.tournament_id}
-                        className={`border-b border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${
-                          isSelected ? 'bg-gray-100' : ''
-                        }`}
-                      >
-                        <td className="cursor-pointer p-4 text-gray-800">
-                          {tournament.official_full_name}
-                        </td>
-                        <td className="p-4 text-center text-gray-800">
-                          {formatDate(tournament.start_date)}
-                        </td>
-                        <td className="p-4 text-center text-gray-800">
-                          {formatDate(tournament.end_date)}
-                        </td>
-                        <td className="p-4 text-center text-gray-800">
-                          {tournament.location}
-                        </td>
-                        <td className="p-3 text-center">
-                          {tournament.status.toLowerCase() === 'active' ? (
-                            <span className="inline-block min-w-[100px] rounded-xl border border-[#3EAA9C] bg-[#4DD4C340] px-3 py-1 text-[14px] font-normal text-[#3EAA9C]">
-                              Active
-                            </span>
-                          ) : (
-                            <span className="inline-block min-w-[100px] rounded-xl border border-black bg-gray-100 px-3 py-1 text-[14px] font-normal text-black">
-                              Inactive
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <p className="text-black">
+          {currentPage} -{' '}
+          {totalPages && tournamentsToDisplay?.length > 0
+            ? tournamentsToDisplay?.length
+            : activeUser?.length}{' '}
+          {/* {activeUser && }{' '} */}
+          of {totalPages || 0}
+        </p>
       </div>
+
+      {/* Table */}
+      <Table>
+        <thead>
+          <tr className="text-sm uppercase text-gray-400 ">
+            {activeTab === 'users' ? (
+              <></>
+            ) : activeTab === 'print' ? (
+              PRINT_HEADERS.map((header, index) => (
+                <th
+                  key={index}
+                  className={`border-b p-3 text-sm font-normal   ${header.align} `}
+                >
+                  {header.key}
+                </th>
+              ))
+            ) : (
+              TABLE_HEADERS.map((header, index) => (
+                <th
+                  key={index}
+                  className={`border-b p-3 text-sm font-normal  ${
+                    header.align
+                  } ${header.width || ''}`}
+                >
+                  {header.key}
+                </th>
+              ))
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {activeTab === 'users' ? (
+            <SupervisorUserTable
+              searchText={searchText}
+              onRowClick={handleRowClick}
+              onEditUser={handleEditUser}
+              selectedUser={selectedUser}
+              editingUser={editingUser}
+              newUserModalOpen={newUserModalOpen}
+              categoryDetails={categoryDetails}
+              tournamentId={tournamentId}
+            />
+          ) : activeTab === 'print' ? (
+            activeUser?.map((users: any) => {
+              const selected = users?.id === multiplePrintBadgeModal?.id;
+              return (
+                <tr
+                  onClick={() => {
+                    console.log('calling');
+                    setRegistrationStatus(undefined);
+                    setMultiplePrintBadgeModal(users);
+                  }}
+                  key={users.id}
+                  className={`border-b border-gray-300  hover:bg-gray-100 ${
+                    selected && 'bg-gray-100'
+                  } `}
+                >
+                  <td className="cursor-pointer p-4 text-gray-800">
+                    {users.name}
+                  </td>
+                  <td className="cursor-pointer p-4 text-center text-gray-800">
+                    {users.printCount}
+                  </td>
+                  <td className="p-4 text-start text-gray-800">
+                    <Image
+                      src={minusCirlce}
+                      alt="minus-cirlce"
+                      width={30}
+                      height={30}
+                    />
+                  </td>
+                </tr>
+              );
+            })
+          ) : tournamentsToDisplay?.length === 0 ? (
+            <tr>
+              <td colSpan={6} className="p-4 text-center text-black50">
+                No tournament Found.
+              </td>
+            </tr>
+          ) : (
+            tournamentsToDisplay?.map((tournament) => {
+              const isSelected = selectedRow === tournament.tournament_id;
+
+              return (
+                <tr
+                  onClick={() => {
+                    setSelectedRow(tournament.tournament_id);
+                    onStatusClick(tournament);
+                    setTournamentDetails(
+                      tournament.tournament_id,
+                      tournament.official_full_name
+                    );
+                  }}
+                  key={tournament.tournament_id}
+                  className={`border-b border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${
+                    isSelected ? 'bg-gray-100' : ''
+                  }`}
+                >
+                  <td className="cursor-pointer p-4 text-gray-800">
+                    {tournament.official_full_name}
+                  </td>
+                  <td className="p-4 text-center text-gray-800">
+                    {formatDate(tournament.start_date)}
+                  </td>
+                  <td className="p-4 text-center text-gray-800">
+                    {formatDate(tournament.end_date)}
+                  </td>
+                  <td className="p-4 text-center text-gray-800">
+                    {tournament.location}
+                  </td>
+                  <td className="p-3 text-center">
+                    {tournament.status.toLowerCase() === 'active' ? (
+                      <span className="inline-block min-w-[100px] rounded-xl border border-[#3EAA9C] bg-[#4DD4C340] px-3 py-1 text-[14px] font-normal text-[#3EAA9C]">
+                        Active
+                      </span>
+                    ) : (
+                      <span className="inline-block min-w-[100px] rounded-xl border border-black bg-gray-100 px-3 py-1 text-[14px] font-normal text-black">
+                        Inactive
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })
+          )}
+        </tbody>
+      </Table>
     </div>
   );
 };

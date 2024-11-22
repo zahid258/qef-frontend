@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import React from 'react';
 import { IUserResponse } from '@/interface/users/mutliUsers';
+import { Table } from '@/components/ui/table';
 
 interface PrintMultipleTableProps {
   supervisor?: boolean;
@@ -82,52 +83,50 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
         </p>
       </div>
 
-      <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
-        <table className="min-w-full bg-charcoal">
-          <thead>
-            <tr className="border-b uppercase text-gray-400">
-              <th className="p-3 text-left font-normal">
-                {supervisor ? 'full name' : 'Registration ID & Name'}
-              </th>
-              <th className="p-3 text-center font-normal">Print Count</th>
-              <th className="p-3 text-right font-normal" />
+      <Table>
+        <thead>
+          <tr className="border-b uppercase text-gray-400">
+            <th className="p-3 text-left font-normal">
+              {supervisor ? 'full name' : 'Registration ID & Name'}
+            </th>
+            <th className="p-3 text-center font-normal">Print Count</th>
+            <th className="p-3 text-right font-normal" />
+          </tr>
+        </thead>
+        <tbody>
+          {usersToDisplay.length === 0 ? (
+            <tr>
+              <td colSpan={3} className="p-4 text-center text-gray-400">
+                No available users.
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {usersToDisplay.length === 0 ? (
-              <tr>
-                <td colSpan={3} className="p-4 text-center text-gray-400">
-                  No available users.
+          ) : (
+            usersToDisplay.map((user) => (
+              <tr
+                key={user.userId as React.Key}
+                className="border-t border-gray-300 hover:cursor-pointer hover:bg-gray-100"
+              >
+                <td
+                  className="p-4 text-gray-800"
+                  onClick={() => onRowClick(user)}
+                >
+                  <div>{user.regNumber}</div>
+                  <div>{user.name}</div>
+                </td>
+                <td className="p-4 text-center text-black">
+                  {user.printCount}
+                </td>
+                <td className="p-4 text-center">
+                  <MinusCircle
+                    className="bg-red-500 cursor-pointer rounded-full text-white"
+                    onClick={() => onRemoveUser(String(user.userId))}
+                  />
                 </td>
               </tr>
-            ) : (
-              usersToDisplay.map((user) => (
-                <tr
-                  key={user.userId as React.Key}
-                  className="border-t border-gray-300 hover:cursor-pointer hover:bg-gray-100"
-                >
-                  <td
-                    className="p-4 text-gray-800"
-                    onClick={() => onRowClick(user)}
-                  >
-                    <div>{user.regNumber}</div>
-                    <div>{user.name}</div>
-                  </td>
-                  <td className="p-4 text-center text-black">
-                    {user.printCount}
-                  </td>
-                  <td className="p-4 text-center">
-                    <MinusCircle
-                      className="bg-red-500 cursor-pointer rounded-full text-white"
-                      onClick={() => onRemoveUser(String(user.userId))}
-                    />
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+            ))
+          )}
+        </tbody>
+      </Table>
     </div>
   );
 };

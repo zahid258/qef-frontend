@@ -6,6 +6,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { useState } from 'react';
+import { Table } from '@/components/ui/table';
 
 type AccreditationTableProps = {
   onStatusClick: (status: string, id: any) => void;
@@ -89,72 +90,65 @@ const AccreditationTable = ({
         </div>
 
         {/* Table */}
-        <div className="mt-6 min-h-screen rounded-xl border border-gray-300">
-          <div className="h-full rounded-xl bg-charcoal p-0">
-            <table className="h-full w-full bg-charcoal">
-              <thead>
-                <tr className="uppercase text-gray-400">
-                  {TABLE_HEADERS.map((header, index) => (
-                    <th
-                      key={index}
-                      className={`border-b p-3 font-normal ${header.align} ${
-                        header.width || ''
-                      }`}
-                    >
-                      {header.key}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {tournaments?.map((tournament: any) => (
-                  <tr
-                    onClick={() => {
-                      onStatusClick(
-                        tournament.status,
-                        tournament.tournament_id
-                      );
-                    }}
-                    key={tournament.id}
-                    className="cursor-pointer border-b border-gray-300 hover:bg-gray-100"
-                  >
-                    <td className="cursor-pointer p-4 text-gray-800">
-                      {tournament.official_full_name}
-                    </td>
-                    <td className="p-4 text-center text-gray-800">
-                      {tournament.start_date}
-                    </td>
-                    <td className="p-4 text-center text-gray-800">
-                      {tournament.end_date}
-                    </td>
-                    <td className="p-4 text-center text-gray-800">
-                      {tournament.location}
-                    </td>
-                    <td className="p-3 text-center">
-                      {tournament?.status?.toLowerCase() === 'disabled' ? (
-                        <span className="inline-block min-w-[100px] rounded-xl border  border-[#3EAA9C] bg-[#4DD4C340] px-3 py-1 text-[14px] font-normal text-[#3EAA9C]">
-                          Disabled
-                        </span>
-                      ) : tournament?.status?.toLowerCase() === 'active' ? (
-                        <span className="inline-block min-w-[100px] rounded-xl border  border-[#3EAA9C] bg-[#4DD4C340] px-3 py-1 text-[14px] font-normal text-[#3EAA9C]">
-                          Active
-                        </span>
-                      ) : tournament?.status?.toLowerCase() === 'scheduled' ? (
-                        <span className="inline-block min-w-[100px] rounded-xl border border-[#A67712] bg-lightYellow px-3 py-1 text-[14px] font-normal text-gold">
-                          Scheduled
-                        </span>
-                      ) : (
-                        <span className="inline-block min-w-[100px] rounded-xl border border-black bg-gray-100 px-3 py-1 text-[14px] font-normal text-black">
-                          Completed
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <Table>
+          <thead>
+            <tr className="uppercase text-gray-400">
+              {TABLE_HEADERS.map((header, index) => (
+                <th
+                  key={index}
+                  className={`border-b p-3 font-normal ${header.align} ${
+                    header.width || ''
+                  }`}
+                >
+                  {header.key}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {tournaments?.map((tournament: any) => (
+              <tr
+                onClick={() => {
+                  onStatusClick(tournament.status, tournament.tournament_id);
+                }}
+                key={tournament.id}
+                className="cursor-pointer border-b border-gray-300 hover:bg-gray-100"
+              >
+                <td className="cursor-pointer p-4 text-gray-800">
+                  {tournament.official_full_name}
+                </td>
+                <td className="p-4 text-center text-gray-800">
+                  {tournament.start_date}
+                </td>
+                <td className="p-4 text-center text-gray-800">
+                  {tournament.end_date}
+                </td>
+                <td className="p-4 text-center text-gray-800">
+                  {tournament.location}
+                </td>
+                <td className="p-3 text-center">
+                  {tournament?.status?.toLowerCase() === 'disabled' ? (
+                    <span className="inline-block min-w-[100px] rounded-xl border  border-[#3EAA9C] bg-[#4DD4C340] px-3 py-1 text-[14px] font-normal text-[#3EAA9C]">
+                      Disabled
+                    </span>
+                  ) : tournament?.status?.toLowerCase() === 'active' ? (
+                    <span className="inline-block min-w-[100px] rounded-xl border  border-[#3EAA9C] bg-[#4DD4C340] px-3 py-1 text-[14px] font-normal text-[#3EAA9C]">
+                      Active
+                    </span>
+                  ) : tournament?.status?.toLowerCase() === 'scheduled' ? (
+                    <span className="inline-block min-w-[100px] rounded-xl border border-[#A67712] bg-lightYellow px-3 py-1 text-[14px] font-normal text-gold">
+                      Scheduled
+                    </span>
+                  ) : (
+                    <span className="inline-block min-w-[100px] rounded-xl border border-black bg-gray-100 px-3 py-1 text-[14px] font-normal text-black">
+                      Completed
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
       </div>
     </div>
   );
