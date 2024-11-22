@@ -179,27 +179,27 @@ const SupervisorAddSubRoleCategories: React.FC<
   //   );
   // };
 
-  const isValidEmail = (email: string): boolean => {
-    // Remove spaces and convert to lowercase
-    email = email.trim();
+  // const isValidEmail = (email: string): boolean => {
+  //   // Remove spaces and convert to lowercase
+  //   email = email.trim();
 
-    // Regular expression to allow only alphanumeric, @, and .
-    const emailRegex = /^[a-z0-9@.]+$/;
+  //   // Regular expression to allow only alphanumeric, @, and .
+  //   const emailRegex = /^[a-z0-9@.]+$/;
 
-    // Basic structure check for email
-    const atIndex = email.indexOf('@');
-    const dotIndex = email.lastIndexOf('.');
+  //   // Basic structure check for email
+  //   const atIndex = email.indexOf('@');
+  //   const dotIndex = email.lastIndexOf('.');
 
-    // Ensure no uppercase letters, spaces, and special characters other than @ and .
-    return (
-      emailRegex.test(email) &&
-      atIndex > 0 &&
-      dotIndex > atIndex &&
-      dotIndex < email.length - 1 &&
-      !email.includes(' ') && // Ensure no spaces in the email
-      email === email.toLowerCase() // Ensure email is all lowercase
-    );
-  };
+  //   // Ensure no uppercase letters, spaces, and special characters other than @ and .
+  //   return (
+  //     emailRegex.test(email) &&
+  //     atIndex > 0 &&
+  //     dotIndex > atIndex &&
+  //     dotIndex < email.length - 1 &&
+  //     !email.includes(' ') && // Ensure no spaces in the email
+  //     email === email.toLowerCase() // Ensure email is all lowercase
+  //   );
+  // };
 
   const handleInputChange = (
     index: number,
