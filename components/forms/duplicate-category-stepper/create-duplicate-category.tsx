@@ -246,7 +246,7 @@ export const CreateDuplicateCategory: React.FC = () => {
       >
         {currentStep > 0 && (
           <Button
-            className="bg-gray-300 text-black"
+            className="bg-black40 text-black hover:bg-black50"
             onClick={() => setDiscardField(true)}
             disabled={currentStep === 0}
           >
@@ -257,7 +257,7 @@ export const CreateDuplicateCategory: React.FC = () => {
         {currentStep !== duplicateSteps.length && (
           <div className="flex gap-5">
             <Button
-              className="bg-gray-300 text-black"
+              className="bg-black40 text-black hover:bg-black50"
               onClick={prevStep}
               disabled={currentStep === 0}
             >
