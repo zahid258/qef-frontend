@@ -116,7 +116,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
 
   const handlePrintBadges = () => {
     const userIds = Array.from(selectedUserIds);
-
     sessionStorage.setItem('selectedUserIds', JSON.stringify(userIds));
 
     if (selectedUserIds.size > 1) {

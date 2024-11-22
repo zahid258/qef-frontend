@@ -183,16 +183,8 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   };
 
-  // const handlePrintBadges = () => {
-  //   if (selectedUserIds.size > 1) {
-  //     window.location.href = '/dashboard/print-multiple';
-  //   } else if (selectedUserIds.size === 1) {
-  //     setIsPrintBadgeModalOpen(true);
-  //   }
-  // };
-
   const onEditClick = (user: IUser) => {
-    onEditUser(user); // Use the prop to set the editing user
+    onEditUser(user);
     closeAllDropdowns();
   };
 

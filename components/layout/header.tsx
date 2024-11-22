@@ -75,10 +75,10 @@ const Header = ({ pageTitle }: HeaderProps) => {
   }, [dropdownOpen]);
 
   return (
-    <div>
-      <div className="flex flex-col items-center justify-between md:flex-row">
+    <>
+      <div className="flex items-center justify-between md:flex-row">
         {/* Left side with logo and title */}
-        <div className="mb-5 flex flex-col items-center space-y-4 md:mb-0 md:flex-row md:space-x-4 md:space-y-0">
+        <div className="mb-5 flex items-center space-y-4 md:mb-0 md:flex-row md:space-x-4 md:space-y-0">
           <Link href="/portal">
             <Image
               src={Logo}
@@ -210,7 +210,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
         closeLogoutModal={toggleLogoutModal}
         confirmLogout={handleLogout}
       />
-    </div>
+    </>
   );
 };
 
