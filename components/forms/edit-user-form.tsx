@@ -13,6 +13,8 @@ import { Button } from '@/components/ui/button';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 interface EditUserFormProps {
   user: IUser;
@@ -30,9 +32,13 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
 
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
+
   const { mutateAsync: updateUserProfile, isPending: isUpdating } =
     useUpdateUserProfile({
-      token: 'token'
+      token
     });
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({

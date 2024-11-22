@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
 type DiscardChangesModalProps = {
   isModalOpen: boolean;
+  supervisor?: boolean;
   closeModal: () => void;
   entityName: string;
 };
@@ -10,7 +11,8 @@ type DiscardChangesModalProps = {
 const DiscardChangesModal = ({
   isModalOpen,
   closeModal,
-  entityName
+  entityName,
+  supervisor
 }: DiscardChangesModalProps) => {
   const handleDiscard = () => {
     closeModal();
@@ -25,15 +27,24 @@ const DiscardChangesModal = ({
           </DialogTitle>
         </DialogHeader>
         <div className="text-sm text-gray-700">
-          <p>
-            This action cannot be undone. Are you sure you want to discard
-            changes made to this {entityName.toLowerCase()}?
-          </p>
+          {supervisor ? (
+            <p>
+              This action cannot be undone. Are you sure you want to discard
+              changes made to this list?
+            </p>
+          ) : (
+            <p>
+              This action cannot be undone. Are you sure you want to discard
+              changes made to this {entityName.toLowerCase()}?
+            </p>
+          )}
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button
             onClick={handleDiscard}
-            className="w-full bg-red-600 text-white hover:bg-red-900"
+            className={`bg-red-600 hover:bg-red-900 w-full text-white ${
+              supervisor && 'bg-maroon hover:!bg-darkmaroon '
+            }`}
           >
             Discard changes
           </Button>
