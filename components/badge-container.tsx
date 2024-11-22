@@ -247,7 +247,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
           // Increment the print count for the user
           incrementPrint({
-            userId: Number(user.id),
+            userId: Number(user.id) || Number(user.userId),
             subRoleCategoryId: Number(user.subRoleCategoryId)
           });
         };

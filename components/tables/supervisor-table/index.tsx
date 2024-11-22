@@ -15,6 +15,7 @@ import SupervisorUserTable from '../supervisor-user-table';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
 
 type SupervisorTableProps = {
   onStatusClick: (status: any) => void;
@@ -24,6 +25,8 @@ type SupervisorTableProps = {
   printBadgeModal?: any;
   multiplePrintBadgeModal?: any;
   setMultiplePrintBadgeModal?: any;
+  categoryDetails: any;
+  tournamentId: any;
 };
 
 const SupervisorTable = ({
@@ -32,7 +35,9 @@ const SupervisorTable = ({
   activeTab,
   setRegistrationStatus,
   setMultiplePrintBadgeModal,
-  multiplePrintBadgeModal
+  multiplePrintBadgeModal,
+  categoryDetails,
+  tournamentId
 }: SupervisorTableProps) => {
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -46,6 +51,8 @@ const SupervisorTable = ({
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
   const [editingUser, setEditingUser] = useState<IUser | null>(null);
   const [newUserModalOpen, setNewUserModalOpen] = useState(false);
+
+  const { setTournamentDetails } = useTournament();
 
   const handleRowClick = (user: IUser) => {
     setSelectedUser(user);
@@ -185,6 +192,8 @@ const SupervisorTable = ({
                     selectedUser={selectedUser}
                     editingUser={editingUser}
                     newUserModalOpen={newUserModalOpen}
+                    categoryDetails={categoryDetails}
+                    tournamentId={tournamentId}
                   />
                 ) : activeTab === 'print' ? (
                   activeUser?.map((users: any) => {
@@ -232,10 +241,11 @@ const SupervisorTable = ({
                       <tr
                         onClick={() => {
                           setSelectedRow(tournament.tournament_id);
-                          onStatusClick({
-                            tournamentId: tournament.tournament_id,
-                            officialFullName: tournament.official_full_name
-                          });
+                          onStatusClick(tournament);
+                          setTournamentDetails(
+                            tournament.tournament_id,
+                            tournament.official_full_name
+                          );
                         }}
                         key={tournament.tournament_id}
                         className={`border-b border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${
