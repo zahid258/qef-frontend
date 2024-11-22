@@ -23,6 +23,7 @@ export const getAllTournaments = async (
   role: string | undefined,
   status?: string
 ): Promise<ITournamentResponse> => {
+  const modifiedStatus = status === 'Accepted' ? 'approved' : status;
   try {
     const response = await fetcher.get<ITournamentResponse>(
       '/api/v1/tournaments',
@@ -30,7 +31,7 @@ export const getAllTournaments = async (
         headers: {
           Authorization: `Bearer ${token}`
         },
-        params: { userId: '14', role: 'User', status }
+        params: { userId, role, status: modifiedStatus }
       }
     );
 

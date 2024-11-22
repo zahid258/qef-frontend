@@ -54,20 +54,29 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
           <span className="mr-3 text-sm font-medium text-gray-700">
             Registration Status
           </span>
-          <span
-            className={`inline-block rounded-xl px-3 py-1 text-sm font-medium ${
-              userDetails?.status === 'Accepted' ||
-              userDetails?.status === 'Collected' ||
-              userDetails?.status === 'Printed'
-                ? 'bg-green-100 text-green-700'
-                : userDetails?.status === 'Pending'
-                ? 'border border-[#A67712] bg-lightYellow text-gold'
-                : 'bg-red-100 text-red-700'
-            }`}
-          >
-            {userDetails?.status?.charAt(0)?.toUpperCase() +
-              userDetails?.status?.slice(1)}
-          </span>
+
+          {userDetails?.status && (
+            <span
+              className={`inline-block rounded-xl px-3 py-1 text-sm font-medium ${
+                userDetails?.status?.toLowerCase() === 'approved' ||
+                userDetails?.status?.toLowerCase() === 'Collected' ||
+                userDetails?.status?.toLowerCase() === 'printed'
+                  ? 'bg-green-100 text-green-700'
+                  : userDetails?.status?.toLowerCase() === 'pending'
+                  ? 'border border-[#A67712] bg-lightYellow text-gold'
+                  : 'bg-red-100 text-red-700'
+              }`}
+            >
+              {userDetails?.printCount > 0 ? (
+                <>Printed</>
+              ) : (
+                <>
+                  {userDetails?.status?.charAt(0)?.toUpperCase() +
+                    userDetails?.status?.slice(1)}
+                </>
+              )}
+            </span>
+          )}
         </div>
 
         {/* Notes Section */}
@@ -76,7 +85,8 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
       </div>
 
       {/* Badge Preview Section */}
-      {status === 'Accepted' && (
+      {(userDetails?.printCount > 0 ||
+        userDetails?.status?.toLowerCase() === 'approved') && (
         <div className="relative mt-4  rounded-md bg-white shadow-md">
           <div className="mt-4 rounded-md p-3 text-white shadow-md">
             <p className="mb-2 text-xs font-medium uppercase text-gray-500">
@@ -97,7 +107,7 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
         </div>
       )}
 
-      {status === 'Pending' && (
+      {userDetails?.status?.toLowerCase() === 'pending' && (
         <div className="relative mt-4 h-[65%] rounded-md bg-white p-3 shadow-md">
           {/* Title at the top left */}
           <p className="absolute left-3 top-3 text-xs font-medium uppercase text-gray-500">

@@ -24,7 +24,7 @@ export const getUserDetailsByTournamentId = async (
 ): Promise<any> => {
   try {
     const response = await fetcher.get<any>(
-      `/api/v1/users/${'14'}/tournament/${tournamentId}`,
+      `/api/v1/users/${userId}/tournament/${tournamentId}`,
       {
         headers: {
           Authorization: `Bearer ${token}`

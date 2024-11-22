@@ -9,7 +9,7 @@ import { accreditationPortalTabs } from '@/constants/tabs';
 import { useSession } from 'next-auth/react';
 import { useTournament } from '@/context/TournamentContext';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
-import { useGetUserDetailsByTournamentId } from '@/react-query/api/accreditation-portal/useGetUserDetailsByTournamentId';
+import { getUserDetailsByTournamentId } from '@/react-query/api/accreditation-portal/getUserDetailsByTournamentId';
 
 const AccreditationPortal = () => {
   const [tournaments, setTournaments] = useState<any>([]);
@@ -30,20 +30,23 @@ const AccreditationPortal = () => {
     data: tournamentData,
     isLoading: isTournamentLoading,
     isError: isTournamentError,
-    isSuccess: isTournamentSuccess,
-    isFetching
+    isSuccess: isTournamentSuccess
   } = useGetAllTournaments(token, userId, role, activeModalTab, shouldFetch);
-  const {
-    data: userData,
-    isLoading: isUserLoading,
-    isError: isUserError,
-    isSuccess: isUserSuccess
-  } = useGetUserDetailsByTournamentId(token, userId, activeId, shouldFetchUser);
-
-  const handleModalOpen = (statuType: string, id: any) => {
+  const handleModalOpen = async (statuType: string, id: any) => {
     setActiveModal(statuType);
     setActiveId(id);
     setFetchUser(true);
+    try {
+      const res = await getUserDetailsByTournamentId(token, userId, id);
+      if (res?.user?.userId) {
+        setUserDetails({ ...res.user });
+      } else {
+        setUserDetails(null);
+      }
+    } catch (error) {
+      console.log('error', error);
+      setUserDetails(null);
+    }
   };
 
   const handleModalClose = () => {
@@ -68,7 +71,6 @@ const AccreditationPortal = () => {
       }
       setShouldFetch(false);
     } else if (isTournamentError) {
-      // console.log('isError',isTournamentError)
       setShouldFetch(false);
       setTournaments([]);
     }
@@ -78,23 +80,6 @@ const AccreditationPortal = () => {
     isTournamentSuccess,
     isTournamentError
   ]);
-  useEffect(() => {
-    if (userData && !isUserError && !isUserLoading && isUserSuccess) {
-      console.log('userData-->', userData);
-      if (userData?.user?.userId) {
-        setUserDetails({ ...userData?.user });
-      } else if (userData?.userId) {
-        setUserDetails({ ...userData });
-      } else {
-        setUserDetails(null);
-      }
-      setFetchUser(false);
-    } else if (isUserError) {
-      // console.log('isError',isTournamentError)
-      setFetchUser(false);
-      setUserDetails(null);
-    }
-  }, [userData, isUserLoading, isUserSuccess, isUserError]);
 
   return (
     <div className="relative min-h-screen p-4 md:p-8">
