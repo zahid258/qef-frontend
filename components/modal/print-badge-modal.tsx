@@ -67,12 +67,12 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
   return (
     <Dialog open={isModalOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-3xl bg-white text-black">
-        <DialogHeader>
+        <DialogHeader className="!flex-row">
           <DialogTitle className="text-xl font-medium text-black">
             Print User Badge
           </DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col space-x-0 lg:flex-row lg:space-x-4">
+        <div className="flex space-x-0 lg:flex-row lg:space-x-4">
           {/* Left Section */}
           <div className="flex w-[40%] flex-col space-y-4 rounded-lg">
             <div className="flex min-w-[266px] max-w-[715px] flex-col items-start self-stretch">
