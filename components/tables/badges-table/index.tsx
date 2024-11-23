@@ -1,14 +1,14 @@
 'use client';
 
-import Image from 'next/image';
-import React, { useEffect, useState } from 'react';
+import { CustomUser } from '@/auth.config';
 import BadgeConfigurationPreview from '@/components/configure-badges';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
+import Image from 'next/image';
+import React, { useEffect, useState } from 'react';
 
 interface BadgeConfigurationTableProps {
   onCreateClick: () => void;
@@ -69,12 +69,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
               </a>{' '}
               to download the Badge Guidelines.
             </p>
-            <Button
-              className="bg-maroon text-white"
-              onClick={handleCreateNewClick}
-            >
-              Create New
-            </Button>
+            <Button onClick={handleCreateNewClick}>Create New</Button>
           </div>
         )}
       </div>

@@ -1,9 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import { useEffect, useState } from 'react';
-import { Link } from 'lucide-react';
-import { signOut, useSession } from 'next-auth/react';
-import { toast } from 'react-hot-toast';
 import { CustomUser } from '@/auth.config'; // Custom imports after external libraries
 import Banner from '@/components/banner';
 import Header from '@/components/layout/header';
@@ -11,6 +7,10 @@ import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
 import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
 import { formatDate } from '@/utils/formateDate';
+import { Link } from 'lucide-react';
+import { signOut, useSession } from 'next-auth/react';
+import { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 
 const SupervisorProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -156,7 +156,7 @@ const SupervisorProfile = () => {
                 </p>
                 <button
                   onClick={handleChangePasswordClick}
-                  className="hover:bg-red-950 rounded-lg bg-maroon px-4 py-2 text-white transition duration-200"
+                  className="rounded-lg bg-maroon px-4 py-2 text-white transition duration-200 hover:bg-darkmaroon"
                 >
                   Change Password
                 </button>
@@ -168,7 +168,7 @@ const SupervisorProfile = () => {
               <div className="flex items-center justify-between">
                 <button
                   onClick={openLogoutModal}
-                  className="hover:bg-red-50 flex w-1/4 items-center space-x-2 bg-white px-6 py-3 text-maroon transition duration-200"
+                  className="flex w-1/4 items-center space-x-2 bg-white px-6 py-3 text-maroon transition duration-200 hover:bg-red-50"
                 >
                   <span className="text-2xl">&#10162;</span>
                   <span>Logout</span>
@@ -275,7 +275,7 @@ const SupervisorProfile = () => {
               <div className="mt-6 text-right">
                 <button
                   onClick={handleSavePassword}
-                  className="hover:bg-red-950 rounded-lg bg-maroon px-4 py-2 text-white transition duration-200"
+                  className="rounded-lg bg-maroon px-4 py-2 text-white transition duration-200 hover:bg-darkmaroon"
                   disabled={isPending}
                 >
                   {isPending ? <ButtonLoader /> : 'Save Password'}

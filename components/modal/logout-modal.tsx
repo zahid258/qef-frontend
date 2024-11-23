@@ -25,16 +25,10 @@ const LogoutModal = ({
           page.
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Button
-            onClick={confirmLogout}
-            className="w-full bg-maroon text-white hover:bg-red-900"
-          >
+          <Button onClick={confirmLogout} className="w-full">
             Logout
           </Button>
-          <Button
-            onClick={closeLogoutModal}
-            className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300"
-          >
+          <Button variant="faded" onClick={closeLogoutModal} className="w-full">
             Cancel
           </Button>
         </div>

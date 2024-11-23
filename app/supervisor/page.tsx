@@ -1,5 +1,4 @@
 'use client';
-import { useState } from 'react';
 import Header from '@/components/layout/header';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
@@ -16,6 +15,7 @@ import {
 } from '@/constants/StaticText/supervisor';
 import { supervisorTabs } from '@/constants/tabs';
 import { ChevronLeft } from 'lucide-react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 
 const SupervisorProfile = () => {
@@ -119,7 +119,7 @@ const SupervisorProfile = () => {
                     {SupervisorSubRoleText.ReturnTohome}
                   </button>
                   <Button
-                    className="mb-3 flex items-center justify-center gap-x-2 rounded-lg bg-maroon text-base font-normal text-white"
+                    className="mb-3 flex items-center justify-center gap-x-2 rounded-lg bg-maroon text-base font-normal text-white hover:bg-darkmaroon"
                     onClick={() => {
                       setRegistrationStatus(undefined);
                       setInviteUser(true);

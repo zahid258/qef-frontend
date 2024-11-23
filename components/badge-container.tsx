@@ -1,14 +1,14 @@
 /* eslint-disable max-lines */
 'use client';
+import { CustomUser } from '@/auth.config';
+import { IUserResponse } from '@/interface/users/mutliUsers';
+import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import React, { useRef } from 'react';
-import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
-import { IUserResponse } from '@/interface/users/mutliUsers';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 import { Button } from './ui/button';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
 
 interface BadgeContainerProps {
   onClose: () => void;
@@ -593,27 +593,22 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       <div className="mt-7 flex w-full justify-end space-x-3">
         {singleBadge ? (
           <>
-            <Button
-              onClick={onClose}
-              className="bg-gray-300 text-black hover:bg-gray-100"
-            >
+            <Button variant="faded" onClick={onClose}>
               Cancel
             </Button>
-            <Button className="bg-maroon" onClick={handlePrintSingle}>
+            <Button variant="maroon" onClick={handlePrintSingle}>
               Print Badge
             </Button>
           </>
         ) : (
           <>
             <Link href="/dashboard/users">
-              <Button className="bg-gray-300 text-black hover:bg-gray-100">
-                Cancel
-              </Button>
+              <Button variant="faded">Cancel</Button>
             </Link>
             <Link href="/dashboard/users">
-              <Button className="bg-maroon">Add More</Button>
+              <Button variant="maroon">Add More</Button>
             </Link>
-            <Button className="bg-maroon" onClick={handlePrint}>
+            <Button variant="maroon" onClick={handlePrint}>
               Print Badges
             </Button>
           </>

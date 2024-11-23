@@ -109,7 +109,7 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
 
                   <td className="p-3">
                     <Badge
-                      className={` mx-auto flex max-w-[100px] items-center justify-center   rounded-lg border p-1 text-center text-[16px] font-normal leading-normal hover:!bg-none ${
+                      className={`mx-auto flex max-w-[100px] items-center justify-center rounded-lg border p-1 text-center text-[16px] font-normal leading-normal hover:!bg-none ${
                         row.status === 'disabled'
                           ? 'border-black  bg-gray-400 text-black'
                           : row.status === 'active'

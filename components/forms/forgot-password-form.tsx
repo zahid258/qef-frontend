@@ -1,11 +1,4 @@
 'use client';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Mail } from 'lucide-react';
-import Image from 'next/image';
-import { useForm } from 'react-hook-form';
-import * as z from 'zod';
-import { useEffect } from 'react';
-import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -16,8 +9,15 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import Logo from '@/public/logo.svg';
-import { AuthFormProps } from '@/types';
 import { useForgotPassword } from '@/react-query/hooks/auth/forgotPassword';
+import { AuthFormProps } from '@/types';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Mail } from 'lucide-react';
+import Image from 'next/image';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 const formSchema = z.object({
@@ -92,7 +92,7 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
             )}
           />
           <Button
-            className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
+            className="ml-auto w-full bg-maroon text-white hover:bg-darkmaroon"
             type="submit"
           >
             {isPending ? <ButtonLoader /> : 'Continue'}

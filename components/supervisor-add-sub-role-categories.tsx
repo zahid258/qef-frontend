@@ -1,15 +1,15 @@
 'use client';
 import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
-import { X } from 'lucide-react';
-import { Button } from './ui/button';
-import { Input } from './ui/input';
-import React, { useEffect, useState } from 'react';
-// import { Checkbox } from './ui/checkbox';
-import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
-import ButtonLoader from './loaders/ButtonLoader';
+import { X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+// import { Checkbox } from './ui/checkbox';
+import ButtonLoader from './loaders/ButtonLoader';
+import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
@@ -68,6 +68,7 @@ const SupervisorAddSubRoleCategories: React.FC<
     if (userBox.length + 1 > MAX_USERS_BEFORE_MODAL) {
       setIsModalOpen(true);
     }
+
     if (userBox.length === 3) {
       return;
     }
@@ -251,6 +252,7 @@ const SupervisorAddSubRoleCategories: React.FC<
     if (registrationSuccess) {
       toast.success('User registered successfully.');
     }
+
     if (registrationError) {
       toast.error('Failed registered users.');
     }
@@ -274,7 +276,10 @@ const SupervisorAddSubRoleCategories: React.FC<
         >
           - Disable
         </Button>
-        <Button className="bg-maroon text-white" onClick={addUser}>
+        <Button
+          className="bg-maroon text-white hover:bg-darkmaroon"
+          onClick={addUser}
+        >
           + Add
         </Button>
       </div>
@@ -385,7 +390,10 @@ const SupervisorAddSubRoleCategories: React.FC<
           >
             Cancel
           </Button>
-          <Button className="bg-maroon text-white" onClick={handleSubmit}>
+          <Button
+            className="bg-maroon text-white hover:bg-darkmaroon"
+            onClick={handleSubmit}
+          >
             {isPending ? <ButtonLoader /> : 'Save'}
           </Button>
         </div>

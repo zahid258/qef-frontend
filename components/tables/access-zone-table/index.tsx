@@ -1,18 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import {
-  BanIcon,
-  ChevronFirst,
-  ChevronLast,
-  ChevronLeft,
-  ChevronRight,
-  Edit,
-  Search,
-  X
-} from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { useEffect, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import DisableAccessZoneModal from '@/components/modal/disable-access-zone-modal';
 import EnableAccessZoneModal from '@/components/modal/enable-access-zone-modal';
@@ -26,6 +13,19 @@ import { useDeleteAccessZone } from '@/react-query/hooks/accessZone/useDeleteAcc
 import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
 import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
 import { hasPermission } from '@/utils/hasPermission';
+import {
+  BanIcon,
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  Edit,
+  Search,
+  X
+} from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 
 type AccessZoneTableProps = {
   onCreateClick: () => void;
@@ -232,10 +232,7 @@ const AccessZoneTable = ({
             {searchActive ? <X /> : <Search />}
           </button>
           {hasPermission(permissions, ['Create Access Zone']) && (
-            <Button
-              onClick={onCreateClick}
-              className="bg-maroon text-xs text-white md:text-sm"
-            >
+            <Button onClick={onCreateClick} className="text-xs md:text-sm">
               Create Access Zone
             </Button>
           )}

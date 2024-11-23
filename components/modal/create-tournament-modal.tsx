@@ -25,19 +25,16 @@ const CreateTournamentModal = ({
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Link href="/create">
-            <Button className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300">
+            <Button variant="faded" className="w-full">
               Create tournament manually
             </Button>
           </Link>
           <Link href="/duplicate">
-            <Button className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300">
+            <Button variant="faded" className="w-full">
               Duplicate an existing tournament
             </Button>
           </Link>
-          <Button
-            onClick={closeModal}
-            className="w-full bg-maroon text-white hover:bg-red-900"
-          >
+          <Button onClick={closeModal} className="w-full">
             Cancel
           </Button>
         </div>

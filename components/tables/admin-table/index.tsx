@@ -1,5 +1,18 @@
 /* eslint-disable max-lines */
 'use client';
+import { CustomUser } from '@/auth.config';
+import DisableAdminModal from '@/components/modal/disable-admin-modal';
+import EnableAdminModal from '@/components/modal/enable-admin-modal';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import ThreeDotsButton from '@/components/ui/three-dots-button';
+import { IAdminUser } from '@/interface/admin/getAllAdmins';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
+import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import { formatDate } from '@/utils/formateDate';
 import {
   BanIcon,
   CheckCircle,
@@ -16,19 +29,6 @@ import {
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { CustomUser } from '@/auth.config';
-import DisableAdminModal from '@/components/modal/disable-admin-modal';
-import EnableAdminModal from '@/components/modal/enable-admin-modal';
-import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import ThreeDotsButton from '@/components/ui/three-dots-button';
-import { IAdminUser } from '@/interface/admin/getAllAdmins';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
-import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import { formatDate } from '@/utils/formateDate';
 import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
 
 interface AdminTableProps {
@@ -289,10 +289,7 @@ const AdminTable = ({
           >
             {searchActive ? <X /> : <Search />}
           </button>
-          <Button
-            onClick={onInviteClick}
-            className="bg-maroon text-xs text-white md:text-sm"
-          >
+          <Button onClick={onInviteClick} className="text-xs md:text-sm">
             Invite New
           </Button>
         </div>
