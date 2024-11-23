@@ -20,6 +20,7 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import 'react-phone-input-2/lib/style.css';
+import { validateEmail } from '@/utils/validateEmail';
 
 interface UserDetailsProps {
   user?: IUser;
@@ -33,7 +34,7 @@ const steps = [
 ];
 
 const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
-  const [currentStep, setCurrentStep] = useState(0);
+  const [currentStep, setCurrentStep] = useState(1);
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [firstName, setFirstName] = useState<string>('');
@@ -274,7 +275,12 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
             </button>
             <button
               className="w-1/3 rounded-lg bg-maroon py-2 text-white"
-              onClick={() => setCurrentStep(2)}
+              onClick={() => {
+                const validate = validateEmail(email);
+                if (validate) {
+                  setCurrentStep(2);
+                }
+              }}
             >
               Next
             </button>

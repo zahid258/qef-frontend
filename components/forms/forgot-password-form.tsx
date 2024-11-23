@@ -19,6 +19,7 @@ import Logo from '@/public/logo.svg';
 import { AuthFormProps } from '@/types';
 import { useForgotPassword } from '@/react-query/hooks/auth/forgotPassword';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { validateEmail } from '@/utils/validateEmail';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email address' })
@@ -38,6 +39,9 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
   });
 
   const onSubmit = async (data: UserFormValue) => {
+    if (!validateEmail(data.email || '')) {
+      return;
+    }
     try {
       await mutateAsync({ email: data.email });
     } catch (error) {
@@ -92,7 +96,7 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
             )}
           />
           <Button
-            className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
+            className="hover:bg-red-700 ml-auto w-full bg-maroon text-white"
             type="submit"
           >
             {isPending ? <ButtonLoader /> : 'Continue'}

@@ -15,6 +15,7 @@ import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGet
 import ButtonLoader from '../loaders/ButtonLoader';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
+import { validateEmail } from '@/utils/validateEmail';
 
 interface EditUserFormProps {
   user: IUser;
@@ -49,6 +50,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     formFieldsData?.formFields.map((field) => field.field_name) || [];
 
   const handleInputChange = (field: keyof IUser, value: any) => {
+    if (field === 'email' && !validateEmail(value)) {
+      return; // Do not update state if email validation fails
+    }
     setFormData((prevData) => ({ ...prevData, [field]: value }));
   };
 
@@ -63,6 +67,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const handleSave = async () => {
     setIsSubmitting(true);
     setIsSaveModalOpen(false);
+
+    if (!validateEmail(formData.email || '')) {
+      setIsSubmitting(false);
+      return;
+    }
 
     try {
       await updateUserProfile({

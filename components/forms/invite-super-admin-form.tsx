@@ -8,6 +8,7 @@ import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardInviteModal from '../modal/discard-invite-modal';
 import InviteSuperAdminModal from '../modal/invite-super-admin-modal';
+import { validateEmail } from '@/utils/validateEmail';
 
 interface InviteSuperAdminFormProps {
   onClose: () => void;
@@ -32,11 +33,19 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validateEmail(email)) {
+      return;
+    }
     setInviteModalOpen(true);
   };
 
   const handleDiscard = () => {
     setDiscardModalOpen(true);
+  };
+  const handleDiscardField = () => {
+    setFullName('');
+    setEmail('');
+    setDiscardModalOpen(false);
   };
 
   useEffect(() => {
@@ -106,7 +115,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
           </button>
           <button
             type="submit"
-            className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+            className="bg-red-600 hover:bg-red-700 rounded-md px-4 py-2 text-white"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Send Invite'}
@@ -123,6 +132,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
 
       {/* Discard Invite Modal */}
       <DiscardInviteModal
+        handleDiscard={handleDiscardField}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setDiscardModalOpen(false)}
       />
