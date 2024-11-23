@@ -182,7 +182,7 @@ const SupervisorProfile = () => {
             />
           )}
           {/* Add Users to Sub-Role Category */}
-          {inviteUser && (
+          {!inviteUser && (
             <SupervisorAddSubRoleCategories
               activeUser={activeUser}
               onClose={handleModalClose}

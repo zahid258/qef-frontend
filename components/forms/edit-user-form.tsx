@@ -59,6 +59,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const handleDiscardClick = () => {
     setIsDiscardModalOpen(true);
   };
+  const handleDiscard = () => {
+    setIsDiscardModalOpen(false);
+    setFormData(user);
+  };
 
   const handleSave = async () => {
     setIsSubmitting(true);
@@ -263,6 +267,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
         entityName="User"
       />
       <DiscardChangesModal
+        handleDiscard={handleDiscard}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setIsDiscardModalOpen(false)}
         entityName="User"

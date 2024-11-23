@@ -94,7 +94,7 @@ const SupervisorSubRoleCategories: React.FC<
       </div> */}
 
       <div className="flex flex-col gap-y-[10px]">
-        {activeTournament.roleCategories.map((roleCategory: any) => (
+        {activeTournament?.roleCategories?.map((roleCategory: any) => (
           <div
             key={roleCategory.role_category_id}
             className="rounded-xl bg-white p-4 shadow-md"

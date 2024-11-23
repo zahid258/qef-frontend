@@ -96,6 +96,13 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     }
   }, [isSuccess, isError, onClose]);
 
+  const hanldeDiscard = () => {
+    setFullName('');
+    setEmail('');
+    setAssignedRoles([]);
+    setDiscardModalOpen(false);
+    onClose();
+  };
   return (
     <div className="w-full px-5 pb-5 md:w-2/4">
       <div className="mb-4 flex items-center justify-between">
@@ -170,7 +177,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
           </button>
           <button
             type="submit"
-            className="flex items-center rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+            className="bg-red-600 hover:bg-red-700 flex items-center rounded-md px-4 py-2 text-white"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Send Invite'}
@@ -187,6 +194,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
 
       {/* Discard Invite Modal */}
       <DiscardInviteModal
+        hanldeDiscard={hanldeDiscard}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setDiscardModalOpen(false)}
       />

@@ -52,8 +52,12 @@ const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
     setInviteModalOpen(true);
   };
 
-  const handleDiscard = () => {
+  const handleDiscardModal = () => {
     setDiscardModalOpen(true);
+  };
+  const handleDiscard = () => {
+    setFullName('');
+    setDiscardModalOpen(false);
   };
 
   useEffect(() => {
@@ -94,14 +98,14 @@ const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
           <button
             type="button"
             className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={handleDiscard}
+            onClick={handleDiscardModal}
             disabled={isPending}
           >
             Discard
           </button>
           <button
             type="submit"
-            className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+            className="bg-red-600 hover:bg-red-700 rounded-md px-4 py-2 text-white"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Save'}
@@ -119,6 +123,7 @@ const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
 
       {/* Discard Invite Modal */}
       <DiscardChangesModal
+        handleDiscard={handleDiscard}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setDiscardModalOpen(false)}
         entityName="Super Admin"

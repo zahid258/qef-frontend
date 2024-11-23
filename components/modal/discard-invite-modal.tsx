@@ -2,13 +2,15 @@ import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
 type CreateTournamentModalProps = {
+  hanldeDiscard?: any;
   isModalOpen: boolean;
   closeModal: () => void;
 };
 
 const DiscardInviteModal = ({
   isModalOpen,
-  closeModal
+  closeModal,
+  hanldeDiscard
 }: CreateTournamentModalProps) => {
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
@@ -26,8 +28,8 @@ const DiscardInviteModal = ({
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button
-            onClick={closeModal}
-            className="w-full bg-red-600 text-white hover:bg-red-900"
+            onClick={hanldeDiscard || close}
+            className="bg-red-600 hover:bg-red-900 w-full text-white"
           >
             Discard Invite
           </Button>
