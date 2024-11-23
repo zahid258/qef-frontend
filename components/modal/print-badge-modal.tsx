@@ -72,9 +72,9 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
             Print User Badge
           </DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col space-x-0 lg:flex-row lg:space-x-4">
+        <div className="flex space-x-0 lg:space-x-4">
           {/* Left Section */}
-          <div className="flex w-[40%] flex-col space-y-4 rounded-lg">
+          <div className="flex w-[40%] space-y-4 rounded-lg">
             <div className="flex min-w-[266px] max-w-[715px] flex-col items-start self-stretch">
               <div className="relative w-full">
                 <select
