@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
-import SidebarMD from '../sidebar/SidebarMD';
+import { DashboardSidebarSM } from '../dashboard-sidebar';
 import HeaderProfileDropdown from './HeaderProfileDropdown';
 
 interface HeaderProps {
@@ -29,7 +29,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
       <div className="flex flex-wrap items-center justify-between md:flex-row">
         {/* Left side with logo and title */}
         <div className="flex flex-row items-center">
-          <SidebarMD />
+          <DashboardSidebarSM />
 
           <Link href="/portal">
             <Image
