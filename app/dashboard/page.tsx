@@ -1,25 +1,19 @@
-/* eslint-disable max-lines */
 'use client';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CustomUser } from '@/auth.config';
-import { PieGraph } from '@/components/charts/pie-graph';
 import PageContainer from '@/components/layout/page-container';
-import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { useTournament } from '@/context/TournamentContext';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
-import { useGetTournamentById } from '@/react-query/hooks/tournament/useGetTournamentById';
-import { calculateDateRange } from '@/utils/dateRange';
-import { useGetUserCountStatusWise } from '@/react-query/hooks/roleCategories/useGetUserCountStatusWise';
 import { useGetAllUsersStats } from '@/react-query/hooks/roleCategories/useAllUserstats';
-import copyIcon from '../../public/icons/copy.svg';
+import DashboardUsersCard from '@/components/pages/dashboard/DashboardUsersCard';
+import DashboardGeneralInfoCard from '@/components/pages/dashboard/DashboardGeneralInfoCard';
+import DashboardRolesCard from '@/components/pages/dashboard/DashboardRolesCard';
+import { cssSmallText } from '@/utils/CSS.util';
 
 export default function Page() {
-  const [activeCategory, setActiveCategory] = useState('Madic');
-  const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null);
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
@@ -34,11 +28,6 @@ export default function Page() {
   const { data: roleCategories } = useGetRoleCategories({
     token,
     tournamentId: String(id)
-  });
-
-  const { data: userCountStatusWise } = useGetUserCountStatusWise({
-    token,
-    roleId: activeCategoryId
   });
 
   const { data: AllUserRole } = useGetAllUsersStats({
@@ -79,21 +68,6 @@ export default function Page() {
     }
   }, [AllUserRole]);
 
-  useEffect(() => {
-    if (roleCategories?.data) {
-      if (roleCategories?.data?.length >= 1) {
-        setActiveCategoryId(roleCategories?.data?.[0]?.role_category_id);
-        setActiveCategory(roleCategories?.data?.[0]?.eng_name);
-      }
-    }
-  }, [roleCategories]);
-
-  const { data } = useGetTournamentById(Number(id), token);
-
-  const dateRange = data?.tournament
-    ? calculateDateRange(data.tournament.start_date, data.tournament.end_date)
-    : 'Loading...';
-
   const cardData = [
     {
       title: 'Access Zone',
@@ -111,123 +85,43 @@ export default function Page() {
 
   return (
     <PageContainer scrollable={false}>
-      <div className="space-2 relative z-10 flex w-full flex-col gap-4 rounded-lg">
-        <div className="flex w-full gap-4">
-          <Card className="flex w-full min-w-[50%] max-w-[650px] flex-col rounded-xl bg-gray-100">
-            <CardHeader className="flex flex-col">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-normal uppercase text-black">
-                  General Information
-                </span>
-                <Image src={copyIcon} alt="" width={20} height={20} />
-              </div>
-              <CardTitle className="min-h-[40px] text-[40px] font-normal leading-tight sm:text-[32px] md:text-[36px] lg:text-[40px] xl:text-[40px] 2xl:text-[40px]">
-                {data?.tournament.official_full_name}
-              </CardTitle>
-              <div className="flex justify-start gap-x-3 gap-y-1 text-black">
-                <i>{dateRange}</i>
-                <i>{data?.tournament.location}</i>
-              </div>
-              <li className="list-disc text-[#3EAA9C]">
-                {data?.tournament.status}
-              </li>
-            </CardHeader>
-          </Card>
+      <div className="flex w-full flex-col gap-4">
+        {/* ROW 1 */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          {/* Section 1 General Information */}
+          {id && <DashboardGeneralInfoCard id={id} token={token} />}
 
-          <div className="flex w-1/2 gap-4">
-            <div className="flex w-full max-w-[278px] flex-col gap-4">
-              {cardData.map((card, index) => (
-                <Link key={index} href={card.link}>
-                  <Card className="flex w-full max-w-[278px] flex-col gap-1 rounded-xl bg-gray-100">
-                    <CardHeader className="flex flex-col">
-                      <span className="text-xs font-light uppercase text-black">
-                        {card.title}
-                      </span>
-                      <CardTitle className="flex items-center justify-center gap-3 text-[64px] font-normal">
-                        <span className="leading-[55px]">{card.value}</span>
-                        <span className="text-base tracking-normal">
-                          {card.description}
-                        </span>
-                      </CardTitle>
-                    </CardHeader>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-            <Link href="/dashboard/users">
-              <div className="relative flex w-full max-w-[278px] flex-col justify-between gap-2 rounded-xl  bg-gray-100  p-4 text-black">
-                <span className="font-light">USERS</span>
-                <PieGraph />
-
-                <div className="flex justify-center gap-3">
-                  <div className="flex justify-start gap-3">
-                    <div className="h-[10px] w-[10px] rounded-full bg-[#CFA1B0]" />
-                    <span className="text-[10px]">
-                      Registered({userStats?.all})
-                    </span>
-                  </div>
-                  <div className="flex justify-start gap-3">
-                    <div className="h-[10px] w-[10px] rounded-full bg-[#881439]" />
-                    <span className="text-[10px]">
-                      Accepted({userStats?.accepted})
-                    </span>
-                  </div>
-                  <div className="flex justify-start gap-3">
-                    <div className="h-[10px] w-[10px] rounded-full bg-[#360817]" />
-                    <span className="text-[10px]">
-                      Pending({userStats?.pending})
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </Link>
-          </div>
-        </div>
-        <div className="gapy flex w-full flex-col justify-between gap-4 rounded-xl bg-gray-100 p-4 text-black">
-          <span className="font-light">Users in Role Categories</span>
-          <div className="  flex h-[450px] w-full justify-between gap-4">
-            <div className=" selectscroll flex w-full max-w-[366px] flex-col gap-4 overflow-y-auto rounded-[8px] bg-gray-200  p-4">
-              {roleCategories?.data.map((item, index) => (
-                <div
-                  key={index}
-                  onClick={() => {
-                    //
-                    setActiveCategoryId(item.role_category_id);
-                    setActiveCategory(item.eng_name);
-                  }}
-                  className={` ${
-                    activeCategory === item.eng_name
-                      ? 'bg-gray-300'
-                      : 'bg-gray-100'
-                  } w-full cursor-pointer gap-2.5 rounded-[8px] p-4`}
-                >
-                  <span>{item.eng_name}</span>
-                </div>
-              ))}
-            </div>
-            <div className="flex w-full max-w-[747px] flex-col gap-4 rounded-[8px] bg-gray-200 p-4">
-              {userCountStatusWise?.data?.map((stat: any, index: number) => (
-                <div
-                  key={index}
-                  className="flex items-center justify-center gap-3"
-                >
-                  <p className="text-center text-[14px]">{stat?.eng_name}</p>
-                  <div
-                    className={`flex ${
-                      stat?.total_user ?? 0
-                    } items-center justify-center bg-darkmaroon p-4 ${
-                      stat?.total_user ?? 0
-                    } w-full rounded-xl`}
+          {/* Section 2 */}
+          <div className="col-span-1 sm:col-span-12 lg:col-span-6 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+              {/* Section 2 - Sub 1 - Access Zone / Role Categories */}
+              <div className="col-span-1 md:col-span-5 gap-4 flex flex-col h-full">
+                {cardData.map((card, index) => (
+                  <Link
+                    key={index}
+                    href={card.link}
+                    className="p-4 rounded-xl bg-gray-100 h-full"
                   >
-                    <span className="text-[32px] text-white">
-                      {stat?.total_user}
-                    </span>
-                  </div>
-                </div>
-              ))}
+                    <span className={cssSmallText}>{card.title}</span>
+
+                    <div className="flex justify-center items-center text-[64px] font-normal mt-5">
+                      <span className="leading-[55px]">{card.value}</span>
+                      <span className="text-base tracking-normal font-light">
+                        &nbsp; {card.description}
+                      </span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+
+              {/* Section 2 - Sub 2 -  Users Chart */}
+              <DashboardUsersCard userStats={userStats} />
             </div>
           </div>
         </div>
+
+        {/* ROW 2 */}
+        <DashboardRolesCard token={token} roleCategories={roleCategories} />
       </div>
     </PageContainer>
   );

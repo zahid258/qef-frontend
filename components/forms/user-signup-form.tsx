@@ -28,6 +28,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import { validateEmail } from '@/utils/validateEmail';
 
 type UserFormValue = z.infer<typeof SignupSchema>;
 
@@ -54,6 +55,9 @@ export default function UserSignupForm() {
   });
 
   const onSubmit = async (data: UserFormValue) => {
+    if (!validateEmail(data.email)) {
+      return;
+    }
     setLoading(true);
     signIn('credentials', {
       email: data.email,

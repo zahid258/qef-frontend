@@ -84,6 +84,14 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       );
     }
   }, [isError, isSuccess]);
+  const handleDiscard = () => {
+    setZoneName(''); // Reset zone name
+    setZoneAbbreviation(''); // Reset abbreviation
+    setIsProtected(false); // Reset protected switch
+    setZoneColor(''); // Reset selected color
+    setCustomColor(''); // Reset custom color
+    setFile(undefined); // Reset uploaded file
+  };
 
   const handleDiscardClick = () => {
     setIsDiscardModalOpen(true);

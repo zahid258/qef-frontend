@@ -127,6 +127,17 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
       prev.filter((category) => category.id !== id)
     );
   };
+  const handleDiscardField = () => {
+    setFullName(`${admin.first_name} ${admin.last_name}`);
+    setEmail(admin.email);
+    setAssignedCategories(
+      admin.roleCategories.map((category) => ({
+        id: category.id,
+        name: category.name
+      }))
+    );
+    setDiscardModalOpen(false);
+  };
 
   return (
     <div className="p-5 md:w-2/5">
@@ -253,6 +264,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
 
       {/* Discard Changes Modal */}
       <DiscardChangesModal
+        handleDiscard={handleDiscardField}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setDiscardModalOpen(false)}
         entityName="Admin"
