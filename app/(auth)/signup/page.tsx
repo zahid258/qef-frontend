@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
-import Banner from '@/components/banner';
 import UserSignupForm from '@/components/forms/user-signup-form';
-import CopyrightFooter from '@/components/layout/copyright-footer';
+import AuthLayout from '@/components/layout/AuthLayout';
 
 export const metadata: Metadata = {
   title: 'Signup - QEF',
@@ -10,15 +9,8 @@ export const metadata: Metadata = {
 
 export default function Signup() {
   return (
-    <div className="relative flex h-screen w-full flex-col items-center justify-center p-4">
-      {/* Background Image Banner */}
-      <Banner />
-
-      {/* User Signin Form */}
+    <AuthLayout>
       <UserSignupForm />
-
-      {/* Footer */}
-      <CopyrightFooter />
-    </div>
+    </AuthLayout>
   );
 }

@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import CreateTournamentForm from '@/components/forms/create-tournament-form';
-import Header from '@/components/layout/header';
+import BaseLayout from '@/components/layout/BaseLayout';
 
 export const metadata: Metadata = {
   title: 'Create new tournament - Super Admin',
@@ -9,12 +9,9 @@ export const metadata: Metadata = {
 
 const CreateTournament = () => {
   return (
-    <div className="relative min-h-screen p-4 md:p-8">
-      <div className="flex flex-col rounded-xl bg-white/50 p-4 backdrop-blur-md md:p-8">
-        <Header pageTitle="Tournament Management Portal" />
-        <CreateTournamentForm />
-      </div>
-    </div>
+    <BaseLayout title="Tournament Management Portal">
+      <CreateTournamentForm />
+    </BaseLayout>
   );
 };
 

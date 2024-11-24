@@ -3,10 +3,9 @@
 import { useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import Banner from '@/components/banner';
 import UserAuthForm from '@/components/forms/user-auth-form';
-import CopyrightFooter from '@/components/layout/copyright-footer';
 import { CustomUser } from '@/auth.config';
+import AuthLayout from '@/components/layout/AuthLayout';
 
 export default function Signin() {
   const { data: session } = useSession();
@@ -31,15 +30,8 @@ export default function Signin() {
   }
 
   return (
-    <div className="relative flex h-screen w-full flex-col items-center justify-center p-3">
-      {/* Background Image Banner */}
-      <Banner />
-
-      {/* User Signin Form */}
+    <AuthLayout>
       <UserAuthForm />
-
-      {/* Footer */}
-      <CopyrightFooter />
-    </div>
+    </AuthLayout>
   );
 }

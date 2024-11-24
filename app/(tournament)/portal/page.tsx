@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
-import Header from '@/components/layout/header';
 import TabsAndSearch from '@/components/tabs-and-search';
+import BaseLayout from '@/components/layout/BaseLayout';
 
 export const metadata: Metadata = {
   title: 'Tournament Management Portal - Super Admin',
@@ -9,12 +9,9 @@ export const metadata: Metadata = {
 
 const TournamentPortal = () => {
   return (
-    <div className="min-h-screen p-4 md:p-8">
-      <div className="h-full rounded-xl bg-white/50 p-4 backdrop-blur-md md:p-8">
-        <Header pageTitle="Tournament Management Portal" />
-        <TabsAndSearch />
-      </div>
-    </div>
+    <BaseLayout title="Tournament Management Portal" className="block">
+      <TabsAndSearch />
+    </BaseLayout>
   );
 };
 

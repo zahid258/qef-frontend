@@ -1,13 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import { MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +29,14 @@ import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormField
 import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
+import { MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 
 interface SubRoleCategory {
@@ -465,7 +465,7 @@ export const EditRoleCategory: React.FC = () => {
                     There are no Sub-Role Categories
                   </p>
                   <Button
-                    className="bg-maroon text-white"
+                    className="bg-maroon text-white hover:bg-darkmaroon"
                     onClick={() =>
                       append({
                         subRoleCategoryId: '',
@@ -934,7 +934,7 @@ export const EditRoleCategory: React.FC = () => {
             </Button>
             {currentStep < steps.length - 1 && (
               <Button
-                className="bg-maroon text-white"
+                className="bg-maroon text-white hover:bg-darkmaroon"
                 onClick={nextStep}
                 disabled={isEditingRole}
               >
@@ -943,7 +943,10 @@ export const EditRoleCategory: React.FC = () => {
               </Button>
             )}
             {currentStep === steps.length - 1 && (
-              <Button className="bg-maroon text-white" onClick={handleCreate}>
+              <Button
+                className="bg-maroon text-white hover:bg-darkmaroon"
+                onClick={handleCreate}
+              >
                 Create
               </Button>
             )}
@@ -981,7 +984,7 @@ export const EditRoleCategory: React.FC = () => {
                 max={3}
                 step={0.1}
                 onValueChange={(value) => setZoom(value[0])}
-                className="mt-2 bg-maroon"
+                className="mt-2 bg-maroon hover:bg-darkmaroon"
               />
             </div>
             <div className="ml-4 w-full">
@@ -1003,7 +1006,7 @@ export const EditRoleCategory: React.FC = () => {
             </Button>
             <Button
               onClick={createCroppedImage}
-              className="bg-maroon text-white"
+              className="bg-maroon text-white hover:bg-darkmaroon"
             >
               Save
             </Button>
