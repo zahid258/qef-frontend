@@ -1,8 +1,8 @@
 'use client';
 import React from 'react';
 import { useTournament } from '@/context/TournamentContext';
-import { DashboardSidebarLG } from './layout/dashboard-sidebar';
-import BaseLayout from './layout/BaseLayout';
+import BaseLayout from '@/components/layout/BaseLayout';
+import { DashboardSidebarLG } from './dashboard-sidebar';
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { officialFullName } = useTournament();
