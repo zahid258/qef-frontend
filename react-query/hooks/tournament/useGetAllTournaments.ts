@@ -21,10 +21,15 @@ interface ITournamentResponse {
 export const useGetAllTournaments = (
   token: string,
   userId: string | undefined,
-  role: string | undefined
+  role: string | undefined,
+  status?: string,
+  shouldFetch?: boolean
 ): UseQueryResult<ITournamentResponse, Error> => {
   return useQuery<ITournamentResponse, Error>({
-    queryKey: ['tournaments'],
-    queryFn: () => getAllTournaments(token, userId, role)
+    queryKey: [`tournaments-${status}`],
+    queryFn: () => getAllTournaments(token, userId, role, status),
+    enabled: !!token && shouldFetch,
+    staleTime: 0,
+    gcTime: 0
   });
 };

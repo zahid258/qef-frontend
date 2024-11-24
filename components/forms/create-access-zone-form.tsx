@@ -1,12 +1,12 @@
 /* eslint-disable max-lines */
 'use client';
+import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
+import { useCreateAccessZone } from '@/react-query/hooks/accessZone/useCreateAccessZone';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useCreateAccessZone } from '@/react-query/hooks/accessZone/useCreateAccessZone';
-import { useTournament } from '@/context/TournamentContext';
-import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
@@ -82,6 +82,14 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       );
     }
   }, [isError, isSuccess]);
+  const handleDiscard = () => {
+    setZoneName(''); // Reset zone name
+    setZoneAbbreviation(''); // Reset abbreviation
+    setIsProtected(false); // Reset protected switch
+    setZoneColor(''); // Reset selected color
+    setCustomColor(''); // Reset custom color
+    setFile(undefined); // Reset uploaded file
+  };
 
   return (
     <div className="px-5 pb-5 md:w-2/5">
@@ -284,13 +292,13 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
           <button
             type="button"
             className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={onClose}
+            onClick={handleDiscard}
           >
             Discard
           </button>
           <button
             type="submit"
-            className="rounded-md bg-maroon px-4 py-2 text-white hover:bg-red-900"
+            className="rounded-md bg-maroon px-4 py-2 text-white hover:bg-darkmaroon"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Create Zone'}

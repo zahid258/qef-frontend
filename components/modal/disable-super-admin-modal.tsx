@@ -30,16 +30,10 @@ const DisableSuperAdminModal = ({
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Button
-            onClick={onConfirm}
-            className="bg-red-600 hover:bg-red-900 w-full text-white"
-          >
+          <Button onClick={onConfirm} className="w-full">
             Disable Super Admin
           </Button>
-          <Button
-            onClick={closeModal}
-            className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300"
-          >
+          <Button variant="faded" onClick={closeModal} className="w-full">
             Cancel
           </Button>
         </div>

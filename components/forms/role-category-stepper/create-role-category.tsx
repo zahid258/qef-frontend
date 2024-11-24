@@ -1,16 +1,9 @@
 /* eslint-disable max-lines */
+
 'use client';
-import { MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { ChevronDown, ChevronUp } from 'lucide-react';
-import tick from '../../../public/tick-circle.svg';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -28,19 +21,41 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
+import { RoleSteps } from '@/constants/steps';
 import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
+import Slash from '@/public/slash.svg';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import { useGenerateForm } from '@/react-query/hooks/form/useGenerateForm';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
-import 'react-phone-input-2/lib/style.css';
-import { RoleSteps } from '@/constants/steps';
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  PointerSensor,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import Slash from '@/public/slash.svg';
-import { Checkbox } from '@/components/ui/checkbox';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import 'react-phone-input-2/lib/style.css';
+import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
   subRoleCategoryName: string;
@@ -56,6 +71,19 @@ interface RoleCategoryFormValues {
   arabicRoleName: string;
   assignedAdmins: string[];
   subRoleCategories: SubRoleCategory[];
+}
+
+interface SortableRowProps {
+  id: number;
+  field: {
+    field_id: number;
+    field_name: string;
+    input_type: string;
+    font_weight: string;
+    is_required: boolean;
+  };
+  handleToggleField: (fieldId: number) => void;
+  selectedFields: number[];
 }
 
 export const CreateRoleCategory: React.FC = () => {
@@ -95,7 +123,7 @@ export const CreateRoleCategory: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isRoleOpen, setIsRoleOpen] = useState(false);
   const [selectedSubRole, setSelectedSubRole] = useState<number[]>([]);
-  const [selectedItems, setSelectedItems] = useState([]);
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [selectedRoleItems, setSelectedRoleItems] = useState([]);
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -110,6 +138,53 @@ export const CreateRoleCategory: React.FC = () => {
   });
 
   const { data: FormFields } = useGetFormFields();
+
+  const [sortedFields, setSortedFields] = useState<
+    Array<{
+      field_id: number;
+      field_name: string;
+      input_type: string;
+      font_weight: string;
+      is_required: boolean;
+    }>
+  >([]);
+
+  useEffect(() => {
+    if (FormFields?.data) {
+      const formattedFields = FormFields.data.map((field) => ({
+        ...field,
+        font_weight: String(field.font_weight)
+      }));
+      setSortedFields(formattedFields);
+      console.log('sortedFields initialized:', formattedFields);
+    }
+  }, [FormFields]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 5
+      }
+    })
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (active.id !== over?.id) {
+      const oldIndex = sortedFields.findIndex(
+        (field) => field.field_id === active.id
+      );
+      const newIndex = sortedFields.findIndex(
+        (field) => field.field_id === over?.id
+      );
+
+      if (oldIndex !== -1 && newIndex !== -1) {
+        const newSortedFields = arrayMove(sortedFields, oldIndex, newIndex);
+        setSortedFields(newSortedFields);
+      }
+    }
+  };
 
   const {
     mutateAsync: createRoleCategory,
@@ -160,7 +235,7 @@ export const CreateRoleCategory: React.FC = () => {
     }
 
     if (subRoleCategoryFail) {
-      toast.error('Failed to creat sub role categories.');
+      toast.error('Failed to create sub role categories.');
     }
   }, [subRoleCategoryFail, subRoleCategorySuccess]);
 
@@ -172,7 +247,6 @@ export const CreateRoleCategory: React.FC = () => {
 
   const nextStep = async () => {
     if (currentStep === 0) {
-      // Handle creating role category on the first step
       const { englishRoleName, arabicRoleName, assignedAdmins } =
         form.getValues();
 
@@ -181,9 +255,7 @@ export const CreateRoleCategory: React.FC = () => {
         return;
       }
 
-      // Call createRoleCategory and wait for it to complete
       try {
-        // Use await to wait for the promise to resolve
         const response = await createRoleCategory({
           token,
           tournamentId: String(tournamentId),
@@ -192,23 +264,22 @@ export const CreateRoleCategory: React.FC = () => {
           adminIds: assignedAdmins
         });
 
-        // If the API call is successful, store the roleCategoryId
-        setRoleCategoryId(response.data.roleCategoryId); // Store the ID
+        setRoleCategoryId(response.data.roleCategoryId);
 
-        // Go to the next step
         setCurrentStep(currentStep + 1);
       } catch (err) {
         console.error('Error creating role category:', err);
         toast.error('Error creating role category');
       }
     } else if (currentStep === 1) {
-      const { subRoleCategories } = form.getValues(); // Get all subRoleCategories from form
-      // Validate subRoleCategories to ensure required fields are present
+      const { subRoleCategories } = form.getValues();
+
       for (const subRole of subRoleCategories) {
         if (subRole.assignedZones.length === 0) {
           toast.error('At least one access zone must be assigned.');
           return;
         }
+
         if (!subRole.arabicSubRoleCategoryName) {
           toast.error('Arabic sub-role category name is required.');
           return;
@@ -238,6 +309,7 @@ export const CreateRoleCategory: React.FC = () => {
           return;
         }
         const emailPattern = /^[a-z0-9@.]+$/;
+
         if (!emailPattern.test(subRole.supervisorEmail)) {
           toast.error(
             'Supervisor email must only contain lowercase letters, numbers, "@" or ".", and must not include spaces or other special characters.'
@@ -246,20 +318,19 @@ export const CreateRoleCategory: React.FC = () => {
         }
       }
 
-      // Map through each subRoleCategory and adjust accordingly
       const subRoleData = subRoleCategories.map((subRole) => {
         const supervisorNameParts = subRole.supervisorName.split(' ');
 
         return {
           engName: subRole.subRoleCategoryName,
           arbName: subRole.arabicSubRoleCategoryName,
-          maxUsers: Number(subRole.maxIndividuals), // Ensure maxUsers is a number
+          maxUsers: Number(subRole.maxIndividuals),
           supervisor: {
-            firstName: supervisorNameParts[0], // Get first name
-            lastName: supervisorNameParts[1] || '', // Get last name or empty string if not available
-            email: subRole.supervisorEmail // Use email from current sub-role
+            firstName: supervisorNameParts[0],
+            lastName: supervisorNameParts[1] || '',
+            email: subRole.supervisorEmail
           },
-          accessZones: subRole.assignedZones // Access zones remains unchanged
+          accessZones: subRole.assignedZones
         };
       });
 
@@ -268,24 +339,20 @@ export const CreateRoleCategory: React.FC = () => {
           roleCategoryId !== null ? roleCategoryId : 0;
 
         for (const subRole of subRoleData) {
-          // Call createSubRole to create the sub-role category for each item
-
           await createSubRole({
             token,
-            roleCategoryId: roleCategoryIdToUse, // Use the roleCategoryId created in step 0
+            roleCategoryId: roleCategoryIdToUse,
             engName: subRole.engName,
             arbName: subRole.arbName,
             maxUsers: subRole.maxUsers,
-            supervisor: subRole.supervisor, // Use specific supervisor details for each sub-role
+            supervisor: subRole.supervisor,
             accessZones: subRole.accessZones
           });
         }
 
-        // If all API calls are successful, go to the next step
         setCurrentStep(currentStep + 1);
       } catch (err) {
         console.error('Error creating sub-role category:', err);
-        // Handle error (you could show a toast or set an error state)
       }
     } else if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
@@ -304,7 +371,6 @@ export const CreateRoleCategory: React.FC = () => {
     }
   };
 
-  // Simulating crop confirmation (for now, just using the original image URL)
   const createCroppedImage = async () => {
     if (file) {
       const croppedUrl = URL.createObjectURL(file);
@@ -315,10 +381,10 @@ export const CreateRoleCategory: React.FC = () => {
 
   const handleModalClose = () => {
     setIsModalOpen(false);
-    setFile(null); // Clear file when modal is closed
-    setCrop({ x: 0, y: 0 }); // Reset crop state
-    setZoom(1); // Reset zoom
-    setRotation(0); // Reset rotation
+    setFile(null);
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+    setRotation(0);
   };
 
   const handleInputChange = (field: string, value: string) => {
@@ -355,9 +421,11 @@ export const CreateRoleCategory: React.FC = () => {
   const toggleDropdown = () => {
     setIsOpen((prev) => !prev);
   };
+
   const toggleSubRoleDropdown = () => {
     setIsRoleOpen((prev) => !prev);
   };
+
   const discardField = () => {
     if (currentStep === 0) {
       form.reset();
@@ -366,19 +434,10 @@ export const CreateRoleCategory: React.FC = () => {
       fields.forEach((_, index) => remove(index));
     }
   };
-  const handleEmailChange = (email: string) => {
-    const updatedSubRoles = fields.map((field, index) => ({
-      ...field,
-      supervisorEmail: email
-    }));
-    form.setValue('subRoleCategories', updatedSubRoles);
-  };
+
   const toggleSelectSubRole = (index: number) => {
-    setSelectedSubRole(
-      (prev) =>
-        prev.includes(index)
-          ? prev.filter((i) => i !== index) // Unselect
-          : [...prev, index] // Select
+    setSelectedSubRole((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
     );
   };
   return (
@@ -648,35 +707,31 @@ export const CreateRoleCategory: React.FC = () => {
                                   key={admin.user_id}
                                   className={cn(
                                     ' w-full rounded px-3 py-1 text-start text-xs text-black',
-                                    field.value.includes(String(admin.user_id)) // Check if admin is selected
-                                      ? 'bg-gray-300' // Highlight selected admin
+                                    field.value.includes(String(admin.user_id))
+                                      ? 'bg-gray-300'
                                       : 'bg-white'
                                   )}
                                   onClick={() => {
-                                    const adminId = String(admin.user_id); // Ensure ID is a string
+                                    const adminId = String(admin.user_id);
 
                                     if (field.value.includes(adminId)) {
-                                      // If adminId is in the field.value, remove it
                                       field.onChange(
                                         field.value.filter(
                                           (id) => id !== adminId
                                         )
                                       );
 
-                                      // Remove the fullName from selectedItems
                                       setSelectedItems((prev) =>
                                         prev.filter((item) => item !== fullName)
                                       );
                                     } else {
-                                      // If adminId is not in the field.value, add it
                                       field.onChange([...field.value, adminId]);
 
-                                      // Add the fullName to selectedItems
                                       setSelectedItems((prev: any) => {
                                         if (!prev.includes(fullName)) {
                                           return [...prev, fullName];
                                         }
-                                        return prev; // No changes if already present
+                                        return prev;
                                       });
                                     }
                                   }}
@@ -716,7 +771,7 @@ export const CreateRoleCategory: React.FC = () => {
                     There are no Sub-Role Categories
                   </p>
                   <Button
-                    className="bg-maroon text-white"
+                    className="bg-maroon text-white hover:bg-darkmaroon"
                     onClick={() =>
                       append({
                         subRoleCategoryName: '',
@@ -876,6 +931,7 @@ export const CreateRoleCategory: React.FC = () => {
                                                       const zoneId = String(
                                                         zone.zone_id
                                                       );
+
                                                       if (isSelected) {
                                                         field.onChange(
                                                           field.value.filter(
@@ -946,12 +1002,13 @@ export const CreateRoleCategory: React.FC = () => {
                                                                 zone.name
                                                               ];
                                                             }
-                                                            return prev; // No changes if already present
+                                                            return prev;
                                                           }
                                                         );
                                                         const zoneId = String(
                                                           zone.zone_id
                                                         );
+
                                                         if (isSelected) {
                                                           field.onChange(
                                                             field.value.filter(
@@ -1048,14 +1105,14 @@ export const CreateRoleCategory: React.FC = () => {
                   {/* Add and Remove Buttons */}
                   <div className="mt-4  flex justify-center space-x-4">
                     <Button
-                      className="min-w-[100px] bg-maroon text-white"
+                      className="bg-maroon text-white hover:bg-darkmaroon"
                       onClick={() =>
                         append({
                           subRoleCategoryName: '',
                           arabicSubRoleCategoryName: '',
                           maxIndividuals: 0,
-                          supervisorName: '', // Empty for new entries
-                          supervisorEmail: '', // Empty for new entries
+                          supervisorName: '',
+                          supervisorEmail: '',
                           assignedZones: []
                         })
                       }
@@ -1069,7 +1126,7 @@ export const CreateRoleCategory: React.FC = () => {
                           (_, index) => !selectedSubRole.includes(index)
                         );
                         setSelectedSubRole([]);
-                        form.setValue('subRoleCategories', updatedFields); // Update form values
+                        form.setValue('subRoleCategories', updatedFields);
                       }}
                       disabled={selectedSubRole.length === 0}
                     >
@@ -1085,59 +1142,44 @@ export const CreateRoleCategory: React.FC = () => {
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {/* Left side: Input fields using table */}
               <div className="rounded-lg border bg-white p-4 text-xs text-black">
-                <table className="min-w-full table-auto border-collapse text-left">
-                  <thead>
-                    <tr>
-                      <th className="px-2 py-2 text-sm text-gray-600">
-                        INPUT FIELD
-                      </th>
-                      <th className="px-2 py-2 text-sm text-gray-600">
-                        INPUT TYPE
-                      </th>
-                      <th className="px-2 py-2 text-sm text-gray-600">
-                        WEIGHT
-                      </th>
-                      <th className="px-2 py-2 text-sm text-gray-600" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {FormFields?.data.map((field, index) => (
-                      <tr key={field.field_id} className="border-t">
-                        <td className="px-2 py-2">
-                          <p>{field.field_name}</p>
-                          {index < 2 && (
-                            <span className="text-xs text-gray-400">
-                              As per Passport/ID
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-2 py-2">{field.input_type}</td>
-                        <td className="px-2 py-2">{field.font_weight}</td>
-                        <td className="flex items-center px-2 py-2">
-                          <button
-                            onClick={() => handleToggleField(field.field_id)}
-                            disabled={field.is_required}
-                            className={`mr-2 rounded-full p-1 text-white ${
-                              selectedFields.includes(field.field_id)
-                                ? 'bg-red-600'
-                                : 'bg-green-600'
-                            } ${
-                              field.is_required
-                                ? 'cursor-not-allowed opacity-50'
-                                : ''
-                            }`}
-                          >
-                            {selectedFields.includes(field.field_id) ? (
-                              <MinusIcon size={16} />
-                            ) : (
-                              <PlusIcon size={16} />
-                            )}
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragEnd={handleDragEnd}
+                >
+                  <SortableContext
+                    items={sortedFields.map((field) => field.field_id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    <table className="min-w-full table-auto border-collapse text-left">
+                      <thead>
+                        <tr>
+                          <th className="px-2 py-2 text-sm text-gray-600">
+                            INPUT FIELD
+                          </th>
+                          <th className="px-2 py-2 text-sm text-gray-600">
+                            INPUT TYPE
+                          </th>
+                          <th className="px-2 py-2 text-sm text-gray-600">
+                            WEIGHT
+                          </th>
+                          <th className="px-2 py-2 text-sm text-gray-600" />
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sortedFields.map((field) => (
+                          <SortableRow
+                            key={field.field_id}
+                            id={field.field_id}
+                            field={field}
+                            handleToggleField={handleToggleField}
+                            selectedFields={selectedFields}
+                          />
+                        ))}
+                      </tbody>
+                    </table>
+                  </SortableContext>
+                </DndContext>
               </div>
 
               {/* Right side: Form Preview */}
@@ -1146,7 +1188,7 @@ export const CreateRoleCategory: React.FC = () => {
                   FORM PREVIEW
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
-                  {FormFields?.data.map(
+                  {sortedFields.map(
                     (field) =>
                       selectedFields.includes(field.field_id) &&
                       field.field_id !== 9 && (
@@ -1196,96 +1238,9 @@ export const CreateRoleCategory: React.FC = () => {
                     </div>
                   </div>
                 )}
-
-                {/* Other static form fields */}
-                {/* <div className="mt-4">
-                  <Input
-                    label="Email Address"
-                    value={formData.email || ''}
-                    onChange={(e) => handleInputChange('email', e.target.value)}
-                  />
-                </div> */}
-                {/* <div className="mt-4">
-                  <div>
-                    <PhoneInput
-                      country={'qa'}
-                      value={formData.phoneNumber || ''}
-                      placeholder="Phone Number"
-                      onChange={(value: string) =>
-                        handleInputChange('phoneNumber', value)
-                      }
-                      inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
-                      buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3"
-                      containerClass="phone-input-container"
-                      dropdownStyle={{
-                        backgroundColor: 'white',
-                        color: 'black'
-                      }}
-                    />
-                  </div>
-                </div> */}
-
-                {/* <div className="mt-4">
-                  <Input
-                    label="Sub-Role Category"
-                    value={formData.subRole || ''}
-                    onChange={(e) =>
-                      handleInputChange('subRole', e.target.value)
-                    }
-                  />
-                </div> */}
-
-                {/* <div className="mt-4">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Upload Photo
-                  </label>
-                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
-                    <div className="text-center">
-                      {!croppedImage ? (
-                        <>
-                          <p className="text-gray-400">
-                            Drag your .jpg or .png file here
-                          </p>
-                          <p className="text-red-500">
-                            or{' '}
-                            <a
-                              className="underline hover:cursor-pointer"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                document.getElementById('fileInput')?.click();
-                              }}
-                            >
-                              click to upload
-                            </a>
-                            <input
-                              type="file"
-                              id="fileInput"
-                              accept="image/*"
-                              onChange={handleFileChange}
-                              className="sr-only"
-                            />
-                          </p>
-                        </>
-                      ) : (
-                        <Image
-                          src={croppedImage}
-                          alt="Cropped"
-                          width={160}
-                          height={160}
-                          className="h-40 w-40 rounded-lg object-cover"
-                        />
-                      )}
-                    </div>
-                  </div>
-                  {!croppedImage && (
-                    <p className="mt-2 text-gray-500">No file added</p>
-                  )}
-                </div> */}
               </div>
             </div>
           )}
-          {/* Action Buttons */}
-          {/* //: TODO */}
           <div
             className={`mt-8 flex w-full justify-end  ${
               currentStep !== 0 ? 'justify-between' : 'justify-end'
@@ -1305,7 +1260,6 @@ export const CreateRoleCategory: React.FC = () => {
               <div>
                 <Button
                   className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
-                  // onClick={currentStep === 0 ? prevStep : handleSkip}
                   onClick={currentStep === 0 ? discardField : prevStep}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
@@ -1315,7 +1269,7 @@ export const CreateRoleCategory: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 {currentStep === 1 && fields.length === 0 && (
                   <Button
-                    className={`mr-2 bg-black40 text-black70 hover:bg-black50`}
+                    className="mr-2 bg-black40 text-black70 hover:bg-black50"
                     onClick={handleSkip}
                   >
                     Skip
@@ -1324,13 +1278,13 @@ export const CreateRoleCategory: React.FC = () => {
                 {currentStep === 1 && fields.length > 0 && (
                   <>
                     <Button
-                      className={`mr-2 bg-black40 text-black70 hover:bg-black50`}
+                      className="mr-2 bg-black40 text-black70 hover:bg-black50"
                       onClick={handleSkip}
                     >
                       Skip
                     </Button>
                     <Button
-                      className={`bg-maroon text-white`}
+                      className="bg-maroon text-white"
                       onClick={nextStep}
                       disabled={isPending || isCreatingSubRole}
                     >
@@ -1339,7 +1293,7 @@ export const CreateRoleCategory: React.FC = () => {
                   </>
                 )}
                 {currentStep === 0 && (
-                  <Button className={`bg-maroon text-white`} onClick={nextStep}>
+                  <Button className="bg-maroon text-white" onClick={nextStep}>
                     Next
                   </Button>
                 )}
@@ -1387,7 +1341,7 @@ export const CreateRoleCategory: React.FC = () => {
                 max={3}
                 step={0.1}
                 onValueChange={(value) => setZoom(value[0])}
-                className="mt-2 bg-maroon"
+                className="mt-2 bg-maroon hover:bg-darkmaroon"
               />
             </div>
             <div className="ml-4 w-full">
@@ -1409,7 +1363,7 @@ export const CreateRoleCategory: React.FC = () => {
             </Button>
             <Button
               onClick={createCroppedImage}
-              className="bg-maroon text-white"
+              className="bg-maroon text-white hover:bg-darkmaroon"
             >
               Save
             </Button>
@@ -1417,5 +1371,68 @@ export const CreateRoleCategory: React.FC = () => {
         </DialogContent>
       </Dialog>
     </div>
+  );
+};
+
+const SortableRow: React.FC<SortableRowProps> = ({
+  id,
+  field,
+  handleToggleField,
+  selectedFields
+}) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    cursor: 'grab'
+  };
+
+  return (
+    <tr
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className="border-t"
+    >
+      <td className="flex items-center px-2 py-2">
+        {/* Drag handle */}
+        <span className="mr-2 cursor-move">&#x2630;</span>
+        <div>
+          <p>{field.field_name}</p>
+          {field.field_id < 3 && (
+            <span className="text-xs text-gray-400">As per Passport/ID</span>
+          )}
+        </div>
+      </td>
+      <td className="px-2 py-2">{field.input_type}</td>
+      <td className="px-2 py-2">{field.font_weight}</td>
+      <td className="flex items-center px-2 py-2">
+        <button
+          onClick={() => handleToggleField(field.field_id)}
+          disabled={field.is_required}
+          className={`mr-2 rounded-full p-1 text-white ${
+            selectedFields.includes(field.field_id)
+              ? 'bg-red-600'
+              : 'bg-green-600'
+          } ${field.is_required ? 'cursor-not-allowed opacity-50' : ''}`}
+        >
+          {selectedFields.includes(field.field_id) ? (
+            <MinusIcon className="h-4 w-4" />
+          ) : (
+            <PlusIcon className="h-4 w-4" />
+          )}
+        </button>
+      </td>
+    </tr>
   );
 };

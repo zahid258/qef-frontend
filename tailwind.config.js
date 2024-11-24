@@ -22,7 +22,7 @@ module.exports = {
         customCyan: '#41848D',
         customGreen: '#2DCC85',
         customSlate: '#8FA3B5',
-        red: '#FF3B3040',
+        customRed: '#FF3B3040',
         black60: '#6C757D',
         black40: '#CED4DA'
       },
@@ -37,7 +37,6 @@ module.exports = {
         charcoal: '#F8F9FA',
         black50: '#ADB5BD',
         black70: '#495057',
-
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

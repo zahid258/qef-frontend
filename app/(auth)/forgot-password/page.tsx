@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
-import Banner from '@/components/banner';
 import ForgotPasswordStepper from '@/components/forms/forgot-password-stepper';
-import CopyrightFooter from '@/components/layout/copyright-footer';
+import AuthLayout from '@/components/layout/AuthLayout';
 
 export const metadata: Metadata = {
   title: 'Forgot Password - QEF',
@@ -10,15 +9,8 @@ export const metadata: Metadata = {
 
 export default function ForgotPassword() {
   return (
-    <div className="relative flex h-screen w-full items-center justify-center">
-      {/* Background Image Banner */}
-      <Banner />
-
-      {/* Render the client component */}
+    <AuthLayout>
       <ForgotPasswordStepper />
-
-      {/* Footer */}
-      <CopyrightFooter />
-    </div>
+    </AuthLayout>
   );
 }

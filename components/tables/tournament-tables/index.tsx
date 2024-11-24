@@ -19,6 +19,7 @@ import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTou
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import { hasPermission } from '@/utils/hasPermission';
+import { Table, TableHeaders } from '@/components/ui/table';
 
 const TournamentTable = ({
   activeTab,
@@ -134,14 +135,6 @@ const TournamentTable = ({
     if (role === 'Admin') {
       router.push('/dashboard');
     }
-
-    if (role === 'Supervisor') {
-      router.push('/dashboard/role-categories');
-    }
-
-    if (role === 'User') {
-      router.push('/dashboard/users');
-    }
   };
 
   useEffect(() => {
@@ -211,153 +204,146 @@ const TournamentTable = ({
         </p>
       </div>
 
-      <div className="mt-6  min-h-screen rounded-xl border border-gray-300 bg-charcoal">
-        <table className="min-w-full bg-charcoal">
-          <thead>
-            <tr className=" border-b border-gray-300 uppercase text-gray-400">
-              {activeTab === 'current' ? (
-                <>
-                  <th className="p-3 text-left font-normal">#</th>
-                  <th className="p-3 text-left font-normal">
-                    Name of Tournament
-                  </th>
-                  <th className="p-3 text-center  font-normal">Start Date</th>
-                  <th className="p-3 text-center  font-normal">End Date</th>
-                  <th className="p-3 text-center  font-normal">Location</th>
-                  <th className="w-5 p-3 text-center font-normal">Status</th>
-                  <th className="p-3 text-left font-normal" />
-                </>
-              ) : (
-                <>
-                  <th className="p-3 text-left font-normal">#</th>
-                  <th className="p-3 text-left font-normal">
-                    Name of Tournament
-                  </th>
-                  <th className="p-3 text-center font-normal">Start Date</th>
-                  <th className="p-3 text-center font-normal">End Date</th>
-                  <th className="p-3 text-center font-normal">Location</th>
-                  <th className="p-3 text-left font-normal" />
-                </>
-              )}
+      <Table minWidth="65rem">
+        <TableHeaders
+          headers={
+            activeTab === 'current'
+              ? [
+                  { title: '#', className: 'text-left' },
+                  { title: 'Name of Tournament', className: 'text-left' },
+                  { title: 'Start Date', className: 'text-center' },
+                  { title: 'End Date', className: 'text-center' },
+                  { title: 'Location', className: 'text-center' },
+                  { title: 'Status', className: 'text-center w-5' },
+                  { title: '', className: 'text-right' }
+                ]
+              : [
+                  { title: '#', className: 'text-left' },
+                  { title: 'Name of Tournament', className: 'text-left' },
+                  { title: 'Start Date', className: 'text-center' },
+                  { title: 'End Date', className: 'text-center' },
+                  { title: 'Location', className: 'text-center' },
+                  { title: '', className: 'text-right' }
+                ]
+          }
+        />
+        <tbody>
+          {isLoading ? (
+            <tr>
+              <td
+                colSpan={activeTab === 'current' ? 7 : 6}
+                className="p-4 text-center"
+              >
+                <Spinner />
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {isLoading ? (
-              <tr>
-                <td
-                  colSpan={activeTab === 'current' ? 7 : 6}
-                  className="p-4 text-center"
+          ) : tournamentsToDisplay.length === 0 ? (
+            <tr>
+              <td
+                colSpan={activeTab === 'current' ? 7 : 6}
+                className="p-4 text-center text-gray-400"
+              >
+                No available tournaments.
+              </td>
+            </tr>
+          ) : (
+            tournamentsToDisplay
+              .slice((currentPage - 1) * 10, currentPage * 10)
+              .map((tournament, index) => (
+                <tr
+                  key={tournament.tournament_id}
+                  className={`border-t border-gray-300 ${
+                    tournamentsToDisplay.length === 10 ||
+                    index !== tournamentsToDisplay.length - 1
+                      ? ''
+                      : 'border-b'
+                  }`}
                 >
-                  <Spinner />
-                </td>
-              </tr>
-            ) : tournamentsToDisplay.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={activeTab === 'current' ? 7 : 6}
-                  className="p-4 text-center text-gray-400"
-                >
-                  No available tournaments.
-                </td>
-              </tr>
-            ) : (
-              tournamentsToDisplay
-                .slice((currentPage - 1) * 10, currentPage * 10)
-                .map((tournament, index) => (
-                  <tr
-                    key={tournament.tournament_id}
-                    className={`border-t border-gray-300 ${
-                      tournamentsToDisplay.length === 10 ||
-                      index !== tournamentsToDisplay.length - 1
-                        ? ''
-                        : 'border-b'
-                    }`}
+                  <td className="p-3 text-gray-400">
+                    {index + 1 + (currentPage - 1) * 10}
+                  </td>
+                  <td
+                    className="cursor-pointer p-3 text-gray-800 hover:text-blue-500"
+                    onClick={() =>
+                      handleTournamentClick(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      )
+                    }
                   >
-                    <td className="p-3 text-gray-400">
-                      {index + 1 + (currentPage - 1) * 10}
+                    {tournament.official_full_name}
+                  </td>
+                  <td className="p-3 text-center text-gray-800">
+                    {formatDate(tournament.start_date)}
+                  </td>
+                  <td className="p-3 text-center text-gray-800">
+                    {formatDate(tournament.end_date)}
+                  </td>
+                  <td className="p-3 text-center text-gray-800">
+                    {tournament.location}
+                  </td>
+                  {activeTab === 'current' && (
+                    <td className="p-3 text-center">
+                      {tournament.status === 'active' ? (
+                        <Badge variant="active">Active</Badge>
+                      ) : (
+                        <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700">
+                          Scheduled
+                        </Badge>
+                      )}
                     </td>
-                    <td
-                      className="cursor-pointer p-3 text-gray-800 hover:text-blue-500"
-                      onClick={() =>
-                        handleTournamentClick(
-                          tournament.tournament_id,
-                          tournament.official_full_name
-                        )
-                      }
-                    >
-                      {tournament.official_full_name}
-                    </td>
-                    <td className="p-3 text-center text-gray-800">
-                      {formatDate(tournament.start_date)}
-                    </td>
-                    <td className="p-3 text-center text-gray-800">
-                      {formatDate(tournament.end_date)}
-                    </td>
-                    <td className="p-3 text-center text-gray-800">
-                      {tournament.location}
-                    </td>
-                    {activeTab === 'current' && (
-                      <td className="p-3">
-                        {tournament.status === 'active' ? (
-                          <Badge variant="active">Active</Badge>
-                        ) : (
-                          <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700">
-                            Scheduled
-                          </Badge>
+                  )}
+                  {hasPermission(permissions, [
+                    'Delete Tournaments',
+                    'Duplicate Tournaments'
+                  ]) && (
+                    <td className="relative p-4 text-right">
+                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                        <button
+                          className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+                          onClick={() => toggleDropdown(index)}
+                        >
+                          <span className="text-xl font-bold">...</span>
+                        </button>
+                        {dropdownStates[index] && (
+                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                            <ul className="flex flex-col">
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleDuplicateTournament();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <span>Duplicate</span>
+                                </button>
+                              </li>
+                              <li className="rounded-2xl hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    openVerifyIdentityModal(
+                                      tournament.tournament_id
+                                    );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <span>Delete</span>
+                                </button>
+                              </li>
+                            </ul>
+                          </div>
                         )}
-                      </td>
-                    )}
-                    {hasPermission(permissions, [
-                      'Delete Tournaments',
-                      'Duplicate Tournaments'
-                    ]) && (
-                      <td className="relative p-4 text-right">
-                        <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                          <button
-                            className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
-                            onClick={() => toggleDropdown(index)}
-                          >
-                            <span className="text-xl font-bold">...</span>
-                          </button>
-                          {dropdownStates[index] && (
-                            <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                              <ul className="flex flex-col">
-                                <li className="hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      handleDuplicateTournament();
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <span>Duplicate</span>
-                                  </button>
-                                </li>
-                                <li className="rounded-2xl hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      openVerifyIdentityModal(
-                                        tournament.tournament_id
-                                      );
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <span>Delete</span>
-                                  </button>
-                                </li>
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))
-            )}
-          </tbody>
-        </table>
-      </div>
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))
+          )}
+        </tbody>
+      </Table>
+
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}

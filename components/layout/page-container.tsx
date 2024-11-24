@@ -9,10 +9,10 @@ export default function PageContainer({
   scrollable?: boolean;
 }) {
   return scrollable ? (
-    <ScrollArea className="min-h-screen w-full">
-      <div className="h-full w-full px-4 md:px-8">{children}</div>
+    <ScrollArea className="h-[calc(100dvh-52px)]">
+      <div className="h-full w-full">{children}</div>
     </ScrollArea>
   ) : (
-    <div className="h-full w-full px-4 md:px-8">{children}</div>
+    <div className="h-full w-full">{children}</div>
   );
 }

@@ -7,7 +7,7 @@ import {
 } from '@radix-ui/react-dropdown-menu';
 import { Search, X } from 'lucide-react';
 import Image from 'next/image';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import Filter from '@/public/filter.svg';
@@ -19,6 +19,7 @@ import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllR
 import { useTournament } from '@/context/TournamentContext';
 import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
 import { hasPermission } from '@/utils/hasPermission';
+import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 import UserTable from './tables/users-table';
 import CreateUserStepper from './forms/create-user-stepper';
 
@@ -37,6 +38,7 @@ const SearchAndFilter = () => {
   const [editingUser, setEditingUser] = useState<IUser | null>(null);
   const [showNewUserModal, setShowNewUserModal] = useState(false);
   const [subRoleOptions, setSubRoleOptions] = useState<ISubRoleCategory[]>([]);
+  const [shouldFetch, setShouldFetch] = useState<any>(false);
 
   const { tournamentId } = useTournament();
 
@@ -116,13 +118,47 @@ const SearchAndFilter = () => {
     setSubRoleOptions(selectedCategoryData?.subRoleCategories || []);
   };
 
+  const {
+    data: registrationData,
+    isLoading: isLoadingRegistration,
+    isSuccess: isRegistrationSuccess,
+    error: registrationError
+  } = useGetUserRegistrationReport({
+    tournamentId,
+    token: token || '',
+    format: 'excel',
+    shouldFetch: shouldFetch
+  });
+  useEffect(() => {
+    if (
+      shouldFetch &&
+      registrationData &&
+      !isLoadingRegistration &&
+      isRegistrationSuccess &&
+      !registrationError
+    ) {
+      if (registrationData?.body?.url) {
+        window.open(registrationData?.body?.url, '_blank');
+        setShouldFetch(false);
+        // toast.success('Your report has been downloaded.');
+      } else {
+        setShouldFetch(false);
+      }
+    } else {
+      setShouldFetch(false);
+    }
+  }, [
+    registrationData,
+    isLoadingRegistration,
+    isRegistrationSuccess,
+    registrationError
+  ]);
+
+  const isRightSideOpen = selectedUser || editingUser || showNewUserModal;
+
   return (
-    <div className="flex h-full">
-      <div
-        className={`${
-          selectedUser || editingUser || showNewUserModal ? 'w-2/3' : 'w-full'
-        }`}
-      >
+    <div className="grid grid-cols-2">
+      <div className={`${isRightSideOpen ? 'col-span-1' : 'col-span-2'}`}>
         <div className="items-center justify-between md:flex">
           <div className="mb-6 flex space-x-6 text-lg text-black">Users</div>
 
@@ -259,7 +295,12 @@ const SearchAndFilter = () => {
             {hasPermission(permissions, ['Create Users']) && (
               <>
                 {/* export New Button */}
-                <Button className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100">
+                <Button
+                  className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100"
+                  onClick={() => {
+                    setShouldFetch(true);
+                  }}
+                >
                   Export
                 </Button>
 
@@ -289,7 +330,7 @@ const SearchAndFilter = () => {
 
       {/* Right Side: User Details, Edit Form, or Create User */}
       {(selectedUser || editingUser || showNewUserModal) && (
-        <div className="w-1/3">
+        <div className="col-span-1">
           {editingUser ? (
             <EditUserForm
               user={editingUser}

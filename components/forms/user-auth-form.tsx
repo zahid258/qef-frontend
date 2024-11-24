@@ -4,7 +4,6 @@ import { Key, Lock, Mail } from 'lucide-react';
 import { signIn } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -21,6 +20,7 @@ import {
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { validateEmail } from '@/utils/validateEmail';
 
 const adminFormSchema = z.object({
   email: z
@@ -38,8 +38,6 @@ const individualFormSchema = z.object({
 });
 
 export default function UserAuthForm() {
-  const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl');
   const [loading, setLoading] = useState(false);
   const [selectedRole, setSelectedRole] = useState('individual');
   const currentSchema =
@@ -51,6 +49,9 @@ export default function UserAuthForm() {
 
   const onSubmit = async (data: FieldValues) => {
     setLoading(true);
+    if (!validateEmail(data.email)) {
+      return;
+    }
 
     try {
       // const role = selectedRole === 'admin' ? 'super-admin' : 'user';
@@ -67,7 +68,7 @@ export default function UserAuthForm() {
         toast.error('Incorrect email or password. Please Try Again.');
       } else {
         toast.success('Login successful!');
-        window.location.href = callbackUrl || '/portal';
+        // window.location.href = callbackUrl || '/portal';
       }
     } catch (error) {
       console.error('Error during sign-in:', error);

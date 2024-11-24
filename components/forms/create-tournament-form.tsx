@@ -1,15 +1,15 @@
 /* eslint-disable max-lines */
 'use client';
 
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import DateRangeSelector from '../date-range-picker-calander';
 import ButtonLoader from '../loaders/ButtonLoader';
 
@@ -138,7 +138,7 @@ const CreateTournamentForm = () => {
   // }
 
   return (
-    <div className="w-full max-w-[715px] rounded-lg py-5 md:p-6 md:py-0">
+    <div className="w-full max-w-[715px] py-5">
       <h2 className="mb-2 text-xl font-normal text-gray-800 md:mb-6">
         Create New Tournament
       </h2>
@@ -241,17 +241,13 @@ const CreateTournamentForm = () => {
       </div>
 
       <div className="mt-8 flex justify-end space-x-4">
-        <Button
-          variant="outline"
-          className="bg-gray-200 text-gray-700"
-          onClick={resetForm}
-        >
+        <Button variant="faded" onClick={resetForm}>
           Discard
         </Button>
         <Button
           onClick={handleCreateTournament}
           disabled={isPending}
-          className="bg-maroon text-white"
+          className="bg-maroon text-white hover:bg-darkmaroon"
         >
           {isPending ? <ButtonLoader /> : 'Create'}
         </Button>
