@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardInviteModal from '../modal/discard-invite-modal';
 import InviteSuperAdminModal from '../modal/invite-super-admin-modal';
+import { validateEmail } from '@/utils/validateEmail';
 import { Button } from '../ui/button';
 
 interface InviteSuperAdminFormProps {
@@ -33,11 +34,19 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validateEmail(email)) {
+      return;
+    }
     setInviteModalOpen(true);
   };
 
   const handleDiscard = () => {
     setDiscardModalOpen(true);
+  };
+  const handleDiscardField = () => {
+    setFullName('');
+    setEmail('');
+    setDiscardModalOpen(false);
   };
 
   useEffect(() => {
@@ -116,6 +125,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
 
       {/* Discard Invite Modal */}
       <DiscardInviteModal
+        handleDiscard={handleDiscardField}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setDiscardModalOpen(false)}
       />
