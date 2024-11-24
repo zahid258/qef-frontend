@@ -312,7 +312,7 @@ const AccessZoneTable = ({
                 .map((zone, index) => (
                   <tr key={zone.zone_id}>
                     <td className="h-8 w-8 p-4 text-black">
-                      {zone.icon && zone.icon.trim() !== '' ? (
+                      {zone.icon && zone.icon !== 'null' ? (
                         <img
                           src={zone.icon}
                           alt="Zone Icon"

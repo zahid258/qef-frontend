@@ -25,6 +25,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const [customColor, setCustomColor] = useState('');
   const [file, setFile] = useState<File | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [removeImage, setRemoveImage] = useState(false);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -96,6 +97,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setFile(e.target.files[0]);
+      setRemoveImage(false);
     }
   };
 
@@ -121,8 +123,14 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       abbreviation: zoneAbbreviation,
       color: selectedColor,
       isProtected,
-      icon: file
+      icon: file,
+      removeIcon: removeImage
     });
+  };
+
+  const handleRemoveImage = () => {
+    setFile(undefined);
+    setRemoveImage(true);
   };
 
   return (
@@ -284,7 +292,33 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
               </div>
             </label>
           </div>
-          {file && (
+          {file && (typeof file === 'string' ? file !== 'null' : true) ? (
+            <div className="mt-2 flex items-center justify-between">
+              {typeof file === 'string' ? (
+                <img
+                  src={file}
+                  alt="Current Icon"
+                  className="h-16 w-16 rounded-md"
+                />
+              ) : (
+                <img
+                  src={URL.createObjectURL(file)}
+                  alt="New Icon"
+                  className="h-16 w-16 rounded-md"
+                />
+              )}
+              <button
+                onClick={handleRemoveImage}
+                className="ml-2 text-sm text-red-500 hover:underline"
+              >
+                Remove image
+              </button>
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-gray-500">No file added</p>
+          )}
+
+          {/* {file && (
             <div className="mt-2 flex items-center justify-between">
               <p className="mt-2 text-sm text-gray-500">
                 <span className="mr-2 inline-block">
@@ -306,14 +340,13 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
                 {file.name}
               </p>
               <button
-                onClick={() => setFile(undefined)} // Set file to null to remove it
+                onClick={handleRemoveImage} // Set file to null to remove it
                 className="text-sm text-red-500 hover:underline"
               >
                 Remove Image
               </button>
             </div>
-          )}
-          {!file && <p className="mt-2 text-sm text-gray-500">No file added</p>}
+          )} */}
         </div>
         {/* Submit/Discard buttons */}
         <div className="flex items-center justify-end space-x-5">
@@ -326,7 +359,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
           </button>
           <button
             type="submit"
-            className="rounded-md bg-maroon px-4 py-2 text-white hover:bg-red-900"
+            className="hover:bg-red-900 rounded-md bg-maroon px-4 py-2 text-white"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Save'}
