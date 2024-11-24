@@ -4,7 +4,7 @@ import LoginBanner from '../public/login-banner.jpeg';
 
 const Banner = ({ image }: BannerProps) => {
   return (
-    <div className="fixed inset-0 z-0 h-full w-full">
+    <div className="absolute inset-0 z-0 h-full w-full">
       <Image
         src={image || LoginBanner}
         alt="Background Image"
