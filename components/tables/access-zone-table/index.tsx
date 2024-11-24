@@ -237,10 +237,7 @@ const AccessZoneTable = ({
             {searchActive ? <X /> : <Search />}
           </button>
           {hasPermission(permissions, ['Create Access Zone']) && (
-            <Button
-              onClick={onCreateClick}
-              className="bg-maroon text-xs text-white md:text-sm"
-            >
+            <Button onClick={onCreateClick} className="text-xs md:text-sm">
               Create Access Zone
             </Button>
           )}
@@ -300,8 +297,8 @@ const AccessZoneTable = ({
               { title: 'ICON', className: 'text-left' },
               { title: 'ABRV.', className: 'text-left' },
               { title: 'NAME', className: 'text-left' },
-              { title: 'PROTECTED ZONE', className: 'text-left w-44' },
-              { title: 'STATUS', className: 'text-left w-32' },
+              { title: 'PROTECTED ZONE', className: 'text-center w-44' },
+              { title: 'STATUS', className: 'text-center w-32' },
               { title: '', className: 'text-right' }
             ]}
           />

@@ -240,7 +240,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
           </button>
           {hasPermission(permissions, ['Create Role Categories']) && (
             <Link href="/dashboard/create-role-category">
-              <Button className="bg-maroon text-xs text-white md:text-sm">
+              <Button className="text-xs md:text-sm">
                 Create Role Category
               </Button>
             </Link>

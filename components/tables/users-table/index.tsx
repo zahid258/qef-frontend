@@ -283,6 +283,7 @@ const UserTable: React.FC<UserTableProps> = ({
               ),
               className: 'text-left'
             },
+            { title: 'Registration ID & Name', className: 'text-left' },
             { title: 'Role Category', className: 'text-left' },
             { title: 'Sub-Role Category', className: 'text-left' },
             { title: 'Status', className: 'text-center' },

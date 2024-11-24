@@ -15,6 +15,7 @@ import SaveChangesModal from '@/components/modal/save-changes-modal';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { validateEmail } from '@/utils/validateEmail';
 
 interface EditUserFormProps {
   user: IUser;
@@ -49,6 +50,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     formFieldsData?.formFields.map((field) => field.field_name) || [];
 
   const handleInputChange = (field: keyof IUser, value: any) => {
+    if (field === 'email' && !validateEmail(value)) {
+      return; // Do not update state if email validation fails
+    }
     setFormData((prevData) => ({ ...prevData, [field]: value }));
   };
 
@@ -59,10 +63,19 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const handleDiscardClick = () => {
     setIsDiscardModalOpen(true);
   };
+  const handleDiscard = () => {
+    setIsDiscardModalOpen(false);
+    setFormData(user);
+  };
 
   const handleSave = async () => {
     setIsSubmitting(true);
     setIsSaveModalOpen(false);
+
+    if (!validateEmail(formData.email || '')) {
+      setIsSubmitting(false);
+      return;
+    }
 
     try {
       await updateUserProfile({
@@ -263,6 +276,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
         entityName="User"
       />
       <DiscardChangesModal
+        handleDiscard={handleDiscard}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setIsDiscardModalOpen(false)}
         entityName="User"

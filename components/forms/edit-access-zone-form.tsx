@@ -1,10 +1,10 @@
 /* eslint-disable max-lines */
+import { CustomUser } from '@/auth.config';
+import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
-import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
 import SaveAccessZoneModal from '../modal/save-access-zone-modal';
 import { Input } from '../ui/input';
@@ -125,6 +125,14 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       isProtected,
       icon: file
     });
+  };
+  const handleDiscard = () => {
+    setZoneName(''); // Reset zone name
+    setZoneAbbreviation(''); // Reset abbreviation
+    setIsProtected(false); // Reset protected switch
+    setZoneColor(''); // Reset selected color
+    setCustomColor(''); // Reset custom color
+    setFile(undefined); // Reset uploaded file
   };
 
   return (
@@ -325,13 +333,13 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
           <button
             type="button"
             className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={onClose}
+            onClick={handleDiscard}
           >
             Discard
           </button>
           <button
             type="submit"
-            className="hover:bg-red-900 rounded-md bg-maroon px-4 py-2 text-white"
+            className="rounded-md bg-maroon px-4 py-2 text-white hover:bg-darkmaroon"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Save'}

@@ -198,16 +198,11 @@ const SearchAndFilter = () => {
     isRegistrationSuccess,
     registrationError
   ]);
-  if (userBadge) {
-    console.log(userBadge);
-  }
+  const isRightSideOpen = selectedUser || editingUser || showNewUserModal;
+
   return (
-    <div className="flex h-full gap-x-6">
-      <div
-        className={`${
-          selectedUser || editingUser || showNewUserModal ? 'w-2/3' : 'w-full'
-        }`}
-      >
+    <div className="grid grid-cols-2">
+      <div className={`${isRightSideOpen ? 'col-span-1' : 'col-span-2'}`}>
         <div className="items-center justify-between md:flex">
           <div className="mb-6 flex space-x-6 text-lg text-black">Users</div>
 
@@ -381,7 +376,7 @@ const SearchAndFilter = () => {
 
       {/* Right Side: User Details, Edit Form, or Create User */}
       {(selectedUser || editingUser || showNewUserModal) && (
-        <div className="w-1/3">
+        <div className="col-span-1">
           {editingUser ? (
             <EditUserForm
               user={editingUser}

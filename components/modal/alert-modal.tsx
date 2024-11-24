@@ -1,7 +1,7 @@
 'use client';
-import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
+import React, { useEffect, useState } from 'react';
 
 interface AlertModalProps {
   isOpen: boolean;
@@ -37,7 +37,7 @@ export const AlertModal: React.FC<AlertModalProps> = ({
         <Button disabled={loading} variant="outline" onClick={onClose}>
           Cancel
         </Button>
-        <Button disabled={loading} variant="destructive" onClick={onConfirm}>
+        <Button disabled={loading} onClick={onConfirm}>
           Continue
         </Button>
       </div>
