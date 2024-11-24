@@ -10,6 +10,7 @@ import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
+import DiscardChangesModal from '../modal/discard-changes-modal';
 
 interface CreateAccessZoneFormProps {
   onClose: () => void;
@@ -22,6 +23,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
   const [zoneColor, setZoneColor] = useState('');
   const [customColor, setCustomColor] = useState('');
   const [file, setFile] = useState<File | undefined>(undefined);
+  const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -83,176 +85,157 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     }
   }, [isError, isSuccess]);
 
+  const handleDiscardClick = () => {
+    setIsDiscardModalOpen(true);
+  };
+
+  const handleDisdModalClose = () => {
+    setIsDiscardModalOpen(true);
+    onClose();
+  };
+
   return (
-    <div className="px-5 pb-5 md:w-2/5">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-normal text-black">
-          Create New Access Zone
-        </h2>
-        <button className="focus:outline-none" onClick={onClose}>
-          <X className="text-black" />
-        </button>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Access Zone Name */}
-        <div>
-          <Input
-            type="text"
-            value={zoneName}
-            onChange={(e) => setZoneName(e.target.value)}
-            label="Access Zone Name"
-            required={true}
-            placeholder="Parking Zone"
-            className="mt-1"
-          />
+    <>
+      <div className="px-5 pb-5 md:w-2/5">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-normal text-black">
+            Create New Access Zone
+          </h2>
+          <button className="focus:outline-none" onClick={onClose}>
+            <X className="text-black" />
+          </button>
         </div>
 
-        {/* Access Zone Abbreviation */}
-        <div>
-          <Input
-            type="text"
-            value={zoneAbbreviation}
-            onChange={(e) => setZoneAbbreviation(e.target.value)}
-            label="Access Zone Abbreviation"
-            required={true}
-            placeholder="PRKG"
-            className="mt-1"
-          />
-        </div>
-
-        {/* Protected Zone Toggle */}
-        <div className="flex h-14 items-center justify-between rounded-lg bg-white p-4 shadow-sm">
-          <div className="flex items-center">
-            <label className="mr-2 text-sm font-medium text-gray-700">
-              Protected Zone
-            </label>
-            <div className="group relative">
-              <div className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-blue-500 text-white">
-                !
-              </div>
-              <div className="absolute left-1/2 mt-2 w-48 -translate-x-1/2 rounded-lg bg-gray-800 p-2 text-xs text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
-                A protected zone limits access and controls sensitive areas.
-              </div>
-            </div>
-          </div>
-
-          <Switch
-            checked={isProtected}
-            onCheckedChange={(checked) => setIsProtected(checked)}
-          />
-        </div>
-
-        {/* Access Zone Color */}
-        <div className="rounded-lg bg-white p-4 shadow-sm">
-          <label className="block text-sm font-medium text-gray-700">
-            Access Zone Color
-          </label>
-          <div className="mt-2 grid grid-cols-6 gap-2">
-            {/* Color options */}
-            {[
-              '#FF0000',
-              '#00FF00',
-              '#0000FF',
-              '#FFFF00',
-              '#FFA500',
-              '#FFC0CB',
-              '#800080',
-              '#008080',
-              '#00FFFF',
-              '#000000',
-              '#FFFFFF',
-              '#808080'
-            ].map((color) => (
-              <div
-                key={color}
-                onClick={() => {
-                  setZoneColor(color);
-                  setCustomColor('');
-                }}
-                className={`h-8 w-8 cursor-pointer rounded-full border ${
-                  zoneColor === color ? 'border-black' : ''
-                }`}
-                style={{ backgroundColor: color }}
-              />
-            ))}
-          </div>
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-700">
-              Custom Color
-            </label>
-            <div className="mt-2 flex items-center">
-              <input
-                type="color"
-                value={customColor}
-                onChange={(e) => {
-                  setCustomColor(e.target.value);
-                  setZoneColor('');
-                }}
-                className="mr-2 h-8 w-8 cursor-pointer rounded-md border shadow-sm"
-              />
-              <input
-                type="text"
-                value={customColor}
-                onChange={(e) => {
-                  setCustomColor(e.target.value);
-                  setZoneColor('');
-                }}
-                placeholder="#"
-                className="block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Upload Photo */}
-        <div className="rounded-lg bg-white p-4 shadow-sm">
-          <label className="block text-sm font-medium text-gray-700">
-            Upload Photo
-          </label>
-          <div className="mt-2 flex items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-6">
-            <input
-              type="file"
-              onChange={handleFileChange}
-              className="hidden"
-              id="upload"
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Access Zone Name */}
+          <div>
+            <Input
+              type="text"
+              value={zoneName}
+              onChange={(e) => setZoneName(e.target.value)}
+              label="Access Zone Name"
+              required={true}
+              placeholder="Parking Zone"
+              className="mt-1"
             />
-            <label
-              htmlFor="upload"
-              className="hover:text-maroon-600 cursor-pointer text-gray-500"
-            >
-              <div className="flex flex-col items-center">
-                <svg
-                  className="mb-2 h-10 w-10 text-gray-400"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M3 7V6a2 2 0 012-2h6l2 2h6a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-1"
-                  />
-                </svg>
-                {file ? (
-                  file.name
-                ) : (
-                  <span>
-                    Drag your file here or{' '}
-                    <span className="text-maroon-600">click to upload</span>
-                  </span>
-                )}
-              </div>
-            </label>
           </div>
-          {file && (
-            <div className="mt-2 flex items-center justify-between">
-              <p className="text-sm text-gray-500">
-                <span className="mr-2 inline-block">
+
+          {/* Access Zone Abbreviation */}
+          <div>
+            <Input
+              type="text"
+              value={zoneAbbreviation}
+              onChange={(e) => setZoneAbbreviation(e.target.value)}
+              label="Access Zone Abbreviation"
+              required={true}
+              placeholder="PRKG"
+              className="mt-1"
+            />
+          </div>
+
+          {/* Protected Zone Toggle */}
+          <div className="flex h-14 items-center justify-between rounded-lg bg-white p-4 shadow-sm">
+            <div className="flex items-center">
+              <label className="mr-2 text-sm font-medium text-gray-700">
+                Protected Zone
+              </label>
+              <div className="group relative">
+                <div className="flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-blue-500 text-white">
+                  !
+                </div>
+                <div className="absolute left-1/2 mt-2 w-48 -translate-x-1/2 rounded-lg bg-gray-800 p-2 text-xs text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+                  A protected zone limits access and controls sensitive areas.
+                </div>
+              </div>
+            </div>
+
+            <Switch
+              checked={isProtected}
+              onCheckedChange={(checked) => setIsProtected(checked)}
+            />
+          </div>
+
+          {/* Access Zone Color */}
+          <div className="rounded-lg bg-white p-4 shadow-sm">
+            <label className="block text-sm font-medium text-gray-700">
+              Access Zone Color
+            </label>
+            <div className="mt-2 grid grid-cols-6 gap-2">
+              {/* Color options */}
+              {[
+                '#FF0000',
+                '#00FF00',
+                '#0000FF',
+                '#FFFF00',
+                '#FFA500',
+                '#FFC0CB',
+                '#800080',
+                '#008080',
+                '#00FFFF',
+                '#000000',
+                '#FFFFFF',
+                '#808080'
+              ].map((color) => (
+                <div
+                  key={color}
+                  onClick={() => {
+                    setZoneColor(color);
+                    setCustomColor('');
+                  }}
+                  className={`h-8 w-8 cursor-pointer rounded-full border ${
+                    zoneColor === color ? 'border-black' : ''
+                  }`}
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+            </div>
+            <div className="mt-4">
+              <label className="block text-sm font-medium text-gray-700">
+                Custom Color
+              </label>
+              <div className="mt-2 flex items-center">
+                <input
+                  type="color"
+                  value={customColor}
+                  onChange={(e) => {
+                    setCustomColor(e.target.value);
+                    setZoneColor('');
+                  }}
+                  className="mr-2 h-8 w-8 cursor-pointer rounded-md border shadow-sm"
+                />
+                <input
+                  type="text"
+                  value={customColor}
+                  onChange={(e) => {
+                    setCustomColor(e.target.value);
+                    setZoneColor('');
+                  }}
+                  placeholder="#"
+                  className="block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Upload Photo */}
+          <div className="rounded-lg bg-white p-4 shadow-sm">
+            <label className="block text-sm font-medium text-gray-700">
+              Upload Photo
+            </label>
+            <div className="mt-2 flex items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-6">
+              <input
+                type="file"
+                onChange={handleFileChange}
+                className="hidden"
+                id="upload"
+              />
+              <label
+                htmlFor="upload"
+                className="hover:text-maroon-600 cursor-pointer text-gray-500"
+              >
+                <div className="flex flex-col items-center">
                   <svg
-                    className="inline h-5 w-5 text-gray-400"
+                    className="mb-2 h-10 w-10 text-gray-400"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -262,42 +245,79 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       strokeWidth="2"
-                      d="M16 12h-4m0 0V8m0 4v4m4-10a2 2 0 01-2-2 2 2 0 01-2 2 2 2 0 00-2 2 2 2 0 01-2 2 2 2 0 012 2 2 2 0 002-2 2 2 0 012-2"
+                      d="M3 7V6a2 2 0 012-2h6l2 2h6a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2v-1"
                     />
                   </svg>
-                </span>
-                {file.name} (click to change)
-              </p>
-              <button
-                onClick={() => setFile(undefined)} // Set file to null to remove it
-                className="text-sm text-red-500 hover:underline"
-              >
-                Remove Image
-              </button>
+                  {file ? (
+                    file.name
+                  ) : (
+                    <span>
+                      Drag your file here or{' '}
+                      <span className="text-maroon-600">click to upload</span>
+                    </span>
+                  )}
+                </div>
+              </label>
             </div>
-          )}
-          {!file && <p className="mt-2 text-sm text-gray-500">No file added</p>}
-        </div>
+            {file && (
+              <div className="mt-2 flex items-center justify-between">
+                <p className="text-sm text-gray-500">
+                  <span className="mr-2 inline-block">
+                    <svg
+                      className="inline h-5 w-5 text-gray-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        d="M16 12h-4m0 0V8m0 4v4m4-10a2 2 0 01-2-2 2 2 0 01-2 2 2 2 0 00-2 2 2 2 0 01-2 2 2 2 0 012 2 2 2 0 002-2 2 2 0 012-2"
+                      />
+                    </svg>
+                  </span>
+                  {file.name} (click to change)
+                </p>
+                <button
+                  onClick={() => setFile(undefined)} // Set file to null to remove it
+                  className="text-sm text-red-500 hover:underline"
+                >
+                  Remove Image
+                </button>
+              </div>
+            )}
+            {!file && (
+              <p className="mt-2 text-sm text-gray-500">No file added</p>
+            )}
+          </div>
 
-        {/* Submit/Discard buttons */}
-        <div className="flex items-center justify-end space-x-5">
-          <button
-            type="button"
-            className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={onClose}
-          >
-            Discard
-          </button>
-          <button
-            type="submit"
-            className="rounded-md bg-maroon px-4 py-2 text-white hover:bg-red-900"
-            disabled={isPending}
-          >
-            {isPending ? <ButtonLoader /> : 'Create Zone'}
-          </button>
-        </div>
-      </form>
-    </div>
+          {/* Submit/Discard buttons */}
+          <div className="flex items-center justify-end space-x-5">
+            <button
+              type="button"
+              className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
+              onClick={handleDiscardClick}
+            >
+              Discard
+            </button>
+            <button
+              type="submit"
+              className="hover:bg-red-900 rounded-md bg-maroon px-4 py-2 text-white"
+              disabled={isPending}
+            >
+              {isPending ? <ButtonLoader /> : 'Create Zone'}
+            </button>
+          </div>
+        </form>
+      </div>
+      <DiscardChangesModal
+        isModalOpen={isDiscardModalOpen}
+        closeModal={handleDisdModalClose}
+        entityName="Access Zone"
+      />
+    </>
   );
 };
 

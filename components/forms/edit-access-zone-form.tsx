@@ -9,6 +9,7 @@ import ButtonLoader from '../loaders/ButtonLoader';
 import SaveAccessZoneModal from '../modal/save-access-zone-modal';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
+import DiscardChangesModal from '../modal/discard-changes-modal';
 
 interface EditAccessZoneFormProps {
   onClose: () => void;
@@ -26,6 +27,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const [file, setFile] = useState<File | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [removeImage, setRemoveImage] = useState(false);
+  const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -131,6 +133,15 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const handleRemoveImage = () => {
     setFile(undefined);
     setRemoveImage(true);
+  };
+
+  const handleDiscardClick = () => {
+    setIsDiscardModalOpen(true);
+  };
+
+  const handleDisdModalClose = () => {
+    setIsDiscardModalOpen(true);
+    onClose();
   };
 
   return (
@@ -353,7 +364,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
           <button
             type="button"
             className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={onClose}
+            onClick={handleDiscardClick}
           >
             Discard
           </button>
@@ -370,6 +381,11 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
         isModalOpen={isModalOpen}
         handleSave={handleSave}
         closeModal={() => setIsModalOpen(false)}
+      />
+      <DiscardChangesModal
+        isModalOpen={isDiscardModalOpen}
+        closeModal={handleDisdModalClose}
+        entityName="Access Zone"
       />
     </div>
   );
