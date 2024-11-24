@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
 import DeleteEntityModal from './delete-entity-modal';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
+import { useVerifyUserPassword } from '@/react-query/hooks/adminUser/useVerifyPassword';
+import ButtonLoader from '../loaders/ButtonLoader';
+import toast from 'react-hot-toast';
 
 type VerifyIdentityModalProps = {
   isModalOpen: boolean;
@@ -19,10 +24,43 @@ const VerifyIdentityModal = ({
 }: VerifyIdentityModalProps) => {
   const [password, setPassword] = useState('');
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const email = user?.email;
+  const token = user?.token;
+
+  const {
+    mutate: verifyPassword,
+    isPending,
+    isSuccess,
+    isError
+  } = useVerifyUserPassword();
 
   const handlePasswordChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(event.target.value);
+    setErrorMessage(null);
   };
+
+  const handleDeleteClick = () => {
+    if (!token || !email || !password) {
+      setErrorMessage('Please fill in your password to proceed.');
+      return;
+    }
+
+    verifyPassword({ token, email, password });
+  };
+
+  useEffect(() => {
+    if (isError) {
+      toast.error('Invalid Password. Please try again.');
+      closeModal();
+    }
+    if (isSuccess) {
+      setDeleteModalOpen(true);
+    }
+  }, [isSuccess, isError]);
 
   return (
     <>
@@ -46,10 +84,17 @@ const VerifyIdentityModal = ({
               placeholder="Enter your password"
               label=""
             />
+            {errorMessage && (
+              <p className="mt-2 text-sm text-red-500">{errorMessage}</p>
+            )}
           </div>
           <div className="mt-6 flex flex-col space-y-4">
-            <Button className="w-full" onClick={() => setDeleteModalOpen(true)}>
-              Delete
+            <Button
+              className="w-full"
+              onClick={handleDeleteClick}
+              disabled={isPending}
+            >
+              {isPending ? <ButtonLoader /> : 'Delete'}
             </Button>
             <Button variant="faded" onClick={closeModal} className="w-full">
               Cancel
