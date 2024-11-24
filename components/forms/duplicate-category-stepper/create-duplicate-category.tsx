@@ -53,11 +53,6 @@ export const CreateDuplicateCategory: React.FC = () => {
     }
   };
 
-  const handleSkip = () => {
-    setIsTableRowData(undefined);
-    setCurrentStep(0);
-  };
-
   const onRowData = (tableRowData: any) => {
     setIsTableRowData(tableRowData);
   };
