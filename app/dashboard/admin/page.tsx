@@ -23,7 +23,7 @@ export default function Admin() {
   };
 
   return (
-    <div className="w-full flex-grow ps-6 md:flex">
+    <div className="w-full flex-grow md:flex">
       <div className="flex-grow">
         <AdminTable
           onInviteClick={() => openModal('invite')}

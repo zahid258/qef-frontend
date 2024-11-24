@@ -1,5 +1,11 @@
 /* eslint-disable max-lines */
 'use client';
+import { Key } from 'readline';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUser from '@/components/floating-menu-user';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
@@ -11,13 +17,6 @@ import { TABLE_VIEW } from '@/constants/tabs';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import personalCard from '@/public/personalcardIcon.svg';
 import profileCard from '@/public/profileIcon.svg';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
-import { Key } from 'readline';
-
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 
@@ -165,7 +164,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   return (
     <>
       <div className=" min-h-[79vh] rounded-xl  bg-charcoal">
-        <table className="min-w-full  bg-charcoal">
+        <table className="min-w-full bg-charcoal">
           <thead>
             <tr className="!font-normal uppercase text-[#ADB5BD]">
               <th className="pl-3 text-left ">
