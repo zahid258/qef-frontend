@@ -202,3 +202,7 @@ body[data-loaded='true'] {
     border-radius: 20px;
   }
 }
+
+.text-13px {
+  font-size: 13px;
+}
