@@ -7,26 +7,26 @@ import {
 } from '@radix-ui/react-dropdown-menu';
 import { Key } from 'readline';
 
+import { CustomUser } from '@/auth.config';
+import EditUserForm from '@/components/forms/edit-user-form';
+import { Button } from '@/components/ui/button';
+import UserDetails from '@/components/user-details';
+import { useTournament } from '@/context/TournamentContext';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import Filter from '@/public/filter.svg';
+import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
+import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
+import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
+import { hasPermission } from '@/utils/hasPermission';
 import { Search, X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
-import Filter from '@/public/filter.svg';
-import { IUser } from '@/interface/role-categories/getRoleCategories';
-import UserDetails from '@/components/user-details';
-import { Button } from '@/components/ui/button';
-import EditUserForm from '@/components/forms/edit-user-form';
-import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
-import { useTournament } from '@/context/TournamentContext';
-import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
-import { hasPermission } from '@/utils/hasPermission';
-import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
-import UserTable from './tables/users-table';
 import CreateUserStepper from './forms/create-user-stepper';
+import UserTable from './tables/users-table';
 // import BadgePreview from './badge-preview';
 import UserFullDetails from './user-full-details';
-import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 
 interface Filters {
   roleCategory: string;
@@ -44,7 +44,7 @@ const SearchAndFilter = () => {
   const [showNewUserModal, setShowNewUserModal] = useState(false);
   const [subRoleOptions, setSubRoleOptions] = useState<ISubRoleCategory[]>([]);
   const [shouldFetch, setShouldFetch] = useState<any>(false);
-  const [badge, setBadge] = useState();
+  const [setBadge] = useState();
   const [openBadge, setBadgeOpen] = useState(false);
 
   const { tournamentId } = useTournament();
@@ -66,12 +66,12 @@ const SearchAndFilter = () => {
 
   const { data } = useGetUserById({
     token,
-    userId: String(badge?.userId),
+    userId: String(user?.id),
     tournamentId: String(tournamentId)
   });
 
   const dummyUser: IUser = {
-    id: badge?.userId as Key,
+    id: String(user?.id),
     first_name: 'Example',
     last_name: 'User',
     profileImage: '/default-avatar.png',
@@ -92,7 +92,7 @@ const SearchAndFilter = () => {
     designation: 'Designation',
     name: '',
     status: 'Active',
-    userId: badge?.userId,
+    userId: user?.id as Key,
     regNumber: '',
     firstName: '',
     lastName: '',
@@ -102,6 +102,7 @@ const SearchAndFilter = () => {
     createdAt: new Date()
   };
   const userBadge = data?.user || dummyUser;
+
   const { data: roleCategories } = useGetRoleCategories({
     token,
     tournamentId: String(tournamentId)

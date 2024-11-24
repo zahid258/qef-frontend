@@ -355,13 +355,6 @@ const UserTable: React.FC<UserTableProps> = ({
                   >
                     {user.status === 'approved' ? 'Active' : 'Inactive'}
                   </Badge>
-                  {/* <div className="flex items-center justify-center">
-                            {user.printStatus ? (
-                              <Printer className="text-green-500" />
-                            ) : (
-                              <EyeOff className="text-gray-500" />
-                            )}
-                          </div> */}
                 </td>
                 <td className="p-3 text-center text-black">
                   <div className="flex items-center justify-center">
@@ -380,17 +373,6 @@ const UserTable: React.FC<UserTableProps> = ({
                 <td className="p-3 text-center text-black">
                   {user.printCount}
                 </td>
-                <td className="p-3  text-center text-black">
-                  <Badge
-                    onClick={() => {
-                      setBadgeOpen(!setBadge);
-                      onRowClick(user);
-                    }}
-                    className="cursor-pointer  bg-transparent hover:bg-transparent"
-                  >
-                    view
-                  </Badge>
-                </td>
 
                 <td className="p-3 text-center">
                   {/* <Badge
@@ -408,6 +390,17 @@ const UserTable: React.FC<UserTableProps> = ({
                       user.collected ? '!bg-gold' : 'bg-none'
                     }`}
                   />
+                </td>
+                <td className="p-3  text-center text-black">
+                  <Badge
+                    onClick={() => {
+                      setBadgeOpen(!setBadge);
+                      onRowClick(user);
+                    }}
+                    className="cursor-pointer  bg-transparent hover:bg-transparent"
+                  >
+                    view
+                  </Badge>
                 </td>
                 {hasPermission(permissions, ['Create Users']) && (
                   <td className="relative p-3 text-right">
