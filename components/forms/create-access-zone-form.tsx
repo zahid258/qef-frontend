@@ -1,12 +1,12 @@
 /* eslint-disable max-lines */
 'use client';
+import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
+import { useCreateAccessZone } from '@/react-query/hooks/accessZone/useCreateAccessZone';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useCreateAccessZone } from '@/react-query/hooks/accessZone/useCreateAccessZone';
-import { useTournament } from '@/context/TournamentContext';
-import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
@@ -290,7 +290,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
           </button>
           <button
             type="submit"
-            className="rounded-md bg-maroon px-4 py-2 text-white hover:bg-red-900"
+            className="rounded-md bg-maroon px-4 py-2 text-white hover:bg-darkmaroon"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Create Zone'}

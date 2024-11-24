@@ -262,11 +262,11 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                             {user.status}
                           </Badge>
                         ) : user.status === 'rejected' ? (
-                          <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-red ">
+                          <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
                             {user.status}
                           </Badge>
                         ) : user.status === 'Inactive' ? (
-                          <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
+                          <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
                             {user.status}
                           </Badge>
                         ) : null}

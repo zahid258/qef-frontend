@@ -45,16 +45,10 @@ const InviteSuperAdminModal = ({
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Button
-            onClick={handleInviteUser}
-            className="w-full bg-red-600 text-white hover:bg-red-900"
-          >
+          <Button onClick={handleInviteUser} className="w-full">
             Invite user
           </Button>
-          <Button
-            onClick={closeModal}
-            className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300"
-          >
+          <Button variant="faded" onClick={closeModal} className="w-full">
             Cancel
           </Button>
         </div>

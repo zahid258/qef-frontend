@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
-import Banner from '@/components/banner';
 import RegistrationForm from '@/components/forms/registration-link-form';
+import AuthLayout from '@/components/layout/AuthLayout';
 
 export const metadata: Metadata = {
   title: 'Signin - QEF',
@@ -9,12 +9,8 @@ export const metadata: Metadata = {
 
 export default function Registeration() {
   return (
-    <div className="relative flex h-screen w-full flex-col items-center justify-center p-3">
-      {/* Background Image Banner */}
-      <Banner />
-
-      {/* Registration Form */}
+    <AuthLayout>
       <RegistrationForm />
-    </div>
+    </AuthLayout>
   );
 }
