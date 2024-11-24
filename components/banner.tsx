@@ -8,7 +8,7 @@ const Banner = ({ image }: BannerProps) => {
       <Image
         src={image || LoginBanner}
         alt="Background Image"
-        layout="fill"
+        fill
         className="object-cover object-center opacity-90"
       />
       <div className="absolute inset-0 bg-white/20" />
