@@ -82,6 +82,14 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       );
     }
   }, [isError, isSuccess]);
+  const handleDiscard = () => {
+    setZoneName(''); // Reset zone name
+    setZoneAbbreviation(''); // Reset abbreviation
+    setIsProtected(false); // Reset protected switch
+    setZoneColor(''); // Reset selected color
+    setCustomColor(''); // Reset custom color
+    setFile(undefined); // Reset uploaded file
+  };
 
   return (
     <div className="px-5 pb-5 md:w-2/5">
@@ -284,7 +292,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
           <button
             type="button"
             className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={onClose}
+            onClick={handleDiscard}
           >
             Discard
           </button>

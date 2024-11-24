@@ -16,10 +16,14 @@ const DuplicateTournamentForm = ({
   modelOpen,
   checkValidation,
   setcheckValidation,
-  setIsModalOpen
+  setIsModalOpen,
+  discardField,
+  setDiscardField
 }: {
   tableRowData: any;
   modelOpen: boolean;
+  discardField: boolean;
+  setDiscardField: any;
   checkValidation: boolean;
   setIsModalOpen: any;
   setcheckValidation: any;
@@ -141,6 +145,30 @@ const DuplicateTournamentForm = ({
   const closeModalFunc = () => {
     setIsModalOpen(false);
   };
+  useEffect(() => {
+    const handleDiscard = () => {
+      setTournamentName('');
+      setTournamentShortName('');
+      setLocation('');
+      setStartDate(undefined);
+      setEndDate(undefined);
+      setSwitches([
+        { id: 1, name: 'Duplicate Access Zones', check: false },
+        {
+          id: 2,
+          name: 'Duplicate Role Categories and Sub-Role Categories',
+          check: false
+        },
+        { id: 3, name: 'Duplicate Rider Default Settings', check: false }
+      ]);
+      toast.success('Form fields have been cleared.');
+      setDiscardField(false);
+    };
+
+    if (discardField) {
+      handleDiscard();
+    }
+  }, [discardField]);
 
   return (
     <div className="w-full">
