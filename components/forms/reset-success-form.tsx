@@ -15,7 +15,7 @@ const ResetSuccessForm = () => {
         </p>
         <Link href="/">
           <Button
-            className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
+            className="ml-auto w-full bg-maroon text-white hover:bg-darkmaroon"
             type="submit"
           >
             Back to login

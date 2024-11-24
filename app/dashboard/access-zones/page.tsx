@@ -23,7 +23,7 @@ export default function AccessZone() {
   };
 
   return (
-    <div className="w-full flex-grow ps-6 md:flex">
+    <div className="w-full flex-grow md:flex">
       <div className="flex-grow">
         <AccessZoneTable
           onCreateClick={() => handleModalOpen('create')}

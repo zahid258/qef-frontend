@@ -41,7 +41,7 @@ const CreateDuplicateTournamentModal = ({
           </ul>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Button className="w-full bg-maroon text-white" onClick={onDuplicate}>
+          <Button className="w-full" onClick={onDuplicate}>
             Duplicate tournament
           </Button>
           <Button

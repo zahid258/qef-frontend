@@ -1,14 +1,15 @@
 'use client';
+import { CustomUser } from '@/auth.config';
+import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
-import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardInviteModal from '../modal/discard-invite-modal';
 import InviteSuperAdminModal from '../modal/invite-super-admin-modal';
 import { validateEmail } from '@/utils/validateEmail';
+import { Button } from '../ui/button';
 
 interface InviteSuperAdminFormProps {
   onClose: () => void;
@@ -106,20 +107,12 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
         </div>
 
         <div className="flex items-center justify-end space-x-5">
-          <button
-            type="button"
-            className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={handleDiscard}
-          >
+          <Button variant="faded" onClick={handleDiscard}>
             Discard
-          </button>
-          <button
-            type="submit"
-            className="bg-red-600 hover:bg-red-700 rounded-md px-4 py-2 text-white"
-            disabled={isPending}
-          >
+          </Button>
+          <Button type="submit" disabled={isPending}>
             {isPending ? <ButtonLoader /> : 'Send Invite'}
-          </button>
+          </Button>
         </div>
       </form>
 

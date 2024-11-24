@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
+import { useSession } from 'next-auth/react';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
@@ -12,9 +13,8 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
-import ButtonLoader from '../loaders/ButtonLoader';
-import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
+import ButtonLoader from '../loaders/ButtonLoader';
 import { validateEmail } from '@/utils/validateEmail';
 
 interface EditUserFormProps {

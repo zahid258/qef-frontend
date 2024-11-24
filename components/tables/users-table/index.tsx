@@ -31,6 +31,7 @@ import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
+import { Table, TableHeaders } from '@/components/ui/table';
 
 interface Filters {
   roleCategory: string;
@@ -54,9 +55,6 @@ const UserTable: React.FC<UserTableProps> = ({
   searchText,
   onRowClick,
   onEditUser,
-  selectedUser,
-  editingUser,
-  newUserModalOpen,
   filters
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -72,9 +70,6 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [printed, setPrinted] = useState<boolean | undefined>(undefined);
-
-  const isUserDetailsOpen = selectedUser !== null;
-  const isEditUserOpen = editingUser !== null;
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -265,11 +260,11 @@ const UserTable: React.FC<UserTableProps> = ({
         </p>
       </div>
 
-      <div className="mt-6 min-h-[79vh] rounded-xl border border-gray-300 bg-charcoal">
-        <table className="min-w-full  bg-charcoal">
-          <thead>
-            <tr className="!font-normal uppercase text-[#ADB5BD]">
-              <th className="p-4 text-left">
+      <Table showMinHeight minWidth="65rem">
+        <TableHeaders
+          headers={[
+            {
+              title: (
                 <div onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={isSelectAll}
@@ -280,128 +275,110 @@ const UserTable: React.FC<UserTableProps> = ({
                     }`}
                   />
                 </div>
-              </th>
-
-              <th className="p-3 text-left font-normal">
-                Registration ID & Name
-              </th>
-              {/* Only show extra columns when the right panel is not open */}
-              {!(isUserDetailsOpen || newUserModalOpen || isEditUserOpen) && (
-                <>
-                  <th className="p-3 text-left font-normal">Role Category</th>
-                  <th className="p-3 text-left font-normal">
-                    Sub-Role Category
-                  </th>
-                  <th className="p-3 text-center font-normal">Status</th>
-                  <th className="p-3 text-center font-normal">Print Status</th>
-                  <th className="p-3 text-center font-normal">Print Count</th>
-                  <th className="p-3 text-center font-normal">Collected</th>
-                </>
-              )}
-              <th className="p-3 text-right" />
+              ),
+              className: 'text-left'
+            },
+            { title: 'Role Category', className: 'text-left' },
+            { title: 'Sub-Role Category', className: 'text-left' },
+            { title: 'Status', className: 'text-center' },
+            { title: 'Print Status', className: 'text-center' },
+            { title: 'Print Count', className: 'text-center' },
+            { title: 'Collected', className: 'text-center' },
+            { title: '', className: 'text-right' }
+          ]}
+        />
+        <tbody className="overflow-hidden">
+          {usersToDisplay.length === 0 ? (
+            <tr className="border-t">
+              <td colSpan={8} className="p-3  text-center text-gray-400">
+                No available users.
+              </td>
             </tr>
-          </thead>
-          <tbody className="overflow-hidden">
-            {usersToDisplay.length === 0 ? (
-              <tr className="border-t">
-                <td colSpan={8} className="p-3  text-center text-gray-400">
-                  No available users.
+          ) : (
+            usersToDisplay.map((user, index) => (
+              <tr
+                key={String(user.userId)}
+                className={`border-t border-gray-300 hover:bg-gray-100 ${
+                  index > 8 ? '' : 'border-b'
+                } `}
+              >
+                <td className="p-3 text-left">
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                      className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                        selectedUserIds.has(user.userId)
+                          ? '!bg-gold'
+                          : 'bg-none'
+                      }`}
+                      checked={selectedUserIds.has(user.userId)}
+                      onCheckedChange={(checked) =>
+                        handleIndividualCheckboxChange(
+                          user.userId,
+                          checked as boolean
+                        )
+                      }
+                      aria-label={`Select user ${user.firstName} ${user.lastName}`}
+                    />
+                  </div>
                 </td>
-              </tr>
-            ) : (
-              usersToDisplay.map((user, index) => (
-                <tr
-                  key={String(user.userId)}
-                  className={`border-t border-gray-300 hover:bg-gray-100 ${
-                    index > 8 ? '' : 'border-b'
-                  } `}
+                <td
+                  className="cursor-pointer p-3 text-gray-800"
+                  onClick={() => onRowClick(user)}
                 >
-                  <td className="p-3 text-left">
-                    <div onClick={(e) => e.stopPropagation()}>
-                      <Checkbox
-                        className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
-                          selectedUserIds.has(user.userId)
-                            ? '!bg-gold'
-                            : 'bg-none'
-                        }`}
-                        checked={selectedUserIds.has(user.userId)}
-                        onCheckedChange={(checked) =>
-                          handleIndividualCheckboxChange(
-                            user.userId,
-                            checked as boolean
-                          )
-                        }
-                        aria-label={`Select user ${user.firstName} ${user.lastName}`}
-                      />
-                    </div>
-                  </td>
-                  <td
-                    className="cursor-pointer p-3 text-gray-800"
-                    onClick={() => onRowClick(user)}
+                  <div className="text-[#ADB5BD]">{user.regNumber}</div>
+                  <div>
+                    {user.firstName} {user.lastName}
+                  </div>
+                </td>
+
+                <td className="p-3 text-gray-800">
+                  {user.roleCategoryName || 'N/A'}
+                </td>
+                <td className="p-3 text-gray-800">
+                  {user.subRoleName || 'N/A'}
+                </td>
+                {/* TODO:// */}
+                <td className="p-3 text-center">
+                  <Badge
+                    className={`flex min-w-[100px] items-center justify-center border ${
+                      user.status === 'approved'
+                        ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
+                        : 'border-[#6C757D]  bg-gray-200 text-[#6C757D]'
+                    } `}
+                    variant={
+                      user.status === 'approved' ? 'secondary' : 'inactive'
+                    }
                   >
-                    <div className="text-[#ADB5BD]">{user.regNumber}</div>
-                    <div>
-                      {user.firstName} {user.lastName}
-                    </div>
-                  </td>
-                  {/* Only show extra columns when the right panel is not open */}
-                  {!(
-                    isUserDetailsOpen ||
-                    newUserModalOpen ||
-                    isEditUserOpen
-                  ) && (
-                    <>
-                      <td className="p-3 text-gray-800">
-                        {user.roleCategoryName || 'N/A'}
-                      </td>
-                      <td className="p-3 text-gray-800">
-                        {user.subRoleName || 'N/A'}
-                      </td>
-                      {/* TODO:// */}
-                      <td className="p-3 text-center">
-                        <Badge
-                          className={`flex min-w-[100px] items-center justify-center border ${
-                            user.status === 'approved'
-                              ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
-                              : 'border-[#6C757D]  bg-gray-200 text-[#6C757D]'
-                          } `}
-                          variant={
-                            user.status === 'approved'
-                              ? 'secondary'
-                              : 'inactive'
-                          }
-                        >
-                          {user.status === 'approved' ? 'Active' : 'Inactive'}
-                        </Badge>
-                        {/* <div className="flex items-center justify-center">
+                    {user.status === 'approved' ? 'Active' : 'Inactive'}
+                  </Badge>
+                  {/* <div className="flex items-center justify-center">
                             {user.printStatus ? (
                               <Printer className="text-green-500" />
                             ) : (
                               <EyeOff className="text-gray-500" />
                             )}
                           </div> */}
-                      </td>
-                      <td className="p-3 text-center text-black">
-                        <div className="flex items-center justify-center">
-                          {user.printStatus ? (
-                            <Printer className="text-tealGreen" />
-                          ) : (
-                            <Image
-                              src={NotPrinted}
-                              alt="not printed"
-                              width={24}
-                              height={24}
-                            />
-                          )}
-                        </div>
-                      </td>
-                      <td className="p-3 text-center text-black">
-                        {user.printCount}
-                      </td>
-                    </>
-                  )}
-                  <td className="p-3 text-center">
-                    {/* <Badge
+                </td>
+                <td className="p-3 text-center text-black">
+                  <div className="flex items-center justify-center">
+                    {user.printStatus ? (
+                      <Printer className="text-tealGreen" />
+                    ) : (
+                      <Image
+                        src={NotPrinted}
+                        alt="not printed"
+                        width={24}
+                        height={24}
+                      />
+                    )}
+                  </div>
+                </td>
+                <td className="p-3 text-center text-black">
+                  {user.printCount}
+                </td>
+
+                <td className="p-3 text-center">
+                  {/* <Badge
                       variant={
                         user.status === 'approved' ? 'secondary' : 'inactive'
                       }
@@ -409,25 +386,23 @@ const UserTable: React.FC<UserTableProps> = ({
                       {user.status}
                     </Badge> */}
 
-                    <Checkbox
-                      checked={user.collected}
-                      onCheckedChange={() => {}}
-                      className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
-                        user.collected ? '!bg-gold' : 'bg-none'
-                      }`}
-                    />
-                  </td>
-                  {hasPermission(permissions, ['Create Users']) && (
-                    <td className="relative p-3 text-right">
-                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                        <ThreeDotsButton
-                          onClick={() => toggleDropdown(index)}
-                        />
-                        {dropdownStates[index] && (
-                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
-                            <ul className="flex flex-col">
-                              <li className="hover:bg-gray-100">
-                                {/* <button
+                  <Checkbox
+                    checked={user.collected}
+                    onCheckedChange={() => {}}
+                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                      user.collected ? '!bg-gold' : 'bg-none'
+                    }`}
+                  />
+                </td>
+                {hasPermission(permissions, ['Create Users']) && (
+                  <td className="relative p-3 text-right">
+                    <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                      <ThreeDotsButton onClick={() => toggleDropdown(index)} />
+                      {dropdownStates[index] && (
+                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
+                          <ul className="flex flex-col">
+                            <li className="hover:bg-gray-100">
+                              {/* <button
                                 onClick={() => {
                                   toast.success(
                                     'User duplicated successfully.'
@@ -442,69 +417,67 @@ const UserTable: React.FC<UserTableProps> = ({
                                 />
                                 <span>Preview Badges</span>
                               </button> */}
-                              </li>
-                              <li className="hover:bg-gray-100">
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => {
+                                  openVerifyIdentityModal(String(user.userId));
+                                  closeAllDropdowns();
+                                }}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <Trash className="h-4 w-4" />
+                                <span>Delete</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => onEditClick(user)}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <Image src={Edit} alt="Edit" />
+                                <span>Edit</span>
+                              </button>
+                            </li>
+                            {user.status === 'approved' ? (
+                              <li className="rounded-lg hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    openVerifyIdentityModal(
-                                      String(user.userId)
-                                    );
+                                    handleDisableUser(user.userId);
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                 >
-                                  <Trash className="h-4 w-4" />
-                                  <span>Delete</span>
+                                  <Image src={Disable} alt="Disable" />
+                                  <span>Disable</span>
                                 </button>
                               </li>
-                              <li className="hover:bg-gray-100">
+                            ) : (
+                              <li className="rounded-2xl hover:bg-gray-100">
                                 <button
-                                  onClick={() => onEditClick(user)}
+                                  onClick={() => {
+                                    handleDisableAdmin(+user.userId);
+                                    closeAllDropdowns();
+                                  }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                 >
-                                  <Image src={Edit} alt="Edit" />
-                                  <span>Edit</span>
+                                  <CheckCircle className="h-4 w-4" />
+                                  <span>Enable</span>
                                 </button>
                               </li>
-                              {user.status === 'approved' ? (
-                                <li className="rounded-lg hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      handleDisableUser(user.userId);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <Image src={Disable} alt="Disable" />
-                                    <span>Disable</span>
-                                  </button>
-                                </li>
-                              ) : (
-                                <li className="rounded-2xl hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      handleDisableAdmin(+user.userId);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <CheckCircle className="h-4 w-4" />
-                                    <span>Enable</span>
-                                  </button>
-                                </li>
-                              )}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+                            )}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                )}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </Table>
+
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}

@@ -69,12 +69,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
               </a>{' '}
               to download the Badge Guidelines.
             </p>
-            <Button
-              className="bg-maroon text-white"
-              onClick={handleCreateNewClick}
-            >
-              Create New
-            </Button>
+            <Button onClick={handleCreateNewClick}>Create New</Button>
           </div>
         )}
       </div>

@@ -1,16 +1,16 @@
 'use client';
-import Image from 'next/image';
-import Link from 'next/link';
-import { useSession } from 'next-auth/react';
-import React, { useState } from 'react';
-import toast from 'react-hot-toast';
-import { useRouter } from 'next/navigation';
-import { useCreateUsers } from '@/react-query/hooks/users/useCreateUsers';
 import { CustomUser } from '@/auth.config';
-import PaperClipIcon from '@/public/paperclip.svg';
-import FolderIcon from '@/public/folder-open.svg';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
+import FolderIcon from '@/public/folder-open.svg';
+import PaperClipIcon from '@/public/paperclip.svg';
+import { useCreateUsers } from '@/react-query/hooks/users/useCreateUsers';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
+import toast from 'react-hot-toast';
 import ButtonLoader from './loaders/ButtonLoader';
 
 interface ImportUsersProps {
@@ -97,10 +97,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
         </div>
 
         <div className="mt-6 flex">
-          <Button
-            onClick={onBack}
-            className="bg-gray-200 text-gray-800 hover:bg-gray-300"
-          >
+          <Button variant="faded" onClick={onBack}>
             Back
           </Button>
         </div>
@@ -132,11 +129,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
         {createUsersPending ? (
           <ButtonLoader />
         ) : (
-          <Button
-            className="bg-maroon text-white hover:bg-darkmaroon"
-            disabled={!file}
-            onClick={handleImport}
-          >
+          <Button variant="faded" disabled={!file} onClick={handleImport}>
             Import
           </Button>
         )}

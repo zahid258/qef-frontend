@@ -26,6 +26,7 @@ import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDel
 import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
 import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
 import { hasPermission } from '@/utils/hasPermission';
+import { Table, TableHeaders } from '@/components/ui/table';
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
@@ -237,7 +238,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
           </button>
           {hasPermission(permissions, ['Create Role Categories']) && (
             <Link href="/dashboard/create-role-category">
-              <Button className="bg-maroon text-xs text-white md:text-sm">
+              <Button className="text-xs md:text-sm">
                 Create Role Category
               </Button>
             </Link>
@@ -295,138 +296,134 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
         </div>
 
         {/* Role category table */}
-        <div className="mt-6 rounded-xl border border-gray-300 bg-charcoal">
-          <table className="w-full bg-white">
-            <thead>
-              <tr className="font-medium uppercase text-gray-400">
-                <th className="p-4 text-left">NAME</th>
-                <th className="p-4 text-left">SUB-ROLE</th>
-                <th className="p-4 text-left">FORM LINK</th>
-                <th className="w-32 p-4 text-center">STATUS</th>
-                <th className="p-4 text-right" />
+        <Table>
+          <TableHeaders
+            headers={[
+              { title: 'NAME', className: 'text-left' },
+              { title: 'SUB-ROLE', className: 'text-left' },
+              { title: 'FORM LINK', className: 'text-left' },
+              { title: 'STATUS', className: 'text-center w-32' },
+              { title: '', className: 'text-right' }
+            ]}
+          />
+          <tbody>
+            {isLoading ? (
+              <tr>
+                <td colSpan={5} className="p-4 text-center">
+                  <Spinner />
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr>
-                  <td colSpan={5} className="p-4 text-center">
-                    <Spinner />
+            ) : sortedRoleCategories.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="p-4 text-center text-gray-500">
+                  No role categories found.
+                </td>
+              </tr>
+            ) : (
+              sortedRoleCategories.map((category, index) => (
+                <tr
+                  key={category.role_category_id}
+                  className="border-t border-gray-300"
+                >
+                  <td className="p-4 text-black">{category.eng_name}</td>
+                  <td className="p-4 text-black">
+                    {category.SubRoleCategories.map((subRole) => (
+                      <p key={subRole.sub_role_category_id}>
+                        {subRole.eng_name}
+                      </p>
+                    ))}
                   </td>
-                </tr>
-              ) : sortedRoleCategories.length === 0 ? (
-                <tr>
-                  <td colSpan={5} className="p-4 text-center text-gray-500">
-                    No role categories found.
+                  <td className="p-4 text-center text-black">
+                    <Copy
+                      onClick={() => copyToClipboard(category.form_link)}
+                      className="size-5 cursor-pointer text-gray-600"
+                    />
                   </td>
-                </tr>
-              ) : (
-                sortedRoleCategories.map((category, index) => (
-                  <tr
-                    key={category.role_category_id}
-                    className="border-t border-gray-300"
-                  >
-                    <td className="p-4 text-black">{category.eng_name}</td>
-                    <td className="p-4 text-black">
-                      {category.SubRoleCategories.map((subRole) => (
-                        <p key={subRole.sub_role_category_id}>
-                          {subRole.eng_name}
-                        </p>
-                      ))}
-                    </td>
-                    <td className="p-4 text-center text-black">
-                      <Copy
-                        onClick={() => copyToClipboard(category.form_link)}
-                        className="size-5 cursor-pointer text-gray-600"
-                      />
-                    </td>
-                    <td className="w-32 p-4 text-center">
-                      <Badge
-                        variant={category.status ? 'secondary' : 'inactive'}
-                      >
-                        {category.status ? 'Active' : 'Inactive'}
-                      </Badge>
-                    </td>
-                    {hasPermission(permissions, [
-                      'Create Subrole Categories'
-                    ]) && (
-                      <td className="relative p-4 text-right">
-                        <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                          <ThreeDotsButton
-                            onClick={() => toggleDropdown(index)}
-                          />
+                  <td className="w-32 p-4 text-center">
+                    <Badge variant={category.status ? 'secondary' : 'inactive'}>
+                      {category.status ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </td>
+                  {hasPermission(permissions, [
+                    'Create Subrole Categories'
+                  ]) && (
+                    <td className="relative p-4 text-right">
+                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                        <ThreeDotsButton
+                          onClick={() => toggleDropdown(index)}
+                        />
 
-                          {dropdownStates[index] && (
-                            <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                              <ul className="flex flex-col">
-                                <li className="hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      onEditClick(
-                                        String(category.role_category_id)
-                                      );
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                    <span>Edit</span>
-                                  </button>
-                                </li>
-                                <li className="hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      setSelectedRoleCategoryId(
-                                        String(category.role_category_id)
-                                      );
-                                      openDisableModal();
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <BanIcon className="h-4 w-4" />
-                                    <span>Disable</span>
-                                  </button>
-                                </li>
-                                <li className="hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      handleEnable(
-                                        String(category.role_category_id)
-                                      );
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <BanIcon className="h-4 w-4" />
-                                    <span>Enable</span>
-                                  </button>
-                                </li>
-                                <li className="rounded-2xl hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      handleDeleteRoleCategory(
-                                        String(category.role_category_id)
-                                      );
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <BanIcon className="h-4 w-4" />
-                                    <span>Delete</span>
-                                  </button>
-                                </li>
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                        {dropdownStates[index] && (
+                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                            <ul className="flex flex-col">
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    onEditClick(
+                                      String(category.role_category_id)
+                                    );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Edit className="h-4 w-4" />
+                                  <span>Edit</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    setSelectedRoleCategoryId(
+                                      String(category.role_category_id)
+                                    );
+                                    openDisableModal();
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Disable</span>
+                                </button>
+                              </li>
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleEnable(
+                                      String(category.role_category_id)
+                                    );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Enable</span>
+                                </button>
+                              </li>
+                              <li className="rounded-2xl hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    handleDeleteRoleCategory(
+                                      String(category.role_category_id)
+                                    );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Delete</span>
+                                </button>
+                              </li>
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  )}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </Table>
       </div>
 
       {/* Disable Role Category Modal */}
