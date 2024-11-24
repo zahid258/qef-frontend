@@ -1,16 +1,13 @@
 'use client';
 
-import Banner from '@/components/banner';
 import { Button } from '@/components/ui/button';
 import Logo from '@/public/logo.svg';
 import Image from 'next/image';
+import AuthLayout from '@/components/layout/AuthLayout';
 
 export default function RegistrationFilled() {
   return (
-    <div className="relative flex h-screen w-full flex-col items-center justify-center p-3">
-      {/* Background Image Banner */}
-      <Banner />
-
+    <AuthLayout>
       {/* Registration Success Form */}
       <div className="relative z-10 w-full max-w-lg space-y-6 rounded-lg bg-white/60 p-8 text-center shadow-lg backdrop-blur-lg">
         <div className="flex items-center space-x-3">
@@ -35,6 +32,6 @@ export default function RegistrationFilled() {
           Navigate to Login
         </Button>
       </div>
-    </div>
+    </AuthLayout>
   );
 }
