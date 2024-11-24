@@ -129,7 +129,14 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       removeIcon: removeImage
     });
   };
+
+  const handleRemoveImage = () => {
+    setFile(undefined);
+    setRemoveImage(true);
+  };
+
   const handleDiscard = () => {
+    onClose();
     setZoneName(''); // Reset zone name
     setZoneAbbreviation(''); // Reset abbreviation
     setIsProtected(false); // Reset protected switch
@@ -138,18 +145,12 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
     setFile(undefined); // Reset uploaded file
   };
 
-  const handleRemoveImage = () => {
-    setFile(undefined);
-    setRemoveImage(true);
-  };
-
   const handleDiscardClick = () => {
     setIsDiscardModalOpen(true);
   };
 
-  const handleDisdModalClose = () => {
-    setIsDiscardModalOpen(true);
-    onClose();
+  const handleDiscardModalClose = () => {
+    setIsDiscardModalOpen(false);
   };
 
   return (
@@ -392,8 +393,9 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       />
       <DiscardChangesModal
         isModalOpen={isDiscardModalOpen}
-        closeModal={handleDisdModalClose}
+        closeModal={handleDiscardModalClose}
         entityName="Access Zone"
+        handleDiscard={handleDiscard}
       />
     </div>
   );

@@ -85,6 +85,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     }
   }, [isError, isSuccess]);
   const handleDiscard = () => {
+    onClose();
     setZoneName(''); // Reset zone name
     setZoneAbbreviation(''); // Reset abbreviation
     setIsProtected(false); // Reset protected switch
@@ -97,9 +98,8 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     setIsDiscardModalOpen(true);
   };
 
-  const handleDisdModalClose = () => {
-    setIsDiscardModalOpen(true);
-    onClose();
+  const handleDiscardModalClose = () => {
+    setIsDiscardModalOpen(false);
   };
 
   return (
@@ -311,7 +311,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             </button>
             <button
               type="submit"
-              className="hover:bg-red-900 rounded-md bg-maroon px-4 py-2 text-white"
+              className="rounded-md bg-maroon px-4 py-2 text-white hover:bg-red-900"
               disabled={isPending}
             >
               {isPending ? <ButtonLoader /> : 'Create Zone'}
@@ -321,8 +321,9 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       </div>
       <DiscardChangesModal
         isModalOpen={isDiscardModalOpen}
-        closeModal={handleDisdModalClose}
+        closeModal={handleDiscardModalClose}
         entityName="Access Zone"
+        handleDiscard={handleDiscard}
       />
     </>
   );
