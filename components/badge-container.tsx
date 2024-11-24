@@ -1,7 +1,6 @@
 /* eslint-disable max-lines */
 'use client';
 import { X } from 'lucide-react';
-import Link from 'next/link';
 import React, { useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
