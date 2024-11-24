@@ -90,7 +90,7 @@ const AdminProfile = () => {
 
   return (
     <>
-      <BaseLayout title="Super Admin Management">
+      <BaseLayout title="Admin Profile">
         <div className="flex-none md:w-1/2">
           {/* General Information Section */}
           <div className="rounded-xl bg-white p-4 shadow-lg">
