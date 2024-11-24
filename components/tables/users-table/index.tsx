@@ -2,7 +2,7 @@
 'use client';
 import { Key } from 'readline';
 import {
-  CheckCircle,
+  // CheckCircle,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
@@ -32,6 +32,7 @@ import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnab
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
+import enableDisable from '@/public/enable-Disable.svg';
 
 interface Filters {
   roleCategory: string;
@@ -49,12 +50,16 @@ interface UserTableProps {
   editingUser: IUser | null;
   newUserModalOpen: boolean;
   filters: Filters;
+  setBadgeOpen: any;
+  setBadge: any;
 }
 
 const UserTable: React.FC<UserTableProps> = ({
   searchText,
   onRowClick,
   onEditUser,
+  setBadgeOpen,
+  setBadge,
   filters
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -284,6 +289,7 @@ const UserTable: React.FC<UserTableProps> = ({
             { title: 'Print Status', className: 'text-center' },
             { title: 'Print Count', className: 'text-center' },
             { title: 'Collected', className: 'text-center' },
+            { title: '', className: 'text-center' },
             { title: '', className: 'text-right' }
           ]}
         />
@@ -321,10 +327,7 @@ const UserTable: React.FC<UserTableProps> = ({
                     />
                   </div>
                 </td>
-                <td
-                  className="cursor-pointer p-3 text-gray-800"
-                  onClick={() => onRowClick(user)}
-                >
+                <td className="cursor-pointer p-3 text-gray-800">
                   <div className="text-[#ADB5BD]">{user.regNumber}</div>
                   <div>
                     {user.firstName} {user.lastName}
@@ -375,6 +378,17 @@ const UserTable: React.FC<UserTableProps> = ({
                 </td>
                 <td className="p-3 text-center text-black">
                   {user.printCount}
+                </td>
+                <td className="p-3  text-center text-black">
+                  <Badge
+                    onClick={() => {
+                      setBadgeOpen(!setBadge);
+                      onRowClick(user);
+                    }}
+                    className="cursor-pointer  bg-transparent hover:bg-transparent"
+                  >
+                    view
+                  </Badge>
                 </td>
 
                 <td className="p-3 text-center">
@@ -461,7 +475,13 @@ const UserTable: React.FC<UserTableProps> = ({
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                 >
-                                  <CheckCircle className="h-4 w-4" />
+                                  {/* <CheckCircle className="h-4 w-4" /> */}
+                                  <Image
+                                    src={enableDisable}
+                                    alt=""
+                                    className="h-4 w-4"
+                                  />
+
                                   <span>Enable</span>
                                 </button>
                               </li>

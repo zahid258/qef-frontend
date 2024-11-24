@@ -1,7 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
+// import Link from 'next/link';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
@@ -10,11 +10,19 @@ import PreviewBadges from '@/public/personalcard.svg';
 interface UserDetailsProps {
   user: IUser;
   onClose: () => void;
+  setBadge: any;
+  setBadgeOpen: any;
   onUpdate: (updatedUser: IUser) => void;
   onEditUser: (user: IUser) => void;
 }
 
-const UserDetails = ({ user, onClose, onEditUser }: UserDetailsProps) => {
+const UserDetails = ({
+  user,
+  onClose,
+  onEditUser,
+  setBadge,
+  setBadgeOpen
+}: UserDetailsProps) => {
   return (
     <div className="w-full rounded-lg px-3 pb-5">
       {/* Header */}
@@ -60,7 +68,8 @@ const UserDetails = ({ user, onClose, onEditUser }: UserDetailsProps) => {
           {/* Action Icons */}
           <div className="flex space-x-3 text-gray-500">
             {/* Preview Badge */}
-            <Link
+            {/* <Link
+              onClick={onClose}
               className="hover:text-gray-700"
               href={`/dashboard/users/${user.userId}`}
             >
@@ -69,8 +78,20 @@ const UserDetails = ({ user, onClose, onEditUser }: UserDetailsProps) => {
                 alt="Preview Badge"
                 className="h-5 w-5"
               />
-            </Link>
-
+            </Link> */}
+            <div
+              onClick={async () => {
+                setBadge(user);
+                setBadgeOpen(true);
+              }}
+              className="hover:text-gray-700"
+            >
+              <Image
+                src={PreviewBadges}
+                alt="Preview Badge"
+                className="h-5 w-5"
+              />
+            </div>
             {/* Disable */}
             <button className="hover:text-gray-700">
               <Image src={Disable} alt="Disable" className="h-5 w-5" />

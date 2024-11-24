@@ -27,15 +27,19 @@ import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEna
 import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
+import Image from 'next/image';
+import enableDisable from '@/public/enable-Disable.svg';
 
 type AccessZoneTableProps = {
   onCreateClick: () => void;
+  editingZoneId?: any;
   onEditClick: (zone: any) => void;
 };
 
 const AccessZoneTable = ({
   onEditClick,
-  onCreateClick
+  onCreateClick,
+  editingZoneId
 }: AccessZoneTableProps) => {
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -310,7 +314,12 @@ const AccessZoneTable = ({
                     new Date(a.created_at).getTime()
                 )
                 .map((zone, index) => (
-                  <tr key={zone.zone_id}>
+                  <tr
+                    key={zone.zone_id}
+                    className={`${
+                      editingZoneId === zone.zone_id ? 'bg-gray-50' : ''
+                    }`}
+                  >
                     <td className="h-8 w-8 p-4 text-black">
                       {zone.icon && zone.icon.trim() !== '' ? (
                         <img
@@ -378,7 +387,13 @@ const AccessZoneTable = ({
                                     }}
                                     className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                   >
-                                    <Edit className="h-4 w-4" />
+                                    {/* <Edit className="h-4 w-4" /> */}
+                                    <Image
+                                      src={enableDisable}
+                                      alt=""
+                                      className="h-4 w-4"
+                                    />
+
                                     <span>Enable</span>
                                   </button>
                                 </li>

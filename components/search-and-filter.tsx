@@ -5,6 +5,8 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@radix-ui/react-dropdown-menu';
+import { Key } from 'readline';
+
 import { Search, X } from 'lucide-react';
 import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
@@ -22,6 +24,9 @@ import { hasPermission } from '@/utils/hasPermission';
 import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 import UserTable from './tables/users-table';
 import CreateUserStepper from './forms/create-user-stepper';
+// import BadgePreview from './badge-preview';
+import UserFullDetails from './user-full-details';
+import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 
 interface Filters {
   roleCategory: string;
@@ -39,6 +44,8 @@ const SearchAndFilter = () => {
   const [showNewUserModal, setShowNewUserModal] = useState(false);
   const [subRoleOptions, setSubRoleOptions] = useState<ISubRoleCategory[]>([]);
   const [shouldFetch, setShouldFetch] = useState<any>(false);
+  const [badge, setBadge] = useState();
+  const [openBadge, setBadgeOpen] = useState(false);
 
   const { tournamentId } = useTournament();
 
@@ -57,6 +64,44 @@ const SearchAndFilter = () => {
   const token = user?.token;
   const permissions = user?.permissions;
 
+  const { data } = useGetUserById({
+    token,
+    userId: String(badge?.userId),
+    tournamentId: String(tournamentId)
+  });
+
+  const dummyUser: IUser = {
+    id: badge?.userId as Key,
+    first_name: 'Example',
+    last_name: 'User',
+    profileImage: '/default-avatar.png',
+    roleCategoryId: '',
+    roleCategory: 'Al Jazeera',
+    subRoleCategoryId: '',
+    subRoleCategory: 'Local News',
+    printStatus: true,
+    printCount: 8,
+    collected: true,
+    email: 'example@domain.com',
+    phoneNumber: '+123456789',
+    passportNumber: 'QID123456',
+    nationality: 'Country',
+    gender: 'Male',
+    supervisor: 'Supervisor Name',
+    affiliation: 'Company Name',
+    designation: 'Designation',
+    name: '',
+    status: 'Active',
+    userId: badge?.userId,
+    regNumber: '',
+    firstName: '',
+    lastName: '',
+    roleCategoryName: '',
+    subRoleName: '',
+    badge: {} as any,
+    createdAt: new Date()
+  };
+  const userBadge = data?.user || dummyUser;
   const { data: roleCategories } = useGetRoleCategories({
     token,
     tournamentId: String(tournamentId)
@@ -153,9 +198,11 @@ const SearchAndFilter = () => {
     isRegistrationSuccess,
     registrationError
   ]);
-
+  if (userBadge) {
+    console.log(userBadge);
+  }
   return (
-    <div className="flex h-full">
+    <div className="flex h-full gap-x-6">
       <div
         className={`${
           selectedUser || editingUser || showNewUserModal ? 'w-2/3' : 'w-full'
@@ -321,6 +368,8 @@ const SearchAndFilter = () => {
         {/* User Table */}
         <UserTable
           searchText={searchText}
+          setBadge={setBadge}
+          setBadgeOpen={setBadgeOpen}
           onRowClick={handleRowClick}
           onEditUser={handleEditUser}
           filters={filters}
@@ -339,14 +388,22 @@ const SearchAndFilter = () => {
               onClose={() => setEditingUser(null)}
               onUpdate={handleUserUpdate}
             />
-          ) : selectedUser ? (
+          ) : selectedUser && openBadge === false ? (
             <UserDetails
               user={selectedUser}
+              setBadge={setBadge}
+              setBadgeOpen={setBadgeOpen}
               onClose={() => setSelectedUser(null)}
               onUpdate={handleUserUpdate}
               onEditUser={handleEditUser}
             />
+          ) : openBadge ? (
+            <UserFullDetails
+              user={userBadge}
+              onClose={() => setBadgeOpen(false)}
+            />
           ) : (
+            // <></>
             <CreateUserStepper onClose={() => setShowNewUserModal(false)} />
           )}
         </div>

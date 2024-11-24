@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 'use client';
-import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
+import { BanIcon, Edit, Trash } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -25,6 +25,8 @@ import ButtonLoader from './loaders/ButtonLoader';
 import BadgePreviewStatic from './badge-preview-static';
 
 import ThreeDotsButton from './ui/three-dots-button';
+import enableDisable from '@/public/enable-Disable.svg';
+import Image from 'next/image';
 
 interface BadgeConfigurationPreviewProps {
   isCreated: boolean;
@@ -711,7 +713,13 @@ export default function BadgeConfigurationPreview({
                             }}
                             className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                           >
-                            <CheckCircle className="h-4 w-4" />
+                            {/* <CheckCircle className="h-4 w-4" /> */}
+                            <Image
+                              src={enableDisable}
+                              alt=""
+                              className="h-4 w-4"
+                            />
+
                             <span>Enable</span>
                           </button>
                         </li>

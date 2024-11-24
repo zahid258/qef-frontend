@@ -1,27 +1,29 @@
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
+// import { Key } from 'readline';
+
+// import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { CustomUser } from '@/auth.config';
 import BadgePreview, { badgeDimensions } from '@/components/badge-preview';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
-import EditIcon from '@/public/edit.svg';
-import DisableIcon from '@/public/lock-slash.svg';
+// import EditIcon from '@/public/edit.svg';
+// import DisableIcon from '@/public/lock-slash.svg';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import PrintBadgeModal from './modal/print-badge-modal';
 
 interface UserFullDetailsProps {
   user: IUser;
   onClose: () => void;
-  onEditClick: () => void;
+  onEditClick?: () => void;
 }
 
 const UserFullDetails = ({
   user,
-  onClose,
-  onEditClick
-}: UserFullDetailsProps) => {
+  onClose
+} // onEditClick
+: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
   const { data: session } = useSession();
@@ -47,10 +49,10 @@ const UserFullDetails = ({
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
 
   return (
-    <div className="flex h-screen w-full space-x-4 px-6">
+    <div className="flex h-screen w-full space-x-4 ">
       {/* Left Side: User Details */}
+      {/*
       <div className="flex w-[60%] flex-col">
-        {/* Title and Close Button */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-normal text-gray-800">User Details</h2>
           <button
@@ -61,9 +63,7 @@ const UserFullDetails = ({
           </button>
         </div>
 
-        {/* Main User Details Container */}
         <div className="flex-grow rounded-lg bg-charcoal p-6 shadow-lg">
-          {/* Profile Information */}
           <div className="mb-6 flex items-center">
             <Image
               width={80}
@@ -96,7 +96,6 @@ const UserFullDetails = ({
             </div>
           </div>
 
-          {/* Additional Information Sections */}
           <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
             <h3 className="text-xs font-semibold text-gray-600">
               BADGE INFORMATION
@@ -111,8 +110,6 @@ const UserFullDetails = ({
             </div>
           </div>
 
-          {/* Contact, Personal, and Professional Information */}
-          {/* Contact Information */}
           <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
             <h3 className="text-xs font-semibold text-gray-600">
               CONTACT INFORMATION
@@ -123,7 +120,6 @@ const UserFullDetails = ({
             </div>
           </div>
 
-          {/* Personal Information */}
           <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
             <h3 className="text-xs font-semibold text-gray-600">
               PERSONAL INFORMATION
@@ -138,7 +134,6 @@ const UserFullDetails = ({
             </div>
           </div>
 
-          {/* Professional Information */}
           <div className="rounded-lg bg-white p-4 shadow-sm">
             <h3 className="text-xs font-semibold text-gray-600">
               PROFESSIONAL INFORMATION
@@ -153,10 +148,10 @@ const UserFullDetails = ({
             </div>
           </div>
         </div>
-      </div>
+ </div> */}
 
       {/* Right Side: Badge Preview */}
-      <div className="flex w-[40%] max-w-[40%] flex-col">
+      <div className="flex w-[100%] flex-col">
         {/* Title for Badge Preview */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
@@ -171,7 +166,7 @@ const UserFullDetails = ({
         {/* BadgePreview Component */}
         <BadgePreview
           ref={badgeRef}
-          previewImage={user.badge.logo}
+          previewImage={user?.badge?.logo}
           isEditing={false}
           selectedSize="A4"
           badgeDimensions={badgeDimensions}

@@ -83,6 +83,15 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     }
   }, [isError, isSuccess]);
 
+  const DiscardFiled = () => {
+    setZoneName(''); // Reset zone name
+    setZoneAbbreviation(''); // Reset abbreviation
+    setIsProtected(false); // Reset protected status
+    setZoneColor(''); // Reset selected color
+    setCustomColor(''); // Reset custom color
+    setFile(undefined); // Clear uploaded file
+  };
+
   return (
     <div className="px-5 pb-5 md:w-2/5">
       <div className="mb-4 flex items-center justify-between">
@@ -171,7 +180,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                   setCustomColor('');
                 }}
                 className={`h-8 w-8 cursor-pointer rounded-full border ${
-                  zoneColor === color ? 'border-black' : ''
+                  zoneColor === color ? 'border-2 border-black shadow-lg' : ''
                 }`}
                 style={{ backgroundColor: color }}
               />
@@ -193,12 +202,15 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
               />
               <input
                 type="text"
-                value={customColor}
+                value={customColor || zoneColor}
                 onChange={(e) => {
-                  setCustomColor(e.target.value);
+                  const value = e.target.value
+                    .replace(/[^A-Fa-f0-9]/g, '')
+                    .substring(0, 6);
+                  setCustomColor(`#${value}`);
                   setZoneColor('');
                 }}
-                placeholder="#"
+                placeholder="#000000"
                 className="block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               />
             </div>
@@ -284,13 +296,13 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
           <button
             type="button"
             className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={onClose}
+            onClick={DiscardFiled}
           >
             Discard
           </button>
           <button
             type="submit"
-            className="rounded-md bg-maroon px-4 py-2 text-white hover:bg-red-900"
+            className="hover:bg-red-900 rounded-md bg-maroon px-4 py-2 text-white"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Create Zone'}

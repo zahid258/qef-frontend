@@ -111,14 +111,16 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const handleSave = () => {
     setIsModalOpen(false);
 
+    const trimmedZoneName = zoneName.trim();
+    const trimmedZoneAbbreviation = zoneAbbreviation.trim();
     const selectedColor = customColor || zoneColor;
 
     mutateAccessZone({
       token,
       id: zoneId,
       tournamentId,
-      name: zoneName,
-      abbreviation: zoneAbbreviation,
+      name: trimmedZoneName,
+      abbreviation: trimmedZoneAbbreviation,
       color: selectedColor,
       isProtected,
       icon: file
@@ -208,7 +210,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
                   setCustomColor('');
                 }}
                 className={`h-8 w-8 cursor-pointer rounded-full border ${
-                  zoneColor === color ? 'border-black' : ''
+                  zoneColor === color ? 'border-2 border-black shadow-lg' : ''
                 }`}
                 style={{ backgroundColor: color }}
               />
@@ -232,10 +234,13 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
                 type="text"
                 value={customColor || zoneColor}
                 onChange={(e) => {
-                  setCustomColor(e.target.value);
+                  const value = e.target.value
+                    .replace(/[^A-Fa-f0-9]/g, '')
+                    .substring(0, 6);
+                  setCustomColor(`#${value}`);
                   setZoneColor('');
                 }}
-                placeholder="#"
+                placeholder="#000000"
                 className="block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               />
             </div>
@@ -326,7 +331,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
           </button>
           <button
             type="submit"
-            className="rounded-md bg-maroon px-4 py-2 text-white hover:bg-red-900"
+            className="hover:bg-red-900 rounded-md bg-maroon px-4 py-2 text-white"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Save'}
