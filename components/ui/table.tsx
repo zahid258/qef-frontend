@@ -1,20 +1,49 @@
 import * as React from 'react';
-
 import { cn } from '@/lib/utils';
 
-const Table = React.forwardRef<
-  HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div className="w-full overflow-auto">
-    <table
-      ref={ref}
-      className={cn('w-full caption-bottom text-sm', className)}
-      {...props}
-    />
-  </div>
-));
+interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
+  minWidth?: string | number;
+  showMinHeight?: boolean;
+}
+
+const Table = React.forwardRef<HTMLTableElement, TableProps>(
+  ({ className, minWidth, showMinHeight, ...props }, ref) => (
+    <div
+      className={`custom-scroll mt-6 w-full
+        overflow-auto rounded-xl border border-gray-300
+        ${showMinHeight ? 'min-h-[55vh]' : 'min-h-[20rem]'}
+      `}
+    >
+      <table
+        ref={ref}
+        style={{ minWidth: minWidth ?? '45rem' }}
+        className={cn(`w-full`, className)}
+        {...props}
+      />
+    </div>
+  )
+);
+
 Table.displayName = 'Table';
+
+type Header = { title: string | React.ReactNode; className?: string };
+
+const TableHeaders: React.FC<{ headers: Header[] }> = ({ headers }) => {
+  return (
+    <thead>
+      <tr className="border-b border-gray-300 uppercase text-gray-400">
+        {headers.map((header, index) => (
+          <th
+            key={index}
+            className={`size-10 p-4 text-[14px] font-normal ${header.className}`}
+          >
+            {header.title}
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
+};
 
 const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
@@ -22,6 +51,7 @@ const TableHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <thead ref={ref} className={cn('[&_tr]:border-b', className)} {...props} />
 ));
+
 TableHeader.displayName = 'TableHeader';
 
 const TableBody = React.forwardRef<
@@ -105,4 +135,12 @@ const TableCaption = React.forwardRef<
 ));
 TableCaption.displayName = 'TableCaption';
 
-export { Table, TableHeader, TableBody, TableHead, TableRow, TableCell };
+export {
+  Table,
+  TableHeader,
+  TableHeaders,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell
+};

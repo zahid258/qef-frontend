@@ -3,12 +3,12 @@
 import { X } from 'lucide-react';
 import Link from 'next/link';
 import React, { useRef } from 'react';
+import { useSession } from 'next-auth/react';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { IUserResponse } from '@/interface/users/mutliUsers';
+import { CustomUser } from '@/auth.config';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 import { Button } from './ui/button';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
 
 interface BadgeContainerProps {
   onClose: () => void;

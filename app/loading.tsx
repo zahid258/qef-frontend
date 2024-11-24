@@ -13,7 +13,7 @@ export default function Loading() {
             alt="Logo"
             className="size-16 md:h-[64px] md:w-[69.814px]"
           />
-          <div className="absolute inset-0 animate-pulse bg-white/50"></div>
+          <div className="absolute inset-0 animate-pulse bg-white/50" />
         </div>
         <div className="text-center">
           <div className="text-xl font-medium text-maroon">

@@ -19,9 +19,9 @@ import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllR
 import { useTournament } from '@/context/TournamentContext';
 import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
 import { hasPermission } from '@/utils/hasPermission';
+import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 import UserTable from './tables/users-table';
 import CreateUserStepper from './forms/create-user-stepper';
-import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 
 interface Filters {
   roleCategory: string;
