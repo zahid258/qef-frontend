@@ -293,8 +293,8 @@ const AccessZoneTable = ({
               { title: 'ICON', className: 'text-left' },
               { title: 'ABRV.', className: 'text-left' },
               { title: 'NAME', className: 'text-left' },
-              { title: 'PROTECTED ZONE', className: 'text-left w-44' },
-              { title: 'STATUS', className: 'text-left w-32' },
+              { title: 'PROTECTED ZONE', className: 'text-center w-44' },
+              { title: 'STATUS', className: 'text-center w-32' },
               { title: '', className: 'text-right' }
             ]}
           />
