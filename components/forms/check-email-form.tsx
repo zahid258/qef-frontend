@@ -1,5 +1,5 @@
-import Image from 'next/image';
 import { AuthFormProps } from '@/types';
+import Image from 'next/image';
 import Logo from '../../public/logo.svg';
 import { Button } from '../ui/button';
 
@@ -14,7 +14,7 @@ const CheckEmailForm = ({ onNext }: AuthFormProps) => {
           your password.
         </p>
         <Button
-          className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
+          className="ml-auto w-full bg-maroon text-white hover:bg-darkmaroon"
           type="submit"
           onClick={onNext}
         >

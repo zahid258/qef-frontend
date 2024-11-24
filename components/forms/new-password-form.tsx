@@ -1,9 +1,4 @@
 'use client';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock } from 'lucide-react';
-import Image from 'next/image';
-import { useForm } from 'react-hook-form';
-import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -14,8 +9,13 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import Logo from '@/public/logo.svg';
-import { AuthFormProps } from '@/types';
 import { useResetPassword } from '@/react-query/hooks/auth/updatePassword';
+import { AuthFormProps } from '@/types';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Lock } from 'lucide-react';
+import Image from 'next/image';
+import { useForm } from 'react-hook-form';
+import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 const formSchema = z.object({
@@ -119,7 +119,7 @@ export default function NewPasswordForm({ onNext }: AuthFormProps) {
           />
 
           <Button
-            className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
+            className="ml-auto w-full bg-maroon text-white hover:bg-darkmaroon"
             type="submit"
           >
             {mutation.isPending ? <ButtonLoader /> : 'Reset password'}

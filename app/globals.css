@@ -79,7 +79,7 @@
   }
 
   .red-style {
-    @apply border border-[#FF3B30] bg-red text-red-500;
+    @apply border border-[#FF3B30] bg-customRed text-red-500;
   }
 
   .gray-style {
