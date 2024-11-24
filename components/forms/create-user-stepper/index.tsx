@@ -138,9 +138,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   };
 
   const handleDiscardFields = () => {
-    // Reset specific fields based on the current step
-    if (currentStep === 0) {
-    } else if (currentStep === 1) {
+    // Reset fields based on the current step
+    if (currentStep === 1) {
       // Reset fields relevant to Step 1
       setEmail('');
       setSelectedRoleCategory('');
