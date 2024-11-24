@@ -887,7 +887,6 @@ export const CreateRoleCategory: React.FC = () => {
                         />
 
                         {/* Assigned Zones */}
-                        {/* Assigned Zones */}
                         <FormField
                           control={control}
                           name={`subRoleCategories.${index}.assignedZones`}
@@ -919,6 +918,12 @@ export const CreateRoleCategory: React.FC = () => {
                                                         ? 'bg-gray-300'
                                                         : 'bg-white'
                                                     )}
+                                                    style={{
+                                                      backgroundColor:
+                                                        zone.access_zone_color ||
+                                                        '#FFFFFF',
+                                                      color: '#000000'
+                                                    }}
                                                     onClick={() => {
                                                       setSelectedRoleItems(
                                                         (prev) =>
