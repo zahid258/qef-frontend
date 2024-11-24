@@ -19,6 +19,7 @@ import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { validateEmail } from '@/utils/validateEmail';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email address' })
@@ -38,6 +39,9 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
   });
 
   const onSubmit = async (data: UserFormValue) => {
+    if (!validateEmail(data.email || '')) {
+      return;
+    }
     try {
       await mutateAsync({ email: data.email });
     } catch (error) {
