@@ -63,8 +63,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
 
       editAdminUserDetails({
         userId: admin.user_id,
-        firstName: fullName.split(' ')[0],
-        lastName: fullName.split(' ')[1] || '',
+        fullName,
         email,
         roleCategoryIds: categoryIds
       });
@@ -243,7 +242,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
           </button>
           <button
             type="submit"
-            className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+            className="bg-red-600 hover:bg-red-700 rounded-md px-4 py-2 text-white"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Save'}
