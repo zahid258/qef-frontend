@@ -1,16 +1,16 @@
 /* eslint-disable max-lines */
 'use client';
+import DuplicateTournamentTable from '@/components/tables/duplicate-tournament-table';
+import { Button } from '@/components/ui/button';
+import { duplicateSteps } from '@/constants/steps';
+import { cn } from '@/lib/utils';
+import Image from 'next/image';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import 'react-phone-input-2/lib/style.css';
-import DuplicateTournamentTable from '@/components/tables/duplicate-tournament-table';
-import { duplicateSteps } from '@/constants/steps';
-import DuplicateTournamentForm from '../duplicate-tournament-form';
-import DuplicateRoleCategoryForm from '../duplicate-role-category-form';
 import tick from '../../../public/tick-circle.svg';
+import DuplicateRoleCategoryForm from '../duplicate-role-category-form';
+import DuplicateTournamentForm from '../duplicate-tournament-form';
 // import { useUserPermissions } from '@/context/UserPermissionsContext';
 
 interface TableRowData {
@@ -253,7 +253,10 @@ export const CreateDuplicateCategory: React.FC = () => {
             >
               {currentStep ? 'Back' : 'Discard'}
             </Button>
-            <Button className="bg-maroon text-white" onClick={nextStep}>
+            <Button
+              className="bg-maroon text-white hover:bg-darkmaroon"
+              onClick={nextStep}
+            >
               {currentStep ? 'Duplicate' : 'Next'}
             </Button>
           </div>
