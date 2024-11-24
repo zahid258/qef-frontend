@@ -138,7 +138,7 @@ const CreateTournamentForm = () => {
   // }
 
   return (
-    <div className="w-full max-w-[715px] rounded-lg py-5 md:p-6 md:py-0">
+    <div className="w-full max-w-[715px] py-5">
       <h2 className="mb-2 text-xl font-normal text-gray-800 md:mb-6">
         Create New Tournament
       </h2>

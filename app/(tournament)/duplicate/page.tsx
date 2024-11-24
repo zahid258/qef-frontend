@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { CreateDuplicateCategory } from '@/components/forms/duplicate-category-stepper/create-duplicate-category';
-import Header from '@/components/layout/header';
+import BaseLayout from '@/components/layout/BaseLayout';
 
 export const metadata: Metadata = {
   title: 'Duplicate Tournament ',
@@ -9,12 +9,9 @@ export const metadata: Metadata = {
 
 const DuplicateTournament = () => {
   return (
-    <div className="min-h-screen p-4 md:p-8 ">
-      <div className="min-w-screen mx-auto flex min-h-screen flex-col  gap-y-6 overflow-hidden rounded-xl bg-white/50 p-4 backdrop-blur-md  md:p-8">
-        <Header pageTitle="Tournament Management Portal" />
-        <CreateDuplicateCategory />
-      </div>
-    </div>
+    <BaseLayout title="Tournament Management Portal">
+      <CreateDuplicateCategory />
+    </BaseLayout>
   );
 };
 
