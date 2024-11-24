@@ -29,7 +29,10 @@ const DashboardSidebarSM = () => {
       </DialogTrigger>
       <DialogPortal>
         <DialogTitle className="hidden">QEF</DialogTitle>
-        <DialogContent className="left-0 h-screen !max-w-xs translate-x-0">
+        <DialogContent
+          aria-describedby={undefined}
+          className="left-0 h-screen !max-w-xs translate-x-0"
+        >
           <DashboardSidebarMenu />
         </DialogContent>
       </DialogPortal>
