@@ -44,7 +44,9 @@ const SearchAndFilter = () => {
   const [showNewUserModal, setShowNewUserModal] = useState(false);
   const [subRoleOptions, setSubRoleOptions] = useState<ISubRoleCategory[]>([]);
   const [shouldFetch, setShouldFetch] = useState<any>(false);
-  const [setBadge] = useState();
+  const [badge, setBadge] = useState({
+    userId: ''
+  });
   const [openBadge, setBadgeOpen] = useState(false);
 
   const { tournamentId } = useTournament();
@@ -66,7 +68,7 @@ const SearchAndFilter = () => {
 
   const { data } = useGetUserById({
     token,
-    userId: String(user?.id),
+    userId: badge?.userId,
     tournamentId: String(tournamentId)
   });
 
@@ -202,7 +204,7 @@ const SearchAndFilter = () => {
   const isRightSideOpen = selectedUser || editingUser || showNewUserModal;
 
   return (
-    <div className="grid grid-cols-2">
+    <div className="grid grid-cols-2 gap-x-4">
       <div className={`${isRightSideOpen ? 'col-span-1' : 'col-span-2'}`}>
         <div className="items-center justify-between md:flex">
           <div className="mb-6 flex space-x-6 text-lg text-black">Users</div>
