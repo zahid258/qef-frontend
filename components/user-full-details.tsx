@@ -1,14 +1,14 @@
+import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRef, useState } from 'react';
+import { useReactToPrint } from 'react-to-print';
 import { CustomUser } from '@/auth.config';
 import BadgePreview, { badgeDimensions } from '@/components/badge-preview';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import EditIcon from '@/public/edit.svg';
 import DisableIcon from '@/public/lock-slash.svg';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
-import { X } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRef, useState } from 'react';
-import { useReactToPrint } from 'react-to-print';
 import PrintBadgeModal from './modal/print-badge-modal';
 
 interface UserFullDetailsProps {

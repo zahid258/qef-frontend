@@ -1,15 +1,15 @@
+/* eslint-disable max-lines */
 'use client';
-import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
-import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
-import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
+import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
+import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-// import { Checkbox } from './ui/checkbox';
-import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
+import ButtonLoader from './loaders/ButtonLoader';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
@@ -276,10 +276,7 @@ const SupervisorAddSubRoleCategories: React.FC<
         >
           - Disable
         </Button>
-        <Button
-          className="bg-maroon text-white hover:bg-darkmaroon"
-          onClick={addUser}
-        >
+        <Button className="bg-maroon text-white" onClick={addUser}>
           + Add
         </Button>
       </div>
@@ -390,10 +387,7 @@ const SupervisorAddSubRoleCategories: React.FC<
           >
             Cancel
           </Button>
-          <Button
-            className="bg-maroon text-white hover:bg-darkmaroon"
-            onClick={handleSubmit}
-          >
+          <Button className="bg-maroon text-white" onClick={handleSubmit}>
             {isPending ? <ButtonLoader /> : 'Save'}
           </Button>
         </div>

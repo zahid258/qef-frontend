@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import BadgeContainer from '@/components/badge-container';
 import PrintMultipleTable from '@/components/tables/print-multiple-table';
 import { useTournament } from '@/context/TournamentContext';
@@ -8,7 +9,6 @@ import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetUsersByIds } from '@/react-query/hooks/users/useGetUsersByIds';
-import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import Header from '@/components/layout/header';
 
@@ -30,6 +30,7 @@ const SupervisorPrintMultipleBadges = () => {
 
   useEffect(() => {
     const storedUserIds = sessionStorage.getItem('selectedUserIds');
+
     if (storedUserIds) {
       setUserIds(JSON.parse(storedUserIds));
     }

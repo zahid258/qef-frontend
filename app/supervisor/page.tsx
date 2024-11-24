@@ -1,4 +1,7 @@
 'use client';
+import { useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
+import toast from 'react-hot-toast';
 import Header from '@/components/layout/header';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
@@ -14,9 +17,6 @@ import {
   toastNotification
 } from '@/constants/StaticText/supervisor';
 import { supervisorTabs } from '@/constants/tabs';
-import { ChevronLeft } from 'lucide-react';
-import { useState } from 'react';
-import toast from 'react-hot-toast';
 
 const SupervisorProfile = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');

@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import { useTournament } from '@/context/TournamentContext';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
+import { CustomUser } from '@/auth.config';
 import BadgeContainer from '../badge-container';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
 
 interface PrintUserBadgeModalProps {
   isModalOpen: boolean;

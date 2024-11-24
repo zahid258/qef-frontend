@@ -1,27 +1,27 @@
 /* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
-import EditUserForm from '@/components/forms/edit-user-form';
-import { Button } from '@/components/ui/button';
-import UserDetails from '@/components/user-details';
-import { useTournament } from '@/context/TournamentContext';
-import { IUser } from '@/interface/role-categories/getRoleCategories';
-import Filter from '@/public/filter.svg';
-import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
-import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
-import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
-import { hasPermission } from '@/utils/hasPermission';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@radix-ui/react-dropdown-menu';
 import { Search, X } from 'lucide-react';
-import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
-import CreateUserStepper from './forms/create-user-stepper';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
+import Filter from '@/public/filter.svg';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import UserDetails from '@/components/user-details';
+import { Button } from '@/components/ui/button';
+import EditUserForm from '@/components/forms/edit-user-form';
+import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { useTournament } from '@/context/TournamentContext';
+import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
+import { hasPermission } from '@/utils/hasPermission';
+import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 import UserTable from './tables/users-table';
+import CreateUserStepper from './forms/create-user-stepper';
 
 interface Filters {
   roleCategory: string;
@@ -264,7 +264,7 @@ const SearchAndFilter = () => {
                     </Button>
                     <Button
                       onClick={handleApplyFilters}
-                      className="w-full bg-maroon text-xs text-white hover:bg-darkmaroon"
+                      className="w-full bg-maroon text-xs text-white"
                     >
                       Apply Filters
                     </Button>
@@ -309,7 +309,7 @@ const SearchAndFilter = () => {
                 {/* Create New Button */}
                 <Button
                   onClick={handleShowNewUserModal}
-                  className="bg-maroon text-white hover:bg-darkmaroon"
+                  className="bg-maroon text-white"
                 >
                   Create New
                 </Button>

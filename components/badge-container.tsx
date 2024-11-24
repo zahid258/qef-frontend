@@ -1,12 +1,12 @@
 /* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
-import { IUserResponse } from '@/interface/users/mutliUsers';
-import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { X } from 'lucide-react';
-import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import React, { useRef } from 'react';
+import { useSession } from 'next-auth/react';
+import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
+import { IUserResponse } from '@/interface/users/mutliUsers';
+import { CustomUser } from '@/auth.config';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 import { Button } from './ui/button';
 
@@ -593,22 +593,27 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       <div className="mt-7 flex w-full justify-end space-x-3">
         {singleBadge ? (
           <>
-            <Button variant="faded" onClick={onClose}>
+            <Button
+              onClick={onClose}
+              className="bg-gray-300 text-black hover:bg-gray-100"
+            >
               Cancel
             </Button>
-            <Button variant="maroon" onClick={handlePrintSingle}>
+            <Button className="bg-maroon" onClick={handlePrintSingle}>
               Print Badge
             </Button>
           </>
         ) : (
           <>
             <Link href="/dashboard/users">
-              <Button variant="faded">Cancel</Button>
+              <Button className="bg-gray-300 text-black hover:bg-gray-100">
+                Cancel
+              </Button>
             </Link>
             <Link href="/dashboard/users">
-              <Button variant="maroon">Add More</Button>
+              <Button className="bg-maroon">Add More</Button>
             </Link>
-            <Button variant="maroon" onClick={handlePrint}>
+            <Button className="bg-maroon" onClick={handlePrint}>
               Print Badges
             </Button>
           </>

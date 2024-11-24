@@ -1,14 +1,14 @@
 'use client';
 
-import { CustomUser } from '@/auth.config';
+import Image from 'next/image';
+import React, { useEffect, useState } from 'react';
 import BadgeConfigurationPreview from '@/components/configure-badges';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import React, { useEffect, useState } from 'react';
+import { CustomUser } from '@/auth.config';
 
 interface BadgeConfigurationTableProps {
   onCreateClick: () => void;
