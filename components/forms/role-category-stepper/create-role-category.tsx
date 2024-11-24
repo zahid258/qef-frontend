@@ -1,13 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import { MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,6 +27,13 @@ import { useGenerateForm } from '@/react-query/hooks/form/useGenerateForm';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
+import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 
 interface SubRoleCategory {
@@ -342,7 +341,7 @@ export const CreateRoleCategory: React.FC = () => {
               className={cn(
                 'flex size-8 min-w-8 items-center justify-center rounded-full',
                 currentStep === index
-                  ? 'bg-red-600 text-white'
+                  ? 'bg-maroon text-white'
                   : 'bg-white text-black'
               )}
             >
@@ -538,7 +537,7 @@ export const CreateRoleCategory: React.FC = () => {
                     There are no Sub-Role Categories
                   </p>
                   <Button
-                    className="bg-maroon text-white"
+                    className="bg-maroon text-white hover:bg-darkmaroon"
                     onClick={() =>
                       append({
                         subRoleCategoryName: '',
@@ -752,7 +751,7 @@ export const CreateRoleCategory: React.FC = () => {
                   {/* Add and Remove Buttons */}
                   <div className="mt-4 flex justify-center space-x-3">
                     <Button
-                      className="bg-maroon text-white"
+                      className="bg-maroon text-white hover:bg-darkmaroon"
                       onClick={() =>
                         append({
                           subRoleCategoryName: '',
@@ -767,7 +766,7 @@ export const CreateRoleCategory: React.FC = () => {
                       Add
                     </Button>
                     <Button
-                      className="bg-maroon text-white"
+                      className="bg-maroon text-white hover:bg-darkmaroon"
                       onClick={() => remove(fields.length - 1)}
                       disabled={fields.length === 0}
                     >
@@ -985,7 +984,7 @@ export const CreateRoleCategory: React.FC = () => {
           {/* Action Buttons */}
           <div className="mt-8 flex justify-between">
             <Button
-              className="bg-gray-300 text-black"
+              variant="faded"
               onClick={prevStep}
               disabled={currentStep === 0}
             >
@@ -994,14 +993,10 @@ export const CreateRoleCategory: React.FC = () => {
 
             {currentStep !== steps.length - 1 && (
               <div>
-                <Button
-                  className="mr-2 bg-maroon text-white"
-                  onClick={handleSkip}
-                >
+                <Button className="mr-2" onClick={handleSkip}>
                   Skip
                 </Button>
                 <Button
-                  className="bg-maroon text-white"
                   onClick={nextStep}
                   disabled={isPending || isCreatingSubRole}
                 >
@@ -1011,7 +1006,10 @@ export const CreateRoleCategory: React.FC = () => {
             )}
 
             {currentStep === steps.length - 1 && (
-              <Button className="bg-maroon text-white" onClick={handleCreate}>
+              <Button
+                className="bg-maroon text-white hover:bg-darkmaroon"
+                onClick={handleCreate}
+              >
                 Create
               </Button>
             )}
@@ -1049,7 +1047,7 @@ export const CreateRoleCategory: React.FC = () => {
                 max={3}
                 step={0.1}
                 onValueChange={(value) => setZoom(value[0])}
-                className="mt-2 bg-maroon"
+                className="mt-2 bg-maroon hover:bg-darkmaroon"
               />
             </div>
             <div className="ml-4 w-full">
@@ -1071,7 +1069,7 @@ export const CreateRoleCategory: React.FC = () => {
             </Button>
             <Button
               onClick={createCroppedImage}
-              className="bg-maroon text-white"
+              className="bg-maroon text-white hover:bg-darkmaroon"
             >
               Save
             </Button>

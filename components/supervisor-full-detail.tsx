@@ -35,6 +35,7 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
     status,
     badgeStatus
   } = user;
+
   if (phoneNumber) {
     console.log(phoneNumber);
   }
@@ -104,7 +105,7 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
             <Image
               width={80}
               height={80}
-              src={'/profile-image.jpeg'}
+              src="/profile-image.jpeg"
               alt={user.name}
               className="mr-4 h-20 w-20 rounded-full"
             />

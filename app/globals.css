@@ -79,7 +79,7 @@
   }
 
   .red-style {
-    @apply border border-[#FF3B30] bg-red text-red-500;
+    @apply border border-[#FF3B30] bg-customRed text-red-500;
   }
 
   .gray-style {
@@ -186,4 +186,19 @@ body[data-loaded='true'] {
 
 .rdrStaticRanges > .rdrStaticRange {
   color: black;
+}
+
+.custom-scroll {
+  scrollbar-color: lightgrey transparent;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    background: transparent;
+    width: 5px;
+    height: 5px;
+    scrollbar-width: 5px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: lightgrey;
+    border-radius: 20px;
+  }
 }

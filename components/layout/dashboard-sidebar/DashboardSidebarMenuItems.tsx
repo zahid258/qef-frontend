@@ -15,7 +15,7 @@ import {
   TooltipContent,
   TooltipProvider,
   TooltipTrigger
-} from './ui/tooltip';
+} from '@/components/ui/tooltip';
 
 interface DashboardNavProps {
   items: NavItem[];
@@ -23,7 +23,7 @@ interface DashboardNavProps {
   isMobileNav?: boolean;
 }
 
-export const DashboardNav = ({
+export const DashboardSidebarMenuItems = ({
   items,
   setOpen,
   isMobileNav = false

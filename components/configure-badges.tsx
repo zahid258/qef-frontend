@@ -579,14 +579,15 @@ export default function BadgeConfigurationPreview({
                     )}
                   </div>
                   <Button
-                    className="bg-maroon text-white"
+                    variant="maroon"
                     disabled={updating}
                     onClick={() => handleSaveSingleTemplate(template)}
                   >
                     Upload
                   </Button>
                   <Button
-                    className="mt-2 bg-gray-200 text-gray-700"
+                    variant="faded"
+                    className="mt-2"
                     onClick={() =>
                       handlePreview(template.fields.size as BadgeSize, template)
                     }
@@ -619,14 +620,15 @@ export default function BadgeConfigurationPreview({
                     )}
                   </div>
                   <Button
-                    className="bg-maroon text-white"
+                    variant="maroon"
                     disabled={isPending}
                     onClick={() => handleCreateSingleClick(size as BadgeSize)}
                   >
                     Upload
                   </Button>
                   <Button
-                    className="mt-2 bg-gray-200 text-gray-700"
+                    variant="faded"
+                    className="mt-2"
                     onClick={() => handlePreview(size as BadgeSize)}
                     disabled={!badgeFiles[size as BadgeSize]}
                   >
@@ -637,14 +639,11 @@ export default function BadgeConfigurationPreview({
 
           {isEditing ? (
             <div className="mt-6 flex justify-end space-x-4">
-              <Button
-                className="bg-gray-300 text-black"
-                onClick={handleDiscardClick}
-              >
+              <Button variant="faded" onClick={handleDiscardClick}>
                 Discard
               </Button>
               <Button
-                className="bg-maroon text-white"
+                variant="maroon"
                 onClick={handleSaveClick}
                 // disabled={!selectedTemplate?.fields.logo}
               >
@@ -654,7 +653,7 @@ export default function BadgeConfigurationPreview({
           ) : (
             <div className="mt-6 flex justify-end space-x-4">
               <Button
-                className="bg-maroon text-white"
+                variant="maroon"
                 onClick={handleCreateClick}
                 // disabled={!Object.values(badgeFiles).some((file) => file)}
               >
