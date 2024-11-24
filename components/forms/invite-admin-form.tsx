@@ -97,6 +97,13 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     }
   }, [isSuccess, isError, onClose]);
 
+  const hanldeDiscard = () => {
+    setFullName('');
+    setEmail('');
+    setAssignedRoles([]);
+    setDiscardModalOpen(false);
+    onClose();
+  };
   return (
     <div className="w-full px-5 pb-5 md:w-2/4">
       <div className="mb-4 flex items-center justify-between">
@@ -184,6 +191,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
 
       {/* Discard Invite Modal */}
       <DiscardInviteModal
+        handleDiscard={hanldeDiscard}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setDiscardModalOpen(false)}
       />

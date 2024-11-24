@@ -137,6 +137,25 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     setSubRoleCategory(event.target.value);
   };
 
+  const handleDiscardFields = () => {
+    // Reset specific fields based on the current step
+    if (currentStep === 0) {
+    } else if (currentStep === 1) {
+      // Reset fields relevant to Step 1
+      setEmail('');
+      setSelectedRoleCategory('');
+    } else if (currentStep === 2) {
+      // Reset fields relevant to Step 2
+      setFirstName('');
+      setLastName('');
+      setPhoneNumber('');
+      setDesignation('');
+      setSubRoleCategory('');
+      setQidPassport('');
+      setAffiliation('');
+    }
+  };
+
   return (
     <div className="w-full rounded-lg px-5 pb-5">
       {/* Header */}
@@ -263,7 +282,10 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
           <div className="mt-auto flex justify-between">
             <button
               className="w-1/3 rounded-lg border border-gray-300 bg-gray-100 py-2 text-gray-600"
-              onClick={onClose}
+              onClick={(e) => {
+                e.preventDefault(); // Prevent any unintended form submission
+                handleDiscardFields(); // Reset fields
+              }}
             >
               Discard
             </button>

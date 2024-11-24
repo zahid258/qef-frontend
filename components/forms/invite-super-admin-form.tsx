@@ -43,12 +43,6 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
   const handleDiscard = () => {
     setDiscardModalOpen(true);
   };
-  const handleDiscardField = () => {
-    setFullName('');
-    setEmail('');
-    setDiscardModalOpen(false);
-  };
-
   useEffect(() => {
     if (isSuccess) {
       toast.success('Invite sent successfully');
@@ -63,6 +57,12 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
     }
   }, [isSuccess, isError, onClose]);
 
+  const handleDiscardField = () => {
+    setFullName('');
+    setEmail('');
+    setDiscardModalOpen(false);
+    onClose();
+  };
   return (
     <div className="p-5 md:w-2/5">
       <div className="mb-4 flex items-center justify-between">
