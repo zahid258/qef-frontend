@@ -1,0 +1,44 @@
+import Link from 'next/link';
+import React from 'react';
+import { PieGraph } from '@/components/charts/pie-graph';
+import { cssSmallText } from '@/utils/CSS.util';
+
+interface UserStats {
+  all: number;
+  accepted: number;
+  pending: number;
+}
+
+interface DashboardUsersCardProps {
+  userStats: UserStats;
+}
+
+const DashboardUsersCard: React.FC<DashboardUsersCardProps> = ({
+  userStats
+}) => {
+  return (
+    <Link href="/dashboard/users" className="col-span-1 md:col-span-7">
+      <div className="relative flex flex-col justify-between gap-2 rounded-xl bg-gray-100 p-4 text-black overflow-hidden">
+        <span className={cssSmallText}>Users</span>
+        <PieGraph />
+
+        <div className="flex justify-center flex-wrap gap-3">
+          <div className="flex justify-start gap-3">
+            <div className="h-[10px] w-[10px] rounded-full bg-[#CFA1B0]" />
+            <span className="text-[10px]">Registered({userStats?.all})</span>
+          </div>
+          <div className="flex justify-start gap-3">
+            <div className="h-[10px] w-[10px] rounded-full bg-[#881439]" />
+            <span className="text-[10px]">Accepted({userStats?.accepted})</span>
+          </div>
+          <div className="flex justify-start gap-3">
+            <div className="h-[10px] w-[10px] rounded-full bg-[#360817]" />
+            <span className="text-[10px]">Pending({userStats?.pending})</span>
+          </div>
+        </div>
+      </div>
+    </Link>
+  );
+};
+
+export default DashboardUsersCard;
