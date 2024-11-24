@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import UserAuthForm from '@/components/forms/user-auth-form';
-import CopyrightFooter from '@/components/layout/copyright-footer';
 import { CustomUser } from '@/auth.config';
 import AuthLayout from '@/components/layout/AuthLayout';
 
@@ -32,11 +31,7 @@ export default function Signin() {
 
   return (
     <AuthLayout>
-      {/* User Signin Form */}
       <UserAuthForm />
-
-      {/* Footer */}
-      <CopyrightFooter />
     </AuthLayout>
   );
 }
