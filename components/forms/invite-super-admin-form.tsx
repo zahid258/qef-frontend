@@ -29,7 +29,8 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
     mutate: inviteAdmin,
     isPending,
     isError,
-    isSuccess
+    isSuccess,
+    error
   } = useInviteNewAdmin();
 
   const handleSendInvite = (e: React.FormEvent) => {
@@ -57,7 +58,12 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
     }
 
     if (isError) {
-      toast.error('Failed to send invite. Please try again.');
+      const newError: any = error;
+      if (newError?.status == 409 && newError?.response?.data?.message) {
+        toast.error(`${newError?.response?.data?.message}`);
+      } else {
+        toast.error('Failed to send invite. Please try again.');
+      }
     }
   }, [isSuccess, isError, onClose]);
 
