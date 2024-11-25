@@ -121,10 +121,16 @@ export const CreateRoleCategory: React.FC = () => {
   const [roleCategoryId, setRoleCategoryId] = useState<number | null>(null);
   const [selectedFields, setSelectedFields] = useState<number[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const [isRoleOpen, setIsRoleOpen] = useState(false);
+  // const [isRoleOpen, setIsRoleOpen] = useState(false);
+  const [openDropdowns, setOpenDropdowns] = useState<Record<number, boolean>>(
+    {}
+  );
+
   const [selectedSubRole, setSelectedSubRole] = useState<number[]>([]);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
-  const [selectedRoleItems, setSelectedRoleItems] = useState([]);
+  const [selectedRoleItems, setSelectedRoleItems] = useState<
+    Array<{ name: string; color: string; index: number; id: string }>
+  >([]);
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
@@ -410,6 +416,10 @@ export const CreateRoleCategory: React.FC = () => {
   };
 
   const handleGenerateForm = async () => {
+    if (selectedFields) {
+      console.log(selectedFields);
+    }
+    return;
     const roleCategoryIdToUse = roleCategoryId !== null ? roleCategoryId : 0;
     await generateForm({
       roleCategoryId: String(roleCategoryIdToUse),
@@ -422,8 +432,11 @@ export const CreateRoleCategory: React.FC = () => {
     setIsOpen((prev) => !prev);
   };
 
-  const toggleSubRoleDropdown = () => {
-    setIsRoleOpen((prev) => !prev);
+  const toggleSubRoleDropdown = (index: number) => {
+    setOpenDropdowns((prev) => ({
+      ...prev,
+      [index]: !prev[index] // Toggle specific dropdown
+    }));
   };
 
   const discardField = () => {
@@ -432,6 +445,17 @@ export const CreateRoleCategory: React.FC = () => {
       setSelectedItems([]);
     } else if (currentStep === 1) {
       fields.forEach((_, index) => remove(index));
+    } else {
+      // Reset only input fields for step 2
+      setSortedFields((prevFields) =>
+        prevFields.map((field) => ({
+          ...field,
+          value: '' // Reset input value
+        }))
+      );
+
+      // Optionally clear form data associated with input fields
+      setFormData({});
     }
   };
 
@@ -792,11 +816,12 @@ export const CreateRoleCategory: React.FC = () => {
                     fields.length > 2 ? 'max-h-screen' : 'min-h-screen'
                   } selectscroll overflow-y-auto px-1 py-4`}
                 >
-                  {fields.map((field, index) => {
+                  {fields.map((fields, index) => {
                     const selected = selectedSubRole.includes(index);
+                    // console.log(fields);
                     return (
                       <div
-                        key={field.id}
+                        key={fields.id}
                         className="relative mb-4 grid w-full grid-cols-1 gap-3 rounded-2xl border border-dashed border-black60 p-3 md:grid-cols-2"
                       >
                         <div className="absolute -top-3 start-3 flex items-center justify-center gap-x-2 rounded-xl bg-black50 px-2 py-1">
@@ -897,150 +922,140 @@ export const CreateRoleCategory: React.FC = () => {
                               </FormLabel>
                               <FormControl>
                                 <div className="flex w-full justify-end gap-2">
-                                  {selectedRoleItems &&
-                                    accessZones?.accessZones?.map((zone) => {
-                                      const isSelected = field.value?.includes(
-                                        String(zone.zone_id)
-                                      );
-                                      return (
-                                        <>
-                                          <div className="flex w-full justify-between">
-                                            <div className="flex gap-x-1">
-                                              {selectedRoleItems?.map(
-                                                (item, idx) => (
-                                                  <button
-                                                    key={idx}
-                                                    className={cn(
-                                                      'rounded border px-3 py-1 text-xs text-black',
-                                                      field.value.includes(
-                                                        String(item)
-                                                      )
-                                                        ? 'bg-gray-300'
-                                                        : 'bg-white'
-                                                    )}
-                                                    style={{
-                                                      backgroundColor:
-                                                        zone.access_zone_color ||
-                                                        '#FFFFFF',
-                                                      color: '#000000'
-                                                    }}
-                                                    onClick={() => {
-                                                      setSelectedRoleItems(
-                                                        (prev) =>
-                                                          prev.filter(
-                                                            (selectedItem) =>
-                                                              selectedItem !==
-                                                              item
-                                                          )
-                                                      );
-                                                      const zoneId = String(
-                                                        zone.zone_id
-                                                      );
-
-                                                      if (isSelected) {
-                                                        field.onChange(
-                                                          field.value.filter(
-                                                            (id) =>
-                                                              id !== zoneId
-                                                          )
-                                                        );
-                                                      } else {
-                                                        field.onChange([
-                                                          ...(field.value ||
-                                                            []),
-                                                          zoneId
-                                                        ]);
-                                                      }
-                                                    }}
-                                                    type="button"
-                                                  >
-                                                    {item}
-                                                  </button>
+                                  <div className="flex w-full justify-between">
+                                    <div className="flex gap-x-1">
+                                      {selectedRoleItems
+                                        .filter((item) => item.id === fields.id) // Filter items based on fields.id
+                                        .map((item, idx) => (
+                                          <div
+                                            onClick={() => {
+                                              setSelectedRoleItems((prev) =>
+                                                prev.filter(
+                                                  (prevItem) =>
+                                                    !(
+                                                      prevItem.name ===
+                                                        item.name &&
+                                                      prevItem.id === fields.id
+                                                    )
                                                 )
-                                              )}
-                                            </div>
-
-                                            <button
-                                              className="inline-flex items-center text-lg font-medium text-gray-700"
-                                              onClick={toggleSubRoleDropdown}
+                                              );
+                                            }}
+                                            key={idx}
+                                            className="flex items-center gap-2"
+                                          >
+                                            <span
+                                              className="cursor-pointer text-xs"
+                                              style={{
+                                                backgroundColor: item.color,
+                                                color: '#000',
+                                                padding: '4px 8px',
+                                                borderRadius: '4px'
+                                              }}
                                             >
-                                              {isRoleOpen ? (
-                                                <ChevronUp className="ml-2 h-6 w-6" />
-                                              ) : (
-                                                <ChevronDown className="ml-2 h-6 w-6" />
-                                              )}
-                                            </button>
+                                              {item.name}
+                                            </span>
                                           </div>
-                                          {isRoleOpen && (
-                                            <div className="absolute left-0 top-[68px] z-40 flex w-full flex-col rounded bg-white p-4">
-                                              {accessZones?.accessZones?.map(
-                                                (zone) => {
-                                                  const isSelected =
-                                                    field.value?.includes(
-                                                      String(zone.zone_id)
-                                                    );
-                                                  return (
-                                                    <button
-                                                      key={zone.zone_id}
-                                                      className={cn(
-                                                        'w-fit rounded border px-3 py-1 text-xs font-medium',
-                                                        isSelected
-                                                          ? 'border-black'
-                                                          : 'border-transparent'
-                                                      )}
-                                                      style={{
-                                                        backgroundColor:
-                                                          zone.access_zone_color ||
-                                                          '#FFFFFF',
-                                                        color: '#000000'
-                                                      }}
-                                                      onClick={() => {
-                                                        setSelectedRoleItems(
-                                                          (prev: any) => {
-                                                            if (
-                                                              !prev.includes(
-                                                                zone.name
-                                                              )
-                                                            ) {
-                                                              return [
-                                                                ...prev,
-                                                                zone.name
-                                                              ];
-                                                            }
-                                                            return prev;
-                                                          }
-                                                        );
-                                                        const zoneId = String(
-                                                          zone.zone_id
-                                                        );
+                                        ))}
+                                    </div>
+                                  </div>
+                                  {openDropdowns[index] && (
+                                    <div className="absolute left-0 top-[68px] z-40 flex w-full flex-col gap-y-4 rounded bg-white p-4">
+                                      {accessZones?.accessZones?.map(
+                                        (zone, index) => {
+                                          const isSelected =
+                                            field.value?.includes(
+                                              String(zone.zone_id)
+                                            );
 
-                                                        if (isSelected) {
-                                                          field.onChange(
-                                                            field.value.filter(
-                                                              (id) =>
-                                                                id !== zoneId
-                                                            )
-                                                          );
-                                                        } else {
-                                                          field.onChange([
-                                                            ...(field.value ||
-                                                              []),
-                                                            zoneId
-                                                          ]);
-                                                        }
-                                                      }}
-                                                      type="button"
-                                                    >
-                                                      {zone.name}
-                                                    </button>
-                                                  );
-                                                }
+                                          return (
+                                            <button
+                                              key={zone.zone_id}
+                                              className={cn(
+                                                'w-fit rounded border px-3 py-1 text-xs font-medium',
+                                                isSelected
+                                                  ? 'border-black'
+                                                  : 'border-transparent'
                                               )}
-                                            </div>
-                                          )}
-                                        </>
-                                      );
-                                    })}
+                                              style={{
+                                                backgroundColor:
+                                                  zone.access_zone_color ||
+                                                  '#FFFFFF',
+                                                color: '#000000'
+                                              }}
+                                              onClick={() => {
+                                                setSelectedRoleItems(
+                                                  (prev: any) => {
+                                                    const exists = prev.some(
+                                                      (item: any) =>
+                                                        item.id === fields.id &&
+                                                        item.name === zone.name
+                                                    );
+
+                                                    if (exists) {
+                                                      return prev.filter(
+                                                        (item: any) =>
+                                                          !(
+                                                            item.id ===
+                                                              fields.id &&
+                                                            item.name ===
+                                                              zone.name
+                                                          )
+                                                      );
+                                                    } else {
+                                                      return [
+                                                        ...prev,
+                                                        {
+                                                          id: String(
+                                                            fields?.id
+                                                          ),
+                                                          name: zone.name,
+                                                          color:
+                                                            zone.access_zone_color ||
+                                                            '#FFFFFF',
+                                                          index: index + 1
+                                                        }
+                                                      ];
+                                                    }
+                                                  }
+                                                );
+
+                                                const zoneId = String(
+                                                  zone.zone_id
+                                                );
+
+                                                if (isSelected) {
+                                                  field.onChange(
+                                                    field.value.filter(
+                                                      (id) => id !== zoneId
+                                                    )
+                                                  );
+                                                } else {
+                                                  field.onChange([
+                                                    ...(field.value || []),
+                                                    zoneId
+                                                  ]);
+                                                }
+                                              }}
+                                              type="button"
+                                            >
+                                              {zone.name}
+                                            </button>
+                                          );
+                                        }
+                                      )}
+                                    </div>
+                                  )}
+
+                                  <button
+                                    className="inline-flex items-center text-lg font-medium text-gray-700"
+                                    onClick={() => toggleSubRoleDropdown(index)}
+                                  >
+                                    {openDropdowns[index] ? (
+                                      <ChevronUp className="ml-2 h-6 w-6" />
+                                    ) : (
+                                      <ChevronDown className="ml-2 h-6 w-6" />
+                                    )}
+                                  </button>
                                 </div>
                               </FormControl>
                               <FormMessage>
