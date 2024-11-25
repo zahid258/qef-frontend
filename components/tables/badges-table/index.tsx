@@ -38,7 +38,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
   }, [templates]);
 
   return (
-    <div className="flex h-full w-full items-center justify-center ps-3 md:flex">
+    <div className="flex h-full w-full items-center justify-center md:flex">
       <div className="h-full w-full flex-grow">
         <h2 className="mb-4 text-lg font-normal text-black">
           Badge Configuration

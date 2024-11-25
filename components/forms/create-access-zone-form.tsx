@@ -105,7 +105,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
 
   return (
     <>
-      <div className="px-5 pb-5 md:w-2/5">
+      <>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-normal text-black">
             Create New Access Zone
@@ -322,7 +322,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             </button>
           </div>
         </form>
-      </div>
+      </>
       <DiscardChangesModal
         isModalOpen={isDiscardModalOpen}
         closeModal={handleDiscardModalClose}

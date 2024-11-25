@@ -7,13 +7,7 @@ export const metadata: Metadata = {
 };
 
 const Users = () => {
-  return (
-    <div className="h-screen w-full flex-grow md:flex">
-      <div className="flex-grow">
-        <SearchAndFilter />
-      </div>
-    </div>
-  );
+  return <SearchAndFilter />;
 };
 
 export default Users;

@@ -39,7 +39,7 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
     ];
 
     return (
-      <div className="flex h-full w-full flex-col gap-8 overflow-hidden">
+      <div className="flex h-full w-full flex-col overflow-hidden rounded-md rounded-t-none bg-black">
         {!hideTitle && (
           <div className="flex w-full items-center justify-start bg-black px-4 py-2">
             <span className="text-lg font-normal text-white">
@@ -61,12 +61,9 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
               : selectedSize == 'A7'
               ? 'scale-50'
               : null
-          }  mx-auto flex-col items-center justify-center rounded-md rounded-t-none ${
+          }  mx-auto flex-col items-center justify-center ${
             isEditing ? 'bg-maroon' : 'bg-black'
-          } text-white`}
-          style={{
-            marginTop: '3%'
-          }}
+          } border border-gray-300 text-white`}
         >
           {previewImage || isEditing ? (
             <div
