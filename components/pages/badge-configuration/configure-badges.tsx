@@ -41,8 +41,17 @@ export default function BadgeConfigurationPreview({
     A6: null,
     A7: null
   });
+  const [tempBadgeFiles, setTempBadgeFiles] = useState<
+    Record<BadgeSize, File | null>
+  >({
+    A4: null,
+    A5: null,
+    A6: null,
+    A7: null
+  });
 
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [tempPreviewImage, setTempPreviewImage] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<BadgeSize | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -184,6 +193,9 @@ export default function BadgeConfigurationPreview({
 
     if (file) {
       // New file uploaded: show preview of new file
+      if (!tempPreviewImage) {
+        setTempBadgeFiles({ ...badgeFiles });
+      }
       setBadgeFiles((prev) => ({ ...prev, [size]: file }));
       setSelectedSize(size);
 
@@ -405,6 +417,9 @@ export default function BadgeConfigurationPreview({
 
   const handleEditClick = () => {
     setIsEditing(true);
+    if (previewImage) {
+      setTempPreviewImage(previewImage);
+    }
     setIsCreated(false);
   };
 
@@ -542,6 +557,30 @@ export default function BadgeConfigurationPreview({
       }
     }
   }, [templates]);
+
+  const handleDiscard = () => {
+    if (tempBadgeFiles) {
+      const tempObj: any = {};
+      tempObj['A4'] = tempBadgeFiles.A4 ?? null;
+      tempObj['A5'] = tempBadgeFiles.A5 ?? null;
+      tempObj['A6'] = tempBadgeFiles.A6 ?? null;
+      tempObj['A7'] = tempBadgeFiles.A7 ?? null;
+      setBadgeFiles({ ...tempBadgeFiles });
+    }
+    setTempBadgeFiles({
+      A4: null,
+      A5: null,
+      A6: null,
+      A7: null
+    });
+    if (tempPreviewImage) {
+      setPreviewImage(tempPreviewImage);
+    }
+    setTempPreviewImage(null);
+    setIsEditing(false);
+    setIsCreated(true);
+    setIsDiscardModalOpen(false);
+  };
 
   return (
     <div className="flex h-full w-full space-x-6 overflow-hidden">
@@ -804,6 +843,7 @@ export default function BadgeConfigurationPreview({
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setIsDiscardModalOpen(false)}
         entityName="Badge Configuration"
+        handleDiscard={handleDiscard}
       />
       <SaveChangesModal
         isModalOpen={isSaveModalOpen}
