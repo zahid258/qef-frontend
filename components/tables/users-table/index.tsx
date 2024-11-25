@@ -377,7 +377,9 @@ const UserTable: React.FC<UserTableProps> = ({
                         )}
                       </div>
                     )}
-                    {tdIndex === 6 && user.printCount}
+                    {tdIndex === 6 && (
+                      <div className="text-center">{user.printCount}</div>
+                    )}
                   </td>
                 ))}
                 <td className="p-3 text-center">
@@ -395,9 +397,9 @@ const UserTable: React.FC<UserTableProps> = ({
                       setBadgeOpen(!setBadge);
                       onRowClick(user);
                     }}
-                    className="cursor-pointer bg-transparent hover:bg-transparent"
+                    className="cursor-pointer bg-transparent text-black hover:bg-transparent"
                   >
-                    view
+                    VIEW
                   </Badge>
                 </td>
                 {hasPermission(permissions, ['Create Users']) && (
