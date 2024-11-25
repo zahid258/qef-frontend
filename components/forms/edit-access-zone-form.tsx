@@ -156,7 +156,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   };
 
   return (
-    <div className="px-5 pb-5 md:w-2/5">
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-normal text-black">Edit Access Zone</h2>
         <button className="focus:outline-none" onClick={onClose}>
@@ -402,7 +402,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
         entityName="Access Zone"
         handleDiscard={handleDiscard}
       />
-    </div>
+    </>
   );
 };
 
