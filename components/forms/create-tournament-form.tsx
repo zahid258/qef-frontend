@@ -55,7 +55,6 @@ const CreateTournamentForm = () => {
   const {
     mutate: createTournament,
     isPending,
-    isError,
     isSuccess
   } = useCreateTournament();
 
@@ -131,11 +130,7 @@ const CreateTournamentForm = () => {
       resetForm();
       router.push('/portal');
     }
-
-    if (isError) {
-      toast.error('An error occurred while creating the tournament.');
-    }
-  }, [isSuccess, isError]);
+  }, [isSuccess]);
 
   // If the user does not have the required permission, redirect them
   // if (!hasPermission('Create Tournaments')) {
