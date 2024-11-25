@@ -50,6 +50,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   searchText,
   onEditUser,
   filters,
+  selectedUser,
   onRowClick
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -211,6 +212,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       for (const userId of Array.from(selectedUserIds)) {
         await handleAceptUser(userId);
       }
+      setActionModalOpen(false);
       toast.success('Users approved successfully.');
     }
   };
@@ -223,6 +225,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       for (const userId of Array.from(selectedUserIds)) {
         await handleRejectUser(userId);
       }
+      setRejActionModalOpen(false);
       toast.success('Users rejected successfully.');
     }
   };
@@ -330,7 +333,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
             usersToDisplay.map((user, index) => (
               <tr
                 key={String(user.userId)}
-                className={`border-t border-gray-300 hover:bg-gray-100 ${index > 8 ? '' : 'border-b'
+                className={`border-t border-gray-300 hover:bg-gray-100 ${selectedUser?.userId === user.userId ? "bg-gray-100" : " "} ${index > 8 ? '' : 'border-b'
                   }`}
                 onClick={() => onRowClick(user)}
               >
@@ -444,7 +447,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         btnName="Reject User"
         isModalOpen={isRejectModalOpen}
         closeModal={() => { setRejectModalOpen(false); setRejActionModalOpen(false) }}
-        onConfirm={() => { confirmReject(); setRejActionModalOpen(true) }}
+        onConfirm={() => { setRejectModalOpen(false); setRejActionModalOpen(true) }}
       />
 
       <RequestUser
@@ -462,7 +465,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         btnName="Reject User"
         isModalOpen={isRejActionModalOpen}
         closeModal={() => { setRejectModalOpen(false); setRejActionModalOpen(false) }}
-        onConfirm={() => { confirmReject(); onReject() }}
+        onConfirm={onReject}
       />
 
       <RequestUser
@@ -472,7 +475,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         btnName=""
         isModalOpen={isActionModalOpen}
         closeModal={() => { setActionModalOpen(false); setAcceptModalOpen(false) }}
-        onConfirm={() => { confirmAccept(); onAccept() }}
+        onConfirm={onAccept}
 
       />
     </div>
