@@ -149,12 +149,11 @@ const CreateTournamentForm = () => {
             type="text"
             label="Tournament Name"
             placeholder="Equestrian - Doha Tournament 2025"
-            className={`mt-1 w-full bg-white ${
-              errors.tournamentName && 'border-red-500'
-            }`}
+            className={`mt-1 w-full bg-white ${errors.tournamentName && 'border-red-500'
+              }`}
             value={tournamentName}
             onChange={(e) => {
-              setTournamentShortName(e.target.value);
+              setTournamentName(e.target.value);
               if (errors.tournamentShortName)
                 setErrors((prev) => ({ ...prev, tournamentShortName: '' }));
             }}
@@ -168,9 +167,8 @@ const CreateTournamentForm = () => {
             type="text"
             label="Tournament Short Name"
             placeholder="Doha Tour 2025"
-            className={`mt-1 w-full bg-white ${
-              errors.tournamentShortName && 'border-red-500'
-            }`}
+            className={`mt-1 w-full bg-white ${errors.tournamentShortName && 'border-red-500'
+              }`}
             value={tournamentShortName}
             onChange={(e) => {
               setTournamentShortName(e.target.value);
@@ -190,9 +188,8 @@ const CreateTournamentForm = () => {
           <Input
             label="Location"
             placeholder="Doha, Qatar"
-            className={`mt-1 w-full bg-white ${
-              errors.location && 'border-red-500'
-            }`}
+            className={`mt-1 w-full bg-white ${errors.location && 'border-red-500'
+              }`}
             value={location}
             onChange={(e) => {
               const updatedLocation = e.target.value.replace(
@@ -215,9 +212,8 @@ const CreateTournamentForm = () => {
           <Input
             label="Start Date *"
             placeholder="Oct 2, 2024"
-            className={`w-full bg-white ${
-              errors.startDate && 'border-red-500'
-            }`}
+            className={`w-full bg-white ${errors.startDate && 'border-red-500'
+              }`}
             value={startDate ? startDate.toLocaleDateString() : ''}
             readOnly
           />
