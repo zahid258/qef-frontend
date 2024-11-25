@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
+import BaseLayout from '@/components/layout/BaseLayout';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
 import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
 import { formatDate } from '@/utils/formateDate';
-import BaseLayout from '@/components/layout/BaseLayout';
 
 const AdminProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -152,7 +152,7 @@ const AdminProfile = () => {
               </p>
               <button
                 onClick={handleChangePasswordClick}
-                className="hover:bg-red-950 rounded-lg bg-maroon px-4 py-2 text-white transition duration-200"
+                className="rounded-lg bg-maroon px-4 py-2 text-white transition duration-200 hover:bg-darkmaroon"
               >
                 Change Password
               </button>
@@ -164,7 +164,7 @@ const AdminProfile = () => {
             <div className="flex items-center justify-between">
               <button
                 onClick={openLogoutModal}
-                className="hover:bg-red-50 flex w-1/4 items-center space-x-2 bg-white px-6 py-3 text-maroon transition duration-200"
+                className="flex w-1/4 items-center space-x-2 bg-white px-6 py-3 text-maroon transition duration-200 hover:bg-red-50"
               >
                 <span className="text-2xl">&#10162;</span>
                 <span>Logout</span>
@@ -268,7 +268,7 @@ const AdminProfile = () => {
             <div className="mt-6 text-right">
               <button
                 onClick={handleSavePassword}
-                className="hover:bg-red-950 rounded-lg bg-maroon px-4 py-2 text-white transition duration-200"
+                className="rounded-lg bg-maroon px-4 py-2 text-white transition duration-200 hover:bg-darkmaroon"
                 disabled={isPending}
               >
                 {isPending ? <ButtonLoader /> : 'Save Password'}

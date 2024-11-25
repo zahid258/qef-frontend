@@ -1,15 +1,15 @@
 /* eslint-disable max-lines */
 'use client';
 
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import DateRangeSelector from '../date-range-picker-calander';
 import ButtonLoader from '../loaders/ButtonLoader';
 
@@ -59,32 +59,36 @@ const CreateTournamentForm = () => {
     isSuccess
   } = useCreateTournament();
 
-  const validateForm = () => {
+  const validateForm = (): Record<string, string> => {
     const newErrors: Record<string, string> = {};
 
     if (!tournamentName.trim())
       newErrors.tournamentName = ERROR_MESSAGES.required.tournamentName;
+
     if (!tournamentShortName.trim())
       newErrors.tournamentShortName =
         ERROR_MESSAGES.required.tournamentShortName;
+
     if (!location.trim()) newErrors.location = ERROR_MESSAGES.required.location;
-    if (!/^[a-zA-Z,]*$/.test(location))
-      newErrors.location = ERROR_MESSAGES.invalid.location;
+
     if (!startDate) newErrors.startDate = ERROR_MESSAGES.required.startDate;
+
     if (!endDate) newErrors.endDate = ERROR_MESSAGES.required.endDate;
 
     if (startDate && endDate && startDate >= endDate) {
-      newErrors.startDate = ERROR_MESSAGES.invalid.dateRange;
-      newErrors.endDate = ERROR_MESSAGES.invalid.dateRange;
+      newErrors.dateRange = ERROR_MESSAGES.invalid.dateRange;
     }
 
     setErrors((prev) => ({ ...prev, ...newErrors }));
-    return Object.keys(newErrors).length === 0;
+    return newErrors;
   };
-
   const handleCreateTournament = () => {
-    if (!validateForm()) {
-      toast.error('Please fix validation errors.');
+    const val = validateForm();
+    if (Object.keys(val).length > 0) {
+      // Show error messages in toast
+      Object.values(val).forEach((message) => {
+        toast.error(message); // Display each error message in a toast
+      });
       return;
     }
 
@@ -107,9 +111,9 @@ const CreateTournamentForm = () => {
     }
 
     const requestBody = {
-      email: userEmail,
-      official_full_name: tournamentName,
-      short_name: tournamentShortName,
+      email: userEmail.trim(),
+      official_full_name: tournamentName.trim(),
+      short_name: tournamentShortName.trim(),
       start_date: startDate,
       end_date: endDate,
       location,
@@ -153,10 +157,9 @@ const CreateTournamentForm = () => {
             }`}
             value={tournamentName}
             onChange={(e) => {
-              const trimmedValue = e.target.value.trim();
-              setTournamentName(trimmedValue);
-              if (errors.tournamentName)
-                setErrors((prev) => ({ ...prev, tournamentName: '' }));
+              setTournamentShortName(e.target.value);
+              if (errors.tournamentShortName)
+                setErrors((prev) => ({ ...prev, tournamentShortName: '' }));
             }}
           />
           {errors.tournamentName && (
@@ -178,7 +181,7 @@ const CreateTournamentForm = () => {
                 setErrors((prev) => ({ ...prev, tournamentShortName: '' }));
             }}
           />
-          <p className="mt-1 text-sm text-[#6C757D]">
+          <p className="mt-1 text-sm text-[#b6bdc9] ">
             Generated URL: /{generateUrlSlug(tournamentShortName)}
           </p>
           {errors.tournamentShortName && (
@@ -195,13 +198,16 @@ const CreateTournamentForm = () => {
             }`}
             value={location}
             onChange={(e) => {
-              const updatedLocation = e.target.value
-                .replace(/\s+/g, '')
-                .replace(/[^a-zA-Z,]/g, '');
+              const updatedLocation = e.target.value.replace(
+                /[^a-zA-Z,\s]/g,
+                ''
+              ); // Allow letters, commas, and spaces
 
               setLocation(updatedLocation);
-              if (errors.location)
+
+              if (errors.location) {
                 setErrors((prev) => ({ ...prev, location: '' }));
+              }
             }}
           />
           {errors.location && (
@@ -241,17 +247,13 @@ const CreateTournamentForm = () => {
       </div>
 
       <div className="mt-8 flex justify-end space-x-4">
-        <Button
-          variant="outline"
-          className="bg-gray-200 text-gray-700"
-          onClick={resetForm}
-        >
+        <Button variant="faded" onClick={resetForm}>
           Discard
         </Button>
         <Button
           onClick={handleCreateTournament}
           disabled={isPending}
-          className="bg-maroon text-white"
+          className="bg-maroon text-white hover:bg-darkmaroon"
         >
           {isPending ? <ButtonLoader /> : 'Create'}
         </Button>

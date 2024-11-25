@@ -1,8 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import Logo from '@/public/logo.svg';
+import Image from 'next/image';
 import AuthLayout from '@/components/layout/AuthLayout';
 
 export default function RegistrationFilled() {
@@ -27,7 +27,7 @@ export default function RegistrationFilled() {
           onClick={() => {
             window.location.href = '/';
           }}
-          className="hover:bg-red-700 mt-6 w-full bg-maroon py-3 text-white"
+          className="mt-6 w-full"
         >
           Navigate to Login
         </Button>

@@ -20,6 +20,7 @@ export default function RegistrationForm() {
   const [roleCategory, setRoleCategory] = useState('');
   const [roleCategoryId, setRoleCategoryId] = useState<string | null>(null);
   const [subRoleCategories, setSubRoleCategories] = useState<any[]>([]);
+  const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
 
   useEffect(() => {
     const queryParams = new URLSearchParams(window.location.search);
@@ -53,6 +54,11 @@ export default function RegistrationForm() {
     setFormData((prevData) => ({ ...prevData, [field]: value }));
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files ? e.target.files[0] : undefined;
+    setProfileImage(file);
+  };
+
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -84,7 +90,8 @@ export default function RegistrationForm() {
       occupation: formData.designation,
       national_id: formData.nationalId,
       roleCategoryId: roleCategoryId || '',
-      subRoleCategoryId: formData.subRoleCategory || ''
+      subRoleCategoryId: formData.subRoleCategory || '',
+      profileImage: profileImage || undefined
     };
 
     registerUser(registrationData);
@@ -249,17 +256,33 @@ export default function RegistrationForm() {
             <div className="text-center">
               <p className="text-gray-400">Drag your .jpg or .png file here</p>
               <p className="text-red-500">
-                or <a className="underline">click to upload</a>
+                or{' '}
+                <a
+                  className="cursor-pointer underline"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById('fileInput')?.click();
+                  }}
+                >
+                  click to upload
+                </a>
                 <input
                   type="file"
                   id="fileInput"
                   accept="image/*"
                   className="sr-only"
-                  readOnly
+                  onChange={handleFileChange}
                 />
               </p>
             </div>
           </div>
+
+          {/* Show file name if a file is selected */}
+          {profileImage && (
+            <div className="mt-2 text-sm text-gray-600">
+              <p>File Selected: {profileImage.name}</p>
+            </div>
+          )}
         </div>
       )}
 
