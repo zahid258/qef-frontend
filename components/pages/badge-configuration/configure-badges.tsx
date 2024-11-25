@@ -4,6 +4,7 @@ import { BanIcon, Edit, Trash } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
+import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
 import DisableBadgeModal from '@/components/modal/disable-badge-modal';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
@@ -19,14 +20,11 @@ import { useSetBadgeTemplateInactive } from '@/react-query/hooks/badges/useDisab
 import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableBadgeTemplate';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadgeTemplate';
-import { badgeDimensions, BadgeSize } from './badge-preview';
-import ButtonLoader from './loaders/ButtonLoader';
-
-import BadgePreviewStatic from './badge-preview-static';
-
-import ThreeDotsButton from './ui/three-dots-button';
 import enableDisable from '@/public/enable-Disable.svg';
-import Image from 'next/image';
+import ThreeDotsButton from '@/components/ui/three-dots-button';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
+import BadgePreviewStatic from './badge-preview-static';
+import { badgeDimensions, BadgeSize } from './badge-preview';
 
 interface BadgeConfigurationPreviewProps {
   isCreated: boolean;

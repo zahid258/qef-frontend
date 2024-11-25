@@ -327,7 +327,7 @@ const TournamentReports: React.FC = () => {
   });
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex w-full flex-col items-center">
       <h1 className="mb-6 mr-auto text-2xl font-normal text-black">
         Tournament Reports
       </h1>
