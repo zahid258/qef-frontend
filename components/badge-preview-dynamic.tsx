@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { BadgeSize } from './badge-preview';
+import { BadgeSize } from './pages/badge-configuration/badge-preview';
 
 interface BadgePreviewDynamicProps {
   previewImage: string | null;
