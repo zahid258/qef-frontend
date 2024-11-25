@@ -313,11 +313,11 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
         <Table>
           <TableHeaders
             headers={[
-              { title: 'NAME', className: 'text-left' },
-              { title: 'SUB-ROLE', className: 'text-left' },
-              { title: 'FORM LINK', className: 'text-left' },
-              { title: 'STATUS', className: 'text-center w-32' },
-              { title: '', className: 'text-right' }
+              { title: 'NAME', className: 'text-left w-[25%]' },
+              { title: 'SUB-ROLE', className: 'text-left w-[30%]' },
+              { title: 'FORM LINK', className: 'text-center w-[10%]' },
+              { title: 'STATUS', className: 'text-center w-[15%]' },
+              { title: '', className: 'text-right w-[5%]' }
             ]}
           />
           <tbody>
@@ -350,7 +350,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                   <td className="p-4 text-center text-black">
                     <Copy
                       onClick={() => copyToClipboard(category.form_link)}
-                      className="size-5 cursor-pointer text-gray-600"
+                      className="mx-auto size-5 cursor-pointer text-gray-600"
                     />
                   </td>
                   <td className="w-32 p-4 text-center">
