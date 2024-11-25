@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 'use client';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -326,15 +327,15 @@ const TournamentReports: React.FC = () => {
   });
 
   return (
-    <div className="flex h-screen max-h-screen w-full flex-col items-center p-6">
-      <header className="mb-6 w-full max-w-5xl">
-        <h1 className="text-2xl font-normal text-black">Tournament Reports</h1>
-      </header>
-      <div className="grid w-full max-w-5xl grid-cols-1 gap-12 sm:grid-cols-2 md:grid-cols-3">
+    <div className="flex flex-col items-center">
+      <h1 className="mb-6 mr-auto text-2xl font-normal text-black">
+        Tournament Reports
+      </h1>
+      <div className="flex flex-row flex-wrap gap-5">
         {reports.map((report, index) => (
           <div
             key={index}
-            className="flex h-[200px] w-[320px] cursor-pointer flex-col items-center justify-center rounded-lg bg-white shadow-lg"
+            className="flex h-[200px] w-[calc(34%-2rem)] min-w-[250px] cursor-pointer flex-col items-center justify-center rounded-lg bg-white shadow-lg"
             onClick={() => openModal(report.label)}
           >
             <div className="h-18 w-18 mb-4 flex items-center justify-center rounded-full">
