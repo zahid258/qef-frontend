@@ -4,11 +4,5 @@ import BadgeConfigurationTable from '@/components/tables/badges-table';
 export default function BadgeConfiguration() {
   const handleCreateClick = () => {};
 
-  return (
-    <div className="h-screen w-full flex-grow md:flex">
-      <div className="flex-grow">
-        <BadgeConfigurationTable onCreateClick={handleCreateClick} />
-      </div>
-    </div>
-  );
+  return <BadgeConfigurationTable onCreateClick={handleCreateClick} />;
 }

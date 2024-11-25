@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
+import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
+import { useVerifyUserPassword } from '@/react-query/hooks/adminUser/useVerifyPassword';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
 import DeleteEntityModal from './delete-entity-modal';
-import { useSession } from 'next-auth/react';
-import { CustomUser } from '@/auth.config';
-import { useVerifyUserPassword } from '@/react-query/hooks/adminUser/useVerifyPassword';
 import ButtonLoader from '../loaders/ButtonLoader';
-import toast from 'react-hot-toast';
 
 type VerifyIdentityModalProps = {
   isModalOpen: boolean;
@@ -57,6 +57,7 @@ const VerifyIdentityModal = ({
       toast.error('Invalid Password. Please try again.');
       closeModal();
     }
+
     if (isSuccess) {
       setDeleteModalOpen(true);
     }

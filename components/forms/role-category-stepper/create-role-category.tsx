@@ -1,5 +1,27 @@
 /* eslint-disable max-lines */
 'use client';
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  PointerSensor,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,28 +49,6 @@ import { useGenerateForm } from '@/react-query/hooks/form/useGenerateForm';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
-import {
-  closestCenter,
-  DndContext,
-  DragEndEvent,
-  PointerSensor,
-  useSensor,
-  useSensors
-} from '@dnd-kit/core';
-import {
-  arrayMove,
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 
 interface SubRoleCategory {
@@ -148,11 +148,8 @@ export const CreateRoleCategory: React.FC = () => {
         font_weight: String(field.font_weight)
       }));
       setSortedFields(formattedFields);
-      console.log('sortedFields initialized:', formattedFields);
     }
   }, [FormFields]);
-
-  console.log('FORM FIELDS', FormFields?.data);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -881,7 +878,7 @@ export const CreateRoleCategory: React.FC = () => {
                           <th className="px-2 py-2 text-sm text-gray-600">
                             WEIGHT
                           </th>
-                          <th className="px-2 py-2 text-sm text-gray-600"></th>
+                          <th className="px-2 py-2 text-sm text-gray-600" />
                         </tr>
                       </thead>
                       <tbody>
