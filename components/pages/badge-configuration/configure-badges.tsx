@@ -520,21 +520,37 @@ export default function BadgeConfigurationPreview({
   }, [templates]);
 
   return (
-    <div className="flex h-full w-full space-x-6 overflow-hidden">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
       {/* Show editing form only if in edit mode or not created yet */}
-      <div className="no-scrollbar max-w-1/4 flex w-1/4 flex-col space-y-4 overflow-y-scroll">
+      <div className="col-span-1 gap-4 sm:col-span-12 lg:col-span-4 2xl:col-span-3">
         {!isCreated ? (
-          isEditing ? (
-            <>
-              {/* Show multiple fields in editing mode (one for each template) */}
-              <BadgeEditSection
-                templates={templates}
-                updating={updating}
-                handleFileChange={handleFileChange}
-                handleSaveSingleTemplate={handleSaveSingleTemplate}
-                handlePreview={handlePreview}
-              />
-              <div className="mt-6 flex justify-end space-x-4">
+          <>
+            {/* Scroll Area - X in sm | Y in lg */}
+            <div className="no-scrollbar flex flex-row gap-4 overflow-auto lg:h-[calc(100vh-12rem)] lg:flex-col">
+              {isEditing ? (
+                // Show multiple fields in editing mode (one for each template)
+                <BadgeEditSection
+                  templates={templates}
+                  updating={updating}
+                  handleFileChange={handleFileChange}
+                  handleSaveSingleTemplate={handleSaveSingleTemplate}
+                  handlePreview={handlePreview}
+                />
+              ) : (
+                // Show multiple fields when not editing (creating new badges)
+                <BadgeCreateSection
+                  isPending={isPending}
+                  badgeFiles={badgeFiles}
+                  handleFileChange={handleFileChange}
+                  handleCreateSingleClick={handleCreateSingleClick}
+                  handlePreview={handlePreview}
+                />
+              )}
+            </div>
+
+            {/* Actions */}
+            {isEditing ? (
+              <div className="mt-2 flex justify-end space-x-4">
                 <Button variant="faded" onClick={handleDiscardClick}>
                   Discard
                 </Button>
@@ -546,18 +562,8 @@ export default function BadgeConfigurationPreview({
                   Save
                 </Button>
               </div>
-            </>
-          ) : (
-            <>
-              {/* Show multiple fields when not editing (creating new badges) */}
-              <BadgeCreateSection
-                isPending={isPending}
-                badgeFiles={badgeFiles}
-                handleFileChange={handleFileChange}
-                handleCreateSingleClick={handleCreateSingleClick}
-                handlePreview={handlePreview}
-              />
-              <div className="mt-6 flex justify-end space-x-4">
+            ) : (
+              <div className="mt-2 flex justify-end space-x-4">
                 <Button
                   variant="maroon"
                   onClick={handleCreateClick}
@@ -566,25 +572,23 @@ export default function BadgeConfigurationPreview({
                   {isPending ? <ButtonLoader /> : 'Create'}
                 </Button>
               </div>
-            </>
-          )
+            )}
+          </>
         ) : (
-          <div className="no-scrollbar max-w-1/4 flex w-1/4 flex-col space-y-4 overflow-y-scroll rounded-md border bg-gray-50 p-4">
-            <BadgePagesListSection
-              isActive={isActive}
-              templates={templates}
-              selectedTemplate={selectedTemplate}
-              handleEditClick={handleEditClick}
-              handleDisableClick={handleDisableClick}
-              handleEnableClick={handleEnableClick}
-              handleDeleteClick={handleDeleteClick}
-              handlePreviewClick={handlePreviewClick}
-            />
-          </div>
+          <BadgePagesListSection
+            isActive={isActive}
+            templates={templates}
+            selectedTemplate={selectedTemplate}
+            handleEditClick={handleEditClick}
+            handleDisableClick={handleDisableClick}
+            handleEnableClick={handleEnableClick}
+            handleDeleteClick={handleDeleteClick}
+            handlePreviewClick={handlePreviewClick}
+          />
         )}
       </div>
 
-      <div className="!ml-0 flex w-full flex-col items-center rounded-md bg-black text-white lg:w-3/4">
+      <div className="col-span-1 gap-4 sm:col-span-12 lg:col-span-8 2xl:col-span-9">
         <BadgePreviewStatic
           previewImage={previewImage}
           isEditing={isEditing}

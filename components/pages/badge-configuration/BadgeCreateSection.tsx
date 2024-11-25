@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button';
+import { cssSmallText } from '@/utils/CSS.util';
 import { BadgeSize } from './badge-preview';
 
 type Props = {
@@ -21,12 +22,15 @@ const BadgeCreateSection = ({
       key={size}
       className="flex flex-col space-y-2 rounded-md border bg-gray-50 p-4"
     >
-      <h3 className="font-medium text-gray-400">{`Upload ${size} Background`}</h3>
+      <h3
+        className={`${cssSmallText} mb-2 font-normal capitalize text-gray-500`}
+      >{`Upload ${size} Background`}</h3>
+
       <input
         type="file"
         accept=".jpg, .jpeg, .png"
         onChange={(e) => handleFileChange(e, size as BadgeSize)}
-        className="mb-2"
+        className="text-13px mb-2"
       />
       <div className="h-5 w-full overflow-hidden">
         {badgeFiles[size as BadgeSize] ? (
