@@ -39,7 +39,8 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     mutate: inviteAdmin,
     isPending,
     isError,
-    isSuccess
+    isSuccess,
+    error
   } = useInviteAdmin();
 
   useEffect(() => {
@@ -93,7 +94,12 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     }
 
     if (isError) {
-      toast.error('Failed to send invite. Please try again.');
+      const newError: any = error;
+      if (newError?.status == 409 && newError?.response?.data?.message) {
+        toast.error(`${newError?.response?.data?.message}`);
+      } else {
+        toast.error('Failed to send invite. Please try again.');
+      }
     }
   }, [isSuccess, isError, onClose]);
 
@@ -174,7 +180,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
           </Button>
           <Button
             type="submit"
-            className="flex items-center rounded-md"
+            className="flex items-center rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Send Invite'}
