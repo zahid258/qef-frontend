@@ -19,8 +19,10 @@ export const useForgotPassword = (
 > => {
   return useMutation({
     mutationFn: ({ email }: ForgotPasswordVariables) => forgotPassword(email),
-    onSuccess: (result) => {
-      localStorage.setItem('reset-token', result.token);
+    onSuccess: (result: any) => {
+      if (result?.data.token) {
+        localStorage.setItem('reset-token', result.data.token);
+      }
       console.log('Password recovery email sent:', result.message);
       onNext();
     }

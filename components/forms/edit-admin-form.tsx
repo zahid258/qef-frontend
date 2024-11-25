@@ -1,14 +1,14 @@
 /* eslint-disable max-lines */
 'use client';
+import { Plus, X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { useTournament } from '@/context/TournamentContext';
 import { IAdminUser } from '@/interface/admin/getAllAdmins';
 import { useEditAdminUser } from '@/react-query/hooks/admin/useEditAdminDetails';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
-import { Plus, X } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import React, { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveChangesModal from '../modal/save-changes-modal';
@@ -64,8 +64,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
 
       editAdminUserDetails({
         userId: admin.user_id,
-        firstName: fullName.split(' ')[0],
-        lastName: fullName.split(' ')[1] || '',
+        fullName,
         email,
         roleCategoryIds: categoryIds
       });
@@ -127,6 +126,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
       prev.filter((category) => category.id !== id)
     );
   };
+
   const handleDiscardField = () => {
     setFullName(`${admin.first_name} ${admin.last_name}`);
     setEmail(admin.email);

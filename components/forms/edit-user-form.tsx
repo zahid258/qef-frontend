@@ -14,8 +14,8 @@ import { Button } from '@/components/ui/button';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { CustomUser } from '@/auth.config';
-import ButtonLoader from '../loaders/ButtonLoader';
 import { validateEmail } from '@/utils/validateEmail';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 interface EditUserFormProps {
   user: IUser;
@@ -63,6 +63,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const handleDiscardClick = () => {
     setIsDiscardModalOpen(true);
   };
+
   const handleDiscard = () => {
     setIsDiscardModalOpen(false);
     setFormData(user);

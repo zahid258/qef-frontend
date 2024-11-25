@@ -3,19 +3,12 @@ import fetcher from '@/lib/axios/axiosFetcher';
 interface IEditAdminUserRequest {
   userId: number;
   email?: string;
-  firstName?: string;
-  lastName?: string;
+  fullName?: string;
   roleCategoryIds?: number[];
 }
 
 export const editAdminUser = async (
-  {
-    userId,
-    email,
-    firstName,
-    lastName,
-    roleCategoryIds
-  }: IEditAdminUserRequest,
+  { userId, email, fullName, roleCategoryIds }: IEditAdminUserRequest,
   token: string
 ) => {
   try {
@@ -23,8 +16,7 @@ export const editAdminUser = async (
       `/api/v1/admin/edit/${userId}`,
       {
         email,
-        firstName,
-        lastName,
+        fullName,
         roleCategoryIds
       },
       {

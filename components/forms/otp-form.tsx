@@ -1,11 +1,11 @@
 'use client';
+import Image from 'next/image';
+import Link from 'next/link';
+import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import Logo from '@/public/logo.svg';
 import { useVerifyOtp } from '@/react-query/hooks/auth/verifyOtp';
 import { AuthFormProps } from '@/types';
-import Image from 'next/image';
-import Link from 'next/link';
-import React, { useRef, useState } from 'react';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 export default function OTPForm({ onNext }: AuthFormProps) {

@@ -1,8 +1,8 @@
 'use client';
 import { X } from 'lucide-react';
 import React from 'react';
-import { badgeDimensions } from './badge-preview';
 import BadgePreviewDynamic from './badge-preview-dynamic';
+import { badgeDimensions } from './pages/badge-configuration/badge-preview';
 
 interface AccreditationStatusProps {
   onClose: () => void;

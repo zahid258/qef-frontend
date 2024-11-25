@@ -1,15 +1,15 @@
 /* eslint-disable max-lines */
 'use client';
 
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import DateRangeSelector from '../date-range-picker-calander';
 import ButtonLoader from '../loaders/ButtonLoader';
 
@@ -55,7 +55,6 @@ const CreateTournamentForm = () => {
   const {
     mutate: createTournament,
     isPending,
-    isError,
     isSuccess
   } = useCreateTournament();
 
@@ -82,8 +81,10 @@ const CreateTournamentForm = () => {
     setErrors((prev) => ({ ...prev, ...newErrors }));
     return newErrors;
   };
+
   const handleCreateTournament = () => {
     const val = validateForm();
+
     if (Object.keys(val).length > 0) {
       // Show error messages in toast
       Object.values(val).forEach((message) => {
@@ -129,11 +130,7 @@ const CreateTournamentForm = () => {
       resetForm();
       router.push('/portal');
     }
-
-    if (isError) {
-      toast.error('An error occurred while creating the tournament.');
-    }
-  }, [isSuccess, isError]);
+  }, [isSuccess]);
 
   // If the user does not have the required permission, redirect them
   // if (!hasPermission('Create Tournaments')) {
