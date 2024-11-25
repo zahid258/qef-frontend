@@ -34,7 +34,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!fullName.trim()) {
+    if (!fullName?.trim()) {
       toast.error('Full Name is required');
       return;
     }

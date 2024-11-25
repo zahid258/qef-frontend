@@ -67,14 +67,16 @@ const AdminProfile = () => {
   }, [isSuccess, isError]);
 
   const handleSavePassword = () => {
-    if (
+    if(!currentPassword?.trim()){
+      toast.error('Please enter current password');
+    }else if (
       newPassword === confirmPassword &&
       validation.hasUpperCase &&
       validation.hasLowerCase &&
       validation.hasNumberOrSpecialChar &&
       validation.isValidLength
     ) {
-      updatePassword({ email, newPassword });
+      updatePassword({ email, newPassword, currentPassword });
     } else {
       toast.error('Password does not meet all criteria or does not match');
     }
