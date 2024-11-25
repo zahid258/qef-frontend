@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { cssSmallText } from '@/utils/CSS.util';
 import { BadgeSize } from './badge-preview';
+import { validateFileSize } from './utils';
+import { toast } from 'react-hot-toast';
 
 type Props = {
   templates?: any;
@@ -19,6 +21,22 @@ const BadgeEditSection: React.FC<Props> = ({
   handleSaveSingleTemplate,
   handlePreview
 }) => {
+  const handleFileChangeWithValidation = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    size: BadgeSize,
+    template: BadgeTemplate
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!validateFileSize(file.size)) {
+      toast.error(`File size for ${size} badge must be less than 10MB`);
+      e.target.value = '';
+      return;
+    }
+    handleFileChange(e, size, template);
+  };
+
   return templates?.templates.map((template: BadgeTemplate) => (
     <div
       key={template.badge_template_id}
@@ -31,9 +49,9 @@ const BadgeEditSection: React.FC<Props> = ({
         type="file"
         accept=".jpg, .jpeg, .png"
         onChange={(e) =>
-          handleFileChange(e, template.fields.size as BadgeSize, template)
+          handleFileChangeWithValidation(e, template.fields.size as BadgeSize, template)
         }
-        className="text-13px mb-2"
+        className="text-13px mb-2 text-gray-500"
       />
 
       <div className="h-5 w-full overflow-hidden">
@@ -47,7 +65,7 @@ const BadgeEditSection: React.FC<Props> = ({
             Selected File: {template.fields.logo}
           </a>
         ) : (
-          <p className="text-sm text-gray-500">No File Chosen</p>
+          <p className="text-sm">No File Chosen</p>
         )}
       </div>
       <Button

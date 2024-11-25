@@ -1,13 +1,13 @@
 /* eslint-disable max-lines */
 'use client';
-import React, { useEffect, useState } from 'react';
-import PhoneInput from 'react-phone-input-2';
-import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
-import 'react-phone-input-2/lib/style.css';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
+import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 interface FormData {
@@ -154,6 +154,7 @@ export default function RegistrationForm() {
           <PhoneInput
             country="qa"
             value={formData.phoneNumber || ''}
+            excludeCountries={['il']}
             placeholder="Phone Number"
             onChange={(value: string) =>
               handleInputChange('phoneNumber', value)
