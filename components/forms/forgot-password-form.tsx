@@ -1,16 +1,4 @@
 'use client';
-import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import Logo from '@/public/logo.svg';
-import { useForgotPassword } from '@/react-query/hooks/auth/forgotPassword';
-import { AuthFormProps } from '@/types';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail } from 'lucide-react';
 import Image from 'next/image';
@@ -18,8 +6,20 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import * as z from 'zod';
-import ButtonLoader from '../loaders/ButtonLoader';
+import { AuthFormProps } from '@/types';
+import { useForgotPassword } from '@/react-query/hooks/auth/forgotPassword';
+import Logo from '@/public/logo.svg';
+import { Input } from '@/components/ui/input';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage
+} from '@/components/ui/form';
+import { Button } from '@/components/ui/button';
 import { validateEmail } from '@/utils/validateEmail';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Enter a valid email address' })
@@ -42,6 +42,7 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
     if (!validateEmail(data.email || '')) {
       return;
     }
+
     try {
       await mutateAsync({ email: data.email });
     } catch (error) {

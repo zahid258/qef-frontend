@@ -19,8 +19,8 @@ import {
   FormMessage
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
-import ButtonLoader from '../loaders/ButtonLoader';
 import { validateEmail } from '@/utils/validateEmail';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 const adminFormSchema = z.object({
   email: z
@@ -49,6 +49,7 @@ export default function UserAuthForm() {
 
   const onSubmit = async (data: FieldValues) => {
     setLoading(true);
+
     if (!validateEmail(data.email)) {
       return;
     }

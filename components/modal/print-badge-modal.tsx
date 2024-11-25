@@ -6,8 +6,8 @@ import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { CustomUser } from '@/auth.config';
-import BadgeContainer from '../badge-container';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
+import BadgeContainer from '../pages/badge-configuration/badge-container';
 
 interface PrintUserBadgeModalProps {
   isModalOpen: boolean;

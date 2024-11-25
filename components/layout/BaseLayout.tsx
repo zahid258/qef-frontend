@@ -15,7 +15,7 @@ const BaseLayout = ({
       {/* <Banner /> */}
       <div className="rounded-xl bg-white/50 p-4 backdrop-blur-md md:p-8">
         <Header pageTitle={title} />
-        <div className={`mt-4 md:flex lg:space-x-4 ${className}`}>
+        <div className={`mt-4 md:flex xl:space-x-4 ${className}`}>
           {children}
         </div>
       </div>
