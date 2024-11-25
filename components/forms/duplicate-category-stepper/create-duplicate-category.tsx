@@ -1,12 +1,12 @@
 /* eslint-disable max-lines */
 'use client';
+import Image from 'next/image';
+import React, { useState } from 'react';
+import toast from 'react-hot-toast';
 import DuplicateTournamentTable from '@/components/tables/duplicate-tournament-table';
 import { Button } from '@/components/ui/button';
 import { duplicateSteps } from '@/constants/steps';
 import { cn } from '@/lib/utils';
-import Image from 'next/image';
-import React, { useState } from 'react';
-import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
 import DuplicateRoleCategoryForm from '../duplicate-role-category-form';

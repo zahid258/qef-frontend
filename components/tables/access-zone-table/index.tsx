@@ -13,6 +13,7 @@ import {
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
 import DisableAccessZoneModal from '@/components/modal/disable-access-zone-modal';
 import EnableAccessZoneModal from '@/components/modal/enable-access-zone-modal';
@@ -27,7 +28,6 @@ import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEna
 import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
-import Image from 'next/image';
 import enableDisable from '@/public/enable-Disable.svg';
 
 type AccessZoneTableProps = {

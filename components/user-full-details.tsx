@@ -5,14 +5,16 @@ import { useSession } from 'next-auth/react';
 // import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
+import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
-import BadgePreview, { badgeDimensions } from '@/components/badge-preview';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import EditIcon from '@/public/edit.svg';
 import DisableIcon from '@/public/lock-slash.svg';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import PrintBadgeModal from './modal/print-badge-modal';
-import Image from 'next/image';
+import BadgePreview, {
+  badgeDimensions
+} from './pages/badge-configuration/badge-preview';
 
 interface UserFullDetailsProps {
   redirect?: boolean;

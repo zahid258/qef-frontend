@@ -1,3 +1,4 @@
+/* eslint-disable import/no-unused-modules */
 /* eslint-disable max-lines */
 'use client';
 import { CustomUser } from '@/auth.config';
@@ -161,7 +162,6 @@ export const CreateRoleCategory: React.FC = () => {
         font_weight: String(field.font_weight)
       }));
       setSortedFields(formattedFields);
-      console.log('sortedFields initialized:', formattedFields);
     }
   }, [FormFields]);
 
@@ -222,7 +222,7 @@ export const CreateRoleCategory: React.FC = () => {
     if (formError) {
       toast.error('Failed to generated registration form.');
     }
-  }, [formSuccess, formError]);
+  }, [formSuccess, formError, router]);
 
   useEffect(() => {
     if (isSuccess) {
@@ -1150,7 +1150,7 @@ export const CreateRoleCategory: React.FC = () => {
                       + Add
                     </Button>
                     <Button
-                      className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
+                      className={` text-black70 min-w-[100px] bg-black40 hover:bg-black50`}
                       onClick={() => {
                         const updatedFields = fields.filter(
                           (_, index) => !selectedSubRole.includes(index)
@@ -1287,7 +1287,7 @@ export const CreateRoleCategory: React.FC = () => {
           >
             {currentStep !== 0 && (
               <Button
-                className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
+                className={`text-black70  mr-2 bg-black40 hover:bg-black50 `}
                 onClick={discardField}
                 disabled={currentStep === 0}
               >
@@ -1298,7 +1298,7 @@ export const CreateRoleCategory: React.FC = () => {
               {/* {currentStep !== 0 && ( */}
               <div>
                 <Button
-                  className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
+                  className={`text-black70  mr-2 bg-black40 hover:bg-black50 `}
                   onClick={currentStep === 0 ? discardField : prevStep}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
@@ -1308,7 +1308,7 @@ export const CreateRoleCategory: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 {currentStep === 1 && fields.length === 0 && (
                   <Button
-                    className="mr-2 bg-black40 text-black70 hover:bg-black50"
+                    className="text-black70 mr-2 bg-black40 hover:bg-black50"
                     onClick={handleSkip}
                   >
                     Skip
@@ -1317,7 +1317,7 @@ export const CreateRoleCategory: React.FC = () => {
                 {currentStep === 1 && fields.length > 0 && (
                   <>
                     <Button
-                      className="mr-2 bg-black40 text-black70 hover:bg-black50"
+                      className="text-black70 mr-2 bg-black40 hover:bg-black50"
                       onClick={handleSkip}
                     >
                       Skip

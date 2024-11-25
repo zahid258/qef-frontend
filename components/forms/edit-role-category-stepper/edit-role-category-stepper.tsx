@@ -2,6 +2,7 @@
 'use client';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -30,7 +31,6 @@ import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormField
 import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
-import { useSearchParams } from 'next/navigation';
 import {
   closestCenter,
   DndContext,
@@ -49,14 +49,13 @@ import { CSS } from '@dnd-kit/utilities';
 import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
-import { Checkbox } from '@/components/ui/checkbox';
 
 interface SubRoleCategory {
   subRoleCategoryId: string;
@@ -1343,7 +1342,7 @@ export const EditRoleCategory: React.FC = () => {
                       + Add
                     </Button>
                     <Button
-                      className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
+                      className={` text-black70 min-w-[100px] bg-black40 hover:bg-black50`}
                       onClick={() => {
                         const updatedFields = fields.filter(
                           (_, index) => !selectedSubRole.includes(index)
@@ -1566,7 +1565,7 @@ export const EditRoleCategory: React.FC = () => {
           >
             {currentStep !== 0 && (
               <Button
-                className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
+                className={`text-black70  mr-2 bg-black40 hover:bg-black50 `}
                 onClick={discardField}
                 disabled={currentStep === 0}
               >
@@ -1577,7 +1576,7 @@ export const EditRoleCategory: React.FC = () => {
               {/* {currentStep !== 0 && ( */}
               <div>
                 <Button
-                  className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
+                  className={`text-black70  mr-2 bg-black40 hover:bg-black50 `}
                   onClick={currentStep === 0 ? discardField : prevStep}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
@@ -1587,7 +1586,7 @@ export const EditRoleCategory: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 {currentStep === 1 && fields.length === 0 && (
                   <Button
-                    className="mr-2 bg-black40 text-black70 hover:bg-black50"
+                    className="text-black70 mr-2 bg-black40 hover:bg-black50"
                     onClick={handleSkip}
                   >
                     Skip
@@ -1596,7 +1595,7 @@ export const EditRoleCategory: React.FC = () => {
                 {currentStep === 1 && fields.length > 0 && (
                   <>
                     <Button
-                      className="mr-2 bg-black40 text-black70 hover:bg-black50"
+                      className="text-black70 mr-2 bg-black40 hover:bg-black50"
                       onClick={handleSkip}
                     >
                       Skip
