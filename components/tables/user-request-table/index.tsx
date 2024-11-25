@@ -1,0 +1,457 @@
+/* eslint-disable max-lines */
+'use client';
+import { Key } from 'readline';
+import {
+  // CheckCircle,
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  User2
+} from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import React, { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
+import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import ThreeDotsButton from '@/components/ui/three-dots-button';
+import { useTournament } from '@/context/TournamentContext';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import Edit from '@/public/edit.svg';
+import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
+import { hasPermission } from '@/utils/hasPermission';
+import { Table, TableHeaders } from '@/components/ui/table';
+import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+
+interface Filters {
+  roleCategory: string;
+  roleCategoryId?: string | number;
+  subRoleCategory: string;
+  subRoleCategoryId?: string | number;
+  userStatus: string;
+}
+
+interface UserTableProps {
+  searchText: string;
+  onRowClick: (user: IUser) => void;
+  onEditUser: (user: IUser) => void;
+  selectedUser: IUser | null;
+  editingUser: IUser | null;
+  newUserModalOpen: boolean;
+  filters: Filters;
+  setBadgeOpen: any;
+  setBadge: any;
+}
+
+const UserRequestTable: React.FC<UserTableProps> = ({
+  searchText,
+  onEditUser,
+  setBadgeOpen,
+  setBadge,
+  filters
+}) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [dropdownStates, setDropdownStates] = useState<{
+    [key: number]: boolean;
+  }>({});
+  const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
+//   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+//   const [selectedUserId, setSelectedUserId] = useState<string>('');
+  const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+  const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
+  const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
+  const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
+  const [userStatus, setUserStatus] = useState('rejected,pending');
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+  const permissions = user?.permissions;
+
+  const { tournamentId } = useTournament();
+
+
+  useEffect(() => {
+    if (filters.userStatus === 'Pending') {
+      setUserStatus('pending');
+    } else if (filters.userStatus === 'Rejected') {
+      setUserStatus('rejected');
+    } else {
+      setUserStatus('rejected,pending');
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
+
+  useEffect(() => {
+    setIsFloatingMenuVisible(selectedUserIds.size > 0);
+  }, [selectedUserIds]);
+
+  // Fetch users using the custom hook
+  const { data } = useGetAllUsers({
+    token,
+    page: currentPage,
+    search: debouncedSearchText,
+    tournamentId: String(tournamentId),
+    roleCategoryId: String(filters.roleCategoryId),
+    subRoleCategoryId: String(filters.subRoleCategoryId),
+    status: userStatus
+  });
+
+  const { mutateAsync: updateAdminStatus } = useEnableDisableAdminUser({
+    token
+  });
+
+  // Handle pagination
+  const totalPages = data ? Math.ceil(data.total / data.limit) : 0;
+
+  const handlePrevPage = () => {
+    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
+  };
+
+  const toggleDropdown = (id: number) => {
+    setDropdownStates((prev) => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
+  const closeAllDropdowns = () => {
+    setDropdownStates({});
+  };
+
+//   const openVerifyIdentityModal = (userId: string) => {
+//     setSelectedUserId(userId);
+//     setIsVerifyModalOpen(true);
+//   };
+
+  const usersToDisplay = data
+    ? data.data
+        .slice()
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+        .slice((currentPage - 1) * 10, currentPage * 10)
+    : [];
+
+  //   const handlePrintBadges = () => {
+  //     const userIds = Array.from(selectedUserIds);
+
+  //     sessionStorage.setItem('selectedUserIds', JSON.stringify(userIds));
+
+  //     if (selectedUserIds.size > 1) {
+  //       router.push('/dashboard/print-multiple');
+  //     } else if (selectedUserIds.size === 1) {
+  //       setIsPrintBadgeModalOpen(true);
+  //     }
+  //   };
+
+  const onEditClick = (user: IUser) => {
+    onEditUser(user);
+    closeAllDropdowns();
+  };
+
+  const handleSelectAllChange = (checked: boolean) => {
+    setIsSelectAll(checked);
+    setSelectedUserIds(
+      new Set(checked ? usersToDisplay.map((user) => user.userId) : [])
+    );
+  };
+
+  const handleUnselectAll = () => {
+    setSelectedUserIds(new Set());
+    setIsSelectAll(false);
+  };
+
+  const handleIndividualCheckboxChange = (userId: Key, checked: boolean) => {
+    setSelectedUserIds((prev) => {
+      const newSelected = new Set(prev);
+
+      if (checked) {
+        newSelected.add(userId);
+      } else {
+        newSelected.delete(userId);
+      }
+
+      const allCurrentUsersSelected = usersToDisplay.every((user) =>
+        newSelected.has(user.userId)
+      );
+      setIsSelectAll(allCurrentUsersSelected);
+
+      return newSelected;
+    });
+  };
+
+  const handleCloseFloatingMenu = () => {
+    setSelectedUserIds(new Set()); // Clear selections
+    setIsSelectAll(false);
+  };
+
+  const onAccept = async () => {
+    if (selectedUserIds.size === 1) {
+      const userId = Array.from(selectedUserIds)[0];
+      await handleAceptUser(userId);
+    } else if (selectedUserIds.size > 1) {
+      for (const userId of Array.from(selectedUserIds)) {
+        await handleAceptUser(userId);
+      }
+      toast.success('Users approved successfully.');
+    }
+  };
+
+  const onReject = async () => {
+    if (selectedUserIds.size === 1) {
+      const userId = Array.from(selectedUserIds)[0];
+      await handleRejectUser(userId);
+    } else if (selectedUserIds.size > 1) {
+      for (const userId of Array.from(selectedUserIds)) {
+        await handleRejectUser(userId);
+      }
+      toast.success('Users rejected successfully.');
+    }
+  };
+
+  const handleAceptUser = async (userId: Key) => {
+    await updateAdminStatus({
+      userId: +userId,
+      status: 'approved',
+      rejectedReason: ''
+    });
+    toast.success('User approved successfully.');
+  };
+
+  const handleRejectUser = async (userId: Key) => {
+    await updateAdminStatus({
+      userId: +userId,
+      status: 'rejected',
+      rejectedReason: 'Invalid registration details'
+    });
+    toast.success('User rejected successfully.');
+  };
+  return (
+    <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-1">
+          <button
+            onClick={() => setCurrentPage(1)}
+            disabled={currentPage === 1}
+            className="rounded-full text-gray-600"
+          >
+            <ChevronFirst />
+          </button>
+          <button
+            onClick={handlePrevPage}
+            disabled={currentPage === 1}
+            className="rounded-full text-gray-600"
+          >
+            <ChevronLeft />
+          </button>
+          <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
+            {currentPage}
+          </div>
+          <button
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+            className="rounded-full text-gray-600"
+          >
+            <ChevronRight />
+          </button>
+          <button
+            onClick={() => setCurrentPage(totalPages)}
+            disabled={currentPage === totalPages}
+            className="rounded-full text-gray-600"
+          >
+            <ChevronLast />
+          </button>
+        </div>
+        <p className="text-black">
+          {currentPage}-{totalPages} of {data?.total}
+        </p>
+      </div>
+
+      <Table showMinHeight minWidth="65rem  ">
+        <TableHeaders
+          headers={[
+            {
+              title: (
+                <div onClick={(e) => e.stopPropagation()}>
+                  <Checkbox
+                    checked={isSelectAll}
+                    onCheckedChange={handleSelectAllChange}
+                    aria-label="Select All Users"
+                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                      isSelectAll ? '!bg-gold' : 'bg-none'
+                    }`}
+                  />
+                </div>
+              ),
+              className: 'text-left'
+            },
+            { title: 'Registration ID & Name', className: 'text-left' },
+            { title: 'Role Category', className: 'text-left' },
+            { title: 'Sub-Role Category', className: 'text-left' },
+            { title: 'Status', className: 'text-center' },
+            { title: '', className: 'text-center' },
+            { title: '', className: 'text-right' }
+          ]}
+        />
+        <tbody className="overflow-hidden">
+          {usersToDisplay.length === 0 ? (
+            <tr className="border-t">
+              <td colSpan={8} className="p-3  text-center text-gray-400">
+                No available users.
+              </td>
+            </tr>
+          ) : (
+            usersToDisplay.map((user, index) => (
+              <tr
+                key={String(user.userId)}
+                className={`border-t border-gray-300 hover:bg-gray-100 ${
+                  index > 8 ? '' : 'border-b'
+                }`}
+              >
+                {Array.from({ length: 7 }, (_, tdIndex) => (
+                  <td
+                    key={tdIndex}
+                    className={`p-3 ${
+                      tdIndex >= 1 ? 'cursor-pointer' : ''
+                    } text-gray-800`}
+                    onClick={() => {
+                      setBadge(user);
+                      setBadgeOpen(true);
+                    }}
+                  >
+                    {tdIndex === 0 && (
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                            selectedUserIds.has(user.userId)
+                              ? '!bg-gold'
+                              : 'bg-none'
+                          }`}
+                          checked={selectedUserIds.has(user.userId)}
+                          onCheckedChange={(checked) =>
+                            handleIndividualCheckboxChange(
+                              user.userId,
+                              checked as boolean
+                            )
+                          }
+                          aria-label={`Select user ${user.firstName} ${user.lastName}`}
+                        />
+                      </div>
+                    )}
+                    {tdIndex === 1 && (
+                      <>
+                        <div className="text-[#ADB5BD]">{user.regNumber}</div>
+                        <div>
+                          {user.firstName} {user.lastName}
+                        </div>
+                      </>
+                    )}
+                    {tdIndex === 2 && (user.roleCategoryName || 'N/A')}
+                    {tdIndex === 3 && (user.subRoleName || 'N/A')}
+                    {tdIndex === 4 && (
+                      <Badge
+                        className={`flex min-w-[100px] items-center justify-center border ${
+                          user.status === 'approved'
+                            ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
+                            : user.status === 'pending'
+                            ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
+                            : 'border-red-500 bg-red-100 text-red-500'
+                        }`}
+                        variant={
+                          user.status === 'approved'
+                            ? 'secondary'
+                            : user.status === 'pending'
+                            ? 'outline'
+                            : 'outline'
+                        }
+                      >
+                        {user.status === 'approved'
+                          ? 'Active'
+                          : user.status === 'pending'
+                          ? 'Pending'
+                          : 'Rejected'}
+                      </Badge>
+                    )}
+                  </td>
+                ))}
+                {hasPermission(permissions, ['Create Users']) && (
+                  <td className="relative p-3 text-right">
+                    <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                      <ThreeDotsButton onClick={() => toggleDropdown(index)} />
+                      {dropdownStates[index] && (
+                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
+                          <ul className="flex flex-col">
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => {
+                                //   openVerifyIdentityModal(String(user.userId));
+                                  closeAllDropdowns();
+                                }}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <User2 className="h-4 w-4" />
+                                <span>View User Details</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => onEditClick(user)}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <Image src={Edit} alt="Edit" />
+                                <span>Edit</span>
+                              </button>
+                            </li>
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                )}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </Table>
+
+      {isFloatingMenuVisible && (
+        <FloatingMenuUserRequest
+          onClose={handleCloseFloatingMenu}
+          onAccept={onAccept}
+          onReject={onReject}
+          onSelectAll={() => handleSelectAllChange(true)}
+          onUnselectAll={handleUnselectAll}
+          isAllSelected={isSelectAll}
+        />
+      )}
+      <PrintBadgeModal
+        isModalOpen={isPrintBadgeModalOpen}
+        onClose={() => setIsPrintBadgeModalOpen(false)}
+        onPrint={() => toast.success('Badge printed successfully')}
+        userId={String(Array.from(selectedUserIds)[0])}
+      />
+    </div>
+  );
+};
+
+export default UserRequestTable;

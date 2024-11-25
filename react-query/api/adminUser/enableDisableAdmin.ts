@@ -2,17 +2,18 @@ import fetcher from '@/lib/axios/axiosFetcher';
 
 interface IEnableDisableAdminRequest {
   userId: number;
-  status: 'approved' | 'pending';
+  status: 'rejected' | 'approved' | 'pending';
+  rejectedReason?: string;
 }
 
 export const enableDisableAdminUser = async (
-  { userId, status }: IEnableDisableAdminRequest,
+  { userId, status, rejectedReason }: IEnableDisableAdminRequest,
   token: string
 ) => {
   try {
     const response = await fetcher.patch(
       '/api/v1/super-admin/enable-disable',
-      { userId, status },
+      { userId, status, rejectedReason },
       {
         headers: {
           Authorization: `Bearer ${token}`

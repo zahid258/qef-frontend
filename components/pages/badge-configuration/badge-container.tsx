@@ -47,7 +47,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       ? '/supervisor'
       : role === 'Admin'
       ? '/dashboard/users'
-      : null;
+      : '/';
 
   //TODO: remove comments
 
