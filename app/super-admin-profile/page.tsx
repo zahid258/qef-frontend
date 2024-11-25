@@ -61,6 +61,8 @@ const AdminProfile = () => {
     if (isSuccess) {
       toast.success('Password changed successfully');
       setShowChangePassword(false);
+      signOut({ callbackUrl: '/' });
+      toast.success('Logging out...');
     }
   }, [isSuccess, isError]);
 
