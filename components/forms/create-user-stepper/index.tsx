@@ -1,12 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import { X } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
-import PhoneInput from 'react-phone-input-2';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import { Input } from '@/components/ui/input';
@@ -19,8 +12,15 @@ import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGet
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
-import 'react-phone-input-2/lib/style.css';
 import { validateEmail } from '@/utils/validateEmail';
+import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import PhoneInput from 'react-phone-input-2';
+import 'react-phone-input-2/lib/style.css';
 
 interface UserDetailsProps {
   user?: IUser;
@@ -363,6 +363,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 <PhoneInput
                   country="qa"
                   placeholder="Phone Number"
+                  excludeCountries={['is']}
                   onChange={(value) => setPhoneNumber(value)}
                   inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
                   buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"

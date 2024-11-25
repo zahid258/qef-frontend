@@ -209,21 +209,27 @@ const TournamentTable = ({
           headers={
             activeTab === 'current'
               ? [
-                  { title: '#', className: 'text-left' },
-                  { title: 'Name of Tournament', className: 'text-left' },
-                  { title: 'Start Date', className: 'text-center' },
-                  { title: 'End Date', className: 'text-center' },
-                  { title: 'Location', className: 'text-center' },
-                  { title: 'Status', className: 'text-center w-5' },
-                  { title: '', className: 'text-right' }
+                  { title: '#', className: 'text-left w-[5%]' },
+                  {
+                    title: 'Name of Tournament',
+                    className: 'text-left w-[30%]'
+                  },
+                  { title: 'Start Date', className: 'text-left w-[20%]' },
+                  { title: 'End Date', className: 'text-left w-[20%]' },
+                  { title: 'Location', className: 'text-left w-[20%]' },
+                  { title: 'Status', className: 'text-center w-[10%]' },
+                  { title: '', className: 'text-right w-[5%]' }
                 ]
               : [
-                  { title: '#', className: 'text-left' },
-                  { title: 'Name of Tournament', className: 'text-left' },
-                  { title: 'Start Date', className: 'text-center' },
-                  { title: 'End Date', className: 'text-center' },
-                  { title: 'Location', className: 'text-center' },
-                  { title: '', className: 'text-right' }
+                  { title: '#', className: 'text-left w-[5%]' },
+                  {
+                    title: 'Name of Tournament',
+                    className: 'text-left w-[30%]'
+                  },
+                  { title: 'Start Date', className: 'text-left w-[20%]' },
+                  { title: 'End Date', className: 'text-left w-[20%]' },
+                  { title: 'Location', className: 'text-left w-[20%]' },
+                  { title: '', className: 'text-right w-[5%]' }
                 ]
           }
         />
@@ -273,13 +279,13 @@ const TournamentTable = ({
                   >
                     {tournament.official_full_name}
                   </td>
-                  <td className="p-3 text-center text-gray-800">
+                  <td className="p-3 text-left text-gray-800">
                     {formatDate(tournament.start_date)}
                   </td>
-                  <td className="p-3 text-center text-gray-800">
+                  <td className="p-3 text-left text-gray-800">
                     {formatDate(tournament.end_date)}
                   </td>
-                  <td className="p-3 text-center text-gray-800">
+                  <td className="p-3 text-left text-gray-800">
                     {tournament.location}
                   </td>
                   {activeTab === 'current' && (
