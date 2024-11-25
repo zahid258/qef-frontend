@@ -407,7 +407,7 @@ export const CreateRoleCategory: React.FC = () => {
     setIsOpen((prev) => !prev);
   };
   return (
-    <div className="mx-auto">
+    <>
       {/* Stepper */}
       <div className="mb-8 flex items-center justify-between ">
         <p className="mr-3 text-sm text-black">Create New Role Category</p>
@@ -1137,7 +1137,7 @@ export const CreateRoleCategory: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 };
 

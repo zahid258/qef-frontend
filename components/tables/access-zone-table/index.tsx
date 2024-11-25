@@ -210,7 +210,7 @@ const AccessZoneTable = ({
   }, [statusSuccess, statusError]);
 
   return (
-    <div>
+    <>
       <div className="mb-6 flex justify-between md:flex-row md:items-center">
         <p className="text-xl font-normal text-black">Access Zones</p>
         <div className="flex items-center space-x-4">
@@ -244,7 +244,7 @@ const AccessZoneTable = ({
         </div>
       </div>
 
-      <div className="w-full rounded-xl bg-white p-5">
+      <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
         <div className="mt-4 flex items-center justify-between">
           <div className="flex items-center space-x-1">
             <button
@@ -291,6 +291,7 @@ const AccessZoneTable = ({
             {currentPage} of {totalPages}
           </p>
         </div>
+
         <Table>
           <TableHeaders
             headers={[
@@ -457,7 +458,7 @@ const AccessZoneTable = ({
         entityName="Access Zone"
         onDelete={handleDeleteAccessZone}
       />
-    </div>
+    </>
   );
 };
 

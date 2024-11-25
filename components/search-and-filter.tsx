@@ -37,6 +37,7 @@ interface Filters {
 }
 
 const SearchAndFilter = () => {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [searchText, setSearchText] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
@@ -114,10 +115,17 @@ const SearchAndFilter = () => {
     tournamentId: String(tournamentId)
   });
 
+  const scrollToElement = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const handleShowNewUserModal = () => {
     setShowNewUserModal(true);
     setSelectedUser(null);
     setEditingUser(null);
+    scrollToElement();
   };
 
   const handleRowClick = (user: IUser) => {
@@ -147,6 +155,7 @@ const SearchAndFilter = () => {
     setEditingUser(user);
     setSelectedUser(null);
     setShowNewUserModal(false);
+    scrollToElement();
   };
 
   const handleRoleCategoryChange = (
@@ -210,7 +219,11 @@ const SearchAndFilter = () => {
 
   return (
     <div className="grid grid-cols-2 gap-x-4">
-      <div className={`${isRightSideOpen ? 'col-span-1' : 'col-span-2'}`}>
+      <div
+        className={`${
+          isRightSideOpen ? 'col-span-2 lg:col-span-1' : 'col-span-2'
+        }`}
+      >
         <div className="items-center justify-between md:flex">
           <div className="mb-6 flex space-x-6 text-lg text-black">Users</div>
 
@@ -384,7 +397,8 @@ const SearchAndFilter = () => {
 
       {/* Right Side: User Details, Edit Form, or Create User */}
       {(selectedUser || editingUser || showNewUserModal || openBadge) && (
-        <div className="col-span-1">
+        <div className="col-span-2 mt-10 lg:col-span-1 lg:pt-0">
+          <div ref={scrollRef} className="lg:hidden" />
           {editingUser ? (
             <EditUserForm
               user={editingUser}
