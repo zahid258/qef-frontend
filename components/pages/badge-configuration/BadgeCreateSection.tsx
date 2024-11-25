@@ -1,6 +1,9 @@
 import { Button } from '@/components/ui/button';
 import { cssSmallText } from '@/utils/CSS.util';
+import React from 'react';
+import { toast } from 'react-hot-toast';
 import { BadgeSize } from './badge-preview';
+import { validateFileSize } from './utils';
 
 type Props = {
   isPending: boolean;
@@ -17,6 +20,21 @@ const BadgeCreateSection = ({
   handleCreateSingleClick,
   handlePreview
 }: Props) => {
+  const handleFileChangeWithValidation = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    size: BadgeSize
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!validateFileSize(file.size)) {
+      toast.error(`File size for ${size} badge must be less than 10MB`);
+      e.target.value = '';
+      return;
+    }
+    handleFileChange(e, size);
+  };
+
   return Object.keys(badgeFiles).map((size) => (
     <div
       key={size}
@@ -29,8 +47,8 @@ const BadgeCreateSection = ({
       <input
         type="file"
         accept=".jpg, .jpeg, .png"
-        onChange={(e) => handleFileChange(e, size as BadgeSize)}
-        className="text-13px mb-2"
+        onChange={(e) => handleFileChangeWithValidation(e, size as BadgeSize)}
+        className="text-13px mb-2 text-gray-500"
       />
       <div className="h-5 w-full overflow-hidden">
         {badgeFiles[size as BadgeSize] ? (
@@ -38,7 +56,7 @@ const BadgeCreateSection = ({
             {badgeFiles[size as BadgeSize]?.name}
           </p>
         ) : (
-          <p className="text-sm text-gray-500">No File Chosen</p>
+          <p className="text-sm">No File Chosen</p>
         )}
       </div>
       <Button

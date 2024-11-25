@@ -39,9 +39,12 @@ const SaveChangesModal = ({
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button
-            onClick={handleSave}
-            className={`w-full bg-red-600 text-white hover:bg-red-900 ${
-              supervisor && 'bg-maroon hover:!bg-darkmaroon '
+            onClick={() => {
+              handleSave();
+              closeModal();
+            }}
+            className={`w-full ${
+              supervisor && ''
             }`}
           >
             Save Changes
