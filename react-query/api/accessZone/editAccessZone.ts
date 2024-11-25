@@ -9,7 +9,8 @@ export const editAccessZone = async ({
   icon,
   color,
   requiresApproval,
-  isProtected
+  isProtected,
+  removeIcon
 }: {
   token: string;
   id: string;
@@ -20,6 +21,7 @@ export const editAccessZone = async ({
   color: string;
   requiresApproval?: boolean;
   isProtected?: boolean;
+  removeIcon?: boolean;
 }) => {
   try {
     const formData = new FormData();
@@ -33,6 +35,8 @@ export const editAccessZone = async ({
       formData.append('requiresApproval', String(requiresApproval));
     if (isProtected !== undefined)
       formData.append('isProtected', String(isProtected));
+    if (removeIcon !== undefined)
+      formData.append('removeIcon', String(removeIcon));
 
     const response = await fetcher.put(`/api/v1/access-zone/edit`, formData, {
       headers: {
