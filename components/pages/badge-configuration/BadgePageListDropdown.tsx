@@ -29,7 +29,7 @@ const BadgePageListDropdown = ({
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
       <DropdownMenuTrigger asChild>
-        <CircleEllipsis className="cursor-pointer" />
+        <CircleEllipsis className="cursor-pointer text-black" />
       </DropdownMenuTrigger>
 
       {isActive ? (
