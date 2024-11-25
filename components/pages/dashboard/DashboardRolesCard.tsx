@@ -36,8 +36,8 @@ const DashboardRolesCard = ({ token, roleCategories }: Props) => {
     <div className="flex flex-col justify-between gap-4 rounded-xl bg-gray-100 p-4 text-black">
       <span className={cssSmallText}>Users in Role Categories</span>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 h-[450px] w-full justify-between gap-4">
-        <div className="col-span-1 sm:col-span-12 lg:col-span-5 gap-4 selectscroll flex flex-col overflow-y-auto rounded-[8px] bg-gray-200 p-4">
+      <div className="grid h-[450px] w-full grid-cols-1 justify-between gap-4 md:grid-cols-12">
+        <div className="selectscroll col-span-1 flex flex-col gap-4 overflow-y-auto rounded-[8px] bg-gray-200 p-4 sm:col-span-12 lg:col-span-5">
           {roleCategories?.data.map((item, index) => (
             <div
               key={index}
@@ -54,7 +54,7 @@ const DashboardRolesCard = ({ token, roleCategories }: Props) => {
           ))}
         </div>
 
-        <div className="col-span-1 sm:col-span-12 lg:col-span-7 flex flex-col gap-4 rounded-[8px] bg-gray-200 p-4">
+        <div className="col-span-1 flex flex-col gap-4 rounded-[8px] bg-gray-200 p-4 sm:col-span-12 lg:col-span-7">
           {userCountStatusWise?.data?.map((stat: any, index: number) => (
             <div key={index} className="flex items-center justify-center gap-3">
               <p className="text-center text-[14px]">{stat?.eng_name}</p>

@@ -87,26 +87,26 @@ export default function Page() {
     <PageContainer scrollable={false}>
       <div className="flex w-full flex-col gap-4">
         {/* ROW 1 */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
           {/* Section 1 General Information */}
           {id && <DashboardGeneralInfoCard id={id} token={token} />}
 
           {/* Section 2 */}
-          <div className="col-span-1 sm:col-span-12 lg:col-span-6 gap-4">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div className="col-span-1 gap-4 sm:col-span-12 lg:col-span-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
               {/* Section 2 - Sub 1 - Access Zone / Role Categories */}
-              <div className="col-span-1 md:col-span-5 gap-4 flex flex-col h-full">
+              <div className="col-span-1 flex h-full flex-col gap-4 md:col-span-5">
                 {cardData.map((card, index) => (
                   <Link
                     key={index}
                     href={card.link}
-                    className="p-4 rounded-xl bg-gray-100 h-full"
+                    className="h-full rounded-xl bg-gray-100 p-4"
                   >
                     <span className={cssSmallText}>{card.title}</span>
 
-                    <div className="flex justify-center items-center text-[64px] font-normal mt-5">
+                    <div className="mt-5 flex items-center justify-center text-[64px] font-normal">
                       <span className="leading-[55px]">{card.value}</span>
-                      <span className="text-base tracking-normal font-light">
+                      <span className="text-base font-light tracking-normal">
                         &nbsp; {card.description}
                       </span>
                     </div>

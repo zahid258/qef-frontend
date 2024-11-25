@@ -346,7 +346,7 @@ export default function RegistrationForm() {
 
       <Button
         type="submit"
-        className="bg-red-600 hover:bg-red-700 w-full py-3 text-white"
+        className="w-full bg-red-600 py-3 text-white hover:bg-red-700"
       >
         {isPending ? <ButtonLoader /> : ' Register'}
       </Button>

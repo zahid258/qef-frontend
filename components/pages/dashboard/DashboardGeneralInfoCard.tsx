@@ -22,7 +22,7 @@ const DashboardGeneralInfoCard: React.FC<DashboardGeneralInfoCardProps> = ({
     : 'Loading...';
 
   return (
-    <Card className="col-span-1 sm:col-span-12 lg:col-span-6 rounded-xl bg-gray-100">
+    <Card className="col-span-1 rounded-xl bg-gray-100 sm:col-span-12 lg:col-span-6">
       <CardHeader className="flex flex-col">
         <div className="flex items-center justify-between">
           <span className={cssSmallText}>General Information</span>

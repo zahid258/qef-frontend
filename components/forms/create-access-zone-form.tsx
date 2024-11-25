@@ -191,7 +191,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                     setCustomColor('');
                   }}
                   className={`h-8 w-8 cursor-pointer rounded-full border ${
-                    zoneColor === color ? 'border-black' : ''
+                    zoneColor === color ? 'border-2 border-black shadow-lg' : ''
                   }`}
                   style={{ backgroundColor: color }}
                 />
@@ -213,12 +213,15 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                 />
                 <input
                   type="text"
-                  value={customColor}
+                  value={customColor || zoneColor}
                   onChange={(e) => {
-                    setCustomColor(e.target.value);
+                    const value = e.target.value
+                      .replace(/[^A-Fa-f0-9]/g, '')
+                      .substring(0, 6);
+                    setCustomColor(`#${value}`);
                     setZoneColor('');
                   }}
-                  placeholder="#"
+                  placeholder="#000000"
                   className="block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                 />
               </div>

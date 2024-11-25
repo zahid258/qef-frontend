@@ -27,6 +27,8 @@ import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/
 import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
+import enableDisable from '@/public/enable-Disable.svg';
+import Image from 'next/image';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 
 type RoleCategoryTableProps = {
@@ -407,7 +409,13 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                 >
-                                  <BanIcon className="h-4 w-4" />
+                                  {/* <BanIcon className="h-4 w-4" /> */}
+                                  <Image
+                                    src={enableDisable}
+                                    alt=""
+                                    className="h-4 w-4"
+                                  />
+
                                   <span>Enable</span>
                                 </button>
                               </li>

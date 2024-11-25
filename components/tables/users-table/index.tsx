@@ -2,7 +2,7 @@
 'use client';
 import { Key } from 'readline';
 import {
-  CheckCircle,
+  // CheckCircle,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
@@ -32,6 +32,7 @@ import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnab
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
+import enableDisable from '@/public/enable-Disable.svg';
 
 interface Filters {
   roleCategory: string;
@@ -49,12 +50,16 @@ interface UserTableProps {
   editingUser: IUser | null;
   newUserModalOpen: boolean;
   filters: Filters;
+  setBadgeOpen: any;
+  setBadge: any;
 }
 
 const UserTable: React.FC<UserTableProps> = ({
   searchText,
   onRowClick,
   onEditUser,
+  setBadgeOpen,
+  setBadge,
   filters
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -285,6 +290,7 @@ const UserTable: React.FC<UserTableProps> = ({
             { title: 'Print Status', className: 'text-center' },
             { title: 'Print Count', className: 'text-center' },
             { title: 'Collected', className: 'text-center' },
+            { title: '', className: 'text-center' },
             { title: '', className: 'text-right' }
           ]}
         />
@@ -301,99 +307,100 @@ const UserTable: React.FC<UserTableProps> = ({
                 key={String(user.userId)}
                 className={`border-t border-gray-300 hover:bg-gray-100 ${
                   index > 8 ? '' : 'border-b'
-                } `}
+                }`}
               >
-                <td className="p-3 text-left">
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <Checkbox
-                      className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
-                        selectedUserIds.has(user.userId)
-                          ? '!bg-gold'
-                          : 'bg-none'
-                      }`}
-                      checked={selectedUserIds.has(user.userId)}
-                      onCheckedChange={(checked) =>
-                        handleIndividualCheckboxChange(
-                          user.userId,
-                          checked as boolean
-                        )
-                      }
-                      aria-label={`Select user ${user.firstName} ${user.lastName}`}
-                    />
-                  </div>
-                </td>
-                <td
-                  className="cursor-pointer p-3 text-gray-800"
-                  onClick={() => onRowClick(user)}
-                >
-                  <div className="text-[#ADB5BD]">{user.regNumber}</div>
-                  <div>
-                    {user.firstName} {user.lastName}
-                  </div>
-                </td>
-
-                <td className="p-3 text-gray-800">
-                  {user.roleCategoryName || 'N/A'}
-                </td>
-                <td className="p-3 text-gray-800">
-                  {user.subRoleName || 'N/A'}
-                </td>
-                {/* TODO:// */}
-                <td className="p-3 text-center">
-                  <Badge
-                    className={`flex min-w-[100px] items-center justify-center border ${
-                      user.status === 'approved'
-                        ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
-                        : 'border-[#6C757D]  bg-gray-200 text-[#6C757D]'
-                    } `}
-                    variant={
-                      user.status === 'approved' ? 'secondary' : 'inactive'
-                    }
+                {Array.from({ length: 7 }, (_, tdIndex) => (
+                  <td
+                    key={tdIndex}
+                    className={`p-3 ${
+                      tdIndex >= 1 ? 'cursor-pointer' : ''
+                    } text-gray-800`}
+                    onClick={() => {
+                      setBadge(user);
+                      setBadgeOpen(true);
+                    }}
                   >
-                    {user.status === 'approved' ? 'Active' : 'Inactive'}
-                  </Badge>
-                  {/* <div className="flex items-center justify-center">
-                            {user.printStatus ? (
-                              <Printer className="text-green-500" />
-                            ) : (
-                              <EyeOff className="text-gray-500" />
-                            )}
-                          </div> */}
-                </td>
-                <td className="p-3 text-center text-black">
-                  <div className="flex items-center justify-center">
-                    {user.printStatus ? (
-                      <Printer className="text-tealGreen" />
-                    ) : (
-                      <Image
-                        src={NotPrinted}
-                        alt="not printed"
-                        width={24}
-                        height={24}
-                      />
+                    {tdIndex === 0 && (
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                            selectedUserIds.has(user.userId)
+                              ? '!bg-gold'
+                              : 'bg-none'
+                          }`}
+                          checked={selectedUserIds.has(user.userId)}
+                          onCheckedChange={(checked) =>
+                            handleIndividualCheckboxChange(
+                              user.userId,
+                              checked as boolean
+                            )
+                          }
+                          aria-label={`Select user ${user.firstName} ${user.lastName}`}
+                        />
+                      </div>
                     )}
-                  </div>
-                </td>
-                <td className="p-3 text-center text-black">
-                  {user.printCount}
-                </td>
-
+                    {tdIndex === 1 && (
+                      <>
+                        <div className="text-[#ADB5BD]">{user.regNumber}</div>
+                        <div>
+                          {user.firstName} {user.lastName}
+                        </div>
+                      </>
+                    )}
+                    {tdIndex === 2 && (user.roleCategoryName || 'N/A')}
+                    {tdIndex === 3 && (user.subRoleName || 'N/A')}
+                    {tdIndex === 4 && (
+                      <Badge
+                        className={`flex min-w-[100px] items-center justify-center border ${
+                          user.status === 'approved'
+                            ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
+                            : 'border-[#6C757D] bg-gray-200 text-[#6C757D]'
+                        }`}
+                        variant={
+                          user.status === 'approved' ? 'secondary' : 'inactive'
+                        }
+                      >
+                        {user.status === 'approved' ? 'Active' : 'Inactive'}
+                      </Badge>
+                    )}
+                    {tdIndex === 5 && (
+                      <div className="flex items-center justify-center">
+                        {user.printStatus ? (
+                          <Printer className="text-tealGreen" />
+                        ) : (
+                          <Image
+                            src={NotPrinted}
+                            alt="not printed"
+                            width={24}
+                            height={24}
+                          />
+                        )}
+                      </div>
+                    )}
+                    {tdIndex === 6 && (
+                      <div className="text-center">{user.printCount}</div>
+                    )}
+                  </td>
+                ))}
                 <td className="p-3 text-center">
-                  {/* <Badge
-                      variant={
-                        user.status === 'approved' ? 'secondary' : 'inactive'
-                      }
-                    >
-                      {user.status}
-                    </Badge> */}
-
                   <Checkbox
                     checked={user.collected}
                     onCheckedChange={() => {}}
-                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                    className={`h-[24px] w-[24px] rounded border border-gray-300 ${
                       user.collected ? '!bg-gold' : 'bg-none'
                     }`}
                   />
+                </td>
+                <td className="p-3 text-center text-black">
+                  <Badge
+                    onClick={() => {
+                      setBadgeOpen(!setBadge);
+                      onRowClick(user);
+                    }}
+                    className="cursor-pointer bg-transparent text-black hover:bg-transparent"
+                  >
+                    VIEW
+                  </Badge>
                 </td>
                 {hasPermission(permissions, ['Create Users']) && (
                   <td className="relative p-3 text-right">
@@ -402,23 +409,6 @@ const UserTable: React.FC<UserTableProps> = ({
                       {dropdownStates[index] && (
                         <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                           <ul className="flex flex-col">
-                            <li className="hover:bg-gray-100">
-                              {/* <button
-                                onClick={() => {
-                                  toast.success(
-                                    'User duplicated successfully.'
-                                  );
-                                  closeAllDropdowns();
-                                }}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Image
-                                  src={PreviewBadges}
-                                  alt="Preview Badges"
-                                />
-                                <span>Preview Badges</span>
-                              </button> */}
-                            </li>
                             <li className="hover:bg-gray-100">
                               <button
                                 onClick={() => {
@@ -462,7 +452,11 @@ const UserTable: React.FC<UserTableProps> = ({
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                 >
-                                  <CheckCircle className="h-4 w-4" />
+                                  <Image
+                                    src={enableDisable}
+                                    alt=""
+                                    className="h-4 w-4"
+                                  />
                                   <span>Enable</span>
                                 </button>
                               </li>
