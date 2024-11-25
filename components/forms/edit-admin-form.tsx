@@ -64,8 +64,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
 
       editAdminUserDetails({
         userId: admin.user_id,
-        firstName: fullName.split(' ')[0],
-        lastName: fullName.split(' ')[1] || '',
+        fullName,
         email,
         roleCategoryIds: categoryIds
       });
