@@ -53,15 +53,15 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     e.preventDefault();
 
     // Check if email is empty
-    if (!email.trim()) {
+    if (!email?.trim()) {
       toast.error('Email is required');
       return;
     }
 
     // Check for valid email format
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailPattern.test(email)) {
+    const validCharacters = /^[a-z0-9._@]*$/;
+    if (!emailPattern.test(email) || !validCharacters.test(email)) {
       toast.error('Please enter a valid email address');
       return;
     }

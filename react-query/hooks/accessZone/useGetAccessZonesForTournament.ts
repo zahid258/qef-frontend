@@ -5,15 +5,17 @@ import { IAccessZoneResponse } from '@/interface/access-zone/accessZoneForTourna
 interface UseGetAccessZonesOptions {
   tournamentId: string;
   token: string;
+  status?: string;
 }
 
 export const useGetAccessZones = ({
   tournamentId,
-  token
+  token,
+  status
 }: UseGetAccessZonesOptions): UseQueryResult<IAccessZoneResponse, Error> => {
   return useQuery({
     queryKey: ['accessZones', tournamentId],
-    queryFn: () => getAccessZonesByTournament(tournamentId, token),
+    queryFn: () => getAccessZonesByTournament(tournamentId, token, status),
     enabled: !!token && !!tournamentId
   });
 };

@@ -7,11 +7,12 @@ interface UpdatePasswordResponse {
 
 export const updatePassword = async (
   email: string,
-  newPassword: string
+  newPassword: string,
+  currentPassword:string
 ): Promise<UpdatePasswordResponse> => {
   const response = await fetcher.post<UpdatePasswordResponse>(
     '/api/v1/auth/reset-password',
-    { email, newPassword }
+    { email, newPassword,currentPassword }
   );
 
   if (response.status !== 200) {
