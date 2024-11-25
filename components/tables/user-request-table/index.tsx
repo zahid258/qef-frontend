@@ -23,9 +23,10 @@ import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
-import { Table, TableHeaders } from '@/components/ui/table';
+import { Table } from '@/components/ui/table';
 import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import RequestUser from '@/components/modal/request-accept';
 
 interface Filters {
   roleCategory: string;
@@ -43,24 +44,21 @@ interface UserTableProps {
   editingUser: IUser | null;
   newUserModalOpen: boolean;
   filters: Filters;
-  setBadgeOpen: any;
-  setBadge: any;
 }
 
 const UserRequestTable: React.FC<UserTableProps> = ({
   searchText,
   onEditUser,
-  setBadgeOpen,
-  setBadge,
-  filters
+  filters,
+  onRowClick
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
   }>({});
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
-//   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
-//   const [selectedUserId, setSelectedUserId] = useState<string>('');
+  //   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  //   const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
   const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
@@ -137,19 +135,19 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     setDropdownStates({});
   };
 
-//   const openVerifyIdentityModal = (userId: string) => {
-//     setSelectedUserId(userId);
-//     setIsVerifyModalOpen(true);
-//   };
+  //   const openVerifyIdentityModal = (userId: string) => {
+  //     setSelectedUserId(userId);
+  //     setIsVerifyModalOpen(true);
+  //   };
 
   const usersToDisplay = data
     ? data.data
-        .slice()
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        )
-        .slice((currentPage - 1) * 10, currentPage * 10)
+      .slice()
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )
+      .slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
   //   const handlePrintBadges = () => {
@@ -246,6 +244,20 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     });
     toast.success('User rejected successfully.');
   };
+  const [isRejectModalOpen, setRejectModalOpen] = useState(false);
+  const [isAcceptModalOpen, setAcceptModalOpen] = useState(false);
+  const [isActionModalOpen, setActionModalOpen] = useState(false);
+  const [isRejActionModalOpen, setRejActionModalOpen] = useState(false);
+
+  const confirmReject = () => {
+    console.log('User rejected');
+    setRejectModalOpen(true);
+  };
+
+  const confirmAccept = () => {
+    console.log('User accepted');
+    setAcceptModalOpen(true);
+  };
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
@@ -287,32 +299,26 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         </p>
       </div>
 
-      <Table showMinHeight minWidth="65rem  ">
-        <TableHeaders
-          headers={[
-            {
-              title: (
-                <div onClick={(e) => e.stopPropagation()}>
-                  <Checkbox
-                    checked={isSelectAll}
-                    onCheckedChange={handleSelectAllChange}
-                    aria-label="Select All Users"
-                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
-                      isSelectAll ? '!bg-gold' : 'bg-none'
-                    }`}
-                  />
-                </div>
-              ),
-              className: 'text-left'
-            },
-            { title: 'Registration ID & Name', className: 'text-left' },
-            { title: 'Role Category', className: 'text-left' },
-            { title: 'Sub-Role Category', className: 'text-left' },
-            { title: 'Status', className: 'text-center' },
-            { title: '', className: 'text-center' },
-            { title: '', className: 'text-right' }
-          ]}
-        />
+      <Table showMinHeight >
+
+        <thead>
+          <tr>
+            <th className='!text-black50 flex justify-start items-center p-3'>
+              <Checkbox
+                checked={isSelectAll}
+                onCheckedChange={handleSelectAllChange}
+                aria-label="Select All Users"
+                className={`w-[24px] h-[24px] text-start   rounded border  border-gray-300 ${isSelectAll ? '!bg-gold' : 'bg-none'
+                  }`}
+              />
+            </th>
+            <th className='p-3 font-normal text-start'>Registration ID & Name</th>
+            <th className='p-3 font-normal text-start'>Role Category</th>
+            <th className='p-3 font-normal text-start '>Sub-Role Category</th>
+            <th className='p-3 font-normal'>Status</th>
+            <th className='p-3 font-normal'></th>
+          </tr>
+        </thead>
         <tbody className="overflow-hidden">
           {usersToDisplay.length === 0 ? (
             <tr className="border-t">
@@ -324,35 +330,24 @@ const UserRequestTable: React.FC<UserTableProps> = ({
             usersToDisplay.map((user, index) => (
               <tr
                 key={String(user.userId)}
-                className={`border-t border-gray-300 hover:bg-gray-100 ${
-                  index > 8 ? '' : 'border-b'
-                }`}
+                className={`border-t border-gray-300 hover:bg-gray-100 ${index > 8 ? '' : 'border-b'
+                  }`}
+                onClick={() => onRowClick(user)}
               >
                 {Array.from({ length: 7 }, (_, tdIndex) => (
                   <td
                     key={tdIndex}
-                    className={`p-3 ${
-                      tdIndex >= 1 ? 'cursor-pointer' : ''
-                    } text-gray-800`}
-                    onClick={() => {
-                      setBadge(user);
-                      setBadgeOpen(true);
-                    }}
+                    className={`p-3 ${tdIndex >= 1 ? 'cursor-pointer' : ''
+                      } text-gray-800`}
                   >
                     {tdIndex === 0 && (
                       <div onClick={(e) => e.stopPropagation()}>
                         <Checkbox
-                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${
-                            selectedUserIds.has(user.userId)
-                              ? '!bg-gold'
-                              : 'bg-none'
-                          }`}
+                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${selectedUserIds.has(user.userId) ? '!bg-gold' : 'bg-none'
+                            }`}
                           checked={selectedUserIds.has(user.userId)}
                           onCheckedChange={(checked) =>
-                            handleIndividualCheckboxChange(
-                              user.userId,
-                              checked as boolean
-                            )
+                            handleIndividualCheckboxChange(user.userId, checked as boolean)
                           }
                           aria-label={`Select user ${user.firstName} ${user.lastName}`}
                         />
@@ -370,33 +365,24 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                     {tdIndex === 3 && (user.subRoleName || 'N/A')}
                     {tdIndex === 4 && (
                       <Badge
-                        className={`flex min-w-[100px] items-center justify-center border ${
-                          user.status === 'approved'
-                            ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
-                            : user.status === 'pending'
-                            ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
-                            : 'border-red-500 bg-red-100 text-red-500'
-                        }`}
-                        variant={
-                          user.status === 'approved'
-                            ? 'secondary'
-                            : user.status === 'pending'
-                            ? 'outline'
-                            : 'outline'
-                        }
+                        className={`flex min-w-[100px] items-center justify-center border ${user.status === 'pending' ? 'golden-style' : 'red-style'
+                          }`}
                       >
                         {user.status === 'approved'
-                          ? 'Active'
+                          ? 'Rejected'
                           : user.status === 'pending'
-                          ? 'Pending'
-                          : 'Rejected'}
+                            ? 'Pending'
+                            : 'Rejected'}
                       </Badge>
                     )}
                   </td>
                 ))}
                 {hasPermission(permissions, ['Create Users']) && (
                   <td className="relative p-3 text-right">
-                    <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                    <div
+                      ref={(ref) => (dropdownRefs.current[index] = ref)}
+                      onClick={(e) => e.stopPropagation()} // Prevent row click from triggering
+                    >
                       <ThreeDotsButton onClick={() => toggleDropdown(index)} />
                       {dropdownStates[index] && (
                         <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
@@ -404,7 +390,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                             <li className="hover:bg-gray-100">
                               <button
                                 onClick={() => {
-                                //   openVerifyIdentityModal(String(user.userId));
+                                  // openVerifyIdentityModal(String(user.userId));
                                   closeAllDropdowns();
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -430,15 +416,17 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                 )}
               </tr>
             ))
+
           )}
         </tbody>
       </Table>
 
       {isFloatingMenuVisible && (
         <FloatingMenuUserRequest
+          userRequest={true}
           onClose={handleCloseFloatingMenu}
-          onAccept={onAccept}
-          onReject={onReject}
+          onAccept={confirmAccept}
+          onReject={confirmReject}
           onSelectAll={() => handleSelectAllChange(true)}
           onUnselectAll={handleUnselectAll}
           isAllSelected={isSelectAll}
@@ -449,6 +437,43 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         onClose={() => setIsPrintBadgeModalOpen(false)}
         onPrint={() => toast.success('Badge printed successfully')}
         userId={String(Array.from(selectedUserIds)[0])}
+      />
+      <RequestUser
+        title="Reject User into the Tournament?"
+        desc="Cursus est id enim ullamcorper nisi. Iaculis non quis in ultrices rutrum proin volutpat diam."
+        btnName="Reject User"
+        isModalOpen={isRejectModalOpen}
+        closeModal={() => { setRejectModalOpen(false); setRejActionModalOpen(false) }}
+        onConfirm={() => { confirmReject(); setRejActionModalOpen(true) }}
+      />
+
+      <RequestUser
+        title="Accept User into the Tournament?"
+        desc="Mollis donec at amet lectus id eget. Ullamcorper nisl pellentesque vitae sit."
+        btnName="Accept User"
+        isModalOpen={isAcceptModalOpen}
+        closeModal={() => { setAcceptModalOpen(false); setActionModalOpen(false) }}
+        onConfirm={() => { confirmAccept(); setActionModalOpen(true) }}
+      />
+      <RequestUser
+        reason={true}
+        title="Reason for Rejection"
+        desc="You are about to Reject a User. Please select one of the options below to provide a reason to why their registration was rejected."
+        btnName="Reject User"
+        isModalOpen={isRejActionModalOpen}
+        closeModal={() => { setRejectModalOpen(false); setRejActionModalOpen(false) }}
+        onConfirm={() => { confirmReject(); onReject() }}
+      />
+
+      <RequestUser
+        denied={true}
+        title="Action Denied"
+        desc="You are not authorized to approve requests involving a Protected Access Zone. Please contact a Super Admin for assistance."
+        btnName=""
+        isModalOpen={isActionModalOpen}
+        closeModal={() => { setActionModalOpen(false); setAcceptModalOpen(false) }}
+        onConfirm={() => { confirmAccept(); onAccept() }}
+
       />
     </div>
   );

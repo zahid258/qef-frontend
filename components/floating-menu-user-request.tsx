@@ -9,6 +9,7 @@ interface FloatingMenuUserRequestProps {
   onSelectAll: () => void;
   onUnselectAll: () => void;
   isAllSelected: boolean;
+  userRequest: boolean;
 }
 
 const FloatingMenuUserRequest: React.FC<FloatingMenuUserRequestProps> = ({
@@ -17,6 +18,7 @@ const FloatingMenuUserRequest: React.FC<FloatingMenuUserRequestProps> = ({
   onReject,
   onSelectAll,
   onUnselectAll,
+  userRequest,
   isAllSelected
 }) => {
   // Create portal container on mount
@@ -56,13 +58,13 @@ const FloatingMenuUserRequest: React.FC<FloatingMenuUserRequestProps> = ({
         {isAllSelected ? 'Unselect All' : 'Select All'}
       </button>
       <button
-        className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
+        className={`text-sm font-medium text-gray px-4 py-2 rounded transition-colors ${userRequest && "border !border-gray-400   "} hover:text-gray-600`}
         onClick={onReject}
       >
         Reject
       </button>
       <button
-        className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
+        className={`text-sm font-medium text-gray px-4 py-2 rounded transition-colors ${userRequest && "bg-darkmaroon hover:bg-maroon text-white hover:text-white"} hover:text-gray-600`}
         onClick={onAccept}
       >
         Accept

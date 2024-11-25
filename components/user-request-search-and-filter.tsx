@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 'use client';
-import { Key } from 'readline';
+// import { Key } from 'readline';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,9 +21,9 @@ import Filter from '@/public/filter.svg';
 import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
 import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
-import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
+// import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import CreateUserStepper from './forms/create-user-stepper';
-import UserFullDetails from './user-full-details';
+// import UserFullDetails from './user-full-details';
 import UserRequestTable from './tables/user-request-table';
 
 interface Filters {
@@ -42,10 +42,10 @@ const UserRequestSearchAndFilter = () => {
   const [showNewUserModal, setShowNewUserModal] = useState(false);
   const [subRoleOptions, setSubRoleOptions] = useState<ISubRoleCategory[]>([]);
   const [shouldFetch, setShouldFetch] = useState<any>(false);
-  const [badge, setBadge] = useState({
-    userId: ''
-  });
-  const [openBadge, setBadgeOpen] = useState(false);
+  // const [badge, setBadge] = useState({
+  //   userId: ''
+  // });
+  // const [openBadge, setBadgeOpen] = useState(false);
 
   const { tournamentId } = useTournament();
 
@@ -63,61 +63,62 @@ const UserRequestSearchAndFilter = () => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { data } = useGetUserById({
-    token,
-    userId: badge?.userId,
-    tournamentId: String(tournamentId)
-  });
+  // const { data } = useGetUserById({
+  //   token,
+  //   userId: badge?.userId,
+  //   tournamentId: String(tournamentId)
+  // });
 
-  if (openBadge) {
-    console.log(openBadge);
-    console.log(badge);
-  }
-  const dummyUser: IUser = {
-    id: String(user?.id),
-    first_name: 'Example',
-    last_name: 'User',
-    profileImage: '/default-avatar.png',
-    roleCategoryId: '',
-    roleCategory: 'Al Jazeera',
-    subRoleCategoryId: '',
-    subRoleCategory: 'Local News',
-    printStatus: true,
-    printCount: 8,
-    collected: true,
-    email: 'example@domain.com',
-    phoneNumber: '+123456789',
-    passportNumber: 'QID123456',
-    nationality: 'Country',
-    gender: 'Male',
-    supervisor: 'Supervisor Name',
-    affiliation: 'Company Name',
-    designation: 'Designation',
-    name: '',
-    status: 'Active',
-    userId: user?.id as Key,
-    regNumber: '',
-    firstName: '',
-    lastName: '',
-    roleCategoryName: '',
-    subRoleName: '',
-    badge: {} as any,
-    createdAt: new Date()
-  };
-  const userBadge = data?.user || dummyUser;
+  // if (openBadge) {
+  //   console.log(openBadge);
+  //   console.log(badge);
+  // }
+  // const dummyUser: IUser = {
+  //   id: String(user?.id),
+  //   first_name: 'Example',
+  //   last_name: 'User',
+  //   profileImage: '/default-avatar.png',
+  //   roleCategoryId: '',
+  //   roleCategory: 'Al Jazeera',
+  //   subRoleCategoryId: '',
+  //   subRoleCategory: 'Local News',
+  //   printStatus: true,
+  //   printCount: 8,
+  //   collected: true,
+  //   email: 'example@domain.com',
+  //   phoneNumber: '+123456789',
+  //   passportNumber: 'QID123456',
+  //   nationality: 'Country',
+  //   gender: 'Male',
+  //   supervisor: 'Supervisor Name',
+  //   affiliation: 'Company Name',
+  //   designation: 'Designation',
+  //   name: '',
+  //   status: 'Active',
+  //   userId: user?.id as Key,
+  //   regNumber: '',
+  //   firstName: '',
+  //   lastName: '',
+  //   roleCategoryName: '',
+  //   subRoleName: '',
+  //   badge: {} as any,
+  //   createdAt: new Date()
+  // };
+  // const userBadge = data?.user || dummyUser;
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
     tournamentId: String(tournamentId)
   });
 
-//   const handleShowNewUserModal = () => {
-//     setShowNewUserModal(true);
-//     setSelectedUser(null);
-//     setEditingUser(null);
-//   };
+  //   const handleShowNewUserModal = () => {
+  //     setShowNewUserModal(true);
+  //     setSelectedUser(null);
+  //     setEditingUser(null);
+  //   };
 
-  const handleRowClick = (user: IUser) => {
+  const handleRowClick = (user: any) => {
+    console.log(user);
     setSelectedUser(user);
     setEditingUser(null);
     setShowNewUserModal(false);
@@ -203,7 +204,7 @@ const UserRequestSearchAndFilter = () => {
     registrationError
   ]);
   const isRightSideOpen =
-    selectedUser || editingUser || showNewUserModal || openBadge;
+    selectedUser || editingUser || showNewUserModal;
 
   return (
     <div className="grid grid-cols-2 gap-x-4">
@@ -348,8 +349,6 @@ const UserRequestSearchAndFilter = () => {
         {/* User Table */}
         <UserRequestTable
           searchText={searchText}
-          setBadge={setBadge}
-          setBadgeOpen={setBadgeOpen}
           onRowClick={handleRowClick}
           onEditUser={handleEditUser}
           filters={filters}
@@ -360,7 +359,7 @@ const UserRequestSearchAndFilter = () => {
       </div>
 
       {/* Right Side: User Details, Edit Form, or Create User */}
-      {(selectedUser || editingUser || showNewUserModal || openBadge) && (
+      {(selectedUser || editingUser || showNewUserModal) && (
         <div className="col-span-1">
           {editingUser ? (
             <EditUserForm
@@ -368,20 +367,13 @@ const UserRequestSearchAndFilter = () => {
               onClose={() => setEditingUser(null)}
               onUpdate={handleUserUpdate}
             />
-          ) : selectedUser && openBadge === false ? (
+          ) : selectedUser ? (
             <UserDetails
+              requestUser={true}
               user={selectedUser}
-              // setBadge={setBadge}
-              // setBadgeOpen={setBadgeOpen}
               onClose={() => setSelectedUser(null)}
               onUpdate={handleUserUpdate}
               onEditUser={handleEditUser}
-            />
-          ) : openBadge ? (
-            <UserFullDetails
-              redirect={false}
-              user={userBadge}
-              onClose={() => setBadgeOpen(false)}
             />
           ) : (
             // <></>
