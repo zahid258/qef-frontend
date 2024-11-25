@@ -122,10 +122,10 @@ const SearchAndFilter = () => {
   };
 
   const handleShowNewUserModal = () => {
+    scrollToElement();
     setShowNewUserModal(true);
     setSelectedUser(null);
     setEditingUser(null);
-    scrollToElement();
   };
 
   const handleRowClick = (user: IUser) => {
@@ -152,10 +152,10 @@ const SearchAndFilter = () => {
   };
 
   const handleEditUser = (user: IUser) => {
+    scrollToElement();
     setEditingUser(user);
     setSelectedUser(null);
     setShowNewUserModal(false);
-    scrollToElement();
   };
 
   const handleRoleCategoryChange = (
@@ -397,7 +397,7 @@ const SearchAndFilter = () => {
 
       {/* Right Side: User Details, Edit Form, or Create User */}
       {(selectedUser || editingUser || showNewUserModal || openBadge) && (
-        <div className="col-span-2 mt-10 lg:col-span-1 lg:pt-0">
+        <div className="col-span-2 mt-10 lg:col-span-1 lg:mt-0">
           <div ref={scrollRef} className="lg:hidden" />
           {editingUser ? (
             <EditUserForm

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import EditSuperAdminForm from '@/components/forms/edit-super-admin-form';
 import InviteSuperAdminForm from '@/components/forms/invite-super-admin-form';
 import SuperAdminDetails from '@/components/super-admin-details';
@@ -7,6 +7,7 @@ import SuperAdminTable from '@/components/tables/super-admin-tables';
 import BaseLayout from '@/components/layout/BaseLayout';
 
 const SuperAdmin = () => {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const [activeModal, setActiveModal] = useState<
     'invite' | 'edit' | 'details' | null
   >(null);
@@ -16,6 +17,7 @@ const SuperAdmin = () => {
     modalType: 'invite' | 'edit' | 'details',
     userId?: number
   ) => {
+    scrollToElement();
     setActiveModal(modalType);
 
     if (modalType === 'edit' && userId) {
@@ -28,27 +30,51 @@ const SuperAdmin = () => {
     setEditingUserId(null);
   };
 
+  const scrollToElement = () => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const isRightSideOpen =
+    activeModal === 'edit' ||
+    activeModal === 'invite' ||
+    activeModal === 'details';
+  console.log(isRightSideOpen);
   return (
     <BaseLayout title="Super Admin Management">
-      <div className="flex-grow">
-        <SuperAdminTable
-          onInviteClick={() => handleModalOpen('invite')}
-          onEditClick={(userId) => handleModalOpen('edit', userId)}
-          onSuperAdminClick={() => handleModalOpen('details')}
-        />
+      <div className="grid w-full grid-cols-3 gap-x-4">
+        <div
+          className={`${
+            isRightSideOpen ? 'col-span-3 lg:col-span-2' : 'col-span-3'
+          }`}
+        >
+          <SuperAdminTable
+            onInviteClick={() => handleModalOpen('invite')}
+            onEditClick={(userId) => handleModalOpen('edit', userId)}
+            onSuperAdminClick={() => handleModalOpen('details')}
+          />
+        </div>
+
+        <div className="col-span-3 mt-10 lg:col-span-1">
+          <div ref={scrollRef} className="lg:hidden" />
+          {activeModal === 'invite' && (
+            <InviteSuperAdminForm onClose={handleModalClose} />
+          )}
+          {activeModal === 'edit' && (
+            <EditSuperAdminForm
+              onClose={handleModalClose}
+              userId={editingUserId}
+            />
+          )}
+          {activeModal === 'details' && (
+            <SuperAdminDetails
+              onClose={handleModalClose}
+              onEditClick={() => handleModalOpen('edit')}
+            />
+          )}
+        </div>
       </div>
-      {activeModal === 'invite' && (
-        <InviteSuperAdminForm onClose={handleModalClose} />
-      )}
-      {activeModal === 'edit' && (
-        <EditSuperAdminForm onClose={handleModalClose} userId={editingUserId} />
-      )}
-      {activeModal === 'details' && (
-        <SuperAdminDetails
-          onClose={handleModalClose}
-          onEditClick={() => handleModalOpen('edit')}
-        />
-      )}
     </BaseLayout>
   );
 };
