@@ -641,7 +641,6 @@ export const EditRoleCategory: React.FC = () => {
                                 label="Name of Supervisor"
                                 placeholder="Jason Stephen"
                                 {...field}
-                                disabled
                               />
                             </FormControl>
                             <FormMessage>
@@ -667,7 +666,6 @@ export const EditRoleCategory: React.FC = () => {
                                 label="Email Address of Supervisor"
                                 placeholder="jstephen@novalabs-qa.com"
                                 {...field}
-                                disabled
                               />
                             </FormControl>
                             <FormMessage>

@@ -18,6 +18,7 @@ interface UseRegisterUserOptions {
   affiliation?: string;
   roleCategoryId: string;
   subRoleCategoryId: string;
+  profileImage?: File | undefined;
 }
 
 interface RegisterUserResponse {
@@ -42,7 +43,8 @@ export const useRegisterUser = (): UseMutationResult<
       occupation,
       national_id,
       roleCategoryId,
-      subRoleCategoryId
+      subRoleCategoryId,
+      profileImage
     }: UseRegisterUserOptions) =>
       registerUser({
         email,
@@ -54,7 +56,8 @@ export const useRegisterUser = (): UseMutationResult<
         occupation,
         national_id,
         roleCategoryId,
-        subRoleCategoryId
+        subRoleCategoryId,
+        profileImage
       }),
     onSuccess: () => {
       queryClient.refetchQueries({
