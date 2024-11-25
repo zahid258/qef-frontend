@@ -1,7 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
 import React from 'react';
-import BadgePreviewStatic from './pages/badge-configuration/badge-preview-static';
+import BadgePreviewDynamic from './badge-preview-dynamic';
 import { badgeDimensions } from './pages/badge-configuration/badge-preview';
 
 interface AccreditationStatusProps {
@@ -81,13 +81,14 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
               Badge Preview
             </p>
             <div className="h-full bg-black">
-              <BadgePreviewStatic
+              <BadgePreviewDynamic
                 previewImage={previewImage}
                 isEditing={isEditing}
                 selectedSize={userDetails?.badge?.size ?? 'A5'}
                 badgeDimensions={badgeDimensions}
                 hideTitle={true}
                 accreditionPortal={true}
+                userDetails={userDetails}
               />
             </div>
           </div>
