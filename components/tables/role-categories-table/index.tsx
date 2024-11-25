@@ -27,6 +27,9 @@ import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/
 import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
+import enableDisable from '@/public/enable-Disable.svg';
+import Image from 'next/image';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
@@ -46,6 +49,11 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
     string | null
   >(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
+    null
+  );
+
   const itemsPerPage = 10;
 
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
@@ -79,8 +87,9 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
     isSuccess: deleteSuccess
   } = useDeleteRoleCategory();
 
-  const handleDeleteRoleCategory = (roleCategoryId: string) => {
-    deleteRoleCategory({ token, roleCategoryId });
+  const handleDeleteRoleCategory = () => {
+    const id = selectedCategoryId;
+    deleteRoleCategory({ token, roleCategoryId: String(id) });
   };
 
   const totalPages = Math.ceil((data?.data?.data.length || 0) / itemsPerPage);
@@ -209,6 +218,11 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
     (a, b) =>
       new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   );
+
+  const openVerifyIdentityModal = (categoryId: number) => {
+    setSelectedCategoryId(categoryId);
+    setIsVerifyModalOpen(true);
+  };
 
   return (
     <div>
@@ -395,16 +409,25 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                 >
-                                  <BanIcon className="h-4 w-4" />
+                                  {/* <BanIcon className="h-4 w-4" /> */}
+                                  <Image
+                                    src={enableDisable}
+                                    alt=""
+                                    className="h-4 w-4"
+                                  />
+
                                   <span>Enable</span>
                                 </button>
                               </li>
                               <li className="rounded-2xl hover:bg-gray-100">
                                 <button
                                   onClick={() => {
-                                    handleDeleteRoleCategory(
-                                      String(category.role_category_id)
+                                    openVerifyIdentityModal(
+                                      category.role_category_id
                                     );
+                                    // handleDeleteRoleCategory(
+                                    //   String(category.role_category_id)
+                                    // );
                                     closeAllDropdowns();
                                   }}
                                   className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -432,11 +455,12 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
         isModalOpen={isDisableModalOpen}
         closeModal={() => setIsDisableModalOpen(false)}
       />
-      {/* <VerifyIdentityModal
-        entityName="Role Category"
+      <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
-      /> */}
+        entityName="Role Category"
+        onDelete={handleDeleteRoleCategory}
+      />
     </div>
   );
 };

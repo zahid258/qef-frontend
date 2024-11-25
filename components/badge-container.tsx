@@ -1,7 +1,6 @@
 /* eslint-disable max-lines */
 'use client';
 import { X } from 'lucide-react';
-import Link from 'next/link';
 import React, { useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
@@ -9,6 +8,7 @@ import { IUserResponse } from '@/interface/users/mutliUsers';
 import { CustomUser } from '@/auth.config';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 import { Button } from './ui/button';
+import { useRouter } from 'next/navigation';
 
 interface BadgeContainerProps {
   onClose: () => void;
@@ -32,10 +32,22 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
+  const role = person?.role;
 
   const { mutate: incrementPrint } = useIncrementPrintCount({
     token
   });
+
+  const router = useRouter();
+
+  const profileRoute =
+    role === 'Super Admin'
+      ? '/dashboard/users'
+      : role === 'Supervisor'
+      ? '/supervisor'
+      : role === 'Admin'
+      ? '/dashboard/users'
+      : null;
 
   //TODO: remove comments
 
@@ -605,14 +617,18 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           </>
         ) : (
           <>
-            <Link href="/dashboard/users">
-              <Button className="bg-gray-300 text-black hover:bg-gray-100">
-                Cancel
-              </Button>
-            </Link>
-            <Link href="/dashboard/users">
-              <Button className="bg-maroon">Add More</Button>
-            </Link>
+            <Button
+              className="bg-gray-300 text-black hover:bg-gray-100"
+              onClick={() => router.push(profileRoute)}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="bg-maroon"
+              onClick={() => router.push(profileRoute)}
+            >
+              Add More
+            </Button>
             <Button className="bg-maroon" onClick={handlePrint}>
               Print Badges
             </Button>

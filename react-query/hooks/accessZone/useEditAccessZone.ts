@@ -16,6 +16,7 @@ interface UseEditAccessZoneOptions {
   color: string;
   requiresApproval?: boolean;
   isProtected?: boolean;
+  removeIcon?: boolean;
 }
 
 export const useEditAccessZone = (): UseMutationResult<
@@ -36,7 +37,8 @@ export const useEditAccessZone = (): UseMutationResult<
       icon,
       color,
       isProtected = false,
-      requiresApproval = false
+      requiresApproval = false,
+      removeIcon
     }: UseEditAccessZoneOptions) =>
       editAccessZone({
         token,
@@ -47,7 +49,8 @@ export const useEditAccessZone = (): UseMutationResult<
         icon,
         color,
         requiresApproval,
-        isProtected
+        isProtected,
+        removeIcon
       }),
     onSuccess: () => {
       queryClient.refetchQueries({

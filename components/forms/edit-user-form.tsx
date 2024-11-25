@@ -105,7 +105,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
       </div>
 
       {/* Form Section in bg-charcoal */}
-      <div className="rounded-lg bg-charcoal px-4 pb-6 pt-3 shadow-lg">
+      <div className="rounded-lgshadow-lg">
         <form className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* First Name */}

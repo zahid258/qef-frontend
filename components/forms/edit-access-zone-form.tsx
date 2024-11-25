@@ -9,6 +9,7 @@ import ButtonLoader from '../loaders/ButtonLoader';
 import SaveAccessZoneModal from '../modal/save-access-zone-modal';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
+import DiscardChangesModal from '../modal/discard-changes-modal';
 
 interface EditAccessZoneFormProps {
   onClose: () => void;
@@ -25,6 +26,8 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const [customColor, setCustomColor] = useState('');
   const [file, setFile] = useState<File | undefined>(undefined);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [removeImage, setRemoveImage] = useState(false);
+  const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -96,6 +99,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setFile(e.target.files[0]);
+      setRemoveImage(false);
     }
   };
 
@@ -111,26 +115,44 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const handleSave = () => {
     setIsModalOpen(false);
 
+    const trimmedZoneName = zoneName.trim();
+    const trimmedZoneAbbreviation = zoneAbbreviation.trim();
     const selectedColor = customColor || zoneColor;
 
     mutateAccessZone({
       token,
       id: zoneId,
       tournamentId,
-      name: zoneName,
-      abbreviation: zoneAbbreviation,
+      name: trimmedZoneName,
+      abbreviation: trimmedZoneAbbreviation,
       color: selectedColor,
       isProtected,
-      icon: file
+      icon: file,
+      removeIcon: removeImage
     });
   };
+
+  const handleRemoveImage = () => {
+    setFile(undefined);
+    setRemoveImage(true);
+  };
+
   const handleDiscard = () => {
+    onClose();
     setZoneName(''); // Reset zone name
     setZoneAbbreviation(''); // Reset abbreviation
     setIsProtected(false); // Reset protected switch
     setZoneColor(''); // Reset selected color
     setCustomColor(''); // Reset custom color
     setFile(undefined); // Reset uploaded file
+  };
+
+  const handleDiscardClick = () => {
+    setIsDiscardModalOpen(true);
+  };
+
+  const handleDiscardModalClose = () => {
+    setIsDiscardModalOpen(false);
   };
 
   return (
@@ -216,7 +238,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
                   setCustomColor('');
                 }}
                 className={`h-8 w-8 cursor-pointer rounded-full border ${
-                  zoneColor === color ? 'border-black' : ''
+                  zoneColor === color ? 'border-2 border-black shadow-lg' : ''
                 }`}
                 style={{ backgroundColor: color }}
               />
@@ -240,10 +262,13 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
                 type="text"
                 value={customColor || zoneColor}
                 onChange={(e) => {
-                  setCustomColor(e.target.value);
+                  const value = e.target.value
+                    .replace(/[^A-Fa-f0-9]/g, '')
+                    .substring(0, 6);
+                  setCustomColor(`#${value}`);
                   setZoneColor('');
                 }}
-                placeholder="#"
+                placeholder="#000000"
                 className="block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               />
             </div>
@@ -292,7 +317,33 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
               </div>
             </label>
           </div>
-          {file && (
+          {file && (typeof file === 'string' ? file !== 'null' : true) ? (
+            <div className="mt-2 flex items-center justify-between">
+              {typeof file === 'string' ? (
+                <img
+                  src={file}
+                  alt="Current Icon"
+                  className="h-16 w-16 rounded-md"
+                />
+              ) : (
+                <img
+                  src={URL.createObjectURL(file)}
+                  alt="New Icon"
+                  className="h-16 w-16 rounded-md"
+                />
+              )}
+              <button
+                onClick={handleRemoveImage}
+                className="ml-2 text-sm text-red-500 hover:underline"
+              >
+                Remove image
+              </button>
+            </div>
+          ) : (
+            <p className="mt-2 text-sm text-gray-500">No file added</p>
+          )}
+
+          {/* {file && (
             <div className="mt-2 flex items-center justify-between">
               <p className="mt-2 text-sm text-gray-500">
                 <span className="mr-2 inline-block">
@@ -314,21 +365,20 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
                 {file.name}
               </p>
               <button
-                onClick={() => setFile(undefined)} // Set file to null to remove it
+                onClick={handleRemoveImage} // Set file to null to remove it
                 className="text-sm text-red-500 hover:underline"
               >
                 Remove Image
               </button>
             </div>
-          )}
-          {!file && <p className="mt-2 text-sm text-gray-500">No file added</p>}
+          )} */}
         </div>
         {/* Submit/Discard buttons */}
         <div className="flex items-center justify-end space-x-5">
           <button
             type="button"
             className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={handleDiscard}
+            onClick={handleDiscardClick}
           >
             Discard
           </button>
@@ -345,6 +395,12 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
         isModalOpen={isModalOpen}
         handleSave={handleSave}
         closeModal={() => setIsModalOpen(false)}
+      />
+      <DiscardChangesModal
+        isModalOpen={isDiscardModalOpen}
+        closeModal={handleDiscardModalClose}
+        entityName="Access Zone"
+        handleDiscard={handleDiscard}
       />
     </div>
   );

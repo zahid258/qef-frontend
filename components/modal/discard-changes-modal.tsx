@@ -7,6 +7,7 @@ type DiscardChangesModalProps = {
   handleDiscard?: any;
   closeModal: () => void;
   entityName: string;
+  confirmDiscard?: any;
 };
 
 const DiscardChangesModal = ({
@@ -16,10 +17,6 @@ const DiscardChangesModal = ({
   entityName,
   supervisor
 }: DiscardChangesModalProps) => {
-  const handleCloseModal = () => {
-    closeModal();
-  };
-
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
       <DialogContent className="bg-white text-black">
@@ -43,14 +40,18 @@ const DiscardChangesModal = ({
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button
-            onClick={handleDiscard || handleCloseModal}
+            onClick={handleDiscard}
             className={`w-full bg-maroon bg-red-600 text-white hover:!bg-darkmaroon hover:bg-red-900  ${
               supervisor && 'bg-maroon hover:!bg-darkmaroon '
             }`}
           >
             Discard changes
           </Button>
-          <Button variant="faded" onClick={handleCloseModal} className="w-full">
+          <Button
+            variant="faded"
+            onClick={() => closeModal()}
+            className="w-full"
+          >
             Cancel
           </Button>
         </div>
