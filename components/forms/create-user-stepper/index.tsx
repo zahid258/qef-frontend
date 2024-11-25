@@ -298,6 +298,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
               className="w-1/3 rounded-lg bg-maroon py-2 text-white"
               onClick={() => {
                 const validate = validateEmail(email);
+
                 if (validate) {
                   setCurrentStep(2);
                 }
