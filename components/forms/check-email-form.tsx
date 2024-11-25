@@ -1,5 +1,5 @@
-import { AuthFormProps } from '@/types';
 import Image from 'next/image';
+import { AuthFormProps } from '@/types';
 import Logo from '../../public/logo.svg';
 import { Button } from '../ui/button';
 

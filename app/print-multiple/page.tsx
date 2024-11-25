@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import BadgeContainer from '@/components/badge-container';
 import PrintMultipleTable from '@/components/tables/print-multiple-table';
 import { useTournament } from '@/context/TournamentContext';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
@@ -11,6 +10,7 @@ import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeT
 import { useGetUsersByIds } from '@/react-query/hooks/users/useGetUsersByIds';
 import { CustomUser } from '@/auth.config';
 import BaseLayout from '@/components/layout/BaseLayout';
+import BadgeContainer from '@/components/pages/badge-configuration/badge-container';
 
 const SupervisorPrintMultipleBadges = () => {
   const [showBadgeContainer, setShowBadgeContainer] = useState(true);

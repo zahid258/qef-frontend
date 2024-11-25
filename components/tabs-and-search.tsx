@@ -1,10 +1,10 @@
 'use client';
-import { CustomUser } from '@/auth.config';
-import { Button } from '@/components/ui/button';
-import { hasPermission } from '@/utils/hasPermission';
 import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRef, useState } from 'react';
+import { CustomUser } from '@/auth.config';
+import { Button } from '@/components/ui/button';
+import { hasPermission } from '@/utils/hasPermission';
 import CreateTournamentModal from './modal/create-tournament-modal';
 import TournamentTable from './tables/tournament-tables';
 

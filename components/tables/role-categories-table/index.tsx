@@ -15,6 +15,7 @@ import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
 import DisableRoleCategoryModal from '@/components/modal/disable-role-catergory-modal';
 import Spinner from '@/components/spinner';
@@ -28,7 +29,6 @@ import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCatego
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
 import enableDisable from '@/public/enable-Disable.svg';
-import Image from 'next/image';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 
 type RoleCategoryTableProps = {

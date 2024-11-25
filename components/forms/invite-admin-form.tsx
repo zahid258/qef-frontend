@@ -1,12 +1,12 @@
 'use client';
-import { CustomUser } from '@/auth.config';
-import { useTournament } from '@/context/TournamentContext';
-import { useInviteAdmin } from '@/react-query/hooks/admin/useInviteAdmin';
-import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
+import { useInviteAdmin } from '@/react-query/hooks/admin/useInviteAdmin';
+import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardInviteModal from '../modal/discard-invite-modal';
 import InviteAdminModal from '../modal/invite-admin-modal';
