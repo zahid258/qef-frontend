@@ -1,5 +1,4 @@
 /* eslint-disable max-lines */
-
 'use client';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
@@ -416,10 +415,6 @@ export const CreateRoleCategory: React.FC = () => {
   };
 
   const handleGenerateForm = async () => {
-    if (selectedFields) {
-      console.log(selectedFields);
-    }
-    return;
     const roleCategoryIdToUse = roleCategoryId !== null ? roleCategoryId : 0;
     await generateForm({
       roleCategoryId: String(roleCategoryIdToUse),
@@ -961,7 +956,7 @@ export const CreateRoleCategory: React.FC = () => {
                                   {openDropdowns[index] && (
                                     <div className="absolute left-0 top-[68px] z-40 flex w-full flex-col gap-y-4 rounded bg-white p-4">
                                       {accessZones?.accessZones?.map(
-                                        (zone, index) => {
+                                        (zone, zoneIndex) => {
                                           const isSelected =
                                             field.value?.includes(
                                               String(zone.zone_id)
@@ -971,7 +966,7 @@ export const CreateRoleCategory: React.FC = () => {
                                             <button
                                               key={zone.zone_id}
                                               className={cn(
-                                                'w-fit rounded border px-3 py-1 text-xs font-medium',
+                                                'relative w-fit rounded border px-3 py-1 text-xs font-medium',
                                                 isSelected
                                                   ? 'border-black'
                                                   : 'border-transparent'
@@ -980,7 +975,10 @@ export const CreateRoleCategory: React.FC = () => {
                                                 backgroundColor:
                                                   zone.access_zone_color ||
                                                   '#FFFFFF',
-                                                color: '#000000'
+                                                color: '#000000',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                gap: '4px'
                                               }}
                                               onClick={() => {
                                                 setSelectedRoleItems(
@@ -1012,7 +1010,7 @@ export const CreateRoleCategory: React.FC = () => {
                                                           color:
                                                             zone.access_zone_color ||
                                                             '#FFFFFF',
-                                                          index: index + 1
+                                                          index: zoneIndex + 1
                                                         }
                                                       ];
                                                     }
@@ -1035,10 +1033,22 @@ export const CreateRoleCategory: React.FC = () => {
                                                     zoneId
                                                   ]);
                                                 }
+                                                setOpenDropdowns((prev) => ({
+                                                  ...prev,
+                                                  [index]: false
+                                                }));
                                               }}
                                               type="button"
                                             >
                                               {zone.name}
+                                              {isSelected && (
+                                                <span
+                                                  className="absolute right-1 top-1 cursor-pointer text-red-500"
+                                                  style={{ fontSize: '12px' }}
+                                                >
+                                                  ✖
+                                                </span>
+                                              )}
                                             </button>
                                           );
                                         }
@@ -1208,29 +1218,38 @@ export const CreateRoleCategory: React.FC = () => {
                   FORM PREVIEW
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
-                  {sortedFields.map(
-                    (field) =>
-                      selectedFields.includes(field.field_id) &&
-                      field.field_id !== 9 && (
-                        <div key={field.field_id}>
-                          <Input
-                            label={field.field_name}
-                            value={formData[field.field_name] || ''}
-                            onChange={(e) =>
-                              handleInputChange(
-                                field.field_name,
-                                e.target.value
-                              )
+                  {sortedFields.map((field) =>
+                    selectedFields.includes(field.field_id) &&
+                    field.field_id !== 9 ? (
+                      <div key={field.field_id}>
+                        <Input
+                          label={field.field_name}
+                          value={formData[field.field_name] || ''}
+                          onChange={(e) =>
+                            handleInputChange(field.field_name, e.target.value)
+                          }
+                          onBlur={(e) => {
+                            const value = e.target.value;
+
+                            if (
+                              field.field_name.toLowerCase().includes('email')
+                            ) {
+                              const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                              if (!emailPattern.test(value)) {
+                                toast.error('Invalid email format');
+                              }
                             }
-                            className="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white"
-                          />
-                          {field.field_id < 3 && (
-                            <p className="text-xs text-gray-400">
-                              As per Passport/ID
-                            </p>
-                          )}
-                        </div>
-                      )
+                          }}
+                          className="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white"
+                        />
+                        {field.field_id < 3 && (
+                          <p className="text-xs text-gray-400">
+                            As per Passport/ID
+                          </p>
+                        )}
+                      </div>
+                    ) : null
                   )}
                 </div>
 
