@@ -46,8 +46,12 @@ export const editAccessZone = async ({
     });
 
     return response.data.accessZone;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating access zone:', error);
-    throw new Error('Error updating access zone');
+    if (error?.status == 409 && error?.response?.data?.message) {
+      throw new Error(`${error?.response?.data?.message}`);
+    } else {
+      throw new Error('Error updating access zone');
+    }
   }
 };
