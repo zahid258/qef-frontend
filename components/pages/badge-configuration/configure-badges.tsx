@@ -1,10 +1,8 @@
 /* eslint-disable max-lines */
 'use client';
-import { BanIcon, Edit, Trash } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
-import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
 import DisableBadgeModal from '@/components/modal/disable-badge-modal';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
@@ -20,11 +18,12 @@ import { useSetBadgeTemplateInactive } from '@/react-query/hooks/badges/useDisab
 import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableBadgeTemplate';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadgeTemplate';
-import enableDisable from '@/public/enable-Disable.svg';
-import ThreeDotsButton from '@/components/ui/three-dots-button';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import BadgePreviewStatic from './badge-preview-static';
 import { badgeDimensions, BadgeSize } from './badge-preview';
+import BadgeEditSection from './BadgeEditSection';
+import BadgePagesListSection from './BadgePagesListSection';
+import BadgeCreateSection from './BadgeCreateSection';
 
 interface BadgeConfigurationPreviewProps {
   isCreated: boolean;
@@ -44,7 +43,6 @@ export default function BadgeConfigurationPreview({
 
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<BadgeSize | null>(null);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
@@ -55,17 +53,11 @@ export default function BadgeConfigurationPreview({
   const [selectedTemplate, setSelectedTemplate] =
     useState<BadgeTemplate | null>(null);
 
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
   const { tournamentId } = useTournament();
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
-
-  const toggleDropdown = () => {
-    setDropdownOpen((prev) => !prev);
-  };
 
   const { mutateAsync: createBadgeTemplate, isPending } =
     useCreateBadgeTemplate();
@@ -145,22 +137,6 @@ export default function BadgeConfigurationPreview({
       toast.error('Failed to update badge template.');
     }
   }, [updateSuccess, updateError]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
 
   // const handleFileChange = (
   //   e: React.ChangeEvent<HTMLInputElement>,
@@ -546,235 +522,69 @@ export default function BadgeConfigurationPreview({
   return (
     <div className="flex h-full w-full space-x-6 overflow-hidden">
       {/* Show editing form only if in edit mode or not created yet */}
-      {!isCreated ? (
-        <div className="no-scrollbar max-w-1/4 flex w-1/4 flex-col space-y-4 overflow-y-scroll">
-          {isEditing
-            ? // Show multiple fields in editing mode (one for each template)
-              templates?.templates.map((template) => (
-                <div
-                  key={template.badge_template_id}
-                  className="flex flex-col space-y-2 rounded-md border bg-gray-50 p-4"
+      <div className="no-scrollbar max-w-1/4 flex w-1/4 flex-col space-y-4 overflow-y-scroll">
+        {!isCreated ? (
+          isEditing ? (
+            <>
+              {/* Show multiple fields in editing mode (one for each template) */}
+              <BadgeEditSection
+                templates={templates}
+                updating={updating}
+                handleFileChange={handleFileChange}
+                handleSaveSingleTemplate={handleSaveSingleTemplate}
+                handlePreview={handlePreview}
+              />
+              <div className="mt-6 flex justify-end space-x-4">
+                <Button variant="faded" onClick={handleDiscardClick}>
+                  Discard
+                </Button>
+                <Button
+                  variant="maroon"
+                  onClick={handleSaveClick}
+                  // disabled={!selectedTemplate?.fields.logo}
                 >
-                  <h3 className="font-medium text-gray-400">{`Update Badge Background for ${template.fields.size} Badge`}</h3>
-                  <input
-                    type="file"
-                    accept=".jpg, .jpeg, .png"
-                    onChange={(e) =>
-                      handleFileChange(
-                        e,
-                        template.fields.size as BadgeSize,
-                        template
-                      )
-                    }
-                    className="mb-2"
-                  />
-
-                  <div className="h-5 w-full overflow-hidden">
-                    {template.fields.logo ? (
-                      <p className="max-w-full truncate text-sm text-black">
-                        {template.fields.logo}
-                      </p>
-                    ) : (
-                      <p className="text-sm text-gray-500">No File Chosen</p>
-                    )}
-                  </div>
-                  <Button
-                    variant="maroon"
-                    disabled={updating}
-                    onClick={() => handleSaveSingleTemplate(template)}
-                  >
-                    Upload
-                  </Button>
-                  <Button
-                    variant="faded"
-                    className="mt-2"
-                    onClick={() =>
-                      handlePreview(template.fields.size as BadgeSize, template)
-                    }
-                    disabled={!template.fields.logo}
-                  >
-                    Preview
-                  </Button>
-                </div>
-              ))
-            : // Show multiple fields when not editing (creating new badges)
-              Object.keys(badgeFiles).map((size) => (
-                <div
-                  key={size}
-                  className="flex flex-col space-y-2 rounded-md border bg-gray-50 p-4"
-                >
-                  <h3 className="font-medium text-gray-400">{`Upload ${size} Background`}</h3>
-                  <input
-                    type="file"
-                    accept=".jpg, .jpeg, .png"
-                    onChange={(e) => handleFileChange(e, size as BadgeSize)}
-                    className="mb-2"
-                  />
-                  <div className="h-5 w-full overflow-hidden">
-                    {badgeFiles[size as BadgeSize] ? (
-                      <p className="max-w-full truncate text-sm text-black">
-                        {badgeFiles[size as BadgeSize]?.name}
-                      </p>
-                    ) : (
-                      <p className="text-sm text-gray-500">No File Chosen</p>
-                    )}
-                  </div>
-                  <Button
-                    variant="maroon"
-                    disabled={isPending}
-                    onClick={() => handleCreateSingleClick(size as BadgeSize)}
-                  >
-                    Upload
-                  </Button>
-                  <Button
-                    variant="faded"
-                    className="mt-2"
-                    onClick={() => handlePreview(size as BadgeSize)}
-                    disabled={!badgeFiles[size as BadgeSize]}
-                  >
-                    Preview
-                  </Button>
-                </div>
-              ))}
-
-          {isEditing ? (
-            <div className="mt-6 flex justify-end space-x-4">
-              <Button variant="faded" onClick={handleDiscardClick}>
-                Discard
-              </Button>
-              <Button
-                variant="maroon"
-                onClick={handleSaveClick}
-                // disabled={!selectedTemplate?.fields.logo}
-              >
-                Save
-              </Button>
-            </div>
+                  Save
+                </Button>
+              </div>
+            </>
           ) : (
-            <div className="mt-6 flex justify-end space-x-4">
-              <Button
-                variant="maroon"
-                onClick={handleCreateClick}
-                // disabled={!Object.values(badgeFiles).some((file) => file)}
-              >
-                {isPending ? <ButtonLoader /> : 'Create'}
-              </Button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div className="no-scrollbar max-w-1/4 flex w-1/4 flex-col space-y-4 overflow-y-scroll rounded-md border bg-gray-50 p-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-md font-normal text-black">
-              Badge Information
-            </h3>
-            <div className="relative">
-              <ThreeDotsButton onClick={() => toggleDropdown()} />
-              {dropdownOpen && (
-                <div className="absolute right-0 z-10 mt-2 w-32 rounded-lg border border-gray-300 bg-white shadow-md">
-                  <ul className="flex flex-col">
-                    {isActive ? (
-                      <>
-                        <li className="hover:bg-gray-100">
-                          <button
-                            onClick={() => {
-                              handleEditClick();
-                              toggleDropdown();
-                            }}
-                            className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                          >
-                            <Edit className="h-4 w-4" />
-                            <span>Edit</span>
-                          </button>
-                        </li>
-                        <li className="hover:bg-gray-100">
-                          <button
-                            onClick={() => {
-                              handleDisableClick();
-                              toggleDropdown();
-                            }}
-                            className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                          >
-                            <BanIcon className="h-4 w-4" />
-                            <span>Disable</span>
-                          </button>
-                        </li>
-                      </>
-                    ) : (
-                      <>
-                        <li className="hover:bg-gray-100">
-                          <button
-                            onClick={() => {
-                              handleEnableClick();
-                              toggleDropdown();
-                            }}
-                            className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                          >
-                            {/* <CheckCircle className="h-4 w-4" /> */}
-                            <Image
-                              src={enableDisable}
-                              alt=""
-                              className="h-4 w-4"
-                            />
-
-                            <span>Enable</span>
-                          </button>
-                        </li>
-                        <li className="rounded-2xl hover:bg-gray-100">
-                          <button
-                            onClick={() => {
-                              handleDeleteClick();
-                              toggleDropdown();
-                            }}
-                            className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                          >
-                            <Trash className="h-4 w-4" />
-                            <span>Delete</span>
-                          </button>
-                        </li>
-                      </>
-                    )}
-                  </ul>
-                </div>
-              )}
-            </div>
+            <>
+              {/* Show multiple fields when not editing (creating new badges) */}
+              <BadgeCreateSection
+                isPending={isPending}
+                badgeFiles={badgeFiles}
+                handleFileChange={handleFileChange}
+                handleCreateSingleClick={handleCreateSingleClick}
+                handlePreview={handlePreview}
+              />
+              <div className="mt-6 flex justify-end space-x-4">
+                <Button
+                  variant="maroon"
+                  onClick={handleCreateClick}
+                  // disabled={!Object.values(badgeFiles).some((file) => file)}
+                >
+                  {isPending ? <ButtonLoader /> : 'Create'}
+                </Button>
+              </div>
+            </>
+          )
+        ) : (
+          <div className="no-scrollbar max-w-1/4 flex w-1/4 flex-col space-y-4 overflow-y-scroll rounded-md border bg-gray-50 p-4">
+            <BadgePagesListSection
+              isActive={isActive}
+              templates={templates}
+              selectedTemplate={selectedTemplate}
+              handleEditClick={handleEditClick}
+              handleDisableClick={handleDisableClick}
+              handleEnableClick={handleEnableClick}
+              handleDeleteClick={handleDeleteClick}
+              handlePreviewClick={handlePreviewClick}
+            />
           </div>
+        )}
+      </div>
 
-          <div className="mt-2 flex items-center justify-between">
-            <p className="text-gray-600">Badge Status</p>
-            <span
-              className={`rounded-full px-3 py-1 text-sm ${
-                isActive
-                  ? 'bg-green-200 text-green-700'
-                  : 'bg-gray-300 text-[#6C757D]'
-              }`}
-            >
-              {isActive ? 'Active' : 'Inactive'}
-            </span>
-          </div>
-
-          {templates?.templates.map((template) => (
-            <div
-              key={template.badge_template_id}
-              className={`relative cursor-pointer rounded-md bg-white p-3 shadow-sm ${
-                selectedTemplate?.badge_template_id ===
-                template.badge_template_id
-                  ? 'border border-blue-500'
-                  : ''
-              }`}
-              onClick={() => handlePreviewClick(template)}
-            >
-              <h4 className="font-medium text-gray-500">{`${template.fields.size} Sized Badge`}</h4>
-              <p className="text-sm text-black">
-                File Name:{' '}
-                {`${template.template_name} Image` || 'No File Uploaded'}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
-
-      <div className="max-w-3/4 flex w-3/4 flex-col items-center rounded-md bg-black text-white">
+      <div className="!ml-0 flex w-full flex-col items-center rounded-md bg-black text-white lg:w-3/4">
         <BadgePreviewStatic
           previewImage={previewImage}
           isEditing={isEditing}
