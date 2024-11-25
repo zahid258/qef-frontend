@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import React from 'react';
-import DashboardLayout from '@/components/DashboardLayout';
+import DashboardLayout from '@/components/pages/dashboard/DashboardLayout';
 
 export const metadata: Metadata = {
   title: 'Tournament Dashboard',

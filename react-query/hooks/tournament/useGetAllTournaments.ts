@@ -26,7 +26,7 @@ export const useGetAllTournaments = (
   shouldFetch?: boolean
 ): UseQueryResult<ITournamentResponse, Error> => {
   return useQuery<ITournamentResponse, Error>({
-    queryKey: [`tournaments-${status}`],
+    queryKey: ['tournaments', `tournaments-${status}`],
     queryFn: () => getAllTournaments(token, userId, role, status),
     enabled: !!token && shouldFetch,
     staleTime: 0,

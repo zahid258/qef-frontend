@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
-import { DashboardSidebarSM } from '../dashboard-sidebar';
+import { DashboardSidebarSM } from '@/components/pages/dashboard/dashboard-sidebar';
 import HeaderProfileDropdown from './HeaderProfileDropdown';
 
 interface HeaderProps {

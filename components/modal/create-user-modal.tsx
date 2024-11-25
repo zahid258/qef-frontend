@@ -61,19 +61,13 @@ const CreateUserModal = ({ isModalOpen, closeModal }: CreateUserModalProps) => {
               </div>
             </Button>
           </Link>
-          <Button
-            onClick={navigateToImport}
-            className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300"
-          >
+          <Button variant="faded" onClick={navigateToImport} className="w-full">
             <div className="flex items-center justify-center space-x-2">
               <span>⬇️</span>
               <span>Import users</span>
             </div>
           </Button>
-          <Button
-            onClick={closeModal}
-            className="w-full bg-maroon text-white hover:bg-red-900"
-          >
+          <Button onClick={closeModal} className="w-full">
             Cancel
           </Button>
         </div>

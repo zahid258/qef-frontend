@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 'use client';
-import { BanIcon, CheckCircle, Edit, Trash } from 'lucide-react';
+import { BanIcon, Edit, Trash } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -25,6 +25,8 @@ import ButtonLoader from './loaders/ButtonLoader';
 import BadgePreviewStatic from './badge-preview-static';
 
 import ThreeDotsButton from './ui/three-dots-button';
+import enableDisable from '@/public/enable-Disable.svg';
+import Image from 'next/image';
 
 interface BadgeConfigurationPreviewProps {
   isCreated: boolean;
@@ -579,14 +581,15 @@ export default function BadgeConfigurationPreview({
                     )}
                   </div>
                   <Button
-                    className="bg-maroon text-white"
+                    variant="maroon"
                     disabled={updating}
                     onClick={() => handleSaveSingleTemplate(template)}
                   >
                     Upload
                   </Button>
                   <Button
-                    className="mt-2 bg-gray-200 text-gray-700"
+                    variant="faded"
+                    className="mt-2"
                     onClick={() =>
                       handlePreview(template.fields.size as BadgeSize, template)
                     }
@@ -619,14 +622,15 @@ export default function BadgeConfigurationPreview({
                     )}
                   </div>
                   <Button
-                    className="bg-maroon text-white"
+                    variant="maroon"
                     disabled={isPending}
                     onClick={() => handleCreateSingleClick(size as BadgeSize)}
                   >
                     Upload
                   </Button>
                   <Button
-                    className="mt-2 bg-gray-200 text-gray-700"
+                    variant="faded"
+                    className="mt-2"
                     onClick={() => handlePreview(size as BadgeSize)}
                     disabled={!badgeFiles[size as BadgeSize]}
                   >
@@ -637,14 +641,11 @@ export default function BadgeConfigurationPreview({
 
           {isEditing ? (
             <div className="mt-6 flex justify-end space-x-4">
-              <Button
-                className="bg-gray-300 text-black"
-                onClick={handleDiscardClick}
-              >
+              <Button variant="faded" onClick={handleDiscardClick}>
                 Discard
               </Button>
               <Button
-                className="bg-maroon text-white"
+                variant="maroon"
                 onClick={handleSaveClick}
                 // disabled={!selectedTemplate?.fields.logo}
               >
@@ -654,7 +655,7 @@ export default function BadgeConfigurationPreview({
           ) : (
             <div className="mt-6 flex justify-end space-x-4">
               <Button
-                className="bg-maroon text-white"
+                variant="maroon"
                 onClick={handleCreateClick}
                 // disabled={!Object.values(badgeFiles).some((file) => file)}
               >
@@ -711,7 +712,13 @@ export default function BadgeConfigurationPreview({
                             }}
                             className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                           >
-                            <CheckCircle className="h-4 w-4" />
+                            {/* <CheckCircle className="h-4 w-4" /> */}
+                            <Image
+                              src={enableDisable}
+                              alt=""
+                              className="h-4 w-4"
+                            />
+
                             <span>Enable</span>
                           </button>
                         </li>
