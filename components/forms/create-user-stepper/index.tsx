@@ -20,6 +20,7 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import 'react-phone-input-2/lib/style.css';
+import { validateEmail } from '@/utils/validateEmail';
 
 interface UserDetailsProps {
   user?: IUser;
@@ -33,7 +34,7 @@ const steps = [
 ];
 
 const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
-  const [currentStep, setCurrentStep] = useState(0);
+  const [currentStep, setCurrentStep] = useState(1);
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [firstName, setFirstName] = useState<string>('');
@@ -134,6 +135,24 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
     setSubRoleCategory(event.target.value);
+  };
+
+  const handleDiscardFields = () => {
+    // Reset fields based on the current step
+    if (currentStep === 1) {
+      // Reset fields relevant to Step 1
+      setEmail('');
+      setSelectedRoleCategory('');
+    } else if (currentStep === 2) {
+      // Reset fields relevant to Step 2
+      setFirstName('');
+      setLastName('');
+      setPhoneNumber('');
+      setDesignation('');
+      setSubRoleCategory('');
+      setQidPassport('');
+      setAffiliation('');
+    }
   };
 
   return (
@@ -262,7 +281,10 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
           <div className="mt-auto flex justify-between">
             <button
               className="w-1/3 rounded-lg border border-gray-300 bg-gray-100 py-2 text-gray-600"
-              onClick={onClose}
+              onClick={(e) => {
+                e.preventDefault(); // Prevent any unintended form submission
+                handleDiscardFields(); // Reset fields
+              }}
             >
               Discard
             </button>
@@ -274,7 +296,13 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
             </button>
             <button
               className="w-1/3 rounded-lg bg-maroon py-2 text-white"
-              onClick={() => setCurrentStep(2)}
+              onClick={() => {
+                const validate = validateEmail(email);
+
+                if (validate) {
+                  setCurrentStep(2);
+                }
+              }}
             >
               Next
             </button>

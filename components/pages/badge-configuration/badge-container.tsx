@@ -1,14 +1,14 @@
 /* eslint-disable max-lines */
 'use client';
 import { X } from 'lucide-react';
-import Link from 'next/link';
 import React, { useRef } from 'react';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import { CustomUser } from '@/auth.config';
+import { Button } from '@/components/ui/button';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
-import { Button } from './ui/button';
 
 interface BadgeContainerProps {
   onClose: () => void;
@@ -32,10 +32,22 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
+  const role = person?.role;
 
   const { mutate: incrementPrint } = useIncrementPrintCount({
     token
   });
+
+  const router = useRouter();
+
+  const profileRoute =
+    role === 'Super Admin'
+      ? '/dashboard/users'
+      : role === 'Supervisor'
+      ? '/supervisor'
+      : role === 'Admin'
+      ? '/dashboard/users'
+      : null;
 
   //TODO: remove comments
 
@@ -79,10 +91,10 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
               <!-- Overlay Access Zones and Badge Information -->
               <div class="overlay" style="display: flex; flex-direction: column; gap: 10px; width: 80%">
-                
+
                 <!-- Access Zones and Profile Image Section -->
                 <div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between;">
-                  
+
                   <!-- Access Zones -->
                   <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 100%;">
                     ${user?.accessZones
@@ -381,11 +393,11 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           }%; transform-origin: top left; page-break-after: always;">
             <div style="display: flex; width: 50%; height: 100%; justify-content: start; align-items: flex-start; transform: scale(${scale});">
               <div class="badge-background" style="border-radius: 10px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;">
-                
+
                 <div class="overlay" style="display: flex; flex-direction: column; gap: 10px; width: 80%">
-                  
+
                   <div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between;">
-                    
+
                     <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 100%;">
                       ${user?.accessZones
                         ?.slice(0, 8)
@@ -414,7 +426,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                       </div>
                     </div>
                   </div>
-    
+
                   <div class="user-details" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; width: 100%;">
                     ${[
                       { label: 'FULL NAME', value: user.name },
@@ -605,14 +617,18 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           </>
         ) : (
           <>
-            <Link href="/dashboard/users">
-              <Button className="bg-gray-300 text-black hover:bg-gray-100">
-                Cancel
-              </Button>
-            </Link>
-            <Link href="/dashboard/users">
-              <Button className="bg-maroon">Add More</Button>
-            </Link>
+            <Button
+              className="bg-gray-300 text-black hover:bg-gray-100"
+              onClick={() => router.push(profileRoute)}
+            >
+              Cancel
+            </Button>
+            <Button
+              className="bg-maroon"
+              onClick={() => router.push(profileRoute)}
+            >
+              Add More
+            </Button>
             <Button className="bg-maroon" onClick={handlePrint}>
               Print Badges
             </Button>

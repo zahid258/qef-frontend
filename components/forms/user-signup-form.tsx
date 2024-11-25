@@ -28,6 +28,7 @@ import {
   FormMessage
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
+import { validateEmail } from '@/utils/validateEmail';
 
 type UserFormValue = z.infer<typeof SignupSchema>;
 
@@ -54,6 +55,9 @@ export default function UserSignupForm() {
   });
 
   const onSubmit = async (data: UserFormValue) => {
+    if (!validateEmail(data.email)) {
+      return;
+    }
     setLoading(true);
     signIn('credentials', {
       email: data.email,
@@ -294,7 +298,7 @@ export default function UserSignupForm() {
           {/* Submit Button */}
           <Button
             disabled={loading}
-            className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
+            className="ml-auto w-full bg-maroon text-white hover:bg-darkmaroon"
             type="submit"
           >
             Register

@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import BadgeContainer from '@/components/badge-container';
 import PrintMultipleTable from '@/components/tables/print-multiple-table';
 import { useTournament } from '@/context/TournamentContext';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
@@ -10,7 +9,8 @@ import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetUsersByIds } from '@/react-query/hooks/users/useGetUsersByIds';
 import { CustomUser } from '@/auth.config';
-import Header from '@/components/layout/header';
+import BaseLayout from '@/components/layout/BaseLayout';
+import BadgeContainer from '@/components/pages/badge-configuration/badge-container';
 
 const SupervisorPrintMultipleBadges = () => {
   const [showBadgeContainer, setShowBadgeContainer] = useState(true);
@@ -87,58 +87,53 @@ const SupervisorPrintMultipleBadges = () => {
   }, [templates]);
 
   return (
-    <div className="relative min-h-screen p-4 md:p-8">
-      <div className="relative h-full rounded-xl bg-white/50 p-5 backdrop-blur-md md:p-10">
-        <Header pageTitle="NovaLabs - Users List" />
-        <div className="flex h-full w-full space-x-4 py-4">
-          <div className="flex w-[60%] flex-col space-y-4">
-            <h1 className="text-xl font-normal text-gray-900">
-              Print Multiple User Badges
-            </h1>
+    <BaseLayout title="NovaLabs - Users List">
+      <div className="flex w-[60%] flex-col space-y-4">
+        <h1 className="text-xl font-normal text-gray-900">
+          Print Multiple User Badges
+        </h1>
 
-            <div className="relative w-full">
-              <select
-                className="w-full appearance-none rounded-lg border border-gray-300 bg-charcoal p-3 pt-6 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300"
-                value={selectedTemplate?.template_name || ''}
-                onChange={handleTemplateChange}
-              >
-                <option value="" disabled>
-                  Select a template
-                </option>
-                {templates?.templates.map((template, index) => (
-                  <option key={index} value={template.template_name}>
-                    {template.template_name}
-                  </option>
-                ))}
-              </select>
-              <label className="absolute left-3 top-2 text-sm text-gray-400">
-                Badge Configuration
-              </label>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
-            </div>
-
-            <PrintMultipleTable
-              supervisor
-              users={fetchedUsers}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              onRowClick={handleUserClick}
-              onRemoveUser={handleRemoveUser}
-            />
-          </div>
-
-          {showBadgeContainer && selectedUser && (
-            <BadgeContainer
-              onClose={handleCloseBadgeContainer}
-              users={fetchedUsers}
-              user={selectedUser}
-              previewImage={selectedTemplate?.fields.logo}
-              singleBadge={false}
-            />
-          )}
+        <div className="relative w-full">
+          <select
+            className="w-full appearance-none rounded-lg border border-gray-300 bg-charcoal p-3 pt-6 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300"
+            value={selectedTemplate?.template_name || ''}
+            onChange={handleTemplateChange}
+          >
+            <option value="" disabled>
+              Select a template
+            </option>
+            {templates?.templates.map((template, index) => (
+              <option key={index} value={template.template_name}>
+                {template.template_name}
+              </option>
+            ))}
+          </select>
+          <label className="absolute left-3 top-2 text-sm text-gray-400">
+            Badge Configuration
+          </label>
+          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
         </div>
+
+        <PrintMultipleTable
+          supervisor
+          users={fetchedUsers}
+          currentPage={currentPage}
+          setCurrentPage={setCurrentPage}
+          onRowClick={handleUserClick}
+          onRemoveUser={handleRemoveUser}
+        />
       </div>
-    </div>
+
+      {showBadgeContainer && selectedUser && (
+        <BadgeContainer
+          onClose={handleCloseBadgeContainer}
+          users={fetchedUsers}
+          user={selectedUser}
+          previewImage={selectedTemplate?.fields.logo}
+          singleBadge={false}
+        />
+      )}
+    </BaseLayout>
   );
 };
 

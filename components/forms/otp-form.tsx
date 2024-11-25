@@ -4,8 +4,8 @@ import Link from 'next/link';
 import React, { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import Logo from '@/public/logo.svg';
-import { AuthFormProps } from '@/types';
 import { useVerifyOtp } from '@/react-query/hooks/auth/verifyOtp';
+import { AuthFormProps } from '@/types';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 export default function OTPForm({ onNext }: AuthFormProps) {
@@ -99,7 +99,7 @@ export default function OTPForm({ onNext }: AuthFormProps) {
 
         <Button
           disabled={false}
-          className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
+          className="ml-auto w-full bg-maroon text-white hover:bg-darkmaroon"
           type="submit"
         >
           {mutation.isPending ? <ButtonLoader /> : 'Continue'}

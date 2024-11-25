@@ -2,11 +2,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail } from 'lucide-react';
 import Image from 'next/image';
-import { useForm } from 'react-hook-form';
-import * as z from 'zod';
 import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { Button } from '@/components/ui/button';
+import * as z from 'zod';
+import { AuthFormProps } from '@/types';
+import { useForgotPassword } from '@/react-query/hooks/auth/forgotPassword';
+import Logo from '@/public/logo.svg';
+import { Input } from '@/components/ui/input';
 import {
   Form,
   FormControl,
@@ -14,10 +17,8 @@ import {
   FormItem,
   FormMessage
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import Logo from '@/public/logo.svg';
-import { AuthFormProps } from '@/types';
-import { useForgotPassword } from '@/react-query/hooks/auth/forgotPassword';
+import { Button } from '@/components/ui/button';
+import { validateEmail } from '@/utils/validateEmail';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 const formSchema = z.object({
@@ -38,6 +39,10 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
   });
 
   const onSubmit = async (data: UserFormValue) => {
+    if (!validateEmail(data.email || '')) {
+      return;
+    }
+
     try {
       await mutateAsync({ email: data.email });
     } catch (error) {
@@ -92,7 +97,7 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
             )}
           />
           <Button
-            className="ml-auto w-full bg-maroon text-white hover:bg-red-700"
+            className="ml-auto w-full bg-maroon text-white hover:bg-darkmaroon"
             type="submit"
           >
             {isPending ? <ButtonLoader /> : 'Continue'}

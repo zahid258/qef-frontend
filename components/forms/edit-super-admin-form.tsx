@@ -1,13 +1,14 @@
 'use client';
 import { X } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useUpdateAdminUserProfile } from '@/react-query/hooks/adminUser/useEditAdminDetails';
 import { CustomUser } from '@/auth.config';
+import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveChangesModal from '../modal/save-changes-modal';
-import ButtonLoader from '../loaders/ButtonLoader';
+import { Button } from '../ui/button';
 
 interface InviteSuperAdminFormProps {
   onClose: () => void;
@@ -52,8 +53,13 @@ const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
     setInviteModalOpen(true);
   };
 
-  const handleDiscard = () => {
+  const handleDiscardModal = () => {
     setDiscardModalOpen(true);
+  };
+
+  const handleDiscard = () => {
+    setFullName('');
+    setDiscardModalOpen(false);
   };
 
   useEffect(() => {
@@ -91,21 +97,16 @@ const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
         </div>
 
         <div className="flex items-center justify-end space-x-5">
-          <button
-            type="button"
-            className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={handleDiscard}
+          <Button
+            variant="faded"
+            onClick={handleDiscardModal}
             disabled={isPending}
           >
             Discard
-          </button>
-          <button
-            type="submit"
-            className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
-            disabled={isPending}
-          >
+          </Button>
+          <Button type="submit" disabled={isPending}>
             {isPending ? <ButtonLoader /> : 'Save'}
-          </button>
+          </Button>
         </div>
       </form>
 
@@ -119,6 +120,7 @@ const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
 
       {/* Discard Invite Modal */}
       <DiscardChangesModal
+        handleDiscard={handleDiscard}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setDiscardModalOpen(false)}
         entityName="Super Admin"

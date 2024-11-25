@@ -4,20 +4,19 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 type DiscardChangesModalProps = {
   isModalOpen: boolean;
   supervisor?: boolean;
+  handleDiscard?: any;
   closeModal: () => void;
   entityName: string;
+  confirmDiscard?: any;
 };
 
 const DiscardChangesModal = ({
+  handleDiscard,
   isModalOpen,
   closeModal,
   entityName,
   supervisor
 }: DiscardChangesModalProps) => {
-  const handleDiscard = () => {
-    closeModal();
-  };
-
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
       <DialogContent className="bg-white text-black">
@@ -42,15 +41,16 @@ const DiscardChangesModal = ({
         <div className="mt-6 flex flex-col space-y-4">
           <Button
             onClick={handleDiscard}
-            className={`bg-red-600 hover:bg-red-900 w-full text-white ${
+            className={`w-full bg-maroon bg-red-600 text-white hover:!bg-darkmaroon hover:bg-red-900  ${
               supervisor && 'bg-maroon hover:!bg-darkmaroon '
             }`}
           >
             Discard changes
           </Button>
           <Button
-            onClick={closeModal}
-            className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300"
+            variant="faded"
+            onClick={() => closeModal()}
+            className="w-full"
           >
             Cancel
           </Button>

@@ -1,12 +1,12 @@
 'use client';
 import { Search, X } from 'lucide-react';
-import { useRef, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { Button } from '@/components/ui/button';
+import { useRef, useState } from 'react';
 import { CustomUser } from '@/auth.config';
+import { Button } from '@/components/ui/button';
 import { hasPermission } from '@/utils/hasPermission';
-import TournamentTable from './tables/tournament-tables';
 import CreateTournamentModal from './modal/create-tournament-modal';
+import TournamentTable from './tables/tournament-tables';
 
 const TabsAndSearch = () => {
   const [activeTab, setActiveTab] = useState('current');
@@ -81,7 +81,10 @@ const TabsAndSearch = () => {
             )}
           </div>
           {hasPermission(permissions, ['Create Tournament']) && (
-            <Button onClick={openModal} className="bg-maroon text-white">
+            <Button
+              onClick={openModal}
+              className="bg-maroon text-white hover:bg-darkmaroon"
+            >
               Create new tournament
             </Button>
           )}

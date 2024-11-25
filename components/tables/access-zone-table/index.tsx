@@ -13,6 +13,7 @@ import {
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
 import DisableAccessZoneModal from '@/components/modal/disable-access-zone-modal';
 import EnableAccessZoneModal from '@/components/modal/enable-access-zone-modal';
@@ -27,15 +28,18 @@ import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEna
 import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
+import enableDisable from '@/public/enable-Disable.svg';
 
 type AccessZoneTableProps = {
   onCreateClick: () => void;
+  editingZoneId?: any;
   onEditClick: (zone: any) => void;
 };
 
 const AccessZoneTable = ({
   onEditClick,
-  onCreateClick
+  onCreateClick,
+  editingZoneId
 }: AccessZoneTableProps) => {
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -233,10 +237,7 @@ const AccessZoneTable = ({
             {searchActive ? <X /> : <Search />}
           </button>
           {hasPermission(permissions, ['Create Access Zone']) && (
-            <Button
-              onClick={onCreateClick}
-              className="bg-maroon text-xs text-white md:text-sm"
-            >
+            <Button onClick={onCreateClick} className="text-xs md:text-sm">
               Create Access Zone
             </Button>
           )}
@@ -296,8 +297,8 @@ const AccessZoneTable = ({
               { title: 'ICON', className: 'text-left' },
               { title: 'ABRV.', className: 'text-left' },
               { title: 'NAME', className: 'text-left' },
-              { title: 'PROTECTED ZONE', className: 'text-left w-44' },
-              { title: 'STATUS', className: 'text-left w-32' },
+              { title: 'PROTECTED ZONE', className: 'text-center w-44' },
+              { title: 'STATUS', className: 'text-center w-32' },
               { title: '', className: 'text-right' }
             ]}
           />
@@ -310,9 +311,14 @@ const AccessZoneTable = ({
                     new Date(a.created_at).getTime()
                 )
                 .map((zone, index) => (
-                  <tr key={zone.zone_id}>
+                  <tr
+                    key={zone.zone_id}
+                    className={`${
+                      editingZoneId === zone.zone_id ? 'bg-gray-50' : ''
+                    }`}
+                  >
                     <td className="h-8 w-8 p-4 text-black">
-                      {zone.icon && zone.icon.trim() !== '' ? (
+                      {zone.icon && zone.icon !== 'null' ? (
                         <img
                           src={zone.icon}
                           alt="Zone Icon"
@@ -378,7 +384,13 @@ const AccessZoneTable = ({
                                     }}
                                     className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                   >
-                                    <Edit className="h-4 w-4" />
+                                    {/* <Edit className="h-4 w-4" /> */}
+                                    <Image
+                                      src={enableDisable}
+                                      alt=""
+                                      className="h-4 w-4"
+                                    />
+
                                     <span>Enable</span>
                                   </button>
                                 </li>

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { CustomUser } from '@/auth.config';
+import { validateEmail } from '@/utils/validateEmail';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 interface EditUserFormProps {
@@ -49,6 +50,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     formFieldsData?.formFields.map((field) => field.field_name) || [];
 
   const handleInputChange = (field: keyof IUser, value: any) => {
+    if (field === 'email' && !validateEmail(value)) {
+      return; // Do not update state if email validation fails
+    }
     setFormData((prevData) => ({ ...prevData, [field]: value }));
   };
 
@@ -60,9 +64,19 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     setIsDiscardModalOpen(true);
   };
 
+  const handleDiscard = () => {
+    setIsDiscardModalOpen(false);
+    setFormData(user);
+  };
+
   const handleSave = async () => {
     setIsSubmitting(true);
     setIsSaveModalOpen(false);
+
+    if (!validateEmail(formData.email || '')) {
+      setIsSubmitting(false);
+      return;
+    }
 
     try {
       await updateUserProfile({
@@ -92,7 +106,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
       </div>
 
       {/* Form Section in bg-charcoal */}
-      <div className="rounded-lg bg-charcoal px-4 pb-6 pt-3 shadow-lg">
+      <div className="rounded-lgshadow-lg">
         <form className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* First Name */}
@@ -263,6 +277,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
         entityName="User"
       />
       <DiscardChangesModal
+        handleDiscard={handleDiscard}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setIsDiscardModalOpen(false)}
         entityName="User"

@@ -119,7 +119,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
                 </td>
                 <td className="p-4 text-center">
                   <MinusCircle
-                    className="bg-red-500 cursor-pointer rounded-full text-white"
+                    className="cursor-pointer rounded-full bg-red-500 text-white"
                     onClick={() => onRemoveUser(String(user.userId))}
                   />
                 </td>

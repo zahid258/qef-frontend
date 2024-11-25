@@ -3,12 +3,12 @@
 import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
-import BadgeConfigurationPreview from '@/components/configure-badges';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { CustomUser } from '@/auth.config';
+import BadgeConfigurationPreview from '@/components/pages/badge-configuration/configure-badges';
 
 interface BadgeConfigurationTableProps {
   onCreateClick: () => void;
@@ -51,7 +51,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
             />
           </div>
         ) : (
-          <div className="flex h-full flex-col items-center justify-center space-y-4 p-10 text-center">
+          <div className="flex h-full flex-col items-center justify-center space-y-4 p-10 pt-20 text-center">
             <div className="flex items-center justify-center rounded-full bg-gray-200 p-10">
               <Image
                 src={SlashIcon}
@@ -69,12 +69,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
               </a>{' '}
               to download the Badge Guidelines.
             </p>
-            <Button
-              className="bg-maroon text-white"
-              onClick={handleCreateNewClick}
-            >
-              Create New
-            </Button>
+            <Button onClick={handleCreateNewClick}>Create New</Button>
           </div>
         )}
       </div>

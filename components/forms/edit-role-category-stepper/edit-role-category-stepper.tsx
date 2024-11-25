@@ -465,7 +465,7 @@ export const EditRoleCategory: React.FC = () => {
                     There are no Sub-Role Categories
                   </p>
                   <Button
-                    className="bg-maroon text-white"
+                    className="bg-maroon text-white hover:bg-darkmaroon"
                     onClick={() =>
                       append({
                         subRoleCategoryId: '',
@@ -641,7 +641,6 @@ export const EditRoleCategory: React.FC = () => {
                                 label="Name of Supervisor"
                                 placeholder="Jason Stephen"
                                 {...field}
-                                disabled
                               />
                             </FormControl>
                             <FormMessage>
@@ -667,7 +666,6 @@ export const EditRoleCategory: React.FC = () => {
                                 label="Email Address of Supervisor"
                                 placeholder="jstephen@novalabs-qa.com"
                                 {...field}
-                                disabled
                               />
                             </FormControl>
                             <FormMessage>
@@ -936,7 +934,7 @@ export const EditRoleCategory: React.FC = () => {
             </Button>
             {currentStep < steps.length - 1 && (
               <Button
-                className="bg-maroon text-white"
+                className="bg-maroon text-white hover:bg-darkmaroon"
                 onClick={nextStep}
                 disabled={isEditingRole}
               >
@@ -945,7 +943,10 @@ export const EditRoleCategory: React.FC = () => {
               </Button>
             )}
             {currentStep === steps.length - 1 && (
-              <Button className="bg-maroon text-white" onClick={handleCreate}>
+              <Button
+                className="bg-maroon text-white hover:bg-darkmaroon"
+                onClick={handleCreate}
+              >
                 Create
               </Button>
             )}
@@ -983,7 +984,7 @@ export const EditRoleCategory: React.FC = () => {
                 max={3}
                 step={0.1}
                 onValueChange={(value) => setZoom(value[0])}
-                className="mt-2 bg-maroon"
+                className="mt-2 bg-maroon hover:bg-darkmaroon"
               />
             </div>
             <div className="ml-4 w-full">
@@ -1005,7 +1006,7 @@ export const EditRoleCategory: React.FC = () => {
             </Button>
             <Button
               onClick={createCroppedImage}
-              className="bg-maroon text-white"
+              className="bg-maroon text-white hover:bg-darkmaroon"
             >
               Save
             </Button>

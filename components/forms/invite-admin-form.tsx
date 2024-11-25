@@ -4,13 +4,14 @@ import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
 import { useInviteAdmin } from '@/react-query/hooks/admin/useInviteAdmin';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
-import { useTournament } from '@/context/TournamentContext';
 import ButtonLoader from '../loaders/ButtonLoader';
-import InviteAdminModal from '../modal/invite-admin-modal';
-import { Input } from '../ui/input';
 import DiscardInviteModal from '../modal/discard-invite-modal';
+import InviteAdminModal from '../modal/invite-admin-modal';
+import { Button } from '../ui/button';
+import { Input } from '../ui/input';
 
 interface InviteAdminFormProps {
   onClose: () => void;
@@ -96,6 +97,13 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     }
   }, [isSuccess, isError, onClose]);
 
+  const hanldeDiscard = () => {
+    setFullName('');
+    setEmail('');
+    setAssignedRoles([]);
+    setDiscardModalOpen(false);
+    onClose();
+  };
   return (
     <div className="w-full px-5 pb-5 md:w-2/4">
       <div className="mb-4 flex items-center justify-between">
@@ -161,20 +169,16 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
         </div>
 
         <div className="mt-6 flex items-center justify-end space-x-4">
-          <button
-            type="button"
-            className="rounded-md bg-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-400"
-            onClick={handleDiscard}
-          >
+          <Button variant="faded" onClick={handleDiscard}>
             Discard
-          </button>
-          <button
+          </Button>
+          <Button
             type="submit"
-            className="flex items-center rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+            className="flex items-center rounded-md"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Send Invite'}
-          </button>
+          </Button>
         </div>
       </form>
 
@@ -187,6 +191,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
 
       {/* Discard Invite Modal */}
       <DiscardInviteModal
+        handleDiscard={hanldeDiscard}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setDiscardModalOpen(false)}
       />

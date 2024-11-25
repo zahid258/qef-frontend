@@ -19,6 +19,7 @@ import {
   FormMessage
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
+import { validateEmail } from '@/utils/validateEmail';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 const adminFormSchema = z.object({
@@ -48,6 +49,10 @@ export default function UserAuthForm() {
 
   const onSubmit = async (data: FieldValues) => {
     setLoading(true);
+
+    if (!validateEmail(data.email)) {
+      return;
+    }
 
     try {
       // const role = selectedRole === 'admin' ? 'super-admin' : 'user';
