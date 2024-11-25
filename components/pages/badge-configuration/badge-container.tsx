@@ -47,23 +47,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       ? '/supervisor'
       : role === 'Admin'
       ? '/dashboard/users'
-      : null;
-
-  //TODO: remove comments
-
-  // const handlePrintSingle = useReactToPrint({
-  //   contentRef: badgeRef,
-  //   documentTitle: `${user?.first_name}_${user?.last_name}_Badge`,
-  //   onAfterPrint: () => {
-  //     console.log('Printed successfully!');
-
-  //     // Increment the print count after printing
-  //     incrementPrint({
-  //       userId: Number(user?.userId),
-  //       subRoleCategoryId: Number(user?.subRoleCategoryId)
-  //     });
-  //   }
-  // });
+      : '/';
 
   //handle print badge for single user
   const handlePrintSingle = () => {
