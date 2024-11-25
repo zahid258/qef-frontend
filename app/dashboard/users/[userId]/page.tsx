@@ -61,6 +61,7 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
 
   return (
     <UserFullDetails
+      redirect={true}
       user={user as IUser}
       onClose={() => router.back()}
       onEditClick={() => {}}

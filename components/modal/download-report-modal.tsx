@@ -94,16 +94,10 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
           </select>
         </div>
         <div className="flex flex-col space-y-4">
-          <Button
-            onClick={handleDownloadClick}
-            className="w-full bg-maroon text-white hover:bg-darkmaroon"
-          >
+          <Button onClick={handleDownloadClick} className="w-full">
             Download
           </Button>
-          <Button
-            onClick={onClose}
-            className="w-full bg-gray-200 text-gray-800 hover:bg-gray-300"
-          >
+          <Button variant="faded" onClick={onClose} className="w-full">
             Cancel
           </Button>
         </div>
