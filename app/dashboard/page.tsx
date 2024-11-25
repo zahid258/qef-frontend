@@ -95,7 +95,7 @@ export default function Page() {
           <div className="col-span-1 gap-4 sm:col-span-12 lg:col-span-6">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
               {/* Section 2 - Sub 1 - Access Zone / Role Categories */}
-              <div className="col-span-1 flex h-full flex-col gap-4 md:col-span-5">
+              <div className="col-span-1 text-black flex h-full flex-col gap-4 md:col-span-5">
                 {cardData.map((card, index) => (
                   <Link
                     key={index}

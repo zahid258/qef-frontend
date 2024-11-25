@@ -80,7 +80,7 @@ const BadgePreviewDynamic = forwardRef<
                         userDetails?.accessZones.map((item: any) => (
                           <button
                             key={item?.zone_id}
-                            className={`rounded-xl px-8  py-2 uppercase text-white`}
+                            className="rounded-xl px-8  py-2 uppercase text-white"
                             style={{
                               backgroundColor: item?.access_zone_color
                             }}
@@ -151,7 +151,7 @@ const BadgePreviewDynamic = forwardRef<
                       //   fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'
                       // }}
                     >
-                      <p className={`!text-2xl text-sm font-bold`}>
+                      <p className="!text-2xl text-sm font-bold">
                         {userDetails?.name}
                       </p>
                     </div>
@@ -168,7 +168,7 @@ const BadgePreviewDynamic = forwardRef<
                         fontSize: '0.8rem'
                       }}
                     >
-                      <p className={`text-sm font-bold`}>
+                      <p className="text-sm font-bold">
                         {userDetails?.designation}
                       </p>
                     </div>
@@ -185,7 +185,7 @@ const BadgePreviewDynamic = forwardRef<
                         fontSize: '0.8rem'
                       }}
                     >
-                      <p className={`text-sm font-bold`}>
+                      <p className="text-sm font-bold">
                         {userDetails?.roleCategory}
                       </p>
                     </div>
@@ -202,7 +202,7 @@ const BadgePreviewDynamic = forwardRef<
                         fontSize: '0.8rem'
                       }}
                     >
-                      <p className={`text-sm font-bold`}>
+                      <p className="text-sm font-bold">
                         {userDetails?.subRoleCategory}
                       </p>
                     </div>
