@@ -23,14 +23,12 @@ export default function RoleCategory() {
   };
 
   return (
-    <div className="w-full flex-grow md:flex">
-      <div className="flex-grow">
-        <RoleCategoryTable
-          onCreateClick={() => handleModalOpen('create')}
-          onEditClick={handleEditClick}
-          onRoleClick={() => handleModalOpen('details')}
-        />
-      </div>
+    <>
+      <RoleCategoryTable
+        onCreateClick={() => handleModalOpen('create')}
+        onEditClick={handleEditClick}
+        onRoleClick={() => handleModalOpen('details')}
+      />
       {activeModal === 'create' && (
         <CreateRoleCategoryForm onClose={handleModalClose} />
       )}
@@ -41,6 +39,6 @@ export default function RoleCategory() {
           onEditClick={() => router.push('/dashboard/edit-role-category')}
         />
       )} */}
-    </div>
+    </>
   );
 }

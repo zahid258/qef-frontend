@@ -225,7 +225,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   };
 
   return (
-    <div>
+    <div className="w-full">
       {/* Search bar and buttons */}
       <div className="mb-6 flex justify-between md:flex-row md:items-center">
         <p className="text-xl font-normal text-black">Role Categories</p>
