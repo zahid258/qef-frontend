@@ -65,6 +65,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   //   }
   // });
 
+
   //handle print badge for single user
   const handlePrintSingle = () => {
     if (user) {
