@@ -71,7 +71,10 @@ const SearchAndFilter = () => {
     userId: badge?.userId,
     tournamentId: String(tournamentId)
   });
-
+  if (openBadge) {
+    console.log(openBadge);
+    console.log(badge);
+  }
   const dummyUser: IUser = {
     id: String(user?.id),
     first_name: 'Example',
@@ -201,7 +204,8 @@ const SearchAndFilter = () => {
     isRegistrationSuccess,
     registrationError
   ]);
-  const isRightSideOpen = selectedUser || editingUser || showNewUserModal;
+  const isRightSideOpen =
+    selectedUser || editingUser || showNewUserModal || openBadge;
 
   return (
     <div className="grid grid-cols-2 gap-x-4">
@@ -378,7 +382,7 @@ const SearchAndFilter = () => {
       </div>
 
       {/* Right Side: User Details, Edit Form, or Create User */}
-      {(selectedUser || editingUser || showNewUserModal) && (
+      {(selectedUser || editingUser || showNewUserModal || openBadge) && (
         <div className="col-span-1">
           {editingUser ? (
             <EditUserForm
@@ -389,14 +393,15 @@ const SearchAndFilter = () => {
           ) : selectedUser && openBadge === false ? (
             <UserDetails
               user={selectedUser}
-              setBadge={setBadge}
-              setBadgeOpen={setBadgeOpen}
+              // setBadge={setBadge}
+              // setBadgeOpen={setBadgeOpen}
               onClose={() => setSelectedUser(null)}
               onUpdate={handleUserUpdate}
               onEditUser={handleEditUser}
             />
           ) : openBadge ? (
             <UserFullDetails
+              redirect={false}
               user={userBadge}
               onClose={() => setBadgeOpen(false)}
             />
