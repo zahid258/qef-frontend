@@ -2,11 +2,11 @@
 import { X } from 'lucide-react';
 import Image from 'next/image';
 // import Link from 'next/link';
+import Link from 'next/link';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
 import PreviewBadges from '@/public/personalcard.svg';
-import Link from 'next/link';
 
 interface UserDetailsProps {
   user: IUser;
@@ -20,9 +20,8 @@ interface UserDetailsProps {
 const UserDetails = ({
   user,
   onClose,
-  onEditUser
-} // setBadge,
-// setBadgeOpen
+  onEditUser // setBadge,
+} // setBadgeOpen
 : UserDetailsProps) => {
   return (
     <div className="w-full rounded-lg px-3 pb-5">

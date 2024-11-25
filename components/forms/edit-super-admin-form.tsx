@@ -1,10 +1,10 @@
 'use client';
-import { CustomUser } from '@/auth.config';
-import { useUpdateAdminUserProfile } from '@/react-query/hooks/adminUser/useEditAdminDetails';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useUpdateAdminUserProfile } from '@/react-query/hooks/adminUser/useEditAdminDetails';
+import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveChangesModal from '../modal/save-changes-modal';
@@ -56,6 +56,7 @@ const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
   const handleDiscardModal = () => {
     setDiscardModalOpen(true);
   };
+
   const handleDiscard = () => {
     setFullName('');
     setDiscardModalOpen(false);
