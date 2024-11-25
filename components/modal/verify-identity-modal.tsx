@@ -6,8 +6,8 @@ import { useVerifyUserPassword } from '@/react-query/hooks/adminUser/useVerifyPa
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Input } from '../ui/input';
-import ButtonLoader from '../loaders/ButtonLoader';
 import DeleteEntityModal from './delete-entity-modal';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 type VerifyIdentityModalProps = {
   isModalOpen: boolean;
