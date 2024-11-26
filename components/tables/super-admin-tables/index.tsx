@@ -30,6 +30,7 @@ import { Table, TableHeaders } from '@/components/ui/table';
 import ThreeDotsButton from '../../ui/three-dots-button';
 import { useGetSuperAdminUsers } from '@/react-query/hooks/superAdminUser/useGetAllSuperAdminUsers';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
+import { IAdminUser } from '@/interface/super-admin/getAllAdminUser';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
@@ -53,16 +54,29 @@ const SuperAdminTable = ({
   const token = user?.token;
 
   const { data: superAdmins, error } = useGetSuperAdminUsers({ token });
+  const [sortType, setSortType] = useState<string | null>('asc');
+  const [filteredUsers, setFilteredUsers] = useState<IAdminUser[]>([]);
+  const [currentUsers, setCurrentUsers] = useState<IAdminUser[]>([]);
+  const [totalPages, setTotalPages] = useState(0);
+  useEffect(() => {
+    if (superAdmins && superAdmins?.adminUsers?.length > 0) {
+      const tempFilteredUsers = superAdmins?.adminUsers?.filter(
+        (admin) =>
+          `${admin.first_name} ${admin.last_name}`
+            .toLowerCase()
+            .includes(searchText.toLowerCase()) ||
+          admin.email.toLowerCase().includes(searchText.toLowerCase())
+      );
+      const tempTotalPages = Math.ceil(
+        (tempFilteredUsers?.length || 0) / usersPerPage
+      );
+      setTotalPages(tempTotalPages);
+      if (tempFilteredUsers && tempFilteredUsers?.length > 0) {
+        setFilteredUsers([...tempFilteredUsers]);
+      }
+    }
+  }, [superAdmins]);
 
-  const filteredUsers = superAdmins?.adminUsers?.filter(
-    (admin) =>
-      `${admin.first_name} ${admin.last_name}`
-        .toLowerCase()
-        .includes(searchText.toLowerCase()) ||
-      admin.email.toLowerCase().includes(searchText.toLowerCase())
-  );
-
-  const totalPages = Math.ceil((filteredUsers?.length || 0) / usersPerPage);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
@@ -176,11 +190,42 @@ const SuperAdminTable = ({
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
 
-  const startIndex = (currentPage - 1) * usersPerPage;
-  const currentUsers = filteredUsers?.slice(
-    startIndex,
-    startIndex + usersPerPage
-  );
+  useEffect(() => {
+    const startIndex = (currentPage - 1) * usersPerPage;
+    let tempSortedUsers: any = [];
+    if (filteredUsers?.length > 0 && sortType) {
+      if (sortType == 'desc') {
+        tempSortedUsers = filteredUsers?.sort(
+          (a, b) =>
+            new Date(b.created_at as string).getTime() -
+            new Date(a.created_at as string).getTime()
+        );
+      } else if (sortType == 'asc') {
+        tempSortedUsers = filteredUsers?.sort(
+          (a, b) =>
+            new Date(a.created_at as string).getTime() -
+            new Date(b.created_at as string).getTime()
+        );
+      }
+      if (tempSortedUsers && tempSortedUsers?.length > 0) {
+        const tempCurrentUsers = tempSortedUsers?.slice(
+          startIndex,
+          startIndex + usersPerPage
+        );
+        if (tempCurrentUsers && tempCurrentUsers?.length > 0) {
+          setCurrentUsers([...tempCurrentUsers]);
+        }
+      }
+    }
+  }, [filteredUsers, sortType, currentPage]);
+
+  const onSort = () => {
+    if (sortType == 'asc') {
+      setSortType('desc');
+    } else if (sortType == 'desc') {
+      setSortType('asc');
+    }
+  };
 
   const {
     mutate: inviteAdmin,
@@ -350,6 +395,9 @@ const SuperAdminTable = ({
               { title: 'Status', className: 'text-center w-32' },
               { title: '', className: 'text-right' }
             ]}
+            onSort={onSort}
+            sortKey={'Created on'}
+            sortType={sortType}
           />
           <tbody>
             {currentUsers && currentUsers.length > 0 ? (
@@ -437,7 +485,9 @@ const SuperAdminTable = ({
                               <button
                                 onClick={() => {
                                   if (user?.user_id == String(admin?.user_id)) {
-                                    toast.error('Super Admin cannot delete himself')
+                                    toast.error(
+                                      'Super Admin cannot delete himself'
+                                    );
                                   } else {
                                     openVerifyIdentityModal();
                                     closeAllDropdowns();
