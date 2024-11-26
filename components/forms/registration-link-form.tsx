@@ -154,7 +154,7 @@ export default function RegistrationForm() {
           <PhoneInput
             country="qa"
             value={formData.phoneNumber || ''}
-            excludeCountries={['il']}
+            excludeCountries={["il"]}
             placeholder="Phone Number"
             onChange={(value: string) =>
               handleInputChange('phoneNumber', value)

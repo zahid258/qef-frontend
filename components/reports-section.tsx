@@ -327,11 +327,11 @@ const TournamentReports: React.FC = () => {
   });
 
   return (
-    <div className="flex w-full flex-col items-center">
-      <h1 className="mb-6 mr-auto text-2xl font-normal text-black">
-        Tournament Reports
-      </h1>
-      <div className="flex flex-row flex-wrap gap-5">
+    <div className="flex h-screen max-h-screen  flex-col items-center p-6">
+      <header className="mb-6 w-full max-w-5xl">
+        <h1 className="text-2xl font-normal text-black">Tournament Reports</h1>
+      </header>
+      <div className="selectscroll grid max-h-screen w-full max-w-full  grid-cols-1 gap-12 overflow-y-auto overflow-x-hidden pr-8 sm:grid-cols-2 md:grid-cols-3">
         {reports.map((report, index) => (
           <div
             key={index}
