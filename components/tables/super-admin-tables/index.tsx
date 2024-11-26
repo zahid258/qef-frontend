@@ -29,6 +29,7 @@ import { formatDate } from '@/utils/formateDate';
 import { Table, TableHeaders } from '@/components/ui/table';
 import ThreeDotsButton from '../../ui/three-dots-button';
 import { useGetSuperAdminUsers } from '@/react-query/hooks/superAdminUser/useGetAllSuperAdminUsers';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
@@ -148,6 +149,7 @@ const SuperAdminTable = ({
 
   const closeVerifyIdentityModal = () => {
     setIsVerifyModalOpen(false);
+    setSelectedUserId(null);
   };
 
   // const openEnableModal = () => {
@@ -185,6 +187,12 @@ const SuperAdminTable = ({
     isSuccess: inviteSuccess,
     isError: inviteError
   } = useInviteNewAdmin();
+
+  const {
+    mutate: deleteUser,
+    isError: isDeleteError,
+    isSuccess: isDeleteSuccess
+  } = useDeleteAdminUser();
 
   const handleResendInvite = (
     email: string,
@@ -239,6 +247,15 @@ const SuperAdminTable = ({
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  useEffect(() => {
+    if (isDeleteSuccess) {
+      toast.success('Super Admin deleted successfully');
+    }
+    if (isDeleteError) {
+      toast.error('Error in deleting super admin');
+    }
+  }, [isSuccess, isError]);
 
   return (
     <div>
@@ -419,8 +436,13 @@ const SuperAdminTable = ({
                             <li className="rounded-2xl hover:bg-gray-100">
                               <button
                                 onClick={() => {
-                                  openVerifyIdentityModal();
-                                  closeAllDropdowns();
+                                  if (user?.user_id == String(admin?.user_id)) {
+                                    toast.error('Super Admin cannot delete himself')
+                                  } else {
+                                    openVerifyIdentityModal();
+                                    closeAllDropdowns();
+                                    setSelectedUserId(admin.user_id);
+                                  }
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
@@ -450,7 +472,9 @@ const SuperAdminTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={closeVerifyIdentityModal}
         entityName="Super Admin"
-        onDelete={() => {}}
+        onDelete={() => {
+          deleteUser({ token, userId: selectedUserId });
+        }}
       />
       <EnableSuperAdminModal
         isModalOpen={isEnableModalOpen}
