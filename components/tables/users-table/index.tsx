@@ -225,7 +225,7 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   return (
-    <div className="min-h-screen rounded-xl bg-charcoal p-5">
+    <div className=" rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -321,8 +321,8 @@ const UserTable: React.FC<UserTableProps> = ({
                       <div onClick={(e) => e.stopPropagation()}>
                         <Checkbox
                           className={`h-[24px] w-[24px] rounded border border-gray-300 ${selectedUserIds.has(user.userId)
-                              ? '!bg-gold'
-                              : 'bg-none'
+                            ? '!bg-gold'
+                            : 'bg-none'
                             }`}
                           checked={selectedUserIds.has(user.userId)}
                           onCheckedChange={(checked) =>
@@ -348,8 +348,8 @@ const UserTable: React.FC<UserTableProps> = ({
                     {tdIndex === 4 && (
                       <Badge
                         className={`flex min-w-[100px] items-center justify-center border ${user.status === 'approved'
-                            ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
-                            : 'border-[#6C757D] bg-gray-200 text-[#6C757D]'
+                          ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
+                          : 'border-[#6C757D] bg-gray-200 text-[#6C757D]'
                           }`}
                         variant={
                           user.status === 'approved' ? 'secondary' : 'inactive'

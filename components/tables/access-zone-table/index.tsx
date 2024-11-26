@@ -290,7 +290,7 @@ const AccessZoneTable = ({
           <TableHeaders
             headers={[
               { title: 'ICON', className: 'text-left' },
-              { title: 'ABRV.', className: 'text-left' },
+              { title: 'ABRV', className: 'text-left' },
               { title: 'NAME', className: 'text-left' },
               { title: 'PROTECTED ZONE', className: 'text-center w-44' },
               { title: 'STATUS', className: 'text-center w-32' },
