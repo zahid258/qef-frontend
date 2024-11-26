@@ -25,6 +25,7 @@ const VerifyIdentityModal = ({
   const [password, setPassword] = useState('');
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [randomKey, setRandomKey] = useState(Math.random().toString());
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -63,9 +64,25 @@ const VerifyIdentityModal = ({
     }
   }, [isSuccess, isError]);
 
+  useEffect(() => {
+    if (isModalOpen) {
+      setRandomKey(Math.random().toString());
+      setPassword('');
+    }
+  }, [isModalOpen]);
+
   return (
     <>
-      <Dialog open={isModalOpen} onOpenChange={closeModal}>
+      <Dialog
+        open={isModalOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPassword('');
+            setErrorMessage(null);
+          }
+          closeModal();
+        }}
+      >
         <DialogContent className="bg-white text-black">
           <DialogHeader>
             <DialogTitle className="text-2xl font-medium text-black">
@@ -76,14 +93,22 @@ const VerifyIdentityModal = ({
             <p>
               For security purposes, please verify your identity as a Super Admin by entering your password before proceeding to delete an {entityName}.
             </p>
-            <Input
-              type="password"
-              value={password}
-              onChange={handlePasswordChange}
-              className="mt-4 w-full rounded-md border border-gray-300 p-2"
-              placeholder="Enter your password"
-              label=""
-            />
+            <form onSubmit={(e) => e.preventDefault()}>
+              <Input
+                key={randomKey}
+                type="password"
+                value={password}
+                onChange={handlePasswordChange}
+                className="mt-4 w-full rounded-md border border-gray-300 p-2"
+                placeholder="Enter your password"
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck="false"
+                data-form-type="other"
+                name={`pwd-${randomKey}`}
+              />
+            </form>
             {errorMessage && (
               <p className="mt-2 text-sm text-red-500">{errorMessage}</p>
             )}
