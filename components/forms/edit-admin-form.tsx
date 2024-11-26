@@ -218,29 +218,6 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
                 );
               })}
             </div>
-
-            {/* <button
-              type="button"
-              className="text-gray-500 focus:outline-none"
-              onClick={() => {
-                // TODO: Open modal to select categories
-              }}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                className="h-5 w-5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </button> */}
           </div>
         </div>
 
