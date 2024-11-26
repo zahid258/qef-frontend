@@ -165,11 +165,14 @@ const SupervisorTable = ({
                   { title: '', className: 'text-center w-[50px]' }
                 ]
               : [
-                  { title: 'Name of Tournament', className: 'text-left' },
-                  { title: 'Start Date', className: 'text-center' },
-                  { title: 'End Date', className: 'text-center' },
-                  { title: 'Location', className: 'text-center' },
-                  { title: 'Status', className: 'text-center w-5' }
+                  {
+                    title: 'Name of Tournament',
+                    className: 'text-left w-[30%]'
+                  },
+                  { title: 'Start Date', className: 'text-left w-[20%]' },
+                  { title: 'End Date', className: 'text-left w-[20%]' },
+                  { title: 'Location', className: 'text-left w-[20%]' },
+                  { title: 'Status', className: 'text-center w-[5%]' }
                 ]
           }
         />
@@ -245,13 +248,13 @@ const SupervisorTable = ({
                   <td className="cursor-pointer p-4 text-gray-800">
                     {tournament.official_full_name}
                   </td>
-                  <td className="p-4 text-center text-gray-800">
+                  <td className="p-4 text-left text-gray-800">
                     {formatDate(tournament.start_date)}
                   </td>
-                  <td className="p-4 text-center text-gray-800">
+                  <td className="p-4 text-left text-gray-800">
                     {formatDate(tournament.end_date)}
                   </td>
-                  <td className="p-4 text-center text-gray-800">
+                  <td className="p-4 text-left text-gray-800">
                     {tournament.location}
                   </td>
                   <td className="p-3 text-center">
