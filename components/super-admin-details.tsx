@@ -20,7 +20,7 @@ const SuperAdminDetails = ({
   const handleConfirm = () => {};
 
   return (
-    <div className="p-5 md:w-1/3">
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-normal text-black">Super Admin Details</h2>
         <button className="focus:outline-none" onClick={onClose}>
@@ -92,7 +92,7 @@ const SuperAdminDetails = ({
         closeModal={handleDisableClose}
         onConfirm={handleConfirm}
       />
-    </div>
+    </>
   );
 };
 

@@ -62,7 +62,6 @@ const UserRequestSearchAndFilter = () => {
   });
 
   const handleRowClick = (user: any) => {
-    console.log(user);
     setSelectedUser(user);
     setEditingUser(null);
     setShowNewUserModal(false);

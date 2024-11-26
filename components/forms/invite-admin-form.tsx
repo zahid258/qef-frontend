@@ -61,6 +61,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     // Check for valid email format
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const validCharacters = /^[a-z0-9._@]*$/;
+
     if (!emailPattern.test(email) || !validCharacters.test(email)) {
       toast.error('Please enter a valid email address');
       return;
@@ -112,7 +113,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     onClose();
   };
   return (
-    <div className="w-full px-5 pb-5 md:w-2/4">
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-normal text-black">Invite New Admin</h2>
         <button className="focus:outline-none" onClick={onClose}>
@@ -202,7 +203,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setDiscardModalOpen(false)}
       />
-    </div>
+    </>
   );
 };
 

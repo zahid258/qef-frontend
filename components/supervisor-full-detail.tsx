@@ -37,7 +37,7 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
   } = user;
 
   if (phoneNumber) {
-    console.log(phoneNumber);
+    // TODO
   }
   return (
     <div className="w-[60%]">
@@ -121,7 +121,7 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
             <div className="flex space-x-3">
               <button
                 className="text-gray-500 hover:text-gray-700"
-                onClick={() => console.log('Disable action')}
+                onClick={() => {}}
               >
                 <Image src={DisableIcon} alt="Disable" className="h-5 w-5" />
               </button>

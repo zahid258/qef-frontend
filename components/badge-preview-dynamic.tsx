@@ -115,7 +115,7 @@ const BadgePreviewDynamic = forwardRef<
                         width: '160px'
                       }}
                     >
-                      {previewImage && <img src={previewImage} />}
+                      {previewImage && <img src={previewImage} alt="" />}
                     </div>
                     <span className="flex">
                       <p

@@ -30,7 +30,7 @@ const RequestUser = ({
   denied,
   reason,
   isPending,
-  onReasonChange,
+  onReasonChange
 }: RequestUserProps) => {
   const [isReasons, setReasons] = useState('');
 
@@ -38,14 +38,19 @@ const RequestUser = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { data: reasons, isLoading, isError } = useGetAllRejectionReasons(token);
+  const {
+    data: reasons,
+    isLoading,
+    isError
+  } = useGetAllRejectionReasons(token);
 
   const handleReasonChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedReason = event.target.value;
     setReasons(selectedReason);
     console.log('Selected Reason:', selectedReason);
+
     if (onReasonChange) {
-      onReasonChange(selectedReason); 
+      onReasonChange(selectedReason);
     }
   };
   return (

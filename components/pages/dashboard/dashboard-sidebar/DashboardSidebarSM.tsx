@@ -23,7 +23,7 @@ const DashboardSidebarSM = () => {
   return (
     <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
       <DialogTrigger asChild>
-        <Button variant="ghost" className="h-15 p-0 xl:hidden">
+        <Button variant="ghost" className="h-15 mr-4 p-0 xl:hidden">
           <Menu className="size-8 text-black" />
         </Button>
       </DialogTrigger>

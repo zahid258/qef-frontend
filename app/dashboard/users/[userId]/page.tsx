@@ -3,11 +3,11 @@
 import { Key } from 'readline';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import UserFullDetails from '@/components/user-full-details';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { CustomUser } from '@/auth.config';
+import UserFullDetails from '@/components/pages/users/user-full-details';
 
 const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
   const router = useRouter();

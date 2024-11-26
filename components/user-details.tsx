@@ -22,11 +22,10 @@ const UserDetails = ({
   user,
   onClose,
   requestUser,
-  onEditUser // setBadge,
-  // setBadgeOpen
+  onEditUser
 }: UserDetailsProps) => {
   return (
-    <div className="w-full rounded-lg px-3 pb-5">
+    <div className="no-scrollbar h-auto w-full overflow-auto">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <h2 className="mb-2 text-xl text-gray-800">User Details</h2>
@@ -55,6 +54,7 @@ const UserDetails = ({
             <div className="flex gap-x-10">
               <span className="text-nowrap">Reason for Rejection</span>
               <p className="text-gray-400">{user.rejectedReason}</p>
+
             </div>
           )}
         </div>
