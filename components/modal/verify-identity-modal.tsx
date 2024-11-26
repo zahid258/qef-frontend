@@ -74,8 +74,7 @@ const VerifyIdentityModal = ({
           </DialogHeader>
           <div className="text-sm text-gray-700">
             <p>
-              For security purposes, please verify yourself as a Super Admin by
-              entering your password before proceeding to delete a {entityName}.
+              For security purposes, please verify your identity as a Super Admin by entering your password before proceeding to delete an {entityName}.
             </p>
             <Input
               type="password"

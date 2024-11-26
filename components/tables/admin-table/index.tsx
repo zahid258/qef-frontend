@@ -34,6 +34,7 @@ import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin'
 
 interface AdminTableProps {
   onInviteClick: () => void;
+  selectedAdmin: any;
   onDetailClick: (admin: IAdminUser) => void;
   onEditClick: (userId: IAdminUser) => void;
 }
@@ -41,7 +42,8 @@ interface AdminTableProps {
 const AdminTable = ({
   onInviteClick,
   onEditClick,
-  onDetailClick
+  onDetailClick,
+  selectedAdmin
 }: AdminTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
@@ -283,11 +285,10 @@ const AdminTable = ({
           )}
           <button
             onClick={toggleSearch}
-            className={`rounded-lg p-1.5 ${
-              searchActive
-                ? 'bg-maroon text-white'
-                : 'bg-transparent text-gray-500'
-            }`}
+            className={`rounded-lg p-1.5 ${searchActive
+              ? 'bg-maroon text-white'
+              : 'bg-transparent text-gray-500'
+              }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
@@ -306,18 +307,16 @@ const AdminTable = ({
               <button
                 onClick={goToFirstPage}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === 1 ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronFirst className="size-5" />
               </button>
               <button
                 onClick={goToPreviousPage}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === 1 ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronLeft className="size-5" />
               </button>
@@ -327,18 +326,16 @@ const AdminTable = ({
               <button
                 onClick={goToNextPage}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === totalPages ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronRight className="size-5" />
               </button>
               <button
                 onClick={goToLastPage}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === totalPages ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronLast className="size-5" />
               </button>
@@ -367,7 +364,7 @@ const AdminTable = ({
                 <tr
                   onClick={() => onDetailClick(admin)}
                   key={admin.user_id}
-                  className="border-t border-gray-300 hover:cursor-pointer hover:bg-gray-200"
+                  className={`border-t border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${selectedAdmin?.user_id === admin?.user_id ? "bg-gray-100" : ""}`}
                 >
                   <td className="p-4">
                     <Checkbox />
@@ -396,56 +393,50 @@ const AdminTable = ({
                       ref={(ref) => (dropdownRefs.current[admin.user_id] = ref)}
                     >
                       <ThreeDotsButton
-                        onClick={() => {
+                        onClick={(e: any) => {
+                          e.stopPropagation();
                           toggleDropdown(admin.user_id);
                         }}
                       />
                       {dropdownStates[admin.user_id] && (
                         <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                           <ul className="flex flex-col">
-                            {admin.status != 'invited' && (
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    onEditClick(admin);
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Edit className="h-4 w-4" />
-                                  <span>Edit</span>
-                                </button>
-                              </li>
-                            )}
-                            {admin.status != 'invited' && (
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() =>
-                                    handleEnableAdmin(admin.user_id)
-                                  }
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <CheckCircle className="h-4 w-4" />
-                                  <span>Enable Admin</span>
-                                </button>
-                              </li>
-                            )}
-                            {admin.status != 'invited' && (
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() =>
-                                    handleDisableAdmin(admin.user_id)
-                                  }
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <BanIcon className="h-4 w-4" />
-                                  <span>Disable Admin</span>
-                                </button>
-                              </li>
-                            )}
                             <li className="hover:bg-gray-100">
                               <button
                                 onClick={() => {
+                                  onEditClick(admin);
+                                  closeAllDropdowns();
+                                }}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <Edit className="h-4 w-4" />
+                                <span>Edit</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => handleEnableAdmin(admin.user_id)}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <CheckCircle className="h-4 w-4" />
+                                <span>Enable Admin</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() =>
+                                  handleDisableAdmin(admin.user_id)
+                                }
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <BanIcon className="h-4 w-4" />
+                                <span>Disable Admin</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
                                   handleResendInvite(
                                     admin.email,
                                     `${admin.first_name} ${admin.last_name}`,
@@ -462,7 +453,8 @@ const AdminTable = ({
 
                             <li className="rounded-2xl hover:bg-gray-100">
                               <button
-                                onClick={() => {
+                                onClick={(e) => {
+                                  e.stopPropagation();
                                   openVerifyIdentityModal(admin.user_id);
                                   closeAllDropdowns();
                                 }}

@@ -94,125 +94,127 @@ const SupervisorProfile = () => {
     setInviteUser(false);
   };
 
+  const isRightSideOpen = status || !inviteUser || registrationStatus;
   return (
     <BaseLayout
       title={viewTable ? 'NovaLabs - Users List' : 'QEF Accreditation Portal'}
     >
-      {/* Tabs Section */}
-      {viewTable ? (
-        <>
-          <div className="flex items-center justify-between">
-            <button
-              className="mb-3 flex items-center justify-center gap-x-2 text-xl text-black"
-              onClick={() => {
-                setInviteUser(false);
-                setViewTable(false);
-              }}
-            >
-              <ChevronLeft />
-              {SupervisorSubRoleText.ReturnTohome}
-            </button>
-            <Button
-              className="mb-3 flex items-center justify-center gap-x-2 rounded-lg bg-maroon text-base font-normal text-white"
-              onClick={() => {
-                setRegistrationStatus(undefined);
-                setInviteUser(true);
-              }}
-            >
-              {' '}
-              Invite Users
-            </Button>
-          </div>
-          <SupervisorTable
-            activeTab="users"
-            activeUser={activeUser}
-            onStatusClick={subRoleCategoryModal}
-            setRegistrationStatus={setRegistrationStatus}
-            printBadgeModal={printBadgeModal}
-            categoryDetails={categoryDetails}
-            tournamentId={activeTournament?.tournament_id}
-          />
-        </>
-      ) : (
-        <Tabs defaultValue={activeModalTab} className="w-full">
-          <TabsList className="!h-auto !bg-transparent">
-            {supervisorTabs.map((tab: string, index: number) => (
-              <TabsTrigger
-                key={index}
-                onClick={() => setActiveModalTab(tab)}
-                className={`rounded-xl !bg-transparent bg-none px-4 py-2 !text-black ${
-                  activeModalTab === tab ? '!bg-white' : ''
-                }`}
-                value={tab}
-              >
-                {tab}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-
-          {/* Tab Contents */}
-          {supervisorTabs.map((tab, index) => (
-            <TabsContent key={index} value={tab}>
+      <div className="grid w-full grid-cols-12 gap-6">
+        <div className="col-span-12 lg:col-span-8">
+          {viewTable ? (
+            <div className="flex flex-col">
+              <div className="flex items-center justify-between">
+                <button
+                  className="mb-3 flex items-center justify-center gap-x-2 text-xl text-black"
+                  onClick={() => {
+                    setInviteUser(false);
+                    setViewTable(false);
+                  }}
+                >
+                  <ChevronLeft />
+                  {SupervisorSubRoleText.ReturnTohome}
+                </button>
+                <Button
+                  className="mb-3 flex items-center justify-center gap-x-2 rounded-lg bg-maroon text-base font-normal text-white"
+                  onClick={() => {
+                    setRegistrationStatus(undefined);
+                    setInviteUser(true);
+                  }}
+                >
+                  Invite Users
+                </Button>
+              </div>
               <SupervisorTable
-                activeTab={tab}
+                activeTab="users"
+                activeUser={activeUser}
                 onStatusClick={subRoleCategoryModal}
+                setRegistrationStatus={setRegistrationStatus}
+                printBadgeModal={printBadgeModal}
                 categoryDetails={categoryDetails}
                 tournamentId={activeTournament?.tournament_id}
               />
-            </TabsContent>
-          ))}
-        </Tabs>
-      )}
+            </div>
+          ) : (
+            <Tabs defaultValue={activeModalTab} className="w-full">
+              <TabsList className="!h-auto !bg-transparent">
+                {supervisorTabs.map((tab: string, index: number) => (
+                  <TabsTrigger
+                    key={index}
+                    onClick={() => setActiveModalTab(tab)}
+                    className={`rounded-xl !bg-transparent bg-none px-4 py-2 !text-black ${
+                      activeModalTab === tab ? '!bg-white' : ''
+                    }`}
+                    value={tab}
+                  >
+                    {tab}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
 
-      {/* Conditional Modal Display */}
-      {status && (
-        <SupervisorSubRoleCategories
-          activeTab={activeModalTab}
-          onClose={handleModalClose}
-          addUsers={AddUser}
-          viewUsers={ViewUser}
-          activeTournament={activeTournament}
-        />
-      )}
-      {/* Add Users to Sub-Role Category */}
-      {!inviteUser && (
-        <SupervisorAddSubRoleCategories
-          activeUser={activeUser}
-          onClose={handleModalClose}
-          addUsers={AddNewUser}
-          cancelUsers={cancelUser}
-          categoryDetails={categoryDetails}
-        />
-      )}
-      {saveCancelOpen && savedDiscard ? (
-        <SaveChangesModal
-          supervisor={true}
-          entityName="User List ?"
-          isModalOpen={saveCancelOpen}
-          closeModal={closeSaveCancelModal}
-          handleSave={handleSaved}
-        />
-      ) : (
-        <DiscardChangesModal
-          supervisor={true}
-          entityName="User List ?"
-          isModalOpen={saveCancelOpen}
-          closeModal={closeSaveCancelModal}
-        />
-      )}
-      {registrationStatus && (
-        <SupervisorFullDetail
-          user={registrationStatus}
-          onClose={() => setRegistrationStatus(undefined)}
-          onEditClick={() => {}}
-        />
-      )}
-      {/* <PrintBadgeModal
-            userId="1"
-            onClose={() => setPrintBadgeModal(undefined)}
-            onPrint={() => {}}
-            isModalOpen={printBadgeModal ? true : false}
-          /> */}
+              {/* Tab Contents */}
+              {supervisorTabs.map((tab, index) => (
+                <TabsContent key={index} value={tab}>
+                  <SupervisorTable
+                    activeTab={tab}
+                    onStatusClick={subRoleCategoryModal}
+                    categoryDetails={categoryDetails}
+                    tournamentId={activeTournament?.tournament_id}
+                  />
+                </TabsContent>
+              ))}
+            </Tabs>
+          )}
+        </div>
+        <div
+          className={`col-span-12 mt-10 lg:col-span-4 lg:mt-0 ${
+            !isRightSideOpen && 'hidden'
+          }`}
+        >
+          {/* Conditional Modal Display */}
+          {status && (
+            <SupervisorSubRoleCategories
+              activeTab={activeModalTab}
+              onClose={handleModalClose}
+              addUsers={AddUser}
+              viewUsers={ViewUser}
+              activeTournament={activeTournament}
+            />
+          )}
+          {/* Add Users to Sub-Role Category */}
+          {!inviteUser && (
+            <SupervisorAddSubRoleCategories
+              activeUser={activeUser}
+              onClose={handleModalClose}
+              addUsers={AddNewUser}
+              cancelUsers={cancelUser}
+              categoryDetails={categoryDetails}
+            />
+          )}
+          {saveCancelOpen && savedDiscard ? (
+            <SaveChangesModal
+              supervisor={true}
+              entityName="User List ?"
+              isModalOpen={saveCancelOpen}
+              closeModal={closeSaveCancelModal}
+              handleSave={handleSaved}
+            />
+          ) : (
+            <DiscardChangesModal
+              supervisor={true}
+              entityName="User List ?"
+              isModalOpen={saveCancelOpen}
+              closeModal={closeSaveCancelModal}
+            />
+          )}
+          {registrationStatus && (
+            <SupervisorFullDetail
+              user={registrationStatus}
+              onClose={() => setRegistrationStatus(undefined)}
+              onEditClick={() => {}}
+            />
+          )}
+        </div>
+      </div>
     </BaseLayout>
   );
 };
