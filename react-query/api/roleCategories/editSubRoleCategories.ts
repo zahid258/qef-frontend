@@ -3,6 +3,7 @@ import fetcher from '@/lib/axios/axiosFetcher';
 export const editSubRoleCategory = async ({
   token,
   subRoleCategoryId,
+  roleCategoryId,
   engName,
   arbName,
   maxUsers,
@@ -11,6 +12,7 @@ export const editSubRoleCategory = async ({
 }: {
   token: string;
   subRoleCategoryId: string;
+  roleCategoryId: string;
   engName: string;
   arbName: string;
   maxUsers: number;
@@ -25,6 +27,7 @@ export const editSubRoleCategory = async ({
     const response = await fetcher.put(
       `/api/v1/role-categories/${subRoleCategoryId}/edit-subrole-category`,
       {
+        roleCategoryId,
         engName,
         arbName,
         maxUsers,
