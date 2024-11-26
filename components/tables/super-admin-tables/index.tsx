@@ -244,7 +244,7 @@ const SuperAdminTable = ({
     fullName: string,
     token: string
   ) => {
-    inviteAdmin({ email, fullName, token });
+    inviteAdmin({ email, fullName, token, resend: true });
   };
 
   useEffect(() => {

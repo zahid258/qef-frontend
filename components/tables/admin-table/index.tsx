@@ -203,7 +203,8 @@ const AdminTable = ({
       email,
       fullName,
       token,
-      assignedRoles: []
+      assignedRoles: [],
+      resend: true
     });
   };
 
@@ -402,9 +403,7 @@ const AdminTable = ({
                           <ul className="flex flex-col">
                             <li className="hover:bg-gray-100">
                               <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-
+                                onClick={() => {
                                   onEditClick(admin);
                                   closeAllDropdowns();
                                 }}
@@ -416,9 +415,7 @@ const AdminTable = ({
                             </li>
                             <li className="hover:bg-gray-100">
                               <button
-                                onClick={(e) => {
-                                  e.stopPropagation(); handleEnableAdmin(admin.user_id)
-                                }}
+                                onClick={() => handleEnableAdmin(admin.user_id)}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
                                 <CheckCircle className="h-4 w-4" />
@@ -427,10 +424,8 @@ const AdminTable = ({
                             </li>
                             <li className="hover:bg-gray-100">
                               <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
+                                onClick={() =>
                                   handleDisableAdmin(admin.user_id)
-                                }
                                 }
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
