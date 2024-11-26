@@ -444,23 +444,25 @@ const AdminTable = ({
                                 </button>
                               </li>
                             )}
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleResendInvite(
-                                    admin.email,
-                                    `${admin.first_name} ${admin.last_name}`,
-                                    token
-                                  );
-                                  closeAllDropdowns();
-                                }}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Mail className="h-4 w-4" />
-                                <span>Resend Invite</span>
-                              </button>
-                            </li>
+                            {admin.status != 'approved' && (
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleResendInvite(
+                                      admin.email,
+                                      `${admin.first_name} ${admin.last_name}`,
+                                      token
+                                    );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Mail className="h-4 w-4" />
+                                  <span>Resend Invite</span>
+                                </button>
+                              </li>
+                            )}
 
                             <li className="rounded-2xl hover:bg-gray-100">
                               <button
