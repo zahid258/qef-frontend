@@ -17,6 +17,7 @@ import {
 } from '@/constants/StaticText/supervisor';
 import { supervisorTabs } from '@/constants/tabs';
 import BaseLayout from '@/components/layout/BaseLayout';
+import { useTournament } from '@/context/TournamentContext';
 
 const SupervisorProfile = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
@@ -31,6 +32,8 @@ const SupervisorProfile = () => {
   const [registrationStatus, setRegistrationStatus] = useState();
   const [printBadgeModal] = useState();
   const [categoryDetails, setCategoryDetails] = useState<any>({});
+
+  const { officialFullName } = useTournament();
 
   // subRole Category
   const subRoleCategoryModal = (tournament: any) => {
@@ -97,7 +100,7 @@ const SupervisorProfile = () => {
   const isRightSideOpen = status || inviteUser || registrationStatus;
   return (
     <BaseLayout
-      title={viewTable ? 'NovaLabs - Users List' : 'QEF Accreditation Portal'}
+      title={viewTable ? `${officialFullName} - Users List` : 'QEF Accreditation Portal'}
     >
       <div className="grid w-full grid-cols-12 gap-6">
         <div className={`col-span-12 ${isRightSideOpen ? "lg:col-span-8" : "lg:col-span-12"} `}>
