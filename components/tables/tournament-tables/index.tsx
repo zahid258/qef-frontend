@@ -156,24 +156,22 @@ const TournamentTable = ({
   }, []);
 
   return (
-    <div className="min-w-screen min-h-screen rounded-xl bg-white p-5">
+    <div className="min-w-screen  rounded-xl bg-white p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
             onClick={() => setCurrentPage(1)}
             disabled={currentPage === 1}
-            className={`rounded-full text-gray-600 ${
-              currentPage === 1 ? 'opacity-50' : ''
-            }`}
+            className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+              }`}
           >
             <ChevronFirst className="size-5" />
           </button>
           <button
             onClick={handlePrevPage}
             disabled={currentPage === 1}
-            className={`rounded-full text-gray-600 ${
-              currentPage === 1 ? 'opacity-50' : ''
-            }`}
+            className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+              }`}
           >
             <ChevronLeft className="size-5" />
           </button>
@@ -183,18 +181,16 @@ const TournamentTable = ({
           <button
             onClick={handleNextPage}
             disabled={currentPage === totalPages}
-            className={`rounded-full text-gray-600 ${
-              currentPage === totalPages ? 'opacity-50' : ''
-            }`}
+            className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+              }`}
           >
             <ChevronRight className="size-5" />
           </button>
           <button
             onClick={() => setCurrentPage(totalPages)}
             disabled={currentPage === totalPages}
-            className={`rounded-full text-gray-600 ${
-              currentPage === totalPages ? 'opacity-50' : ''
-            }`}
+            className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+              }`}
           >
             <ChevronLast className="size-5" />
           </button>
@@ -209,28 +205,28 @@ const TournamentTable = ({
           headers={
             activeTab === 'current'
               ? [
-                  { title: '#', className: 'text-left w-[5%]' },
-                  {
-                    title: 'Name of Tournament',
-                    className: 'text-left w-[30%]'
-                  },
-                  { title: 'Start Date', className: 'text-left w-[20%]' },
-                  { title: 'End Date', className: 'text-left w-[20%]' },
-                  { title: 'Location', className: 'text-left w-[20%]' },
-                  { title: 'Status', className: 'text-center w-[10%]' },
-                  { title: '', className: 'text-right w-[5%]' }
-                ]
+                { title: '#', className: 'text-left w-[5%]' },
+                {
+                  title: 'Name of Tournament',
+                  className: 'text-left w-[30%]'
+                },
+                { title: 'Start Date', className: 'text-left w-[20%]' },
+                { title: 'End Date', className: 'text-left w-[20%]' },
+                { title: 'Location', className: 'text-left w-[20%]' },
+                { title: 'Status', className: 'text-center w-[10%]' },
+                { title: '', className: 'text-right w-[5%]' }
+              ]
               : [
-                  { title: '#', className: 'text-left w-[5%]' },
-                  {
-                    title: 'Name of Tournament',
-                    className: 'text-left w-[30%]'
-                  },
-                  { title: 'Start Date', className: 'text-left w-[20%]' },
-                  { title: 'End Date', className: 'text-left w-[20%]' },
-                  { title: 'Location', className: 'text-left w-[20%]' },
-                  { title: '', className: 'text-right w-[5%]' }
-                ]
+                { title: '#', className: 'text-left w-[5%]' },
+                {
+                  title: 'Name of Tournament',
+                  className: 'text-left w-[30%]'
+                },
+                { title: 'Start Date', className: 'text-left w-[20%]' },
+                { title: 'End Date', className: 'text-left w-[20%]' },
+                { title: 'Location', className: 'text-left w-[20%]' },
+                { title: '', className: 'text-right w-[5%]' }
+              ]
           }
         />
         <tbody>
@@ -258,12 +254,11 @@ const TournamentTable = ({
               .map((tournament, index) => (
                 <tr
                   key={tournament.tournament_id}
-                  className={`border-t border-gray-300 ${
-                    tournamentsToDisplay.length === 10 ||
+                  className={`border-t border-gray-300 ${tournamentsToDisplay.length === 10 ||
                     index !== tournamentsToDisplay.length - 1
-                      ? ''
-                      : 'border-b'
-                  }`}
+                    ? ''
+                    : 'border-b'
+                    }`}
                 >
                   <td className="p-3 text-gray-400">
                     {index + 1 + (currentPage - 1) * 10}
@@ -303,47 +298,47 @@ const TournamentTable = ({
                     'Delete Tournaments',
                     'Duplicate Tournaments'
                   ]) && (
-                    <td className="relative p-4 text-right">
-                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                        <button
-                          className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
-                          onClick={() => toggleDropdown(index)}
-                        >
-                          <span className="text-xl font-bold">...</span>
-                        </button>
-                        {dropdownStates[index] && (
-                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                            <ul className="flex flex-col">
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    handleDuplicateTournament();
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <span>Duplicate</span>
-                                </button>
-                              </li>
-                              <li className="rounded-2xl hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    openVerifyIdentityModal(
-                                      tournament.tournament_id
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <span>Delete</span>
-                                </button>
-                              </li>
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                  )}
+                      <td className="relative p-4 text-right">
+                        <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                          <button
+                            className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
+                            onClick={() => toggleDropdown(index)}
+                          >
+                            <span className="text-xl font-bold">...</span>
+                          </button>
+                          {dropdownStates[index] && (
+                            <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                              <ul className="flex flex-col">
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      handleDuplicateTournament();
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <span>Duplicate</span>
+                                  </button>
+                                </li>
+                                <li className="rounded-2xl hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      openVerifyIdentityModal(
+                                        tournament.tournament_id
+                                      );
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <span>Delete</span>
+                                  </button>
+                                </li>
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    )}
                 </tr>
               ))
           )}

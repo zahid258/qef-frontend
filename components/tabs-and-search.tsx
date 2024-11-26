@@ -40,22 +40,20 @@ const TabsAndSearch = () => {
   };
 
   return (
-    <div className="min-w-screen min-h-screen">
+    <div className="min-w-screen ">
       <div className="items-center justify-between md:flex">
         <div className="my-6 flex space-x-6">
           <button
             onClick={() => setActiveTab('current')}
-            className={`rounded-xl p-3 ${
-              activeTab === 'current' ? 'bg-white' : 'bg-transparent'
-            } text-sm font-normal text-gray-800`}
+            className={`rounded-xl p-3 ${activeTab === 'current' ? 'bg-white' : 'bg-transparent'
+              } text-sm font-normal text-gray-800`}
           >
             Current Tournaments
           </button>
           <button
             onClick={() => setActiveTab('past')}
-            className={`rounded-xl p-3 ${
-              activeTab === 'past' ? 'bg-white' : 'bg-transparent'
-            } text-sm font-normal text-gray-800`}
+            className={`rounded-xl p-3 ${activeTab === 'past' ? 'bg-white' : 'bg-transparent'
+              } text-sm font-normal text-gray-800`}
           >
             Past Tournaments
           </button>

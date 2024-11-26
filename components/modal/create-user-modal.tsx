@@ -32,8 +32,7 @@ const CreateUserModal = ({ isModalOpen, closeModal }: CreateUserModalProps) => {
           </DialogTitle>
         </DialogHeader>
         <div className="mb-4 text-sm text-gray-700">
-          Porem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
-          vulputate libero et velit interdum, ac aliquet odio mattis.
+          Follow these steps to create a new user account. You&apos;ll be guided through selecting user roles, setting permissions, and entering user information.
         </div>
         <div className="mb-6 flex justify-center space-x-4">
           {[1, 2, 3].map((item) => (

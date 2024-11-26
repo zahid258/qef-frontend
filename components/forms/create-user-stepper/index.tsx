@@ -201,8 +201,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       {currentStep === 0 && (
         <div className="flex min-h-[520px] flex-col py-4">
           <p className="mb-3 text-sm text-gray-600">
-            Porem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
-            vulputate libero et velit interdum, ac aliquet odio mattis.
+            Choose how you would like to create the new user. You can either create a user manually or import user data from a file.
           </p>
 
           <div className="flex h-full flex-1 flex-col gap-y-3">
@@ -240,8 +239,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       {currentStep === 1 && (
         <div className="flex min-h-[520px] flex-col">
           <p className="mb-3 text-sm text-gray-600">
-            Porem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
-            vulputate libero et velit interdum, ac aliquet odio mattis.
+            Select the appropriate role categories for this user. Role categories determine the user&apos;s permissions and access levels within the system.
           </p>
 
           <div className="flex-grow">
@@ -316,8 +314,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         <div className="flex h-[520px] flex-col overflow-hidden">
           <div className="no-scrollbar flex-grow overflow-y-auto">
             <p className="mb-3 text-sm text-gray-600">
-              Porem ipsum dolor sit amet, consectetur adipiscing elit. Nunc
-              vulputate libero et velit interdum, ac aliquet odio mattis.
+              Please fill in the user&apos;s personal information accurately. Ensure all required fields are completed with the correct details.
             </p>
 
             {/* Form Fields */}
