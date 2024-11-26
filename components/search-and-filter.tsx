@@ -218,7 +218,7 @@ const SearchAndFilter = () => {
     selectedUser || editingUser || showNewUserModal || openBadge;
 
   return (
-    <div className="grid grid-cols-2 gap-x-4">
+    <div className="grid w-full grid-cols-2 gap-x-4">
       <div
         className={`${
           isRightSideOpen ? 'col-span-2 lg:col-span-1' : 'col-span-2'
@@ -397,7 +397,7 @@ const SearchAndFilter = () => {
 
       {/* Right Side: User Details, Edit Form, or Create User */}
       {(selectedUser || editingUser || showNewUserModal || openBadge) && (
-        <div className="col-span-2 mt-10 lg:col-span-1 lg:mt-0">
+        <div className="col-span-2 mt-7 lg:col-span-1">
           <div ref={scrollRef} className="lg:hidden" />
           {editingUser ? (
             <EditUserForm
