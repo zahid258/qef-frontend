@@ -22,11 +22,11 @@ const UserDetails = ({
   onClose,
   onEditUser // setBadge,
 } // setBadgeOpen
-: UserDetailsProps) => {
+  : UserDetailsProps) => {
   return (
     <div className="w-full rounded-lg px-3 pb-5">
       {/* Header */}
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex items-center  justify-between">
         <h2 className="mb-2 text-xl text-gray-800">User Details</h2>
         <button className="focus:outline-none" onClick={onClose}>
           <X className="text-gray-600" />

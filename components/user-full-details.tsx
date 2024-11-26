@@ -58,7 +58,7 @@ const UserFullDetails = ({
       {/* Left Side: User Details */}
       {redirect && (
         <div className="flex w-[60%] flex-col">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="  flex items-center justify-between">
             <h2 className="text-xl font-normal text-gray-800">User Details</h2>
             <button
               onClick={onClose}
@@ -68,8 +68,8 @@ const UserFullDetails = ({
             </button>
           </div>
 
-          <div className="flex-grow rounded-lg bg-charcoal p-6 shadow-lg">
-            <div className="mb-6 flex items-center">
+          <div className="flex-grow flex-col gap-y-2 flex rounded-lg bg-charcoal p-6 shadow-lg">
+            <div className=" flex items-center">
               <Image
                 width={80}
                 height={80}
@@ -103,7 +103,7 @@ const UserFullDetails = ({
               </div>
             </div>
 
-            <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
+            <div className=" rounded-lg bg-white p-4 shadow-sm">
               <h3 className="text-xs font-semibold text-gray-600">
                 BADGE INFORMATION
               </h3>
@@ -117,7 +117,7 @@ const UserFullDetails = ({
               </div>
             </div>
 
-            <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
+            <div className=" rounded-lg bg-white p-4 shadow-sm">
               <h3 className="text-xs font-semibold text-gray-600">
                 CONTACT INFORMATION
               </h3>
@@ -127,7 +127,7 @@ const UserFullDetails = ({
               </div>
             </div>
 
-            <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
+            <div className=" rounded-lg bg-white p-4 shadow-sm">
               <h3 className="text-xs font-semibold text-gray-600">
                 PERSONAL INFORMATION
               </h3>
@@ -159,7 +159,7 @@ const UserFullDetails = ({
       )}
 
       {/* Right Side: Badge Preview */}
-      <div className={`flex flex-col ${redirect ? 'w-[40%]' : ' w-[100%]'} `}>
+      <div className={`flex flex-col just ${redirect ? 'w-[40%]' : ' w-[100%]'} h-full `}>
         {/* Title for Badge Preview */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>

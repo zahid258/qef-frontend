@@ -153,12 +153,12 @@ const UserTable: React.FC<UserTableProps> = ({
 
   const usersToDisplay = data
     ? data.data
-        .slice()
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        )
-        .slice((currentPage - 1) * 10, currentPage * 10)
+      .slice()
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )
+      .slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
   const handleDisableUser = (userId: Key) => {
@@ -225,7 +225,7 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   return (
-    <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
+    <div className="min-h-screen rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -275,9 +275,8 @@ const UserTable: React.FC<UserTableProps> = ({
                     checked={isSelectAll}
                     onCheckedChange={handleSelectAllChange}
                     aria-label="Select All Users"
-                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
-                      isSelectAll ? '!bg-gold' : 'bg-none'
-                    }`}
+                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${isSelectAll ? '!bg-gold' : 'bg-none'
+                      }`}
                   />
                 </div>
               ),
@@ -305,16 +304,14 @@ const UserTable: React.FC<UserTableProps> = ({
             usersToDisplay.map((user, index) => (
               <tr
                 key={String(user.userId)}
-                className={`border-t border-gray-300 hover:bg-gray-100 ${
-                  index > 8 ? '' : 'border-b'
-                }`}
+                className={`border-t border-gray-300 hover:bg-gray-100 ${index > 8 ? '' : 'border-b'
+                  }`}
               >
                 {Array.from({ length: 7 }, (_, tdIndex) => (
                   <td
                     key={tdIndex}
-                    className={`p-3 ${
-                      tdIndex >= 1 ? 'cursor-pointer' : ''
-                    } text-gray-800`}
+                    className={`p-3 ${tdIndex >= 1 ? 'cursor-pointer' : ''
+                      } text-gray-800`}
                     onClick={() => {
                       setBadge(user);
                       setBadgeOpen(true);
@@ -323,11 +320,10 @@ const UserTable: React.FC<UserTableProps> = ({
                     {tdIndex === 0 && (
                       <div onClick={(e) => e.stopPropagation()}>
                         <Checkbox
-                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${
-                            selectedUserIds.has(user.userId)
+                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${selectedUserIds.has(user.userId)
                               ? '!bg-gold'
                               : 'bg-none'
-                          }`}
+                            }`}
                           checked={selectedUserIds.has(user.userId)}
                           onCheckedChange={(checked) =>
                             handleIndividualCheckboxChange(
@@ -351,11 +347,10 @@ const UserTable: React.FC<UserTableProps> = ({
                     {tdIndex === 3 && (user.subRoleName || 'N/A')}
                     {tdIndex === 4 && (
                       <Badge
-                        className={`flex min-w-[100px] items-center justify-center border ${
-                          user.status === 'approved'
+                        className={`flex min-w-[100px] items-center justify-center border ${user.status === 'approved'
                             ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
                             : 'border-[#6C757D] bg-gray-200 text-[#6C757D]'
-                        }`}
+                          }`}
                         variant={
                           user.status === 'approved' ? 'secondary' : 'inactive'
                         }
@@ -385,10 +380,9 @@ const UserTable: React.FC<UserTableProps> = ({
                 <td className="p-3 text-center">
                   <Checkbox
                     checked={user.collected}
-                    onCheckedChange={() => {}}
-                    className={`h-[24px] w-[24px] rounded border border-gray-300 ${
-                      user.collected ? '!bg-gold' : 'bg-none'
-                    }`}
+                    onCheckedChange={() => { }}
+                    className={`h-[24px] w-[24px] rounded border border-gray-300 ${user.collected ? '!bg-gold' : 'bg-none'
+                      }`}
                   />
                 </td>
                 <td className="p-3 text-center text-black">
