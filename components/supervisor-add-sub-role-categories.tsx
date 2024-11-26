@@ -54,8 +54,6 @@ const SupervisorAddSubRoleCategories: React.FC<
 
   console.log('Form', fieldNames);
 
-  // Todo: dynamic form field for each role category
-
   const {
     mutate: registerUser,
     isPending,

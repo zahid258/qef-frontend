@@ -8,6 +8,7 @@ import peopleIcon from '@/public/sidebar/people.svg';
 import personalcardIcon from '@/public/sidebar/personalcard.svg';
 import securityUserIcon from '@/public/sidebar/security-user.svg';
 import shieldSecurityIcon from '@/public/sidebar/shield-security.svg';
+import notificationIcon from '@/public/sidebar/notification.svg';
 import { NavItem } from '@/types';
 
 export const dashboardFirstMenuItems: NavItem[] = [
@@ -51,6 +52,13 @@ export const dashboardFirstMenuItems: NavItem[] = [
     icon: personalcardIcon,
     label: 'Badge Configuration',
     requiredPermissions: ['View Badges']
+  },
+  {
+    title: 'User Requests',
+    href: '/dashboard/user-requests',
+    icon: notificationIcon,
+    label: 'User Requests',
+    requiredPermissions: ['View Users', 'Manage Users']
   },
   {
     title: 'Generated Reports',

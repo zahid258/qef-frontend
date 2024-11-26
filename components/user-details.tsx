@@ -7,9 +7,11 @@ import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
 import PreviewBadges from '@/public/personalcard.svg';
+import { Badge } from './ui/badge';
 
 interface UserDetailsProps {
   user: IUser;
+  requestUser?: boolean;
   onClose: () => void;
   // setBadge: any;
   // setBadgeOpen: any;
@@ -20,9 +22,10 @@ interface UserDetailsProps {
 const UserDetails = ({
   user,
   onClose,
+  requestUser,
   onEditUser // setBadge,
 } // setBadgeOpen
-: UserDetailsProps) => {
+  : UserDetailsProps) => {
   return (
     <div className="w-full rounded-lg px-3 pb-5">
       {/* Header */}
@@ -32,17 +35,46 @@ const UserDetails = ({
           <X className="text-gray-600" />
         </button>
       </div>
+      {
+        requestUser && <div className='w-full flex flex-col gap-y-4 justify-start  mb-4 rounded-lg bg-white p-3'>
+          <span className='text-sm text-black'>Registration Status</span>
+          <div className='flex gap-x-10'>
+            <span>Registration Status</span>
+            < Badge
+              className={`flex min-w-[100px] py-1 items-center justify-center border ${user.status === 'pending' ? 'golden-style' : 'red-style'
+                }`}
+            >
+              {user.status === 'approved'
+                ? 'Rejected'
+                : user.status === 'pending'
+                  ? 'Pending'
+                  : 'Rejected'}
+            </Badge>
 
+          </div>
+          {
+
+            user.status !== "Pending" && <div className='flex gap-x-10'>
+              <span className='text-nowrap'>Reason for Rejection</span>
+              <p className='text-gray-400'>
+                In neque commodo adipiscing morbi lacus vel. Semper rhoncus vel ante dignissim nisl sed gravida.
+              </p>
+            </div>
+          }
+
+        </div>
+      }
       {/* Profile Section with Icons */}
       <div className="h-full w-full rounded-lg bg-charcoal p-3">
-        <div className="mb-6 flex items-center">
+        {/* <div className="mb-6 flex justify-start items-start  gap-x-2"> */}
+        <div className={`mb-6 flex ${requestUser ? " justify-start items-start " : "items-center"}   gap-x-2`}>
           {/* Profile Image */}
           <Image
             width={64}
             height={64}
             src="/profile-image.jpeg"
             alt={`${user?.firstName} ${user?.lastName}`}
-            className="mr-4 h-16 w-16 rounded-full"
+            className={`"  ${requestUser ? "!rounded h-[120px] w-[120px]" : "rounded-full h-16 w-16 "} `}
           />
 
           {/* User Info */}
@@ -50,7 +82,10 @@ const UserDetails = ({
             {/* User ID and Status */}
             <div className="flex items-center space-x-2 text-xs text-gray-500">
               <span>{user.userId.toString()}</span>
-              <span className="text-green-500">● {user.status}</span>
+              {
+                !requestUser &&
+                <span className="text-green-500">● {user.status}</span>
+              }
             </div>
 
             {/* User Name */}
@@ -68,34 +103,27 @@ const UserDetails = ({
           {/* Action Icons */}
           <div className="flex space-x-3 text-gray-500">
             {/* Preview Badge */}
-            <Link
-              onClick={onClose}
-              className="hover:text-gray-700"
-              href={`/dashboard/users/${user.userId}`}
-            >
-              <Image
-                src={PreviewBadges}
-                alt="Preview Badge"
-                className="h-5 w-5"
-              />
-            </Link>
-            {/* <div
-              onClick={async () => {
-                setBadge(user);
-                setBadgeOpen(true);
-              }}
-              className="hover:text-gray-700"
-            >
-              <Image
-                src={PreviewBadges}
-                alt="Preview Badge"
-                className="h-5 w-5"
-              />
-            </div> */}
-            {/* Disable */}
-            <button className="hover:text-gray-700">
-              <Image src={Disable} alt="Disable" className="h-5 w-5" />
-            </button>
+            {
+              !requestUser &&
+              <>
+                <Link
+                  onClick={onClose}
+                  className="hover:text-gray-700"
+                  href={`/dashboard/users/${user.userId}`}
+                >
+                  <Image
+                    src={PreviewBadges}
+                    alt="Preview Badge"
+                    className="h-5 w-5"
+                  />
+                </Link>
+
+                <button className="hover:text-gray-700">
+                  <Image src={Disable} alt="Disable" className="h-5 w-5" />
+                </button>
+              </>
+
+            }
 
             {/* Edit */}
             <button
@@ -163,7 +191,7 @@ const UserDetails = ({
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 };
 

@@ -407,18 +407,20 @@ const AccessZoneTable = ({
                                     <span>Disable</span>
                                   </button>
                                 </li>
-                                <li className="rounded-2xl hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      openVerifyIdentityModal(zone.zone_id);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <BanIcon className="h-4 w-4" />
-                                    <span>Delete</span>
-                                  </button>
-                                </li>
+                                {zone?.status != 'active' && (
+                                  <li className="rounded-2xl hover:bg-gray-100">
+                                    <button
+                                      onClick={() => {
+                                        openVerifyIdentityModal(zone.zone_id);
+                                        closeAllDropdowns();
+                                      }}
+                                      className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                    >
+                                      <BanIcon className="h-4 w-4" />
+                                      <span>Delete</span>
+                                    </button>
+                                  </li>
+                                )}
                               </ul>
                             </div>
                           )}

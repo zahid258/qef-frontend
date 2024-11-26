@@ -15,6 +15,7 @@ interface UseGetAllUsersOptions {
   roleCategoryId?: string;
   subRoleCategoryId?: string;
   printed?: boolean;
+  status?: string;
 }
 
 export const useGetAllUsers = ({
@@ -25,7 +26,8 @@ export const useGetAllUsers = ({
   tournamentId,
   roleCategoryId,
   subRoleCategoryId,
-  printed
+  printed,
+  status
 }: UseGetAllUsersOptions): UseQueryResult<IUsersResponse, Error> => {
   return useQuery({
     queryKey: [
@@ -35,7 +37,8 @@ export const useGetAllUsers = ({
       search,
       roleCategoryId,
       subRoleCategoryId,
-      printed
+      printed,
+      status
     ],
     queryFn: () =>
       getAllUsers(
@@ -46,7 +49,8 @@ export const useGetAllUsers = ({
         String(tournamentId),
         String(roleCategoryId),
         String(subRoleCategoryId),
-        printed
+        printed,
+        status
       ),
     enabled: !!token,
     staleTime: 0,

@@ -49,6 +49,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       ? '/dashboard/users'
       : '/';
 
+
   //handle print badge for single user
   const handlePrintSingle = () => {
     if (user) {
@@ -250,106 +251,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       }
     }
   };
-
-  // Function to handle direct printing of badges
-  // const handlePrint = () => {
-  //   const printUserBadges = (index: number): string => {
-  //     const user = users[index];
-  //     if (user) {
-  //       return `
-  //       <div class="badge">
-  //         <div class="zone">
-  //           ${user?.accessZones
-  //             ?.map(
-  //               (zone: any) => `
-  //             <button style="background-color: ${zone.access_zone_color}">
-  //               ${zone.name}
-  //             </button>
-  //           `
-  //             )
-  //             .join('')}
-  //         </div>
-  //         <img src="https://via.placeholder.com/150" alt="Profile" />
-  //         <div class="info">
-  //           <h3>${user.name}</h3>
-  //           <p>${user.designation}</p>
-  //           <p>${user.supervisor}</p>
-  //           <p>${user.roleCategory}</p>
-  //           <p>${user.subRoleCategory}</p>
-  //           <p>${user.affiliation}</p>
-  //         </div>
-  //       </div>
-  //     `;
-  //     }
-  //     return '';
-  //   };
-
-  //   // Collect all badge contents for printing
-  //   const allBadges = users
-  //     .map((_, index) => printUserBadges(index))
-  //     .join('<div class="page-break"></div>');
-
-  //   // Open a new window to print all badges at once
-  //   const printWindow = window.open('', '', 'width=800,height=600');
-  //   if (printWindow) {
-  //     printWindow.document.write('<html><head><title>Print Badges</title>');
-  //     printWindow.document.write(`
-  //     <style>
-  //       body {
-  //         font-family: Arial, sans-serif;
-  //         padding: 20px;
-  //       }
-  //       .badge {
-  //         display: flex;
-  //         flex-direction: column;
-  //         align-items: center;
-  //         justify-content: center;
-  //         background-color: #333;
-  //         color: white;
-  //         width: 250px;
-  //         padding: 20px;
-  //         border-radius: 10px;
-  //         text-align: center;
-  //         margin: 0 auto;
-  //         page-break-after: always; /* Ensure each badge prints on a new page */
-  //       }
-  //       .badge img {
-  //         width: 100px;
-  //         height: 100px;
-  //       }
-  //       .badge .info {
-  //         margin-top: 10px;
-  //         font-size: 12px;
-  //       }
-  //       .badge .zone {
-  //         margin-top: 10px;
-  //         margin-bottom: 10px;
-  //         display: flex;
-  //         gap: 5px;
-  //       }
-  //       .badge .zone button {
-  //         background-color: #4CAF50;
-  //         border: none;
-  //         padding: 5px;
-  //         border-radius: 5px;
-  //         color: white;
-  //         font-size: 12px;
-  //       }
-  //     </style>
-  //   `);
-  //     printWindow.document.write('</head><body>');
-  //     printWindow.document.write(allBadges); // Write all badges with page breaks
-  //     printWindow.document.write('</body></html>');
-  //     printWindow.document.close();
-
-  //     // Print the entire document with each badge on a new page
-  //     printWindow.onload = () => {
-  //       printWindow.print();
-  //       printWindow.close();
-  //     };
-  //   }
-  // };
-  //end function to print badges on different pages in same file
 
   const handlePrint = () => {
     const printUserBadges = (index: number): string => {

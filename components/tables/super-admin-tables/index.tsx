@@ -24,11 +24,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
 import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 import { formatDate } from '@/utils/formateDate';
 import { Table, TableHeaders } from '@/components/ui/table';
 import ThreeDotsButton from '../../ui/three-dots-button';
+import { useGetSuperAdminUsers } from '@/react-query/hooks/superAdminUser/useGetAllSuperAdminUsers';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
@@ -51,9 +51,9 @@ const SuperAdminTable = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { data: admins, error } = useGetAdminUsers({ token });
+  const { data: superAdmins, error } = useGetSuperAdminUsers({ token });
 
-  const filteredUsers = admins?.adminUsers?.filter(
+  const filteredUsers = superAdmins?.adminUsers?.filter(
     (admin) =>
       `${admin.first_name} ${admin.last_name}`
         .toLowerCase()

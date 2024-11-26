@@ -3,7 +3,8 @@ import { IAccessZoneResponse } from '@/interface/access-zone/accessZoneForTourna
 
 export const getAccessZonesByTournament = async (
   tournamentId: string,
-  token: string
+  token: string,
+  status?: string
 ): Promise<IAccessZoneResponse> => {
   try {
     const response = await fetcher.get<IAccessZoneResponse>(
@@ -11,7 +12,8 @@ export const getAccessZonesByTournament = async (
       {
         headers: {
           Authorization: `Bearer ${token}`
-        }
+        },
+        params: { status }
       }
     );
 

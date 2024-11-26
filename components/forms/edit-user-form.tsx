@@ -153,7 +153,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
             <div className="relative">
               <PhoneInput
                 country="qa"
-                excludeCountries={['il']}
+                excludeCountries={["il"]}
                 value={formData.phoneNumber || ''}
                 placeholder="Phone Number"
                 onChange={(value: string) =>
