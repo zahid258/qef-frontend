@@ -9,11 +9,12 @@ export const inviteAdmin = async (
   token: string,
   fullName: string,
   email: string,
-  assignedRoles: number[]
+  assignedRoles: number[],
+  resend?: boolean
 ): Promise<IAdminUserResponse> => {
   const response = await fetcher.post(
     '/api/v1/admin/invite',
-    { fullName, email, assignedRoles },
+    { fullName, email, assignedRoles, resend },
     {
       headers: {
         Authorization: `Bearer ${token}`
