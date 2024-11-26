@@ -1,4 +1,3 @@
-/* eslint-disable max-lines */
 'use client';
 import { X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -9,6 +8,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import ButtonLoader from './loaders/ButtonLoader';
+import { Checkbox } from './ui/checkbox';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
@@ -159,6 +159,14 @@ const SupervisorAddSubRoleCategories: React.FC<
     }
   }, [registrationSuccess, registrationError]);
 
+  const toggleSelectUser = (index: number) => {
+    setSelectedUsers(
+      (prev) =>
+        prev.includes(index)
+          ? prev.filter((i) => i !== index)
+          : [...prev, index]
+    );
+  };
   return (
     <>
       {/* Header */}
@@ -185,36 +193,70 @@ const SupervisorAddSubRoleCategories: React.FC<
       <div className="flex h-auto w-full flex-col items-center justify-between gap-4 pt-4">
         {/* Dynamic User Boxes */}
         <div className="selectscroll flex max-h-screen w-full flex-col gap-y-4 overflow-y-auto py-4">
-          {userBox.map((user, index) => (
-            <div key={user.id} className="flex flex-col space-y-4">
-              <Input
-                placeholder="First Name"
-                value={user.firstName || ''}
-                onChange={(e) =>
-                  handleInputChange(index, 'firstName', e.target.value)
-                }
-              />
+          {userBox.map((user, index) => {
+            const selected = selectedUsers.includes(index);
+            return (
+              <div
+                key={index}
+                className="-2 relative w-full rounded-2xl border border-dashed border-black60 p-4"
+              >
+                <div className="absolute -top-3 flex items-center justify-center gap-x-2 rounded-xl bg-black60 px-2 py-1">
+                  <Checkbox
+                    checked={selected}
+                    onClick={() => toggleSelectUser(index)}
+                    className={`rounded-md border-2 border-white p-2 ${selected && '!bg-gold'
+                      }`}
+                  />
+                  <span className="text-white">User {index + 1}</span>
+                </div>
+                <div className="mt-4 flex flex-col gap-y-4">
+                  <Input
+                    label="Full Name"
+                    required
+                    type="text"
+                    placeholder="Full Name"
+                    className="text-gray-800"
+                    value={user.firstName || ''}
+                    onChange={(e) =>
+                      handleInputChange(index, 'firstName', e.target.value)
+                    }
+                  />
+                  {errors[index]?.name && (
+                    <p className="text-red-500">{errors[index].name}</p>
+                  )}
+                  <Input
+                    label="Last Name"
+                    required
+                    type="text"
+                    placeholder="Last Name"
+                    className="text-gray-800"
+                    value={user.lastName}
+                    onChange={(e) =>
+                      handleInputChange(index, 'lastName', e.target.value)
+                    }
+                  />
+                  {errors[index]?.name && (
+                    <p className="text-red-500">{errors[index].name}</p>
+                  )}
 
-              <Input
-                placeholder="Last Name"
-                value={user.lastName || ''}
-                onChange={(e) =>
-                  handleInputChange(index, 'lastName', e.target.value)
-                }
-              />
-
-              <Input
-                placeholder="Email"
-                value={user.email || ''}
-                onChange={(e) =>
-                  handleInputChange(index, 'email', e.target.value)
-                }
-              />
-              {errors[index]?.email && (
-                <p className="text-sm text-red-500">{errors[index].email}</p>
-              )}
-            </div>
-          ))}
+                  <Input
+                    label="Email"
+                    required
+                    type="email"
+                    placeholder="Email Address"
+                    className="text-gray-800"
+                    value={user.email || ''}
+                    onChange={(e) =>
+                      handleInputChange(index, 'email', e.target.value)
+                    }
+                  />
+                  {errors[index]?.email && (
+                    <p className="text-red-500">{errors[index].email}</p>
+                  )}
+                </div>
+              </div>
+            )
+          })}
         </div>
 
         {/* Action Buttons */}

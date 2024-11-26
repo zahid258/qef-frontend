@@ -94,13 +94,13 @@ const SupervisorProfile = () => {
     setInviteUser(false);
   };
 
-  const isRightSideOpen = status || !inviteUser || registrationStatus;
+  const isRightSideOpen = status || inviteUser || registrationStatus;
   return (
     <BaseLayout
       title={viewTable ? 'NovaLabs - Users List' : 'QEF Accreditation Portal'}
     >
       <div className="grid w-full grid-cols-12 gap-6">
-        <div className="col-span-12 lg:col-span-8">
+        <div className={`col-span-12 ${isRightSideOpen ? "lg:col-span-8" : "lg:col-span-12"} `}>
           {viewTable ? (
             <div className="flex flex-col">
               <div className="flex items-center justify-between">
@@ -141,9 +141,8 @@ const SupervisorProfile = () => {
                   <TabsTrigger
                     key={index}
                     onClick={() => setActiveModalTab(tab)}
-                    className={`rounded-xl !bg-transparent bg-none px-4 py-2 !text-black ${
-                      activeModalTab === tab ? '!bg-white' : ''
-                    }`}
+                    className={`rounded-xl !bg-transparent bg-none px-4 py-2 !text-black ${activeModalTab === tab ? '!bg-white' : ''
+                      }`}
                     value={tab}
                   >
                     {tab}
@@ -165,55 +164,57 @@ const SupervisorProfile = () => {
             </Tabs>
           )}
         </div>
-        <div
-          className={`col-span-12 mt-10 lg:col-span-4 lg:mt-0 ${
-            !isRightSideOpen && 'hidden'
-          }`}
-        >
-          {/* Conditional Modal Display */}
-          {status && (
-            <SupervisorSubRoleCategories
-              activeTab={activeModalTab}
-              onClose={handleModalClose}
-              addUsers={AddUser}
-              viewUsers={ViewUser}
-              activeTournament={activeTournament}
-            />
-          )}
-          {/* Add Users to Sub-Role Category */}
-          {!inviteUser && (
-            <SupervisorAddSubRoleCategories
-              activeUser={activeUser}
-              onClose={handleModalClose}
-              addUsers={AddNewUser}
-              cancelUsers={cancelUser}
-              categoryDetails={categoryDetails}
-            />
-          )}
-          {saveCancelOpen && savedDiscard ? (
-            <SaveChangesModal
-              supervisor={true}
-              entityName="User List ?"
-              isModalOpen={saveCancelOpen}
-              closeModal={closeSaveCancelModal}
-              handleSave={handleSaved}
-            />
-          ) : (
-            <DiscardChangesModal
-              supervisor={true}
-              entityName="User List ?"
-              isModalOpen={saveCancelOpen}
-              closeModal={closeSaveCancelModal}
-            />
-          )}
-          {registrationStatus && (
-            <SupervisorFullDetail
-              user={registrationStatus}
-              onClose={() => setRegistrationStatus(undefined)}
-              onEditClick={() => {}}
-            />
-          )}
-        </div>
+        {
+          isRightSideOpen &&
+          <div
+            className={`col-span-12 mt-10 lg:col-span-4 lg:mt-0 `}
+          >
+            {/* Conditional Modal Display */}
+            {status && (
+              <SupervisorSubRoleCategories
+                activeTab={activeModalTab}
+                onClose={handleModalClose}
+                addUsers={AddUser}
+                viewUsers={ViewUser}
+                activeTournament={activeTournament}
+              />
+            )}
+            {/* Add Users to Sub-Role Category */}
+            {inviteUser && (
+              <SupervisorAddSubRoleCategories
+                activeUser={activeUser}
+                onClose={handleModalClose}
+                addUsers={AddNewUser}
+                cancelUsers={cancelUser}
+                categoryDetails={categoryDetails}
+              />
+            )}
+            {saveCancelOpen && savedDiscard ? (
+              <SaveChangesModal
+                supervisor={true}
+                entityName="User List ?"
+                isModalOpen={saveCancelOpen}
+                closeModal={closeSaveCancelModal}
+                handleSave={handleSaved}
+              />
+            ) : (
+              <DiscardChangesModal
+                supervisor={true}
+                entityName="User List ?"
+                isModalOpen={saveCancelOpen}
+                closeModal={closeSaveCancelModal}
+              />
+            )}
+            {registrationStatus && (
+              <SupervisorFullDetail
+                user={registrationStatus}
+                onClose={() => setRegistrationStatus(undefined)}
+                onEditClick={() => { }}
+              />
+            )}
+          </div>
+        }
+
       </div>
     </BaseLayout>
   );

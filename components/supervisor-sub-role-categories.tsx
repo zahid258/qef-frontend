@@ -1,6 +1,10 @@
 'use client';
 import React from 'react';
 import { X } from 'lucide-react';
+import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
+import { supervisorITRoom } from '@/constants/supervisor';
 
 interface SupervisorSubRoleCategoriesProps {
   onClose: () => void;
@@ -13,6 +17,20 @@ interface SupervisorSubRoleCategoriesProps {
 const SupervisorSubRoleCategories: React.FC<
   SupervisorSubRoleCategoriesProps
 > = ({ onClose, addUsers, viewUsers, activeTournament }) => {
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
+  const { data } =
+    useGetRoleCategoriesByTournament({
+      token,
+      tournamentId: String(activeTournament.tournament_id),
+      page: 1,
+      limit: 10,
+    });
+
+  const roleCategories = data?.data?.data || [];
+
   return (
     <>
       <div className="mb-3 flex items-center justify-between">
@@ -22,56 +40,67 @@ const SupervisorSubRoleCategories: React.FC<
         </button>
       </div>
 
-      <div className="flex flex-col gap-y-[10px]">
-        {activeTournament.roleCategories?.map((roleCategory: any) => (
-          <div
-            key={roleCategory.role_category_id}
-            className="rounded-xl bg-white p-4 shadow-md"
-          >
-            {/* Role Category Details */}
-            <div className="mb-4">
-              <p className="text-sm font-normal uppercase leading-normal text-black50">
-                Role Category Name
-              </p>
-              <p className="pt-2 text-sm font-normal uppercase leading-normal text-black">
-                {roleCategory.eng_name || 'N/A'}
-              </p>
-            </div>
+      <div className="flex flex-col gap-y-[10px] selectscroll max-h-screen pr-3 overflow-y-auto">
+        {Object.entries(roleCategories).map(([key, roleCategory]: [string, any]) => {
+          return (
+            <div
+              key={roleCategory.role_category_id}
+              className="rounded-xl bg-white p-4 shadow-md"
+            >
+              {/* Role Category Details */}
+              <div className="mb-4">
+                <p className="text-sm font-normal uppercase leading-normal text-black50">
+                  Role Category Name
+                </p>
+                <p className="pt-2 text-sm font-normal uppercase leading-normal text-black">
+                  {roleCategory.eng_name || 'N/A'}
+                </p>
+              </div>
 
-            {/* Sub-Role Categories */}
-            {roleCategory.subRoleCategories.map((subRole: any) => (
+              {/* Sub-Role Categories */}
               <div
-                key={subRole.sub_role_category_id}
                 className="mb-4 border-t pt-4"
               >
                 <p className="text-sm font-normal uppercase leading-normal text-black50">
                   Sub-Role Category Name
                 </p>
                 <p className="pt-2 text-sm font-normal uppercase leading-normal text-black">
-                  {subRole.eng_name || 'N/A'}
+                  {roleCategory.arb_name || 'N/A'}
                 </p>
 
                 <p className="pt-2 text-sm font-normal uppercase leading-normal text-black50">
                   ASSIGNED ACCESS ZONES
                 </p>
                 {/* Access Zones */}
-                <div className="mt-2 flex flex-wrap items-center gap-2">
-                  {subRole.AccessZones.map((zone: any) => (
-                    <div
-                      key={zone.zone_id}
-                      className="rounded-sm px-2 py-1 text-xs font-normal uppercase text-white"
-                      style={{ backgroundColor: zone.access_zone_color }}
-                    >
-                      {zone.name}
-                    </div>
-                  ))}
+                <div className="flex items-center justify-start gap-2">
+                  {supervisorITRoom.map((text, num) => {
+                    const bgColor =
+                      num === 0
+                        ? 'bg-customCyan'
+                        : num === 1
+                          ? 'bg-customSlate'
+                          : num === 2
+                            ? 'bg-customGreen'
+                            : 'bg-black50';
+                    return (
+                      <p
+                        key={num}
+                        className={`rounded-sm px-2 py-1 text-center text-xs font-normal uppercase leading-normal ${num === supervisorITRoom.length - 1
+                          ? 'text-black'
+                          : 'text-white'
+                          } ${bgColor}`}
+                      >
+                        {text}
+                      </p>
+                    );
+                  })}
                 </div>
 
                 <p className="pt-2 text-sm font-normal uppercase leading-normal text-black50">
                   Maximum Number of Users
                 </p>
                 <p className="pt-2 text-sm font-normal uppercase leading-normal text-black">
-                  {subRole.max_users || 0} Users
+                  {roleCategory?.SubRoleCategories.length || 0} Users
                 </p>
 
                 {/* Action Buttons */}
@@ -82,8 +111,8 @@ const SupervisorSubRoleCategories: React.FC<
                       className="text-maroon"
                       onClick={() =>
                         addUsers({
-                          roleCategoryId: roleCategory.role_category_id,
-                          subRoleCategoryId: subRole.sub_role_category_id
+                          roleCategoryId: roleCategory?.role_category_id,
+                          subRoleCategoryId: roleCategory?.SubRoleCategories
                         })
                       }
                     >
@@ -94,27 +123,17 @@ const SupervisorSubRoleCategories: React.FC<
                       onClick={() =>
                         viewUsers({
                           roleCategoryId: roleCategory.role_category_id,
-                          subRoleCategoryId: subRole.sub_role_category_id
                         })
                       }
                     >
                       View Users
                     </button>
                   </div>
-                  {/* {btn.map((item, btnIndex) => (
-                      <button
-                        key={btnIndex}
-                        className="text-maroon"
-                        onClick={() => item.onclick([])}
-                      >
-                        {item.text}
-                      </button>
-                    ))} */}
                 </div>
               </div>
-            ))}
-          </div>
-        ))}
+            </div>
+          )
+        })}
       </div>
     </>
   );
