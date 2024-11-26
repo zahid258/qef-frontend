@@ -65,13 +65,12 @@ export const CreateDuplicateCategory: React.FC = () => {
   return (
     <div className="mx-auto flex w-full flex-col  ">
       {/* Stepper */}
-      <div className="mb-4 flex items-center justify-between sm:flex-wrap lg:flex-nowrap">
+      <div className="mb-4 flex flex-wrap items-center justify-between lg:flex-nowrap">
         <p className="font-poppins mr-3 w-full min-w-[412px] max-w-[412px] text-[28px] font-normal leading-normal text-[#212529]">
           Duplicate New Tournament
         </p>
         <div className="flex w-full  items-center justify-start">
           {duplicateSteps.map((step, index) => (
-            // <div key={index} className="flex w-full items-center gap-[12px]">
             <>
               {step.step === 'Select a tournament' && currentStep === 0 && (
                 <div
