@@ -70,7 +70,7 @@ const UserFullDetails = ({
               <Image
                 width={80}
                 height={80}
-                src="/profile-image.jpeg"
+                src={user.profileImage || "/user.jpeg"}
                 alt={user.name}
                 className="mr-4 h-20 w-20 rounded-full"
               />
