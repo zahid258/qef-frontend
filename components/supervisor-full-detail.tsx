@@ -40,7 +40,7 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
     // TODO
   }
   return (
-    <div className="w-[60%]">
+    <>
       <div className="mb-5 flex items-center justify-between">
         <h2 className="text-xl font-normal text-gray-800">User Details</h2>
         <button onClick={onClose} className="text-gray-600 hover:text-gray-800">
@@ -176,7 +176,7 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
