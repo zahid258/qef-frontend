@@ -47,6 +47,7 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     designation: 'Designation',
     name: '',
     status: 'Active',
+    rejectedReason: "",
     userId: userId as Key,
     regNumber: '',
     firstName: '',

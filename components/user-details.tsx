@@ -54,10 +54,7 @@ const UserDetails = ({
           {user.status !== 'pending' && (
             <div className="flex gap-x-10">
               <span className="text-nowrap">Reason for Rejection</span>
-              <p className="text-gray-400">
-                In neque commodo adipiscing morbi lacus vel. Semper rhoncus vel
-                ante dignissim nisl sed gravida.
-              </p>
+              <p className="text-gray-400">{user.rejectedReason}</p>
             </div>
           )}
         </div>
@@ -74,9 +71,9 @@ const UserDetails = ({
           <Image
             width={64}
             height={64}
-            src="/profile-image.jpeg"
+            src={user.profileImage || "/user.jpeg"} 
             alt={`${user?.firstName} ${user?.lastName}`}
-            className={`"  ${
+            className={`${
               requestUser
                 ? 'h-[120px] w-[120px] !rounded'
                 : 'h-16 w-16 rounded-full '

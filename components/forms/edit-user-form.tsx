@@ -32,6 +32,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
+  const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -91,6 +92,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
       toast.error('Error updating user. Please try again.');
       setIsSubmitting(false);
     }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files ? e.target.files[0] : undefined;
+    setProfileImage(file);
   };
 
   return (
@@ -153,7 +159,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
             <div className="relative">
               <PhoneInput
                 country="qa"
-                excludeCountries={["il"]}
+                excludeCountries={['il']}
                 value={formData.phoneNumber || ''}
                 placeholder="Phone Number"
                 onChange={(value: string) =>
@@ -248,6 +254,47 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
                   handleInputChange('affiliation', e.target.value)
                 }
               />
+            </div>
+          )}
+
+          {fieldNames.includes('Profile Image') && (
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-gray-700">
+                Upload Photo
+              </label>
+              <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                <div className="text-center">
+                  <p className="text-gray-400">
+                    Drag your .jpg or .png file here
+                  </p>
+                  <p className="text-red-500">
+                    or{' '}
+                    <a
+                      className="cursor-pointer underline"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document.getElementById('fileInput')?.click();
+                      }}
+                    >
+                      click to upload
+                    </a>
+                    <input
+                      type="file"
+                      id="fileInput"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={handleFileChange}
+                    />
+                  </p>
+                </div>
+              </div>
+
+              {/* Show file name if a file is selected */}
+              {profileImage && (
+                <div className="mt-2 text-sm text-gray-600">
+                  <p>File Selected: {profileImage.name}</p>
+                </div>
+              )}
             </div>
           )}
         </form>

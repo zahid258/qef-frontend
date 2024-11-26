@@ -64,6 +64,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [userStatus, setUserStatus] = useState('rejected,pending');
+  const [selectedReason, setSelectedReason] = useState('');
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -228,7 +229,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     await updateAdminStatus({
       userId: +userId,
       status: 'rejected',
-      rejectedReason: 'Invalid registration details'
+      rejectedReason: selectedReason
     });
     toast.success('User rejected successfully.');
   };
@@ -238,13 +239,16 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const [isRejActionModalOpen, setRejActionModalOpen] = useState(false);
 
   const confirmReject = () => {
-    console.log('User rejected');
     setRejectModalOpen(true);
   };
 
   const confirmAccept = () => {
-    console.log('User accepted');
     setAcceptModalOpen(true);
+  };
+
+  const handleReasonChange = (reason: string) => {
+    console.log('Parent received selected reason:', reason);
+    setSelectedReason(reason); // Update parent state with the selected reason
   };
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
@@ -481,6 +485,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           onReject();
         }}
         isPending={isPending}
+        onReasonChange={handleReasonChange}
       />
 
       <RequestUser
