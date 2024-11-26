@@ -58,14 +58,13 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     [key: number]: boolean;
   }>({});
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
-  //   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
-  //   const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
   const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [userStatus, setUserStatus] = useState('rejected,pending');
+  const [selectedReason, setSelectedReason] = useState('');
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -109,9 +108,10 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     status: userStatus
   });
 
-  const { mutateAsync: updateAdminStatus } = useEnableDisableAdminUser({
-    token
-  });
+  const { mutateAsync: updateAdminStatus, isPending } =
+    useEnableDisableAdminUser({
+      token
+    });
 
   // Handle pagination
   const totalPages = data ? Math.ceil(data.total / data.limit) : 0;
@@ -135,11 +135,6 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     setDropdownStates({});
   };
 
-  //   const openVerifyIdentityModal = (userId: string) => {
-  //     setSelectedUserId(userId);
-  //     setIsVerifyModalOpen(true);
-  //   };
-
   const usersToDisplay = data
     ? data.data
         .slice()
@@ -149,18 +144,6 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         )
         .slice((currentPage - 1) * 10, currentPage * 10)
     : [];
-
-  //   const handlePrintBadges = () => {
-  //     const userIds = Array.from(selectedUserIds);
-
-  //     sessionStorage.setItem('selectedUserIds', JSON.stringify(userIds));
-
-  //     if (selectedUserIds.size > 1) {
-  //       router.push('/dashboard/print-multiple');
-  //     } else if (selectedUserIds.size === 1) {
-  //       setIsPrintBadgeModalOpen(true);
-  //     }
-  //   };
 
   const onEditClick = (user: IUser) => {
     onEditUser(user);
@@ -206,13 +189,14 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const onAccept = async () => {
     if (selectedUserIds.size === 1) {
       const userId = Array.from(selectedUserIds)[0];
-      await handleAceptUser(userId);
+      await handleAcceptUser(userId);
+      setAcceptModalOpen(false);
     } else if (selectedUserIds.size > 1) {
       for (const userId of Array.from(selectedUserIds)) {
-        await handleAceptUser(userId);
+        await handleAcceptUser(userId);
       }
-      setActionModalOpen(false);
       toast.success('Users approved successfully.');
+      setAcceptModalOpen(false);
     }
   };
 
@@ -220,16 +204,19 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     if (selectedUserIds.size === 1) {
       const userId = Array.from(selectedUserIds)[0];
       await handleRejectUser(userId);
+      setRejActionModalOpen(false);
+      setRejectModalOpen(false);
     } else if (selectedUserIds.size > 1) {
       for (const userId of Array.from(selectedUserIds)) {
         await handleRejectUser(userId);
       }
-      setRejActionModalOpen(false);
       toast.success('Users rejected successfully.');
+      setRejActionModalOpen(false);
+      setRejectModalOpen(false);
     }
   };
 
-  const handleAceptUser = async (userId: Key) => {
+  const handleAcceptUser = async (userId: Key) => {
     await updateAdminStatus({
       userId: +userId,
       status: 'approved',
@@ -242,7 +229,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     await updateAdminStatus({
       userId: +userId,
       status: 'rejected',
-      rejectedReason: 'Invalid registration details'
+      rejectedReason: selectedReason
     });
     toast.success('User rejected successfully.');
   };
@@ -257,6 +244,11 @@ const UserRequestTable: React.FC<UserTableProps> = ({
 
   const confirmAccept = () => {
     setAcceptModalOpen(true);
+  };
+
+  const handleReasonChange = (reason: string) => {
+    console.log('Parent received selected reason:', reason);
+    setSelectedReason(reason); // Update parent state with the selected reason
   };
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
@@ -318,7 +310,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
             <th className="p-3 text-start font-normal">Role Category</th>
             <th className="p-3 text-start font-normal ">Sub-Role Category</th>
             <th className="p-3 font-normal">Status</th>
-            <th className="p-3 font-normal" />
+            <th className="p-3 font-normal"></th>
           </tr>
         </thead>
         <tbody className="overflow-hidden">
@@ -403,7 +395,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                             <li className="hover:bg-gray-100">
                               <button
                                 onClick={() => {
-                                  // openVerifyIdentityModal(String(user.userId));
+                                  onRowClick(user);
                                   closeAllDropdowns();
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
@@ -460,7 +452,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           setRejActionModalOpen(false);
         }}
         onConfirm={() => {
-          setRejectModalOpen(false);
+          confirmReject();
           setRejActionModalOpen(true);
         }}
       />
@@ -475,9 +467,9 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           setActionModalOpen(false);
         }}
         onConfirm={() => {
-          confirmAccept();
-          setActionModalOpen(true);
+          onAccept();
         }}
+        isPending={isPending}
       />
       <RequestUser
         reason={true}
@@ -489,7 +481,11 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           setRejectModalOpen(false);
           setRejActionModalOpen(false);
         }}
-        onConfirm={onReject}
+        onConfirm={() => {
+          onReject();
+        }}
+        isPending={isPending}
+        onReasonChange={handleReasonChange}
       />
 
       <RequestUser

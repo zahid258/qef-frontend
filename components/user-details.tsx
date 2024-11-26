@@ -1,7 +1,6 @@
 'use client';
 import { X } from 'lucide-react';
 import Image from 'next/image';
-// import Link from 'next/link';
 import Link from 'next/link';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
@@ -51,13 +50,11 @@ const UserDetails = ({
                 : 'Rejected'}
             </Badge>
           </div>
-          {user.status !== 'Pending' && (
+          {user.status !== 'pending' && (
             <div className="flex gap-x-10">
               <span className="text-nowrap">Reason for Rejection</span>
-              <p className="text-gray-400">
-                In neque commodo adipiscing morbi lacus vel. Semper rhoncus vel
-                ante dignissim nisl sed gravida.
-              </p>
+              <p className="text-gray-400">{user.rejectedReason}</p>
+
             </div>
           )}
         </div>
@@ -74,9 +71,9 @@ const UserDetails = ({
           <Image
             width={64}
             height={64}
-            src="/profile-image.jpeg"
+            src={user.profileImage || "/user.jpeg"} 
             alt={`${user?.firstName} ${user?.lastName}`}
-            className={`"  ${
+            className={`${
               requestUser
                 ? 'h-[120px] w-[120px] !rounded'
                 : 'h-16 w-16 rounded-full '
@@ -139,19 +136,21 @@ const UserDetails = ({
         </div>
 
         {/* Badge Information */}
-        <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
-          <h3 className="text-xs font-semibold text-gray-600">
-            BADGE INFORMATION
-          </h3>
-          <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-            <div>Print Status</div>
-            <div>{user.printStatus ? 'Printed' : 'Not Printed'}</div>
-            <div>Print Count</div>
-            <div>{user.printCount}</div>
-            <div>Collection Status</div>
-            <div>{user.collected ? 'Collected' : 'Not Collected'}</div>
+        {!requestUser && (
+          <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
+            <h3 className="text-xs font-semibold text-gray-600">
+              BADGE INFORMATION
+            </h3>
+            <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
+              <div>Print Status</div>
+              <div>{user.printStatus ? 'Printed' : 'Not Printed'}</div>
+              <div>Print Count</div>
+              <div>{user.printCount}</div>
+              <div>Collection Status</div>
+              <div>{user.collected ? 'Collected' : 'Not Collected'}</div>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Contact Information */}
         <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">

@@ -44,6 +44,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
   const [qidPassport, setQidPassport] = useState<string>('');
   const [affiliation, setAffiliation] = useState<string>('');
+    const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -81,13 +82,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     isSuccess
   } = useRegisterUser();
 
-  // const {
-  //   mutateAsync: createUser,
-  //   isPending,
-  //   isSuccess,
-  //   isError
-  // } = useCreateUser({ token });
-
   useEffect(() => {
     if (isError) {
       toast.error('Failed to craete new user.');
@@ -121,7 +115,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         subRoleCategoryId: subRoleCategory,
         national_id: qidPassport,
         affiliation,
-        roleCategoryId: selectedRoleCategory
+        roleCategoryId: selectedRoleCategory,
+        profileImage: profileImage || undefined 
       });
 
       toast.success('User successfully created');
@@ -153,6 +148,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       setQidPassport('');
       setAffiliation('');
     }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files ? e.target.files[0] : undefined;
+    setProfileImage(file);
   };
 
   return (
@@ -435,6 +435,47 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
               </div>
             )}
           </div>
+
+          {fieldNames.includes('Profile Image') && (
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-gray-700">
+                Upload Photo
+              </label>
+              <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                <div className="text-center">
+                  <p className="text-gray-400">
+                    Drag your .jpg or .png file here
+                  </p>
+                  <p className="text-red-500">
+                    or{' '}
+                    <a
+                      className="cursor-pointer underline"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document.getElementById('fileInput')?.click();
+                      }}
+                    >
+                      click to upload
+                    </a>
+                    <input
+                      type="file"
+                      id="fileInput"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={handleFileChange}
+                    />
+                  </p>
+                </div>
+              </div>
+
+              {/* Show file name if a file is selected */}
+              {profileImage && (
+                <div className="mt-2 text-sm text-gray-600">
+                  <p>File Selected: {profileImage.name}</p>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="mt-4 flex justify-between">
