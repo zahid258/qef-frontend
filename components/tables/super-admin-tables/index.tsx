@@ -54,7 +54,7 @@ const SuperAdminTable = ({
   const token = user?.token;
 
   const { data: superAdmins, error } = useGetSuperAdminUsers({ token });
-  const [sortType, setSortType] = useState<string | null>('asc');
+  const [sortType, setSortType] = useState<string | null>('desc');
   const [filteredUsers, setFilteredUsers] = useState<IAdminUser[]>([]);
   const [currentUsers, setCurrentUsers] = useState<IAdminUser[]>([]);
   const [totalPages, setTotalPages] = useState(0);
