@@ -1,6 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import { Key } from 'readline';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,22 +20,18 @@ import Filter from '@/public/filter.svg';
 import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
 import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
-import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
-import { hasPermission } from '@/utils/hasPermission';
 import CreateUserStepper from './forms/create-user-stepper';
-import UserTable from './tables/users-table';
-import UserFullDetails from './user-full-details';
+import UserRequestTable from './tables/user-request-table';
 
 interface Filters {
   roleCategory: string;
   roleCategoryId?: string | number;
   subRoleCategory: string;
   subRoleCategoryId?: string | number;
-  badgeStatus: string;
+  userStatus: string;
 }
 
-const SearchAndFilter = () => {
-  const scrollRef = useRef<HTMLDivElement>(null);
+const UserRequestSearchAndFilter = () => {
   const [searchText, setSearchText] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
@@ -44,10 +39,6 @@ const SearchAndFilter = () => {
   const [showNewUserModal, setShowNewUserModal] = useState(false);
   const [subRoleOptions, setSubRoleOptions] = useState<ISubRoleCategory[]>([]);
   const [shouldFetch, setShouldFetch] = useState<any>(false);
-  const [badge, setBadge] = useState({
-    userId: ''
-  });
-  const [openBadge, setBadgeOpen] = useState(false);
 
   const { tournamentId } = useTournament();
 
@@ -58,76 +49,19 @@ const SearchAndFilter = () => {
     roleCategoryId: undefined,
     subRoleCategory: 'All',
     subRoleCategoryId: undefined,
-    badgeStatus: 'All'
+    userStatus: 'All'
   });
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
-  const permissions = user?.permissions;
-
-  const { data } = useGetUserById({
-    token,
-    userId: badge?.userId,
-    tournamentId: String(tournamentId)
-  });
-
-  if (openBadge) {
-    console.log(openBadge);
-    console.log(badge);
-  }
-  const dummyUser: IUser = {
-    id: String(user?.id),
-    first_name: 'Example',
-    last_name: 'User',
-    profileImage: '/default-avatar.png',
-    roleCategoryId: '',
-    roleCategory: 'Al Jazeera',
-    subRoleCategoryId: '',
-    subRoleCategory: 'Local News',
-    printStatus: true,
-    printCount: 8,
-    collected: true,
-    email: 'example@domain.com',
-    phoneNumber: '+123456789',
-    passportNumber: 'QID123456',
-    nationality: 'Country',
-    gender: 'Male',
-    supervisor: 'Supervisor Name',
-    affiliation: 'Company Name',
-    designation: 'Designation',
-    name: '',
-    status: 'Active',
-    userId: user?.id as Key,
-    regNumber: '',
-    firstName: '',
-    lastName: '',
-    roleCategoryName: '',
-    subRoleName: '',
-    badge: {} as any,
-    createdAt: new Date()
-  };
-  const userBadge = data?.user || dummyUser;
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
     tournamentId: String(tournamentId)
   });
 
-  const scrollToElement = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const handleShowNewUserModal = () => {
-    setShowNewUserModal(true);
-    setSelectedUser(null);
-    setEditingUser(null);
-    scrollToElement();
-  };
-
-  const handleRowClick = (user: IUser) => {
+  const handleRowClick = (user: any) => {
     setSelectedUser(user);
     setEditingUser(null);
     setShowNewUserModal(false);
@@ -141,7 +75,7 @@ const SearchAndFilter = () => {
     setFilters({
       roleCategory: 'All',
       subRoleCategory: 'All',
-      badgeStatus: 'All'
+      userStatus: 'All'
     });
   };
 
@@ -154,7 +88,6 @@ const SearchAndFilter = () => {
     setEditingUser(user);
     setSelectedUser(null);
     setShowNewUserModal(false);
-    scrollToElement();
   };
 
   const handleRoleCategoryChange = (
@@ -213,17 +146,15 @@ const SearchAndFilter = () => {
     isRegistrationSuccess,
     registrationError
   ]);
-  const isRightSideOpen =
-    selectedUser || editingUser || showNewUserModal || openBadge;
+  const isRightSideOpen = selectedUser || editingUser || showNewUserModal;
 
   return (
-    <div className="grid grid-cols-2 gap-x-4 w-full ">
-      <div
-        className={`${isRightSideOpen ? 'col-span-2 lg:col-span-1' : 'col-span-2'
-          }`}
-      >
+    <div className="grid grid-cols-2 gap-x-4">
+      <div className={`${isRightSideOpen ? 'col-span-1' : 'col-span-2'}`}>
         <div className="items-center justify-between md:flex">
-          <div className="mb-6 flex space-x-6 text-lg text-black">Users</div>
+          <div className="mb-6 flex space-x-6 text-lg text-black">
+            User Requests
+          </div>
 
           <div className="mb-6 flex items-center space-x-4">
             {/* Filter Dropdown */}
@@ -299,18 +230,18 @@ const SearchAndFilter = () => {
                   {/* Badge Status Filter */}
                   <div className="flex flex-col space-y-1">
                     <label className="text-sm font-medium text-gray-700">
-                      Badge Status
+                      Status
                     </label>
                     <select
                       className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
-                      value={filters.badgeStatus}
+                      value={filters.userStatus}
                       onChange={(e) =>
-                        setFilters({ ...filters, badgeStatus: e.target.value })
+                        setFilters({ ...filters, userStatus: e.target.value })
                       }
                     >
                       <option>All</option>
-                      <option>Printed</option>
-                      <option>Not Printed</option>
+                      <option>Pending</option>
+                      <option>Rejected</option>
                     </select>
                   </div>
 
@@ -354,36 +285,12 @@ const SearchAndFilter = () => {
                 </button>
               )}
             </div>
-
-            {hasPermission(permissions, ['Create Users']) && (
-              <>
-                {/* export New Button */}
-                <Button
-                  className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100"
-                  onClick={() => {
-                    setShouldFetch(true);
-                  }}
-                >
-                  Export
-                </Button>
-
-                {/* Create New Button */}
-                <Button
-                  onClick={handleShowNewUserModal}
-                  className="bg-maroon text-white"
-                >
-                  Create New
-                </Button>
-              </>
-            )}
           </div>
         </div>
 
         {/* User Table */}
-        <UserTable
+        <UserRequestTable
           searchText={searchText}
-          setBadge={setBadge}
-          setBadgeOpen={setBadgeOpen}
           onRowClick={handleRowClick}
           onEditUser={handleEditUser}
           filters={filters}
@@ -394,27 +301,21 @@ const SearchAndFilter = () => {
       </div>
 
       {/* Right Side: User Details, Edit Form, or Create User */}
-      {(selectedUser || editingUser || showNewUserModal || openBadge) && (
-        <div className="col-span-2 mt-10 lg:col-span-1 md:mt-0">
-          <div ref={scrollRef} className="lg:hidden" />
+      {(selectedUser || editingUser || showNewUserModal) && (
+        <div className="col-span-1">
           {editingUser ? (
             <EditUserForm
               user={editingUser}
               onClose={() => setEditingUser(null)}
               onUpdate={handleUserUpdate}
             />
-          ) : selectedUser && openBadge === false ? (
+          ) : selectedUser ? (
             <UserDetails
+              requestUser={true}
               user={selectedUser}
               onClose={() => setSelectedUser(null)}
               onUpdate={handleUserUpdate}
               onEditUser={handleEditUser}
-            />
-          ) : openBadge ? (
-            <UserFullDetails
-              redirect={false}
-              user={userBadge}
-              onClose={() => setBadgeOpen(false)}
             />
           ) : (
             // <></>
@@ -426,4 +327,4 @@ const SearchAndFilter = () => {
   );
 };
 
-export default SearchAndFilter;
+export default UserRequestSearchAndFilter;

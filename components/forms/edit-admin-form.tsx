@@ -140,7 +140,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
   };
 
   return (
-    <div className="p-5 md:w-2/5">
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-normal text-black">Edit Admin Details</h2>
         <button className="focus:outline-none" onClick={onClose}>
@@ -218,29 +218,6 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
                 );
               })}
             </div>
-
-            {/* <button
-              type="button"
-              className="text-gray-500 focus:outline-none"
-              onClick={() => {
-                // TODO: Open modal to select categories
-              }}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                className="h-5 w-5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </button> */}
           </div>
         </div>
 
@@ -269,7 +246,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
         closeModal={() => setDiscardModalOpen(false)}
         entityName="Admin"
       />
-    </div>
+    </>
   );
 };
 

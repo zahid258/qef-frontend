@@ -1,8 +1,5 @@
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-// import { Key } from 'readline';
-
-// import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import Image from 'next/image';
@@ -11,10 +8,10 @@ import { IUser } from '@/interface/role-categories/getRoleCategories';
 import EditIcon from '@/public/edit.svg';
 import DisableIcon from '@/public/lock-slash.svg';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
-import PrintBadgeModal from './modal/print-badge-modal';
+import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import BadgePreview, {
   badgeDimensions
-} from './pages/badge-configuration/badge-preview';
+} from '../badge-configuration/badge-preview';
 
 interface UserFullDetailsProps {
   redirect?: boolean;

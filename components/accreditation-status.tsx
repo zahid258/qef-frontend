@@ -54,14 +54,10 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
               }`}
             >
               {userDetails?.printCount > 0 &&
-              (activeTab == 'Printed' || activeTab == 'Collected') ? (
-                <>{activeTab}</>
-              ) : (
-                <>
-                  {userDetails?.status?.charAt(0)?.toUpperCase() +
-                    userDetails?.status?.slice(1)}
-                </>
-              )}
+              (activeTab == 'Printed' || activeTab == 'Collected')
+                ? activeTab
+                : userDetails?.status?.charAt(0)?.toUpperCase() +
+                  userDetails?.status?.slice(1)}
             </span>
           )}
         </div>

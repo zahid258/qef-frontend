@@ -1,0 +1,507 @@
+/* eslint-disable max-lines */
+'use client';
+import { Key } from 'readline';
+import {
+  // CheckCircle,
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  User2
+} from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import React, { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
+import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import ThreeDotsButton from '@/components/ui/three-dots-button';
+import { useTournament } from '@/context/TournamentContext';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import Edit from '@/public/edit.svg';
+import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
+import { hasPermission } from '@/utils/hasPermission';
+import { Table } from '@/components/ui/table';
+import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import RequestUser from '@/components/modal/request-accept';
+
+interface Filters {
+  roleCategory: string;
+  roleCategoryId?: string | number;
+  subRoleCategory: string;
+  subRoleCategoryId?: string | number;
+  userStatus: string;
+}
+
+interface UserTableProps {
+  searchText: string;
+  onRowClick: (user: IUser) => void;
+  onEditUser: (user: IUser) => void;
+  selectedUser: IUser | null;
+  editingUser: IUser | null;
+  newUserModalOpen: boolean;
+  filters: Filters;
+}
+
+const UserRequestTable: React.FC<UserTableProps> = ({
+  searchText,
+  onEditUser,
+  filters,
+  selectedUser,
+  onRowClick
+}) => {
+  const [currentPage, setCurrentPage] = useState(1);
+  const [dropdownStates, setDropdownStates] = useState<{
+    [key: number]: boolean;
+  }>({});
+  const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
+  const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+  const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
+  const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
+  const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
+  const [userStatus, setUserStatus] = useState('rejected,pending');
+  const [selectedReason, setSelectedReason] = useState('');
+
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+  const permissions = user?.permissions;
+
+  const { tournamentId } = useTournament();
+
+  useEffect(() => {
+    if (filters.userStatus === 'Pending') {
+      setUserStatus('pending');
+    } else if (filters.userStatus === 'Rejected') {
+      setUserStatus('rejected');
+    } else {
+      setUserStatus('rejected,pending');
+    }
+  }, [filters]);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
+
+  useEffect(() => {
+    setIsFloatingMenuVisible(selectedUserIds.size > 0);
+  }, [selectedUserIds]);
+
+  // Fetch users using the custom hook
+  const { data } = useGetAllUsers({
+    token,
+    page: currentPage,
+    search: debouncedSearchText,
+    tournamentId: String(tournamentId),
+    roleCategoryId: String(filters.roleCategoryId),
+    subRoleCategoryId: String(filters.subRoleCategoryId),
+    status: userStatus
+  });
+
+  const { mutateAsync: updateAdminStatus, isPending } =
+    useEnableDisableAdminUser({
+      token
+    });
+
+  // Handle pagination
+  const totalPages = data ? Math.ceil(data.total / data.limit) : 0;
+
+  const handlePrevPage = () => {
+    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
+  };
+
+  const toggleDropdown = (id: number) => {
+    setDropdownStates((prev) => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
+  const closeAllDropdowns = () => {
+    setDropdownStates({});
+  };
+
+  const usersToDisplay = data
+    ? data.data
+        .slice()
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+        .slice((currentPage - 1) * 10, currentPage * 10)
+    : [];
+
+  const onEditClick = (user: IUser) => {
+    onEditUser(user);
+    closeAllDropdowns();
+  };
+
+  const handleSelectAllChange = (checked: boolean) => {
+    setIsSelectAll(checked);
+    setSelectedUserIds(
+      new Set(checked ? usersToDisplay.map((user) => user.userId) : [])
+    );
+  };
+
+  const handleUnselectAll = () => {
+    setSelectedUserIds(new Set());
+    setIsSelectAll(false);
+  };
+
+  const handleIndividualCheckboxChange = (userId: Key, checked: boolean) => {
+    setSelectedUserIds((prev) => {
+      const newSelected = new Set(prev);
+
+      if (checked) {
+        newSelected.add(userId);
+      } else {
+        newSelected.delete(userId);
+      }
+
+      const allCurrentUsersSelected = usersToDisplay.every((user) =>
+        newSelected.has(user.userId)
+      );
+      setIsSelectAll(allCurrentUsersSelected);
+
+      return newSelected;
+    });
+  };
+
+  const handleCloseFloatingMenu = () => {
+    setSelectedUserIds(new Set()); // Clear selections
+    setIsSelectAll(false);
+  };
+
+  const onAccept = async () => {
+    if (selectedUserIds.size === 1) {
+      const userId = Array.from(selectedUserIds)[0];
+      await handleAcceptUser(userId);
+      setAcceptModalOpen(false);
+    } else if (selectedUserIds.size > 1) {
+      for (const userId of Array.from(selectedUserIds)) {
+        await handleAcceptUser(userId);
+      }
+      toast.success('Users approved successfully.');
+      setAcceptModalOpen(false);
+    }
+  };
+
+  const onReject = async () => {
+    if (selectedUserIds.size === 1) {
+      const userId = Array.from(selectedUserIds)[0];
+      await handleRejectUser(userId);
+      setRejActionModalOpen(false);
+      setRejectModalOpen(false);
+    } else if (selectedUserIds.size > 1) {
+      for (const userId of Array.from(selectedUserIds)) {
+        await handleRejectUser(userId);
+      }
+      toast.success('Users rejected successfully.');
+      setRejActionModalOpen(false);
+      setRejectModalOpen(false);
+    }
+  };
+
+  const handleAcceptUser = async (userId: Key) => {
+    await updateAdminStatus({
+      userId: +userId,
+      status: 'approved',
+      rejectedReason: ''
+    });
+    toast.success('User approved successfully.');
+  };
+
+  const handleRejectUser = async (userId: Key) => {
+    await updateAdminStatus({
+      userId: +userId,
+      status: 'rejected',
+      rejectedReason: selectedReason
+    });
+    toast.success('User rejected successfully.');
+  };
+  const [isRejectModalOpen, setRejectModalOpen] = useState(false);
+  const [isAcceptModalOpen, setAcceptModalOpen] = useState(false);
+  const [isActionModalOpen, setActionModalOpen] = useState(false);
+  const [isRejActionModalOpen, setRejActionModalOpen] = useState(false);
+
+  const confirmReject = () => {
+    setRejectModalOpen(true);
+  };
+
+  const confirmAccept = () => {
+    setAcceptModalOpen(true);
+  };
+
+  const handleReasonChange = (reason: string) => {
+    console.log('Parent received selected reason:', reason);
+    setSelectedReason(reason); // Update parent state with the selected reason
+  };
+  return (
+    <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-1">
+          <button
+            onClick={() => setCurrentPage(1)}
+            disabled={currentPage === 1}
+            className="rounded-full text-gray-600"
+          >
+            <ChevronFirst />
+          </button>
+          <button
+            onClick={handlePrevPage}
+            disabled={currentPage === 1}
+            className="rounded-full text-gray-600"
+          >
+            <ChevronLeft />
+          </button>
+          <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
+            {currentPage}
+          </div>
+          <button
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+            className="rounded-full text-gray-600"
+          >
+            <ChevronRight />
+          </button>
+          <button
+            onClick={() => setCurrentPage(totalPages)}
+            disabled={currentPage === totalPages}
+            className="rounded-full text-gray-600"
+          >
+            <ChevronLast />
+          </button>
+        </div>
+        <p className="text-black">
+          {currentPage}-{totalPages} of {data?.total}
+        </p>
+      </div>
+
+      <Table showMinHeight>
+        <thead>
+          <tr>
+            <th className="flex items-center justify-start p-3 !text-black50">
+              <Checkbox
+                checked={isSelectAll}
+                onCheckedChange={handleSelectAllChange}
+                aria-label="Select All Users"
+                className={`h-[24px] w-[24px] rounded   border border-gray-300  text-start ${
+                  isSelectAll ? '!bg-gold' : 'bg-none'
+                }`}
+              />
+            </th>
+            <th className="p-3 text-start font-normal">
+              Registration ID & Name
+            </th>
+            <th className="p-3 text-start font-normal">Role Category</th>
+            <th className="p-3 text-start font-normal ">Sub-Role Category</th>
+            <th className="p-3 font-normal">Status</th>
+            <th className="p-3 font-normal"></th>
+          </tr>
+        </thead>
+        <tbody className="overflow-hidden">
+          {usersToDisplay.length === 0 ? (
+            <tr className="border-t">
+              <td colSpan={8} className="p-3  text-center text-gray-400">
+                No available users.
+              </td>
+            </tr>
+          ) : (
+            usersToDisplay.map((user, index) => (
+              <tr
+                key={String(user.userId)}
+                className={`border-t border-gray-300 hover:bg-gray-100 ${
+                  selectedUser?.userId === user.userId ? 'bg-gray-100' : ' '
+                } ${index > 8 ? '' : 'border-b'}`}
+                onClick={() => onRowClick(user)}
+              >
+                {Array.from({ length: 7 }, (_, tdIndex) => (
+                  <td
+                    key={tdIndex}
+                    className={`p-3 ${
+                      tdIndex >= 1 ? 'cursor-pointer' : ''
+                    } text-gray-800`}
+                  >
+                    {tdIndex === 0 && (
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                            selectedUserIds.has(user.userId)
+                              ? '!bg-gold'
+                              : 'bg-none'
+                          }`}
+                          checked={selectedUserIds.has(user.userId)}
+                          onCheckedChange={(checked) =>
+                            handleIndividualCheckboxChange(
+                              user.userId,
+                              checked as boolean
+                            )
+                          }
+                          aria-label={`Select user ${user.firstName} ${user.lastName}`}
+                        />
+                      </div>
+                    )}
+                    {tdIndex === 1 && (
+                      <>
+                        <div className="text-[#ADB5BD]">{user.regNumber}</div>
+                        <div>
+                          {user.firstName} {user.lastName}
+                        </div>
+                      </>
+                    )}
+                    {tdIndex === 2 && (user.roleCategoryName || 'N/A')}
+                    {tdIndex === 3 && (user.subRoleName || 'N/A')}
+                    {tdIndex === 4 && (
+                      <Badge
+                        className={`flex min-w-[100px] items-center justify-center border ${
+                          user.status === 'pending'
+                            ? 'golden-style'
+                            : 'red-style'
+                        }`}
+                      >
+                        {user.status === 'approved'
+                          ? 'Rejected'
+                          : user.status === 'pending'
+                          ? 'Pending'
+                          : 'Rejected'}
+                      </Badge>
+                    )}
+                  </td>
+                ))}
+                {hasPermission(permissions, ['Create Users']) && (
+                  <td className="relative p-3 text-right">
+                    <div
+                      ref={(ref) => (dropdownRefs.current[index] = ref)}
+                      onClick={(e) => e.stopPropagation()} // Prevent row click from triggering
+                    >
+                      <ThreeDotsButton onClick={() => toggleDropdown(index)} />
+                      {dropdownStates[index] && (
+                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
+                          <ul className="flex flex-col">
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => {
+                                  onRowClick(user);
+                                  closeAllDropdowns();
+                                }}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <User2 className="h-4 w-4" />
+                                <span>View User Details</span>
+                              </button>
+                            </li>
+                            <li className="hover:bg-gray-100">
+                              <button
+                                onClick={() => onEditClick(user)}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
+                                <Image src={Edit} alt="Edit" />
+                                <span>Edit</span>
+                              </button>
+                            </li>
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                )}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </Table>
+
+      {isFloatingMenuVisible && (
+        <FloatingMenuUserRequest
+          userRequest={true}
+          onClose={handleCloseFloatingMenu}
+          onAccept={confirmAccept}
+          onReject={confirmReject}
+          onSelectAll={() => handleSelectAllChange(true)}
+          onUnselectAll={handleUnselectAll}
+          isAllSelected={isSelectAll}
+        />
+      )}
+      <PrintBadgeModal
+        isModalOpen={isPrintBadgeModalOpen}
+        onClose={() => setIsPrintBadgeModalOpen(false)}
+        onPrint={() => toast.success('Badge printed successfully')}
+        userId={String(Array.from(selectedUserIds)[0])}
+      />
+      <RequestUser
+        title="Reject User into the Tournament?"
+        desc="Cursus est id enim ullamcorper nisi. Iaculis non quis in ultrices rutrum proin volutpat diam."
+        btnName="Reject User"
+        isModalOpen={isRejectModalOpen}
+        closeModal={() => {
+          setRejectModalOpen(false);
+          setRejActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          confirmReject();
+          setRejActionModalOpen(true);
+        }}
+      />
+
+      <RequestUser
+        title="Accept User into the Tournament?"
+        desc="Mollis donec at amet lectus id eget. Ullamcorper nisl pellentesque vitae sit."
+        btnName="Accept User"
+        isModalOpen={isAcceptModalOpen}
+        closeModal={() => {
+          setAcceptModalOpen(false);
+          setActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          onAccept();
+        }}
+        isPending={isPending}
+      />
+      <RequestUser
+        reason={true}
+        title="Reason for Rejection"
+        desc="You are about to Reject a User. Please select one of the options below to provide a reason to why their registration was rejected."
+        btnName="Reject User"
+        isModalOpen={isRejActionModalOpen}
+        closeModal={() => {
+          setRejectModalOpen(false);
+          setRejActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          onReject();
+        }}
+        isPending={isPending}
+        onReasonChange={handleReasonChange}
+      />
+
+      <RequestUser
+        denied={true}
+        title="Action Denied"
+        desc="You are not authorized to approve requests involving a Protected Access Zone. Please contact a Super Admin for assistance."
+        btnName=""
+        isModalOpen={isActionModalOpen}
+        closeModal={() => {
+          setActionModalOpen(false);
+          setAcceptModalOpen(false);
+        }}
+        onConfirm={onAccept}
+      />
+    </div>
+  );
+};
+
+export default UserRequestTable;

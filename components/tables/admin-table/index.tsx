@@ -345,16 +345,16 @@ const AdminTable = ({
           </p>
         </div>
 
-        <Table minWidth="65rem">
+        <Table minWidth="60rem">
           <TableHeaders
             headers={[
-              { title: <Checkbox />, className: 'text-left' },
-              { title: 'Name.', className: 'text-left' },
-              { title: 'Email Address', className: 'text-left' },
-              { title: 'Role Categories', className: 'text-left' },
-              { title: 'Created on', className: 'text-left' },
-              { title: 'Status', className: 'text-center w-32' },
-              { title: '', className: 'text-right' }
+              { title: <Checkbox />, className: 'text-left w-[1%]' },
+              { title: 'Name.', className: 'text-left w-[20%]' },
+              { title: 'Email Address', className: 'text-left w-[25%]' },
+              { title: 'Role Categories', className: 'text-left w-[10%]' },
+              { title: 'Created on', className: 'text-left w-[15%]' },
+              { title: 'Status', className: 'text-center w-[10%]' },
+              { title: '', className: 'text-right w-[1%]' }
             ]}
           />
           <tbody>

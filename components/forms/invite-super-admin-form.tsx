@@ -35,10 +35,12 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!fullName?.trim()) {
       toast.error('Full Name is required');
       return;
     }
+
     if (!validateEmail(email)) {
       return;
     }
@@ -61,6 +63,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
 
     if (isError) {
       const newError: any = error;
+
       if (newError?.status == 409 && newError?.response?.data?.message) {
         toast.error(`${newError?.response?.data?.message}`);
       } else {
@@ -76,7 +79,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
     onClose();
   };
   return (
-    <div className="p-5 md:w-2/5">
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-normal text-black">
           Invite New Super Admin
@@ -141,7 +144,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setDiscardModalOpen(false)}
       />
-    </div>
+    </>
   );
 };
 

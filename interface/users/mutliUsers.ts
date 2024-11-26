@@ -26,6 +26,7 @@ export interface IUserResponse {
   subRoleCategoryId: string;
   subRoleCategory: string;
   status: string;
+  rejectedReason: string;
   printStatus: boolean;
   printCount: number;
   collected: boolean;

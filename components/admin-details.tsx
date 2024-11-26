@@ -41,8 +41,8 @@ const AdminDetails = ({ admin, onClose, onEditClick }: AdminDetailsProps) => {
   }, [deleteError, deleteSuccess]);
 
   return (
-    <div className="w-full rounded-xl overflow-hidden bg-transparent   mx-3 pb-5 md:w-2/4">
-      <div className="mb-6 rounded-xl flex items-center justify-between">
+    <>
+      <div className="mb-6 flex items-center justify-between">
         <h2 className="text-xl text-gray-800">Admin Details</h2>
         <button className="focus:outline-none" onClick={onClose}>
           <X className="text-gray-600" />
@@ -98,7 +98,7 @@ const AdminDetails = ({ admin, onClose, onEditClick }: AdminDetailsProps) => {
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 
