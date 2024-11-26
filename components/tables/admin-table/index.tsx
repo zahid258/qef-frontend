@@ -401,38 +401,49 @@ const AdminTable = ({
                       {dropdownStates[admin.user_id] && (
                         <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
                           <ul className="flex flex-col">
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={() => {
-                                  onEditClick(admin);
-                                  closeAllDropdowns();
-                                }}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Edit className="h-4 w-4" />
-                                <span>Edit</span>
-                              </button>
-                            </li>
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={() => handleEnableAdmin(admin.user_id)}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <CheckCircle className="h-4 w-4" />
-                                <span>Enable Admin</span>
-                              </button>
-                            </li>
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={() =>
-                                  handleDisableAdmin(admin.user_id)
-                                }
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <BanIcon className="h-4 w-4" />
-                                <span>Disable Admin</span>
-                              </button>
-                            </li>
+                          {admin.status != 'invited' && (
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    onEditClick(admin);
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Edit className="h-4 w-4" />
+                                  <span>Edit</span>
+                                </button>
+                              </li>
+                            )}
+                            {admin.status != 'invited' && (
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEnableAdmin(admin.user_id);
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                  <span>Enable Admin</span>
+                                </button>
+                              </li>
+                            )}
+                            {admin.status != 'invited' && (
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDisableAdmin(admin.user_id);
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Disable Admin</span>
+                                </button>
+                              </li>
+                            )}
                             <li className="hover:bg-gray-100">
                               <button
                                 onClick={(e) => {
