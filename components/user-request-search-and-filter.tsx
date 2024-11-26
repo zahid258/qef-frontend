@@ -21,9 +21,7 @@ import Filter from '@/public/filter.svg';
 import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
 import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
-// import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import CreateUserStepper from './forms/create-user-stepper';
-// import UserFullDetails from './user-full-details';
 import UserRequestTable from './tables/user-request-table';
 
 interface Filters {
@@ -42,10 +40,6 @@ const UserRequestSearchAndFilter = () => {
   const [showNewUserModal, setShowNewUserModal] = useState(false);
   const [subRoleOptions, setSubRoleOptions] = useState<ISubRoleCategory[]>([]);
   const [shouldFetch, setShouldFetch] = useState<any>(false);
-  // const [badge, setBadge] = useState({
-  //   userId: ''
-  // });
-  // const [openBadge, setBadgeOpen] = useState(false);
 
   const { tournamentId } = useTournament();
 
@@ -63,59 +57,10 @@ const UserRequestSearchAndFilter = () => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  // const { data } = useGetUserById({
-  //   token,
-  //   userId: badge?.userId,
-  //   tournamentId: String(tournamentId)
-  // });
-
-  // if (openBadge) {
-  //   console.log(openBadge);
-  //   console.log(badge);
-  // }
-  // const dummyUser: IUser = {
-  //   id: String(user?.id),
-  //   first_name: 'Example',
-  //   last_name: 'User',
-  //   profileImage: '/default-avatar.png',
-  //   roleCategoryId: '',
-  //   roleCategory: 'Al Jazeera',
-  //   subRoleCategoryId: '',
-  //   subRoleCategory: 'Local News',
-  //   printStatus: true,
-  //   printCount: 8,
-  //   collected: true,
-  //   email: 'example@domain.com',
-  //   phoneNumber: '+123456789',
-  //   passportNumber: 'QID123456',
-  //   nationality: 'Country',
-  //   gender: 'Male',
-  //   supervisor: 'Supervisor Name',
-  //   affiliation: 'Company Name',
-  //   designation: 'Designation',
-  //   name: '',
-  //   status: 'Active',
-  //   userId: user?.id as Key,
-  //   regNumber: '',
-  //   firstName: '',
-  //   lastName: '',
-  //   roleCategoryName: '',
-  //   subRoleName: '',
-  //   badge: {} as any,
-  //   createdAt: new Date()
-  // };
-  // const userBadge = data?.user || dummyUser;
-
   const { data: roleCategories } = useGetRoleCategories({
     token,
     tournamentId: String(tournamentId)
   });
-
-  //   const handleShowNewUserModal = () => {
-  //     setShowNewUserModal(true);
-  //     setSelectedUser(null);
-  //     setEditingUser(null);
-  //   };
 
   const handleRowClick = (user: any) => {
     console.log(user);
@@ -203,8 +148,7 @@ const UserRequestSearchAndFilter = () => {
     isRegistrationSuccess,
     registrationError
   ]);
-  const isRightSideOpen =
-    selectedUser || editingUser || showNewUserModal;
+  const isRightSideOpen = selectedUser || editingUser || showNewUserModal;
 
   return (
     <div className="grid grid-cols-2 gap-x-4">
