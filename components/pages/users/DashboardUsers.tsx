@@ -97,6 +97,7 @@ const DashboardUsers = () => {
     designation: 'Designation',
     name: '',
     status: 'Active',
+    rejectedReason: '',
     userId: user?.id as Key,
     regNumber: '',
     firstName: '',
