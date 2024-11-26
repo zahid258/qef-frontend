@@ -94,7 +94,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   };
 
   return (
-    <div className="mx-auto w-full max-w-md">
+    <>
       {/* Header */}
       <div className="mb-4 flex items-center justify-between pb-3">
         <h2 className="text-xl font-semibold text-gray-800">
@@ -153,7 +153,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
             <div className="relative">
               <PhoneInput
                 country="qa"
-                excludeCountries={["il"]}
+                excludeCountries={['il']}
                 value={formData.phoneNumber || ''}
                 placeholder="Phone Number"
                 onChange={(value: string) =>
@@ -283,7 +283,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
         closeModal={() => setIsDiscardModalOpen(false)}
         entityName="User"
       />
-    </div>
+    </>
   );
 };
 

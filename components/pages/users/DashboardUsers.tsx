@@ -14,7 +14,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import EditUserForm from '@/components/forms/edit-user-form';
 import { Button } from '@/components/ui/button';
-import UserDetails from '@/components/user-details';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Filter from '@/public/filter.svg';
@@ -23,10 +22,10 @@ import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUse
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { hasPermission } from '@/utils/hasPermission';
-import CreateUserStepper from './forms/create-user-stepper';
-import UserTable from './tables/users-table';
-// import BadgePreview from './badge-preview';
 import UserFullDetails from './user-full-details';
+import UserTable from '@/components/tables/users-table';
+import UserDetails from '@/components/user-details';
+import CreateUserStepper from '@/components/forms/create-user-stepper';
 
 interface Filters {
   roleCategory: string;
@@ -36,7 +35,7 @@ interface Filters {
   badgeStatus: string;
 }
 
-const SearchAndFilter = () => {
+const DashboardUsers = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [searchText, setSearchText] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -218,10 +217,10 @@ const SearchAndFilter = () => {
     selectedUser || editingUser || showNewUserModal || openBadge;
 
   return (
-    <div className="grid w-full grid-cols-2 gap-x-4">
+    <div className="grid w-full grid-cols-12 gap-6">
       <div
         className={`${
-          isRightSideOpen ? 'col-span-2 lg:col-span-1' : 'col-span-2'
+          isRightSideOpen ? 'col-span-12 lg:col-span-7' : 'col-span-12'
         }`}
       >
         <div className="items-center justify-between md:flex">
@@ -397,7 +396,7 @@ const SearchAndFilter = () => {
 
       {/* Right Side: User Details, Edit Form, or Create User */}
       {(selectedUser || editingUser || showNewUserModal || openBadge) && (
-        <div className="col-span-2 mt-7 lg:col-span-1">
+        <div className="col-span-12 mt-10 lg:col-span-5 lg:mt-0">
           <div ref={scrollRef} className="lg:hidden" />
           {editingUser ? (
             <EditUserForm
@@ -421,7 +420,6 @@ const SearchAndFilter = () => {
               onClose={() => setBadgeOpen(false)}
             />
           ) : (
-            // <></>
             <CreateUserStepper onClose={() => setShowNewUserModal(false)} />
           )}
         </div>
@@ -430,4 +428,4 @@ const SearchAndFilter = () => {
   );
 };
 
-export default SearchAndFilter;
+export default DashboardUsers;

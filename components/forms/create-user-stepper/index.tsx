@@ -156,7 +156,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   };
 
   return (
-    <div className="w-full rounded-lg px-5 pb-5">
+    <div className="w-full">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <h2 className="mb-2 text-xl text-gray-800">Create New User</h2>
@@ -363,7 +363,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 <PhoneInput
                   country="qa"
                   placeholder="Phone Number"
-                  excludeCountries={["il"]}
+                  excludeCountries={['il']}
                   onChange={(value) => setPhoneNumber(value)}
                   inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
                   buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"
