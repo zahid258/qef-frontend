@@ -121,7 +121,8 @@ const UserTable: React.FC<UserTableProps> = ({
     tournamentId: String(tournamentId),
     roleCategoryId: String(filters.roleCategoryId),
     subRoleCategoryId: String(filters.subRoleCategoryId),
-    printed
+    printed,
+    status: 'approved'
   });
 
   // Handle pagination
@@ -162,7 +163,7 @@ const UserTable: React.FC<UserTableProps> = ({
     : [];
 
   const handleDisableUser = (userId: Key) => {
-    updateAdminStatus({ userId: +userId, status: 'pending' });
+    updateAdminStatus({ userId: +userId, status: 'pending'});
     toast.success('User disabled successfully.');
   };
 
@@ -354,13 +355,23 @@ const UserTable: React.FC<UserTableProps> = ({
                         className={`flex min-w-[100px] items-center justify-center border ${
                           user.status === 'approved'
                             ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
-                            : 'border-[#6C757D] bg-gray-200 text-[#6C757D]'
+                            : user.status === 'pending'
+                            ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
+                            : 'border-red-500 bg-red-100 text-red-500'
                         }`}
                         variant={
-                          user.status === 'approved' ? 'secondary' : 'inactive'
+                          user.status === 'approved'
+                            ? 'secondary'
+                            : user.status === 'pending'
+                            ? 'outline'
+                            : 'outline'
                         }
                       >
-                        {user.status === 'approved' ? 'Active' : 'Inactive'}
+                        {user.status === 'approved'
+                          ? 'Approved'
+                          : user.status === 'pending'
+                          ? 'Pending'
+                          : 'Rejected'}
                       </Badge>
                     )}
                     {tdIndex === 5 && (

@@ -9,7 +9,8 @@ export const getAllUsers = async (
   tournamentId: string,
   roleCategoryId: string,
   subRoleCategoryId: string,
-  printed: boolean | undefined
+  printed: boolean | undefined,
+  status?: string
 ): Promise<IUsersResponse> => {
   try {
     const requestPayload = {
@@ -19,7 +20,8 @@ export const getAllUsers = async (
       tournamentId,
       roleCategoryId,
       subRoleCategoryId,
-      printed
+      printed,
+      status
     };
 
     const response = await fetcher.post<IUsersResponse>(
