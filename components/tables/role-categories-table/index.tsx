@@ -242,11 +242,10 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
           )}
           <button
             onClick={toggleSearch}
-            className={`rounded-lg p-1.5 ${
-              searchActive
+            className={`rounded-lg p-1.5 ${searchActive
                 ? 'bg-maroon text-white'
                 : 'bg-transparent text-gray-500'
-            }`}
+              }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
@@ -267,18 +266,16 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
             <button
               onClick={() => setCurrentPage(1)}
               disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                }`}
             >
               <ChevronFirst className="size-5" />
             </button>
             <button
               onClick={handlePrevPage}
               disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                }`}
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -288,18 +285,16 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
             <button
               onClick={handleNextPage}
               disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                }`}
             >
               <ChevronRight className="size-5" />
             </button>
             <button
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                }`}
             >
               <ChevronLast className="size-5" />
             </button>
@@ -361,87 +356,87 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                   {hasPermission(permissions, [
                     'Create Subrole Categories'
                   ]) && (
-                    <td className="relative p-4 text-right">
-                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                        <ThreeDotsButton
-                          onClick={() => toggleDropdown(index)}
-                        />
+                      <td className="relative p-4 text-right">
+                        <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                          <ThreeDotsButton
+                            onClick={() => toggleDropdown(index)}
+                          />
 
-                        {dropdownStates[index] && (
-                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                            <ul className="flex flex-col">
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    onEditClick(
-                                      String(category.role_category_id)
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Edit className="h-4 w-4" />
-                                  <span>Edit</span>
-                                </button>
-                              </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    setSelectedRoleCategoryId(
-                                      String(category.role_category_id)
-                                    );
-                                    openDisableModal();
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <BanIcon className="h-4 w-4" />
-                                  <span>Disable</span>
-                                </button>
-                              </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    handleEnable(
-                                      String(category.role_category_id)
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  {/* <BanIcon className="h-4 w-4" /> */}
-                                  <Image
-                                    src={enableDisable}
-                                    alt=""
-                                    className="h-4 w-4"
-                                  />
+                          {dropdownStates[index] && (
+                            <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                              <ul className="flex flex-col">
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      onEditClick(
+                                        String(category.role_category_id)
+                                      );
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <Edit className="h-4 w-4" />
+                                    <span>Edit</span>
+                                  </button>
+                                </li>
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      setSelectedRoleCategoryId(
+                                        String(category.role_category_id)
+                                      );
+                                      openDisableModal();
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <BanIcon className="h-4 w-4" />
+                                    <span>Disable</span>
+                                  </button>
+                                </li>
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      handleEnable(
+                                        String(category.role_category_id)
+                                      );
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    {/* <BanIcon className="h-4 w-4" /> */}
+                                    <Image
+                                      src={enableDisable}
+                                      alt=""
+                                      className="h-4 w-4"
+                                    />
 
-                                  <span>Enable</span>
-                                </button>
-                              </li>
-                              <li className="rounded-2xl hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    openVerifyIdentityModal(
-                                      category.role_category_id
-                                    );
-                                    // handleDeleteRoleCategory(
-                                    //   String(category.role_category_id)
-                                    // );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <BanIcon className="h-4 w-4" />
-                                  <span>Delete</span>
-                                </button>
-                              </li>
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    </td>
-                  )}
+                                    <span>Enable</span>
+                                  </button>
+                                </li>
+                                <li className="rounded-2xl hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      openVerifyIdentityModal(
+                                        category.role_category_id
+                                      );
+                                      // handleDeleteRoleCategory(
+                                      //   String(category.role_category_id)
+                                      // );
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <BanIcon className="h-4 w-4" />
+                                    <span>Delete</span>
+                                  </button>
+                                </li>
+                              </ul>
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    )}
                 </tr>
               ))
             )}

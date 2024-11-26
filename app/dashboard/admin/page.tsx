@@ -37,6 +37,7 @@ export default function Admin() {
         <AdminTable
           onInviteClick={() => openModal('invite')}
           onDetailClick={(admin) => openModal('details', admin)}
+          selectedAdmin={selectedAdmin}
           onEditClick={(admin) => openModal('edit', admin)}
         />
       </div>

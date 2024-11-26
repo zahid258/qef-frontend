@@ -34,6 +34,7 @@ import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin'
 
 interface AdminTableProps {
   onInviteClick: () => void;
+  selectedAdmin: any;
   onDetailClick: (admin: IAdminUser) => void;
   onEditClick: (userId: IAdminUser) => void;
 }
@@ -41,7 +42,8 @@ interface AdminTableProps {
 const AdminTable = ({
   onInviteClick,
   onEditClick,
-  onDetailClick
+  onDetailClick,
+  selectedAdmin
 }: AdminTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
@@ -282,11 +284,10 @@ const AdminTable = ({
           )}
           <button
             onClick={toggleSearch}
-            className={`rounded-lg p-1.5 ${
-              searchActive
-                ? 'bg-maroon text-white'
-                : 'bg-transparent text-gray-500'
-            }`}
+            className={`rounded-lg p-1.5 ${searchActive
+              ? 'bg-maroon text-white'
+              : 'bg-transparent text-gray-500'
+              }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
@@ -305,18 +306,16 @@ const AdminTable = ({
               <button
                 onClick={goToFirstPage}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === 1 ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronFirst className="size-5" />
               </button>
               <button
                 onClick={goToPreviousPage}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === 1 ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronLeft className="size-5" />
               </button>
@@ -326,18 +325,16 @@ const AdminTable = ({
               <button
                 onClick={goToNextPage}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === totalPages ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronRight className="size-5" />
               </button>
               <button
                 onClick={goToLastPage}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === totalPages ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronLast className="size-5" />
               </button>
@@ -366,7 +363,7 @@ const AdminTable = ({
                 <tr
                   onClick={() => onDetailClick(admin)}
                   key={admin.user_id}
-                  className="border-t border-gray-300 hover:cursor-pointer hover:bg-gray-200"
+                  className={`border-t border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${selectedAdmin?.user_id === admin?.user_id ? "bg-gray-100" : ""}`}
                 >
                   <td className="p-4">
                     <Checkbox />
@@ -395,7 +392,8 @@ const AdminTable = ({
                       ref={(ref) => (dropdownRefs.current[admin.user_id] = ref)}
                     >
                       <ThreeDotsButton
-                        onClick={() => {
+                        onClick={(e: any) => {
+                          e.stopPropagation();
                           toggleDropdown(admin.user_id);
                         }}
                       />
@@ -404,7 +402,9 @@ const AdminTable = ({
                           <ul className="flex flex-col">
                             <li className="hover:bg-gray-100">
                               <button
-                                onClick={() => {
+                                onClick={(e) => {
+                                  e.stopPropagation();
+
                                   onEditClick(admin);
                                   closeAllDropdowns();
                                 }}
@@ -416,7 +416,9 @@ const AdminTable = ({
                             </li>
                             <li className="hover:bg-gray-100">
                               <button
-                                onClick={() => handleEnableAdmin(admin.user_id)}
+                                onClick={(e) => {
+                                  e.stopPropagation(); handleEnableAdmin(admin.user_id)
+                                }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
                                 <CheckCircle className="h-4 w-4" />
@@ -425,8 +427,10 @@ const AdminTable = ({
                             </li>
                             <li className="hover:bg-gray-100">
                               <button
-                                onClick={() =>
+                                onClick={(e) => {
+                                  e.stopPropagation();
                                   handleDisableAdmin(admin.user_id)
+                                }
                                 }
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
@@ -436,7 +440,8 @@ const AdminTable = ({
                             </li>
                             <li className="hover:bg-gray-100">
                               <button
-                                onClick={() => {
+                                onClick={(e) => {
+                                  e.stopPropagation();
                                   handleResendInvite(
                                     admin.email,
                                     `${admin.first_name} ${admin.last_name}`,
@@ -453,7 +458,8 @@ const AdminTable = ({
 
                             <li className="rounded-2xl hover:bg-gray-100">
                               <button
-                                onClick={() => {
+                                onClick={(e) => {
+                                  e.stopPropagation();
                                   openVerifyIdentityModal(admin.user_id);
                                   closeAllDropdowns();
                                 }}

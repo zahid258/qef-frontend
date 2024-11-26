@@ -49,7 +49,7 @@ const AdminDetails = ({ admin, onClose, onEditClick }: AdminDetailsProps) => {
         </button>
       </div>
 
-      <div className="h-full w-full rounded-lg bg-white p-3">
+      <div className="h-full  w-full rounded-xl  bg-white p-3">
         <div className="mb-4 rounded-lg bg-gray-100 p-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs text-gray-600">PERSONAL INFORMATION</h3>
