@@ -40,7 +40,7 @@ const SuperAdmin = () => {
     activeModal === 'edit' ||
     activeModal === 'invite' ||
     activeModal === 'details';
-  console.log(isRightSideOpen);
+
   return (
     <BaseLayout title="Super Admin Management">
       <div className="grid w-full grid-cols-3 gap-x-4">
