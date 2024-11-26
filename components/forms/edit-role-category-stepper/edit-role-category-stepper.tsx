@@ -343,6 +343,7 @@ export const EditRoleCategory: React.FC = () => {
           await editSubRoleCategory({
             token,
             subRoleCategoryId: String(subRole.subRoleCategoryId),
+            roleCategoryId: categoryId,
             engName: subRole.engName,
             arbName: subRole.arbName,
             maxUsers: subRole.maxUsers,
