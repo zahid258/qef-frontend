@@ -116,7 +116,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         national_id: qidPassport,
         affiliation,
         roleCategoryId: selectedRoleCategory,
-        profileImage: profileImage || undefined 
+        profileImage: profileImage || undefined,
+        status: true
       });
 
       toast.success('User successfully created');
