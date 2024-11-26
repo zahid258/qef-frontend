@@ -14,7 +14,6 @@ export default function Admin() {
 
   const openModal = (modalType: ModalType, admin?: IAdminUser) => {
     setActiveModal(modalType);
-    console.log(admin);
     setSelectedAdmin(admin || null);
   };
 
