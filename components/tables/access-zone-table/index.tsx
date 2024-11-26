@@ -80,9 +80,9 @@ const AccessZoneTable = ({
   const { data } = useGetAllAccessZones({
     token,
     tournamentId: tournamentId?.toString() || '',
-    page: 1,
-    limit: 10,
-    name: debouncedSearchText
+    page: currentPage,
+    limit: itemsPerPage,
+    name: searchText
   });
 
   const {
@@ -116,9 +116,8 @@ const AccessZoneTable = ({
     }
   }, [deleteSuccess, deleteError]);
 
-  const totalPages = Math.ceil(
-    (data?.accessZones.accessZones.length || 0) / itemsPerPage
-  );
+  // const totalPages = Math.ceil((data?.accessZones.length || 0) / itemsPerPage);
+  const totalPages = data?.accessZones.totalPages || 0;
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
@@ -228,11 +227,10 @@ const AccessZoneTable = ({
           )}
           <button
             onClick={toggleSearch}
-            className={`rounded-lg p-1.5 ${
-              searchActive
-                ? 'bg-maroon text-white'
-                : 'bg-transparent text-gray-500'
-            }`}
+            className={`rounded-lg p-1.5 ${searchActive
+              ? 'bg-maroon text-white'
+              : 'bg-transparent text-gray-500'
+              }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
@@ -250,18 +248,16 @@ const AccessZoneTable = ({
             <button
               onClick={() => setCurrentPage(1)}
               disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                }`}
             >
               <ChevronFirst className="size-5" />
             </button>
             <button
               onClick={handlePrevPage}
               disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                }`}
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -271,18 +267,16 @@ const AccessZoneTable = ({
             <button
               onClick={handleNextPage}
               disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                }`}
             >
               <ChevronRight className="size-5" />
             </button>
             <button
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                }`}
             >
               <ChevronLast className="size-5" />
             </button>
@@ -314,9 +308,8 @@ const AccessZoneTable = ({
                 .map((zone, index) => (
                   <tr
                     key={zone.zone_id}
-                    className={`${
-                      editingZoneId === zone.zone_id ? 'bg-gray-50' : ''
-                    }`}
+                    className={`border-b border ${editingZoneId === zone.zone_id ? 'bg-gray-100 ' : ''
+                      }`}
                   >
                     <td className="h-8 w-8 p-4 text-black">
                       {zone.icon && zone.icon !== 'null' ? (
@@ -338,7 +331,7 @@ const AccessZoneTable = ({
                     <td className="w-32 p-4 text-center">
                       <Checkbox
                         checked={zone.is_protected}
-                        onCheckedChange={() => {}}
+                        onCheckedChange={() => { }}
                         disabled={true} //TODO: this should be dynamic
                       />
                     </td>
@@ -357,76 +350,76 @@ const AccessZoneTable = ({
                       'Enable Disable Access Zone',
                       'Update Access Zone'
                     ]) && (
-                      <td className="relative p-4 text-right">
-                        <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                          <ThreeDotsButton
-                            onClick={() => toggleDropdown(index)}
-                          />
-                          {dropdownStates[index] && (
-                            <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                              <ul className="flex flex-col">
-                                <li className="hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      onEditClick(zone);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                    <span>Edit</span>
-                                  </button>
-                                </li>
-                                <li className="hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      openEnableModal(zone.zone_id);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    {/* <Edit className="h-4 w-4" /> */}
-                                    <Image
-                                      src={enableDisable}
-                                      alt=""
-                                      className="h-4 w-4"
-                                    />
-
-                                    <span>Enable</span>
-                                  </button>
-                                </li>
-                                <li className="hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      openDisableModal(zone.zone_id);
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <BanIcon className="h-4 w-4" />
-                                    <span>Disable</span>
-                                  </button>
-                                </li>
-                                {zone?.status != 'active' && (
-                                  <li className="rounded-2xl hover:bg-gray-100">
+                        <td className="relative p-4 text-right">
+                          <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                            <ThreeDotsButton
+                              onClick={() => toggleDropdown(index)}
+                            />
+                            {dropdownStates[index] && (
+                              <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                                <ul className="flex flex-col">
+                                  <li className="hover:bg-gray-100">
                                     <button
                                       onClick={() => {
-                                        openVerifyIdentityModal(zone.zone_id);
+                                        onEditClick(zone);
+                                        closeAllDropdowns();
+                                      }}
+                                      className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                    >
+                                      <Edit className="h-4 w-4" />
+                                      <span>Edit</span>
+                                    </button>
+                                  </li>
+                                  <li className="hover:bg-gray-100">
+                                    <button
+                                      onClick={() => {
+                                        openEnableModal(zone.zone_id);
+                                        closeAllDropdowns();
+                                      }}
+                                      className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                    >
+                                      {/* <Edit className="h-4 w-4" /> */}
+                                      <Image
+                                        src={enableDisable}
+                                        alt=""
+                                        className="h-4 w-4"
+                                      />
+
+                                      <span>Enable</span>
+                                    </button>
+                                  </li>
+                                  <li className="hover:bg-gray-100">
+                                    <button
+                                      onClick={() => {
+                                        openDisableModal(zone.zone_id);
                                         closeAllDropdowns();
                                       }}
                                       className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                     >
                                       <BanIcon className="h-4 w-4" />
-                                      <span>Delete</span>
+                                      <span>Disable</span>
                                     </button>
                                   </li>
-                                )}
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                    )}
+                                  {zone?.status != 'active' && (
+                                    <li className="rounded-2xl hover:bg-gray-100">
+                                      <button
+                                        onClick={() => {
+                                          openVerifyIdentityModal(zone.zone_id);
+                                          closeAllDropdowns();
+                                        }}
+                                        className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                      >
+                                        <BanIcon className="h-4 w-4" />
+                                        <span>Delete</span>
+                                      </button>
+                                    </li>
+                                  )}
+                                </ul>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      )}
                   </tr>
                 ))
             ) : (

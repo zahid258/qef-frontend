@@ -14,6 +14,7 @@ export default function Admin() {
 
   const openModal = (modalType: ModalType, admin?: IAdminUser) => {
     setActiveModal(modalType);
+    console.log(admin);
     setSelectedAdmin(admin || null);
   };
 
@@ -24,10 +25,11 @@ export default function Admin() {
 
   return (
     <div className="w-full flex-grow md:flex">
-      <div className="flex-grow">
+      <div className={`w-full ${activeModal ? "md:w-[70%]" : "flex-grow"} `}>
         <AdminTable
           onInviteClick={() => openModal('invite')}
           onDetailClick={(admin) => openModal('details', admin)}
+          selectedAdmin={selectedAdmin}
           onEditClick={(admin) => openModal('edit', admin)}
         />
       </div>

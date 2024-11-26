@@ -45,8 +45,10 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
     setInviteModalOpen(true);
   };
 
-  const handleDiscard = () => {
-    setDiscardModalOpen(true);
+  const handleDiscard = (e: any) => {
+    e.preventDefault();
+    setFullName('');
+    setEmail('');
   };
   useEffect(() => {
     if (isSuccess) {

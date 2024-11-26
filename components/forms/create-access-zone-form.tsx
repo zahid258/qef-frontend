@@ -191,9 +191,8 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                     setZoneColor(color);
                     setCustomColor('');
                   }}
-                  className={`h-8 w-8 cursor-pointer rounded-full border ${
-                    zoneColor === color ? 'border-2 border-black shadow-lg' : ''
-                  }`}
+                  className={`h-8 w-8 cursor-pointer rounded-full border ${zoneColor === color ? 'border-2 border-black shadow-lg' : ''
+                    }`}
                   style={{ backgroundColor: color }}
                 />
               ))}
