@@ -27,10 +27,10 @@ import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnab
 import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 import { formatDate } from '@/utils/formateDate';
 import { Table, TableHeaders } from '@/components/ui/table';
-import ThreeDotsButton from '../../ui/three-dots-button';
 import { useGetSuperAdminUsers } from '@/react-query/hooks/superAdminUser/useGetAllSuperAdminUsers';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { IAdminUser } from '@/interface/super-admin/getAllAdminUser';
+import ThreeDotsButton from '../../ui/three-dots-button';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;
@@ -303,7 +303,7 @@ const SuperAdminTable = ({
   }, [isSuccess, isError]);
 
   return (
-    <div>
+    <div className="w-full">
       <div className="my-6 flex flex-row justify-between md:flex-row md:items-center">
         <p className="text-xl font-normal text-black">Super Admins</p>
         <div className="flex items-center space-x-4">
@@ -388,12 +388,12 @@ const SuperAdminTable = ({
         <Table>
           <TableHeaders
             headers={[
-              { title: <Checkbox />, className: 'text-left' },
-              { title: 'Full Name', className: 'text-left' },
-              { title: 'Email Address', className: 'text-left' },
-              { title: 'Created on', className: 'text-left' },
-              { title: 'Status', className: 'text-center w-32' },
-              { title: '', className: 'text-right' }
+              { title: <Checkbox />, className: 'text-left w-[5%]' },
+              { title: 'Full Name', className: 'text-left w-[25%]' },
+              { title: 'Email Address', className: 'text-left w-[30%]' },
+              { title: 'Created on', className: 'text-left w-[20%]' },
+              { title: 'Status', className: 'text-center w-[15%]' },
+              { title: '', className: 'text-right w-[5%]' }
             ]}
             onSort={onSort}
             sortKey={'Created on'}

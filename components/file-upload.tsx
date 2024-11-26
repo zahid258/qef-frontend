@@ -77,7 +77,6 @@ export default function FileUpload({
               }
             }}
             onClientUploadComplete={(res) => {
-              // Do something with the response
               const data: UploadFileResponse[] | undefined = res;
 
               if (data) {

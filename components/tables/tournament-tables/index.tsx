@@ -204,7 +204,7 @@ const TournamentTable = ({
         </p>
       </div>
 
-      <Table minWidth="65rem">
+      <Table minWidth="60rem">
         <TableHeaders
           headers={
             activeTab === 'current'

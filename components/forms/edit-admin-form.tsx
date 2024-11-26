@@ -140,7 +140,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
   };
 
   return (
-    <div className="p-5 md:w-2/5">
+    <>
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-lg font-normal text-black">Edit Admin Details</h2>
         <button className="focus:outline-none" onClick={onClose}>
@@ -246,7 +246,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
         closeModal={() => setDiscardModalOpen(false)}
         entityName="Admin"
       />
-    </div>
+    </>
   );
 };
 

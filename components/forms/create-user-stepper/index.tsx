@@ -1,5 +1,12 @@
 /* eslint-disable max-lines */
 'use client';
+import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import PhoneInput from 'react-phone-input-2';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import { Input } from '@/components/ui/input';
@@ -13,13 +20,6 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { validateEmail } from '@/utils/validateEmail';
-import { X } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
-import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 
 interface UserDetailsProps {
@@ -44,6 +44,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
   const [qidPassport, setQidPassport] = useState<string>('');
   const [affiliation, setAffiliation] = useState<string>('');
+    const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -81,13 +82,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     isSuccess
   } = useRegisterUser();
 
-  // const {
-  //   mutateAsync: createUser,
-  //   isPending,
-  //   isSuccess,
-  //   isError
-  // } = useCreateUser({ token });
-
   useEffect(() => {
     if (isError) {
       toast.error('Failed to craete new user.');
@@ -121,7 +115,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         subRoleCategoryId: subRoleCategory,
         national_id: qidPassport,
         affiliation,
-        roleCategoryId: selectedRoleCategory
+        roleCategoryId: selectedRoleCategory,
+        profileImage: profileImage || undefined 
       });
 
       toast.success('User successfully created');
@@ -155,8 +150,13 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     }
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files ? e.target.files[0] : undefined;
+    setProfileImage(file);
+  };
+
   return (
-    <div className="w-full rounded-lg px-5 pb-5">
+    <div className="w-full">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <h2 className="mb-2 text-xl text-gray-800">Create New User</h2>
@@ -363,7 +363,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 <PhoneInput
                   country="qa"
                   placeholder="Phone Number"
-                  excludeCountries={["il"]}
+                  excludeCountries={['il']}
                   onChange={(value) => setPhoneNumber(value)}
                   inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
                   buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"
@@ -435,6 +435,47 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
               </div>
             )}
           </div>
+
+          {fieldNames.includes('Profile Image') && (
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-gray-700">
+                Upload Photo
+              </label>
+              <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                <div className="text-center">
+                  <p className="text-gray-400">
+                    Drag your .jpg or .png file here
+                  </p>
+                  <p className="text-red-500">
+                    or{' '}
+                    <a
+                      className="cursor-pointer underline"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document.getElementById('fileInput')?.click();
+                      }}
+                    >
+                      click to upload
+                    </a>
+                    <input
+                      type="file"
+                      id="fileInput"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={handleFileChange}
+                    />
+                  </p>
+                </div>
+              </div>
+
+              {/* Show file name if a file is selected */}
+              {profileImage && (
+                <div className="mt-2 text-sm text-gray-600">
+                  <p>File Selected: {profileImage.name}</p>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="mt-4 flex justify-between">

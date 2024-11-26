@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import SearchAndFilter from '@/components/search-and-filter';
+import DashboardUsers from '@/components/pages/users/DashboardUsers';
 
 export const metadata: Metadata = {
   title: 'Tournament Management Portal - Super Admin',
@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 const Users = () => {
-  return <SearchAndFilter />;
+  return <DashboardUsers />;
 };
 
 export default Users;

@@ -22,9 +22,18 @@ export default function Admin() {
     setSelectedAdmin(null);
   };
 
+  const isRightSideOpen =
+    activeModal === 'invite' ||
+    (activeModal === 'details' && selectedAdmin) ||
+    (activeModal === 'edit' && selectedAdmin);
+
   return (
-    <div className="w-full flex-grow md:flex">
-      <div className="flex-grow">
+    <div className="grid w-full grid-cols-12 gap-x-4">
+      <div
+        className={`${
+          isRightSideOpen ? 'col-span-12 lg:col-span-8' : 'col-span-12'
+        }`}
+      >
         <AdminTable
           onInviteClick={() => openModal('invite')}
           onDetailClick={(admin) => openModal('details', admin)}
@@ -32,19 +41,21 @@ export default function Admin() {
         />
       </div>
 
-      {activeModal === 'invite' && <InviteAdminForm onClose={closeModal} />}
+      <div className="col-span-12 mt-10 lg:col-span-4">
+        {activeModal === 'invite' && <InviteAdminForm onClose={closeModal} />}
 
-      {activeModal === 'details' && selectedAdmin && (
-        <AdminDetails
-          admin={selectedAdmin}
-          onClose={closeModal}
-          onEditClick={() => openModal('edit', selectedAdmin)}
-        />
-      )}
+        {activeModal === 'details' && selectedAdmin && (
+          <AdminDetails
+            admin={selectedAdmin}
+            onClose={closeModal}
+            onEditClick={() => openModal('edit', selectedAdmin)}
+          />
+        )}
 
-      {activeModal === 'edit' && selectedAdmin && (
-        <EditAdminForm admin={selectedAdmin} onClose={closeModal} />
-      )}
+        {activeModal === 'edit' && selectedAdmin && (
+          <EditAdminForm admin={selectedAdmin} onClose={closeModal} />
+        )}
+      </div>
     </div>
   );
 }
