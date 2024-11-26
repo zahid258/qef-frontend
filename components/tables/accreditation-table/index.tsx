@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { Table, TableHeaders } from '@/components/ui/table';
+import { formatDate } from '@/utils/formateDate';
 
 type AccreditationTableProps = {
   onStatusClick: (status: string, id: any) => void;
@@ -32,25 +33,23 @@ const AccreditationTable = ({
 
   return (
     <div>
-      <div className="min-h-screen rounded-xl bg-charcoal p-5">
+      <div className=" rounded-xl bg-charcoal p-5">
         {/* Pagination Controls */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-1">
             <button
               onClick={() => setCurrentPage(1)}
               disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                }`}
             >
               <ChevronFirst className="size-5" />
             </button>
             <button
               onClick={handlePrevPage}
               disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                }`}
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -60,18 +59,16 @@ const AccreditationTable = ({
             <button
               onClick={handleNextPage}
               disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                }`}
             >
               <ChevronRight className="size-5" />
             </button>
             <button
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                }`}
             >
               <ChevronLast className="size-5" />
             </button>
@@ -106,10 +103,10 @@ const AccreditationTable = ({
                   {tournament.official_full_name}
                 </td>
                 <td className="p-4 text-center text-gray-800">
-                  {tournament.start_date}
+                  {formatDate(tournament.start_date)}
                 </td>
                 <td className="p-4 text-center text-gray-800">
-                  {tournament.end_date}
+                  {formatDate(tournament.end_date)}
                 </td>
                 <td className="p-4 text-center text-gray-800">
                   {tournament.location}

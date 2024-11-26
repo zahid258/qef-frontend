@@ -63,6 +63,13 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     formData.append('isProtected', String(isProtected));
 
     if (file) {
+      // Check file size again before submission
+      const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
+      if (file.size > maxFileSize) {
+        toast.error('Image size exceeds the allowed limit of 5MB. Please upload a smaller file.');
+        return;
+      }
+
       formData.append('icon', file);
     }
 
@@ -79,11 +86,20 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     }
 
     if (isError) {
-      toast.error(
-        error instanceof Error ? error.message : 'Error creating access zone'
-      );
+      // Provide detailed error handling for duplicate name error
+      if (error instanceof Error) {
+        const errorMessage = error.message.toLowerCase();
+        if (errorMessage.includes('duplicate') || errorMessage.includes('already exists')) {
+          toast.error('An access zone with this name already exists.');
+        } else {
+          toast.error('Error creating access zone.');
+        }
+      } else {
+        toast.error('Error creating access zone.');
+      }
     }
   }, [isError, isSuccess]);
+
 
   const handleDiscard = () => {
     onClose();
@@ -191,9 +207,8 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                     setZoneColor(color);
                     setCustomColor('');
                   }}
-                  className={`h-8 w-8 cursor-pointer rounded-full border ${
-                    zoneColor === color ? 'border-2 border-black shadow-lg' : ''
-                  }`}
+                  className={`h-8 w-8 cursor-pointer rounded-full border ${zoneColor === color ? 'border-2 border-black shadow-lg' : ''
+                    }`}
                   style={{ backgroundColor: color }}
                 />
               ))}

@@ -52,6 +52,10 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!fullName.trim()) {
+      toast.error('Full Name is required');
+      return;
+    }
     // Check if email is empty
     if (!email?.trim()) {
       toast.error('Email is required');
@@ -70,8 +74,12 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     setInviteModalOpen(true);
   };
 
-  const handleDiscard = () => {
-    setDiscardModalOpen(true);
+  const handleDiscard = (e: any) => {
+    e.preventDefault();
+    setFullName('');
+    setEmail('');
+    setAssignedRoles([]);
+
   };
 
   const handleRoleToggle = (roleId: number) => {
@@ -130,6 +138,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
       <form onSubmit={handleSendInvite} className="space-y-4">
         <div>
           <Input
+            required
             label="Full Name"
             type="text"
             value={fullName}

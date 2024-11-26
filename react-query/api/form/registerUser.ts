@@ -11,7 +11,8 @@ interface RegisterUserPayload {
   national_id?: string;
   roleCategoryId: string;
   subRoleCategoryId: string;
-  profileImage?: File | undefined; // For image upload (optional)
+  profileImage?: File | undefined; 
+  status?: boolean;
 }
 
 export const registerUser = async (data: RegisterUserPayload) => {
@@ -27,6 +28,7 @@ export const registerUser = async (data: RegisterUserPayload) => {
   formData.append('occupation', data.occupation || '');
   formData.append('national_id', data.national_id || '');
   formData.append('subRoleCategoryId', data.subRoleCategoryId);
+  formData.append('status', data.status ? 'true' : 'false');
 
   // Append image file (if provided)
   if (data.profileImage) {

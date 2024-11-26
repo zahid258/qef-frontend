@@ -91,7 +91,8 @@ export default function RegistrationForm() {
       national_id: formData.nationalId,
       roleCategoryId: roleCategoryId || '',
       subRoleCategoryId: formData.subRoleCategory || '',
-      profileImage: profileImage || undefined
+      profileImage: profileImage || undefined,
+      status: false,
     };
 
     registerUser(registrationData);
