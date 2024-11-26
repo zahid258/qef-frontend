@@ -22,8 +22,12 @@ export const createAccessZone = async (
     }
 
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error creating access zone:', error);
-    throw new Error('Failed to create access zone');
+    if (error?.status == 409 && error?.response?.data?.message) {
+      throw new Error(`${error?.response?.data?.message}`);
+    } else {
+      throw new Error('Failed to create access zone');
+    }
   }
 };

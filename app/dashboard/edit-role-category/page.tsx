@@ -1,10 +1,10 @@
 import { EditRoleCategory } from '@/components/forms/edit-role-category-stepper/edit-role-category-stepper';
-import PageContainer from '@/components/layout/page-container';
+import ContainerRoleCategories from '@/components/layout/container-role-stepper';
 
 export default function page() {
   return (
-    <PageContainer scrollable={true}>
+    <ContainerRoleCategories scrollable={true}>
       <EditRoleCategory />
-    </PageContainer>
+    </ContainerRoleCategories>
   );
 }

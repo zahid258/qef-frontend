@@ -4,6 +4,7 @@ import { updatePassword } from '@/react-query/api/auth/resetPassword';
 interface UpdatePasswordVariables {
   email: string;
   newPassword: string;
+  currentPassword:string;
 }
 
 interface UpdatePasswordResponse {
@@ -16,8 +17,8 @@ export const useUpdatePassword = (): UseMutationResult<
   UpdatePasswordVariables
 > => {
   return useMutation({
-    mutationFn: async ({ email, newPassword }: UpdatePasswordVariables) => {
-      return await updatePassword(email, newPassword);
+    mutationFn: async ({ email, newPassword,currentPassword }: UpdatePasswordVariables) => {
+      return await updatePassword(email, newPassword,currentPassword);
     }
   });
 };

@@ -1,10 +1,10 @@
 import { CreateRoleCategory } from '@/components/forms/role-category-stepper/create-role-category';
-import PageContainer from '@/components/layout/page-container';
+import ContainerRoleCategories from '@/components/layout/container-role-stepper';
 
 export default function page() {
   return (
-    <PageContainer scrollable={true}>
+    <ContainerRoleCategories scrollable={true}>
       <CreateRoleCategory />
-    </PageContainer>
+    </ContainerRoleCategories>
   );
 }

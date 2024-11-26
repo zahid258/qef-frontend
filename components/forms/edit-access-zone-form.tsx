@@ -37,7 +37,8 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
     mutate: mutateAccessZone,
     isPending,
     isError,
-    isSuccess
+    isSuccess,
+    error
   } = useEditAccessZone();
 
   useEffect(() => {
@@ -76,7 +77,11 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
 
   useEffect(() => {
     if (isError) {
-      toast.error('Failed to update access zone information.');
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Failed to update access zone information.'
+      );
     }
 
     if (isSuccess) {
