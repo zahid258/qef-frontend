@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
+import { MoveDown, MoveUp } from 'lucide-react';
 
 interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
   minWidth?: string | number;
@@ -28,16 +29,42 @@ Table.displayName = 'Table';
 
 type Header = { title: string | React.ReactNode; className?: string };
 
-const TableHeaders: React.FC<{ headers: Header[] }> = ({ headers }) => {
+const TableHeaders: React.FC<{
+  headers: Header[];
+  onSort?: () => void;
+  sortKey?: string;
+  sortType?: string | null;
+}> = ({ headers, onSort, sortKey, sortType }) => {
   return (
     <thead>
       <tr className="border-b border-gray-300 uppercase text-gray-400">
         {headers.map((header, index) => (
           <th
+            onClick={() => {
+              if (sortKey === header?.title) {
+                onSort?.();
+              }
+            }}
             key={index}
-            className={`size-10 p-4 text-[14px] font-normal ${header.className}`}
+            className={`size-10 p-4 text-[14px] font-normal ${
+              header.className
+            } ${sortKey ? 'cursor-pointer' : ''}`}
           >
             {header.title}
+            {sortKey === header?.title && sortType && (
+              <>
+                {sortType === 'asc' && (
+                  <span className="inline-block">
+                    <MoveDown />
+                  </span>
+                )}
+                {sortType === 'desc' && (
+                  <span className="inline-block">
+                    <MoveUp />
+                  </span>
+                )}
+              </>
+            )}
           </th>
         ))}
       </tr>
