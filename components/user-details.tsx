@@ -23,11 +23,10 @@ const UserDetails = ({
   user,
   onClose,
   requestUser,
-  onEditUser // setBadge,
-} // setBadgeOpen
-  : UserDetailsProps) => {
+  onEditUser
+}: UserDetailsProps) => {
   return (
-    <div className="w-full rounded-lg px-3 pb-5">
+    <div className="no-scrollbar h-auto w-full overflow-auto">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <h2 className="mb-2 text-xl text-gray-800">User Details</h2>
@@ -35,46 +34,53 @@ const UserDetails = ({
           <X className="text-gray-600" />
         </button>
       </div>
-      {
-        requestUser && <div className='w-full flex flex-col gap-y-4 justify-start  mb-4 rounded-lg bg-white p-3'>
-          <span className='text-sm text-black'>Registration Status</span>
-          <div className='flex gap-x-10'>
+      {requestUser && (
+        <div className="mb-4 flex w-full flex-col justify-start  gap-y-4 rounded-lg bg-white p-3">
+          <span className="text-sm text-black">Registration Status</span>
+          <div className="flex gap-x-10">
             <span>Registration Status</span>
-            < Badge
-              className={`flex min-w-[100px] py-1 items-center justify-center border ${user.status === 'pending' ? 'golden-style' : 'red-style'
-                }`}
+            <Badge
+              className={`flex min-w-[100px] items-center justify-center border py-1 ${
+                user.status === 'pending' ? 'golden-style' : 'red-style'
+              }`}
             >
               {user.status === 'approved'
                 ? 'Rejected'
                 : user.status === 'pending'
-                  ? 'Pending'
-                  : 'Rejected'}
+                ? 'Pending'
+                : 'Rejected'}
             </Badge>
-
           </div>
-          {
-
-            user.status !== "Pending" && <div className='flex gap-x-10'>
-              <span className='text-nowrap'>Reason for Rejection</span>
-              <p className='text-gray-400'>
-                In neque commodo adipiscing morbi lacus vel. Semper rhoncus vel ante dignissim nisl sed gravida.
+          {user.status !== 'Pending' && (
+            <div className="flex gap-x-10">
+              <span className="text-nowrap">Reason for Rejection</span>
+              <p className="text-gray-400">
+                In neque commodo adipiscing morbi lacus vel. Semper rhoncus vel
+                ante dignissim nisl sed gravida.
               </p>
             </div>
-          }
-
+          )}
         </div>
-      }
+      )}
       {/* Profile Section with Icons */}
       <div className="h-full w-full rounded-lg bg-charcoal p-3">
         {/* <div className="mb-6 flex justify-start items-start  gap-x-2"> */}
-        <div className={`mb-6 flex ${requestUser ? " justify-start items-start " : "items-center"}   gap-x-2`}>
+        <div
+          className={`mb-6 flex ${
+            requestUser ? ' items-start justify-start ' : 'items-center'
+          }   gap-x-2`}
+        >
           {/* Profile Image */}
           <Image
             width={64}
             height={64}
             src="/profile-image.jpeg"
             alt={`${user?.firstName} ${user?.lastName}`}
-            className={`"  ${requestUser ? "!rounded h-[120px] w-[120px]" : "rounded-full h-16 w-16 "} `}
+            className={`"  ${
+              requestUser
+                ? 'h-[120px] w-[120px] !rounded'
+                : 'h-16 w-16 rounded-full '
+            } `}
           />
 
           {/* User Info */}
@@ -82,10 +88,9 @@ const UserDetails = ({
             {/* User ID and Status */}
             <div className="flex items-center space-x-2 text-xs text-gray-500">
               <span>{user.userId.toString()}</span>
-              {
-                !requestUser &&
+              {!requestUser && (
                 <span className="text-green-500">● {user.status}</span>
-              }
+              )}
             </div>
 
             {/* User Name */}
@@ -103,8 +108,7 @@ const UserDetails = ({
           {/* Action Icons */}
           <div className="flex space-x-3 text-gray-500">
             {/* Preview Badge */}
-            {
-              !requestUser &&
+            {!requestUser && (
               <>
                 <Link
                   onClick={onClose}
@@ -122,8 +126,7 @@ const UserDetails = ({
                   <Image src={Disable} alt="Disable" className="h-5 w-5" />
                 </button>
               </>
-
-            }
+            )}
 
             {/* Edit */}
             <button
@@ -191,7 +194,7 @@ const UserDetails = ({
           </div>
         </div>
       </div>
-    </div >
+    </div>
   );
 };
 

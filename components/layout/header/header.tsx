@@ -3,6 +3,7 @@ import { signOut } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
 import { DashboardSidebarSM } from '@/components/pages/dashboard/dashboard-sidebar';
@@ -13,6 +14,7 @@ interface HeaderProps {
 }
 
 const Header = ({ pageTitle }: HeaderProps) => {
+  const pathname = usePathname();
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
   const toggleLogoutModal = () => {
@@ -29,7 +31,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
       <div className="flex flex-wrap items-center justify-between md:flex-row">
         {/* Left side with logo and title */}
         <div className="flex flex-row items-center">
-          <DashboardSidebarSM />
+          {pathname.startsWith('/dashboard') && <DashboardSidebarSM />}
 
           <Link href="/portal">
             <Image

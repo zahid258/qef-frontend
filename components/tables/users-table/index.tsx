@@ -266,7 +266,7 @@ const UserTable: React.FC<UserTableProps> = ({
         </p>
       </div>
 
-      <Table showMinHeight minWidth="65rem">
+      <Table showMinHeight minWidth="60rem">
         <TableHeaders
           headers={[
             {

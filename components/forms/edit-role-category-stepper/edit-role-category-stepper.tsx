@@ -1,5 +1,28 @@
 /* eslint-disable max-lines */
 'use client';
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  PointerSensor,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import toast from 'react-hot-toast';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -31,29 +54,6 @@ import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormField
 import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
-import {
-  closestCenter,
-  DndContext,
-  DragEndEvent,
-  PointerSensor,
-  useSensor,
-  useSensors
-} from '@dnd-kit/core';
-import {
-  arrayMove,
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
 
@@ -217,14 +217,13 @@ export const EditRoleCategory: React.FC = () => {
           assignedZones: subRole.AccessZones.map((zone) => String(zone.zone_id))
         }))
       };
-      console.log('Initial values set:', initialValuesRef.current);
     }
   }, [roleCategoryDetails]);
 
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
     token,
-    status:"active"
+    status: 'active'
   });
 
   const {
@@ -432,6 +431,7 @@ export const EditRoleCategory: React.FC = () => {
         : [...prev, fieldId]
     );
   };
+
   const toggleSelectSubRole = (index: number) => {
     setSelectedSubRole((prev) =>
       prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
@@ -496,6 +496,7 @@ export const EditRoleCategory: React.FC = () => {
     };
 
     document.addEventListener('mousedown', handleOutsideClick);
+
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick);
     };
@@ -513,6 +514,7 @@ export const EditRoleCategory: React.FC = () => {
     };
 
     document.addEventListener('mousedown', handleOutsideClick);
+
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick);
     };
@@ -1245,7 +1247,7 @@ export const EditRoleCategory: React.FC = () => {
                                         }}
                                         type="button"
                                       >
-                                        {zone.name} 
+                                        {zone.name}
                                       </button>
                                     );
                                   })}

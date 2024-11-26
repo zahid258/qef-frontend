@@ -40,7 +40,6 @@ const AccreditationPortal = () => {
         setUserDetails(null);
       }
     } catch (error) {
-      console.log('error', error);
       setUserDetails(null);
     }
   };
