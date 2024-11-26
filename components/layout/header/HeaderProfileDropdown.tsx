@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import { Menu } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import SuperAdmin from '@/public/crown.svg';
@@ -54,7 +54,7 @@ const HeaderProfileDropdown = ({ toggleLogoutModal }: HeaderProfileProps) => {
             })`}</p>
             <p>{format(today, 'MMM dd, yyyy p')}</p>
           </div>
-          <Menu className="size-6 text-black" />
+          <ChevronDown className="size-6 text-black" />
         </div>
       </DropdownMenuTrigger>
 
