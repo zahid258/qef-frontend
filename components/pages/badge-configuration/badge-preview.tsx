@@ -86,28 +86,38 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                   ))}
                 </div>
                 <div className="flex flex-col items-center text-black">
-                  <div
-                    className="relative mb-1 flex items-center justify-center rounded-md bg-gray-500 text-black"
-                    style={{
-                      height: '160px',
-                      width: '160px'
-                    }}
-                  >
-                    <span>Uploaded Image</span>
-                  </div>
+                  {user.profileImage ? (
+                    <img
+                      src={user.profileImage}
+                      alt="Profile"
+                      style={{
+                        height: '160px',
+                        width: '160px',
+                        borderRadius: '8px'
+                      }}
+                    />
+                  ) : (
+                    <div
+                      className="relative mb-1 flex items-center justify-center rounded-md bg-gray-500 text-black"
+                      style={{
+                        height: '160px',
+                        width: '160px'
+                      }}
+                    >
+                      <span>Uploaded Image</span>
+                    </div>
+                  )}
                   <span className="flex">
                     <p
                       className="text-xs text-gray-500 "
                       style={{ fontSize: '0.75rem' }}
                     >
-                      ID: 000000000
+                      {user.regNumber}
                     </p>
                     <p
                       className="ml-1 text-xs text-gray-500"
                       style={{ fontSize: '0.75rem' }}
-                    >
-                      Badge #000
-                    </p>
+                    ></p>
                   </span>
                 </div>
               </div>
