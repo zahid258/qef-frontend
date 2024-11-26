@@ -8,10 +8,10 @@ import { IUser } from '@/interface/role-categories/getRoleCategories';
 import EditIcon from '@/public/edit.svg';
 import DisableIcon from '@/public/lock-slash.svg';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
+import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import BadgePreview, {
   badgeDimensions
 } from '../badge-configuration/badge-preview';
-import PrintBadgeModal from '@/components/modal/print-badge-modal';
 
 interface UserFullDetailsProps {
   redirect?: boolean;

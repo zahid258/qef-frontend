@@ -3,11 +3,11 @@ import { signOut } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
 import { DashboardSidebarSM } from '@/components/pages/dashboard/dashboard-sidebar';
 import HeaderProfileDropdown from './HeaderProfileDropdown';
-import { usePathname } from 'next/navigation';
 
 interface HeaderProps {
   pageTitle: string;

@@ -27,8 +27,8 @@ import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnab
 import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 import { formatDate } from '@/utils/formateDate';
 import { Table, TableHeaders } from '@/components/ui/table';
-import ThreeDotsButton from '../../ui/three-dots-button';
 import { useGetSuperAdminUsers } from '@/react-query/hooks/superAdminUser/useGetAllSuperAdminUsers';
+import ThreeDotsButton from '../../ui/three-dots-button';
 
 interface SuperAdminTableProps {
   onInviteClick: () => void;

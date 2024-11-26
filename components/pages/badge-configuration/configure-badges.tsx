@@ -1,5 +1,8 @@
 /* eslint-disable max-lines */
 'use client';
+import { useSession } from 'next-auth/react';
+import React, { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import DisableBadgeModal from '@/components/modal/disable-badge-modal';
@@ -16,9 +19,6 @@ import { useSetBadgeTemplateInactive } from '@/react-query/hooks/badges/useDisab
 import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableBadgeTemplate';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadgeTemplate';
-import { useSession } from 'next-auth/react';
-import React, { useEffect, useState } from 'react';
-import { toast } from 'react-hot-toast';
 import { badgeDimensions, BadgeSize } from './badge-preview';
 import BadgePreviewStatic from './badge-preview-static';
 import BadgeCreateSection from './BadgeCreateSection';
@@ -135,6 +135,7 @@ export default function BadgeConfigurationPreview({
 
     if (updateError) {
       const errorMessage = updateError?.toString() || '';
+
       if (errorMessage.includes('File size too large')) {
         toast.error('File size must be less than 10MB');
       } else {
@@ -345,6 +346,7 @@ export default function BadgeConfigurationPreview({
     if (templates?.templates && templates.templates.length > 0) {
       const firstTemplate = templates.templates[0];
       setSelectedTemplate(firstTemplate);
+
       if (firstTemplate.fields.logo) {
         setPreviewImage(firstTemplate.fields.logo);
         setSelectedSize(firstTemplate.fields.size as BadgeSize);

@@ -22,10 +22,10 @@ import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUse
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { hasPermission } from '@/utils/hasPermission';
-import UserFullDetails from './user-full-details';
 import UserTable from '@/components/tables/users-table';
 import UserDetails from '@/components/user-details';
 import CreateUserStepper from '@/components/forms/create-user-stepper';
+import UserFullDetails from './user-full-details';
 
 interface Filters {
   roleCategory: string;
@@ -73,8 +73,7 @@ const DashboardUsers = () => {
   });
 
   if (openBadge) {
-    console.log(openBadge);
-    console.log(badge);
+    // TODO
   }
   const dummyUser: IUser = {
     id: String(user?.id),

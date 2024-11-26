@@ -21,6 +21,7 @@ export default function AccessZone() {
 
   const handleModalOpen = (modalType: 'create' | 'edit', zone?: any) => {
     scrollToElement();
+
     if (modalType === 'edit' && zone) {
       setSelectedZone(zone);
       setEditingZoneId(zone.zone_id); // Highlight the edited zone

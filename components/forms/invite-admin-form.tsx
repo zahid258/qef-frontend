@@ -61,6 +61,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     // Check for valid email format
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const validCharacters = /^[a-z0-9._@]*$/;
+
     if (!emailPattern.test(email) || !validCharacters.test(email)) {
       toast.error('Please enter a valid email address');
       return;
