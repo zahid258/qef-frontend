@@ -49,7 +49,7 @@ const AccessZoneTable = ({
 
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
-  const [debouncedSearchText, setDebouncedSearchText] = useState('');
+  // const [debouncedSearchText, setDebouncedSearchText] = useState('');
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
@@ -62,15 +62,15 @@ const AccessZoneTable = ({
   const { tournamentId } = useTournament();
   const itemsPerPage = 10; // Number of items per page
 
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearchText(searchText);
-    }, 1000);
+  // useEffect(() => {
+  //   const handler = setTimeout(() => {
+  //     setDebouncedSearchText(searchText);
+  //   }, 1000);
 
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [searchText]);
+  //   return () => {
+  //     clearTimeout(handler);
+  //   };
+  // }, [searchText]);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
