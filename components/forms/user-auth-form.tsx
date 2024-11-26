@@ -4,7 +4,7 @@ import { Key, Lock, Mail } from 'lucide-react';
 import { signIn } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import * as z from 'zod';
@@ -44,19 +44,22 @@ export default function UserAuthForm() {
     selectedRole === 'admin' ? adminFormSchema : individualFormSchema;
 
   const form = useForm({
-    resolver: zodResolver(currentSchema)
+    resolver: zodResolver(currentSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+      registrationNumber: ''
+    }
   });
-
   const onSubmit = async (data: FieldValues) => {
     setLoading(true);
 
-    if (!validateEmail(data.email)) {
+    if (selectedRole === 'admin' && !validateEmail(data.email)) {
+      setLoading(false);
       return;
     }
 
     try {
-      // const role = selectedRole === 'admin' ? 'super-admin' : 'user';
-
       const result = await signIn('credentials', {
         redirect: false,
         email: selectedRole === 'admin' ? data.email : undefined,
@@ -66,7 +69,7 @@ export default function UserAuthForm() {
       });
 
       if (result?.error) {
-        toast.error('Incorrect email or password. Please Try Again.');
+        toast.error('Incorrect email or password. Please try again.');
       } else {
         toast.success('Login successful!');
         // window.location.href = callbackUrl || '/portal';
@@ -75,14 +78,22 @@ export default function UserAuthForm() {
       console.error('Error during sign-in:', error);
 
       if (error instanceof Error) {
-        toast.error('Error during sign in: ' + error.message);
+        toast.error('Error during sign-in: ' + error.message);
       } else {
-        toast.error('An unknown error occurred during sign in.');
+        toast.error('An unknown error occurred during sign-in.');
       }
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (selectedRole === 'admin') {
+      form.unregister('registrationNumber');
+    } else if (selectedRole === 'individual') {
+      form.unregister(['email', 'password']);
+    }
+  }, [selectedRole, form]);
 
   return (
     <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-0 shadow-lg backdrop-blur-md">

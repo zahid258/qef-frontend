@@ -35,11 +35,15 @@ const DuplicateTournamentForm = ({
   const [location, setLocation] = useState('');
   const {
     tournament_id: tournamentId,
-    official_full_name: name,
+    official_full_name: fullName,
+    short_name: shName,
     location: rowLocation,
     start_date: rowStartDate,
     end_date: rowEndDate
   } = tableRowData;
+  
+  const name = fullName + " copy";
+  const shortName = shName + " copy";
 
   const [switches, setSwitches] = useState([
     { id: 1, name: 'Duplicate Access Zones', check: true },
@@ -71,7 +75,7 @@ const DuplicateTournamentForm = ({
 
   useEffect(() => {
     setTournamentName(name);
-    setTournamentShortName(name);
+    setTournamentShortName(shortName);
     setLocation(rowLocation);
     setStartDate(new Date(rowStartDate));
     setEndDate(new Date(rowEndDate));
