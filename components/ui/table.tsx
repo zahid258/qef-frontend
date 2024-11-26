@@ -12,7 +12,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
     <div
       className={`custom-scroll mt-6 w-full
         overflow-auto rounded-xl border border-gray-300
-        ${showMinHeight ? 'min-h-screen' : 'min-h-[20rem]'}
+        ${showMinHeight ? 'min-h-[55vh]' : 'min-h-[20rem]'}
        `}
     >
       <table

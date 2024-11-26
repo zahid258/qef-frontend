@@ -226,7 +226,7 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   return (
-    <div className=" rounded-xl bg-charcoal p-5">
+    <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button

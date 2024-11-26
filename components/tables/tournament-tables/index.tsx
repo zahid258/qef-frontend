@@ -229,7 +229,7 @@ const TournamentTable = ({
               ]
           }
         />
-        <tbody className=''>
+        <tbody>
           {isLoading ? (
             <tr>
               <td

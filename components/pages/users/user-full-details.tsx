@@ -156,7 +156,7 @@ const UserFullDetails = ({
       )}
 
       {/* Right Side: Badge Preview */}
-      <div className={`flex flex-col just ${redirect ? 'w-[40%]' : ' w-[100%]'} h-full `}>
+      <div className={`flex flex-col ${redirect ? 'w-[40%]' : ' w-[100%]'} `}>
         {/* Title for Badge Preview */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>

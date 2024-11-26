@@ -260,7 +260,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
       </div>
 
       {/* Role category table */}
-      <div className="w-full rounded-xl bg-white p-5 min-h-screen">
+      <div className="w-full rounded-xl bg-white p-5">
         <div className="mt-4 flex items-center justify-between">
           <div className="flex items-center space-x-1">
             <button
