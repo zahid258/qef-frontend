@@ -25,7 +25,6 @@ import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { hasPermission } from '@/utils/hasPermission';
 import CreateUserStepper from './forms/create-user-stepper';
 import UserTable from './tables/users-table';
-// import BadgePreview from './badge-preview';
 import UserFullDetails from './user-full-details';
 
 interface Filters {
@@ -407,8 +406,6 @@ const SearchAndFilter = () => {
           ) : selectedUser && openBadge === false ? (
             <UserDetails
               user={selectedUser}
-              // setBadge={setBadge}
-              // setBadgeOpen={setBadgeOpen}
               onClose={() => setSelectedUser(null)}
               onUpdate={handleUserUpdate}
               onEditUser={handleEditUser}
