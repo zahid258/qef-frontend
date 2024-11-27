@@ -932,6 +932,18 @@ export const CreateRoleCategory: React.FC = () => {
                                   label="Maximum Number of Individuals with this Sub-Role"
                                   placeholder="10"
                                   {...field}
+                                  onChange={(e) => {
+                                    const value = parseInt(e.target.value, 10);
+                                    field.onChange(
+                                      isNaN(value) || value < 0 ? 0 : value
+                                    );
+                                  }}
+                                  onBlur={(e) => {
+                                    const value = parseInt(e.target.value, 10);
+                                    if (isNaN(value) || value < 0) {
+                                      field.onChange(0);
+                                    }
+                                  }}
                                 />
                               </FormControl>
                               <FormMessage>
