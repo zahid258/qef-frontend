@@ -211,7 +211,6 @@ export const CreateDuplicateCategory: React.FC = () => {
                       )}
                   </div>
                 )}
-              {/* </div> */}
             </>
           ))}
         </div>

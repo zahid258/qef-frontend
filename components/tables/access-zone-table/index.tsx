@@ -292,12 +292,13 @@ const AccessZoneTable = ({
                     <td className="w-32 p-4 text-center">
                       <Checkbox
                         checked={zone.is_protected}
-                        onCheckedChange={() => {}}
+                        onCheckedChange={() => { }}
                         disabled={true} //TODO: this should be dynamic
                       />
                     </td>
                     <td className="w-32 p-4 text-center">
                       <Badge
+                        className="capitalize"
                         variant={
                           zone.status === 'active' ? 'active' : 'inactive'
                         }
