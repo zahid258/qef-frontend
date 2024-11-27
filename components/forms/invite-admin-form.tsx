@@ -56,6 +56,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
       toast.error('Full Name is required');
       return;
     }
+
     // Check if email is empty
     if (!email?.trim()) {
       toast.error('Email is required');

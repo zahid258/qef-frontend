@@ -1,17 +1,17 @@
 'use client';
+import { Key } from 'readline';
+import { X } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useSession } from 'next-auth/react';
+import toast from 'react-hot-toast';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
 import PreviewBadges from '@/public/personalcard.svg';
-import { X } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { Key } from 'readline';
-import { Badge } from './ui/badge';
-import { useSession } from 'next-auth/react';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
+import { Badge } from './ui/badge';
 
 interface UserDetailsProps {
   user: IUser;

@@ -65,6 +65,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     if (file) {
       // Check file size again before submission
       const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
+
       if (file.size > maxFileSize) {
         toast.error('Image size exceeds the allowed limit of 5MB. Please upload a smaller file.');
         return;
@@ -89,6 +90,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       // Provide detailed error handling for duplicate name error
       if (error instanceof Error) {
         const errorMessage = error.message.toLowerCase();
+
         if (errorMessage.includes('duplicate') || errorMessage.includes('already exists')) {
           toast.error('An access zone with this name already exists.');
         } else {

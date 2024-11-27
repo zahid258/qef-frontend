@@ -1,5 +1,5 @@
 import { DropdownMenu } from '@radix-ui/react-dropdown-menu';
-import { BanIcon, CircleEllipsis, Edit, Trash } from 'lucide-react';
+import { BanIcon, Edit, Trash } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
 import enableDisable from '@/public/enable-Disable.svg';
@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import ThreeDot from '@/components/ui/ThreeDot';
 
 type Props = {
   isActive: boolean;
@@ -28,42 +29,30 @@ const BadgePageListDropdown = ({
 
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-      <DropdownMenuTrigger asChild>
-        <CircleEllipsis className="cursor-pointer text-black" />
+      <DropdownMenuTrigger className="outline-none">
+        <ThreeDot />
       </DropdownMenuTrigger>
 
       {isActive ? (
         <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            className="text-md flex cursor-pointer gap-3 p-2 hover:bg-gray-100"
-            onClick={handleEditClick}
-          >
+          <DropdownMenuItem onClick={handleEditClick}>
             <Edit className="h-5 w-5" />
             Edit
           </DropdownMenuItem>
 
-          <DropdownMenuItem
-            className="text-md flex cursor-pointer gap-3 p-2 hover:bg-gray-100"
-            onClick={handleDisableClick}
-          >
+          <DropdownMenuItem onClick={handleDisableClick}>
             <BanIcon className="h-5 w-5" />
             Disable
           </DropdownMenuItem>
         </DropdownMenuContent>
       ) : (
         <DropdownMenuContent align="end">
-          <DropdownMenuItem
-            className="text-md flex cursor-pointer gap-3 p-2 hover:bg-gray-100"
-            onClick={handleEnableClick}
-          >
+          <DropdownMenuItem onClick={handleEnableClick}>
             <Image src={enableDisable} alt="" className="h-5 w-5" />
             Enable
           </DropdownMenuItem>
 
-          <DropdownMenuItem
-            className="text-md flex cursor-pointer gap-3 p-2 hover:bg-gray-100"
-            onClick={handleDeleteClick}
-          >
+          <DropdownMenuItem onClick={handleDeleteClick}>
             <Trash className="h-5 w-5" />
             Delete
           </DropdownMenuItem>

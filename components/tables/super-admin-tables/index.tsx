@@ -73,6 +73,7 @@ const SuperAdminTable = ({
         (tempFilteredUsers?.length || 0) / usersPerPage
       );
       setTotalPages(tempTotalPages);
+
       if (tempFilteredUsers && tempFilteredUsers?.length > 0) {
         setFilteredUsers([...tempFilteredUsers]);
       }
@@ -195,6 +196,7 @@ const SuperAdminTable = ({
   useEffect(() => {
     const startIndex = (currentPage - 1) * usersPerPage;
     let tempSortedUsers: any = [];
+
     if (filteredUsers?.length > 0 && sortType) {
       if (sortType == 'desc') {
         tempSortedUsers = filteredUsers?.sort(
@@ -209,11 +211,13 @@ const SuperAdminTable = ({
             new Date(b.created_at as string).getTime()
         );
       }
+
       if (tempSortedUsers && tempSortedUsers?.length > 0) {
         const tempCurrentUsers = tempSortedUsers?.slice(
           startIndex,
           startIndex + usersPerPage
         );
+
         if (tempCurrentUsers && tempCurrentUsers?.length > 0) {
           setCurrentUsers([...tempCurrentUsers]);
         }
@@ -299,6 +303,7 @@ const SuperAdminTable = ({
     if (isDeleteSuccess) {
       toast.success('Super Admin deleted successfully');
     }
+
     if (isDeleteError) {
       toast.error('Error in deleting super admin');
     }
@@ -393,7 +398,7 @@ const SuperAdminTable = ({
               { title: '', className: 'text-right w-[5%]' }
             ]}
             onSort={onSort}
-            sortKey={'Created on'}
+            sortKey="Created on"
             sortType={sortType}
           />
           <tbody>

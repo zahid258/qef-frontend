@@ -1,15 +1,15 @@
 /* eslint-disable max-lines */
+import { CustomUser } from '@/auth.config';
+import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
-import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
+import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveAccessZoneModal from '../modal/save-access-zone-modal';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
-import DiscardChangesModal from '../modal/discard-changes-modal';
 
 interface EditAccessZoneFormProps {
   onClose: () => void;
@@ -242,10 +242,11 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
                   setZoneColor(color);
                   setCustomColor('');
                 }}
-                className={`h-8 w-8 cursor-pointer rounded-full border ${zoneColor === color
-                  ? 'border-2 border-black shadow-[0_0_10px_rgba(0,0,0,0.5)]'
-                  : 'border-gray-300'
-                  }`}
+                className={`h-8 w-8 cursor-pointer rounded-full border ${
+                  zoneColor === color
+                    ? 'border-2 border-black shadow-[0_0_10px_rgba(0,0,0,0.5)]'
+                    : 'border-gray-300'
+                }`}
                 style={{ backgroundColor: color }}
               />
             ))}

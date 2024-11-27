@@ -1,5 +1,29 @@
+/* eslint-disable import/no-unused-modules */
 /* eslint-disable max-lines */
 'use client';
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  PointerSensor,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -31,29 +55,6 @@ import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormField
 import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
-import {
-  closestCenter,
-  DndContext,
-  DragEndEvent,
-  PointerSensor,
-  useSensor,
-  useSensors
-} from '@dnd-kit/core';
-import {
-  arrayMove,
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
 import { getTextColor } from '@/utils/access-zone-Text-color';
@@ -456,31 +457,36 @@ export const EditRoleCategory: React.FC = () => {
   };
 
   const discardField = () => {
-    if (!initialValuesRef.current) {
-      return;
-    }
-
-    // Reset the current step's data to initial values
     if (currentStep === 0) {
       form.reset({
-        englishRoleName: initialValuesRef.current.englishRoleName,
-        arabicRoleName: initialValuesRef.current.arabicRoleName,
-        assignedAdmins: initialValuesRef.current.assignedAdmins
+        englishRoleName: '',
+        arabicRoleName: '',
+        assignedAdmins: []
       });
-      setSelectedItems(
-        roleCategoryDetails?.data?.roleCategory.Admins.map(
-          (admin) => `${admin.first_name} ${admin.last_name}`
-        ) || []
-      );
+      setSelectedItems([]);
     } else if (currentStep === 1) {
-      form.setValue(
-        'subRoleCategories',
-        initialValuesRef.current.subRoleCategories
-      );
-      setSelectedSubRole([]); // Clear selected sub-roles
+      const currentSubRoles = form.getValues('subRoleCategories');
+      const resetSubRoles = currentSubRoles.map(subRole => ({
+        ...subRole,
+        subRoleCategoryName: '',
+        arabicSubRoleCategoryName: '',
+        maxIndividuals: 0,
+        supervisorName: '',
+        supervisorEmail: '',
+        assignedZones: []
+      }));
+
+      form.setValue('subRoleCategories', resetSubRoles);
+      setSelectedSubRole([]);
+      setSelectedRoleItems([]);
     } else if (currentStep === 2) {
-      setSelectedFields([]); // Clear selected fields
-      setFormData({}); // Clear form preview data
+      setSortedFields((prevFields) =>
+        prevFields.map((field) => ({
+          ...field,
+          value: ''
+        }))
+      );
+      setFormData({});
     }
   };
 
@@ -767,7 +773,7 @@ export const EditRoleCategory: React.FC = () => {
                 control={control}
                 name="assignedAdmins"
                 render={({ field }) => (
-                  <FormItem className="rounded-lg bg-white p-3">
+                  <FormItem className="h-24 rounded-lg bg-white p-3">
                     <FormLabel className="font-normal text-gray-500">
                       Assigned Admins
                     </FormLabel>
