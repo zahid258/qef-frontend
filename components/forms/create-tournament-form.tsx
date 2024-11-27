@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 'use client';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -64,6 +65,11 @@ const CreateTournamentForm = () => {
     setDiscardModal(false);
   };
 
+  const {
+    mutate: createTournament,
+    isPending,
+    isSuccess
+  } = useCreateTournament();
 
   const validateForm = (): Record<string, string> => {
     const newErrors: Record<string, string> = {};
@@ -220,7 +226,8 @@ const CreateTournamentForm = () => {
             placeholder="Equestrian - Doha Tournament 2025"
             value={tournamentName}
             onChange={(e) => setTournamentName(e.target.value)}
-            className={`mt-1 w-full bg-white ${errors.tournamentName && 'border-red-500'}`}
+            className={`mt-1 w-full bg-white ${errors.tournamentName && 'border-red-500'
+              }`}
           />
           {errors.tournamentName && (
             <p className="text-sm text-red-500">{errors.tournamentName}</p>
@@ -233,25 +240,29 @@ const CreateTournamentForm = () => {
             placeholder="Doha Tour 2025"
             value={tournamentShortName}
             onChange={(e) => setTournamentShortName(e.target.value)}
-            className={`mt-1 w-full bg-white ${errors.tournamentShortName && 'border-red-500'}`}
+            className={`mt-1 w-full bg-white ${errors.tournamentShortName && 'border-red-500'
+              }`}
           />
           <p className="mt-1 text-sm text-[#b6bdc9] ">
-            Generated URL: /{tournamentShortName.toLowerCase().replace(/\s+/g, '-')}
+            Generated URL: /
+            {tournamentShortName.toLowerCase().replace(/\s+/g, '-')}
           </p>
         </div>
         <div>
           <Input
             label="Location"
             placeholder="Doha, Qatar"
+            className={`mt-1 w-full bg-white ${errors.location && 'border-red-500'
+              }`}
             value={location}
-            onChange={(e) => setLocation(e.target.value.replace(/[^a-zA-Z,\s]/g, ''))}
-            className={`mt-1 w-full bg-white ${errors.location && 'border-red-500'}`}
+            onChange={(e) =>
+              setLocation(e.target.value.replace(/[^a-zA-Z,\s]/g, ''))
+            }
           />
         </div>
         <div className="flex gap-5">
           <Input
             label="Start Date *"
-
             placeholder="Oct 2, 2024"
             value={startInput}
             onChange={(e) => setStartInput(e.target.value)}
@@ -290,8 +301,12 @@ const CreateTournamentForm = () => {
           {isPending ? <ButtonLoader /> : 'Create'}
         </Button>
       </div>
-      <DiscardChangesModal isModalOpen={discardModal} closeModal={() => setDiscardModal(false)} handleDiscard={resetForm} tournament={true} />
-
+      <DiscardChangesModal
+        isModalOpen={discardModal}
+        closeModal={() => setDiscardModal(false)}
+        handleDiscard={resetForm}
+        tournament={true}
+      />
     </div>
   );
 };

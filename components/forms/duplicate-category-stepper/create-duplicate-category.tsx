@@ -89,14 +89,14 @@ export const CreateDuplicateCategory: React.FC = () => {
                   </div>
                   {(currentStep === index ||
                     (currentStep === 0 && index === 0)) && (
-                      <span className=" text-nowrap text-[16px] text-black">
-                        {step.step}
-                      </span>
-                    )}
+                    <span className=" text-nowrap text-[16px] text-black">
+                      {step.step}
+                    </span>
+                  )}
                   {(currentStep === index ||
                     (currentStep === 0 && index === 0)) && (
-                      <div className="h-[3px] w-full bg-white" />
-                    )}
+                    <div className="h-[3px] w-full bg-white" />
+                  )}
                   <div
                     className={cn(
                       'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -109,8 +109,8 @@ export const CreateDuplicateCategory: React.FC = () => {
                   </div>
                   {(currentStep === index ||
                     (currentStep === 0 && index === 0)) && (
-                      <div className="h-[3px] w-full bg-white" />
-                    )}
+                    <div className="h-[3px] w-full bg-white" />
+                  )}
                 </div>
               )}
               {step.step ===
@@ -132,8 +132,8 @@ export const CreateDuplicateCategory: React.FC = () => {
                     </div>
                     {(currentStep === index ||
                       (currentStep === 1 && index === 0)) && (
-                        <div className="h-[3px] w-full bg-[#881439]" />
-                      )}
+                      <div className="h-[3px] w-full bg-[#881439]" />
+                    )}
                     <div
                       className={cn(
                         'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -146,14 +146,14 @@ export const CreateDuplicateCategory: React.FC = () => {
                     </div>
                     {(currentStep === index ||
                       (currentStep === 1 && index === 0)) && (
-                        <span className=" text-nowrap  text-[16px] font-normal text-black">
-                          {step.step}
-                        </span>
-                      )}
+                      <span className=" text-nowrap  text-[16px] font-normal text-black">
+                        {step.step}
+                      </span>
+                    )}
                     {(currentStep === index ||
                       (currentStep === 1 && index === 0)) && (
-                        <div className="h-[3px] w-full bg-white" />
-                      )}
+                      <div className="h-[3px] w-full bg-white" />
+                    )}
                   </div>
                 )}
               {step.step === 'Role Categories & Sub Role Categories' &&
@@ -174,8 +174,8 @@ export const CreateDuplicateCategory: React.FC = () => {
                     </div>
                     {(currentStep === index ||
                       (currentStep === 2 && index === 0)) && (
-                        <div className="h-[3px] w-full bg-[#881439]" />
-                      )}
+                      <div className="h-[3px] w-full bg-[#881439]" />
+                    )}
                     <div
                       className={cn(
                         'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -188,10 +188,10 @@ export const CreateDuplicateCategory: React.FC = () => {
                     </div>
                     {(currentStep === index ||
                       (currentStep === 2 && index === 0)) && (
-                        <div className="flex w-full items-center  justify-start gap-[12px]">
-                          <div className="h-[3px] w-full bg-[#881439]" />
-                        </div>
-                      )}
+                      <div className="flex w-full items-center  justify-start gap-[12px]">
+                        <div className="h-[3px] w-full bg-[#881439]" />
+                      </div>
+                    )}
                     <div
                       className={cn(
                         'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -204,12 +204,12 @@ export const CreateDuplicateCategory: React.FC = () => {
                     </div>
                     {(currentStep === index ||
                       (currentStep === 2 && index === 0)) && (
-                        <div className="flex w-full items-center  justify-start gap-[12px]">
-                          <span className="text-nowrap  text-[16px] font-normal text-black">
-                            {step.step}
-                          </span>
-                        </div>
-                      )}
+                      <div className="flex w-full items-center  justify-start gap-[12px]">
+                        <span className="text-nowrap  text-[16px] font-normal text-black">
+                          {step.step}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 )}
             </>
@@ -234,8 +234,9 @@ export const CreateDuplicateCategory: React.FC = () => {
         <DuplicateRoleCategoryForm />
       ) : null}
       <div
-        className={`mt-8 flex ${currentStep == 0 ? 'items-end justify-end' : 'justify-between'
-          } `}
+        className={`mt-8 flex ${
+          currentStep == 0 ? 'items-end justify-end' : 'justify-between'
+        } `}
       >
         {currentStep > 0 && (
           <Button

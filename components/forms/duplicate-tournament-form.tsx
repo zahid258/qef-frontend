@@ -1,4 +1,5 @@
 'use client';
+import { parse } from 'date-fns';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -8,10 +9,13 @@ import { CustomUser } from '@/auth.config';
 import { Input } from '@/components/ui/input';
 import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
+import { ERROR_MESSAGES } from '@/constants/errorMessage';
+import { Input } from '@/components/ui/input';
+import { CustomUser } from '@/auth.config';
 import DateRangeSelector from '../date-range-picker-calander';
 import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
-import { Switch } from '../ui/switch';
 import DiscardChangesModal from '../modal/discard-changes-modal';
+import { Switch } from '../ui/switch';
 
 const DuplicateTournamentForm = ({
   tableRowData,
@@ -321,7 +325,14 @@ const DuplicateTournamentForm = ({
         closeModal={closeModalFunc}
         onDuplicate={handleDuplicate}
       />
-      <DiscardChangesModal isModalOpen={discardModal} closeModal={() => { setDiscardModal(false) }} handleDiscard={handleDiscard} tournament={true} />
+      <DiscardChangesModal
+        isModalOpen={discardModal}
+        closeModal={() => {
+          setDiscardModal(false);
+        }}
+        handleDiscard={handleDiscard}
+        tournament={true}
+      />
     </div>
   );
 };
