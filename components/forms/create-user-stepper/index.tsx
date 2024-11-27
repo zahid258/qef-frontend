@@ -54,7 +54,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
-    tournamentId: String(tournamentId)
+    tournamentId: String(tournamentId),
+    status: true
   });
 
   const { data: subroleCategories } = useGetSubrolesByRole({
