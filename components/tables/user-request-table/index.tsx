@@ -137,12 +137,12 @@ const UserRequestTable: React.FC<UserTableProps> = ({
 
   const usersToDisplay = data
     ? data.data
-        .slice()
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        )
-        .slice((currentPage - 1) * 10, currentPage * 10)
+      .slice()
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )
+      .slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
   const onEditClick = (user: IUser) => {
@@ -294,23 +294,22 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       <Table showMinHeight>
         <thead>
           <tr>
-            <th className="flex items-center justify-start p-3 !text-black50">
+            <th className="flex  items-center justify-start p-3 ">
               <Checkbox
                 checked={isSelectAll}
                 onCheckedChange={handleSelectAllChange}
                 aria-label="Select All Users"
-                className={`h-[24px] w-[24px] rounded   border border-gray-300  text-start ${
-                  isSelectAll ? '!bg-gold' : 'bg-none'
-                }`}
+                className={`h-[24px] w-[24px] rounded   border border-gray-300  text-start ${isSelectAll ? '!bg-gold' : 'bg-none'
+                  }`}
               />
             </th>
-            <th className="p-3 text-start font-normal">
+            <th className="p-3 text-start font-normal !text-black50">
               Registration ID & Name
             </th>
-            <th className="p-3 text-start font-normal">Role Category</th>
-            <th className="p-3 text-start font-normal ">Sub-Role Category</th>
-            <th className="p-3 font-normal">Status</th>
-            <th className="p-3 font-normal"></th>
+            <th className="p-3 text-start font-normal !text-black50">Role Category</th>
+            <th className="p-3 text-start font-normal !text-black50 ">Sub-Role Category</th>
+            <th className="p-3 font-normal !text-black50">Status</th>
+            <th className="p-3 font-normal !text-black50"></th>
           </tr>
         </thead>
         <tbody className="overflow-hidden">
@@ -324,32 +323,24 @@ const UserRequestTable: React.FC<UserTableProps> = ({
             usersToDisplay.map((user, index) => (
               <tr
                 key={String(user.userId)}
-                className={`border-t border-gray-300 hover:bg-gray-100 ${
-                  selectedUser?.userId === user.userId ? 'bg-gray-100' : ' '
-                } ${index > 8 ? '' : 'border-b'}`}
-                onClick={() => onRowClick(user)}
+                className={`border-t border-gray-300 hover:bg-gray-100 ${selectedUser?.userId === user.userId ? 'bg-gray-100' : ''
+                  } ${index > 8 ? '' : 'border-b'}`}
               >
                 {Array.from({ length: 7 }, (_, tdIndex) => (
                   <td
                     key={tdIndex}
-                    className={`p-3 ${
-                      tdIndex >= 1 ? 'cursor-pointer' : ''
-                    } text-gray-800`}
+                    onClick={tdIndex <= 3 ? () => onRowClick(user) : undefined}
+                    className={`p-3 ${tdIndex <= 3 ? 'cursor-pointer ' : ''
+                      } text-gray-800`}
                   >
                     {tdIndex === 0 && (
                       <div onClick={(e) => e.stopPropagation()}>
                         <Checkbox
-                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${
-                            selectedUserIds.has(user.userId)
-                              ? '!bg-gold'
-                              : 'bg-none'
-                          }`}
+                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${selectedUserIds.has(user.userId) ? '!bg-gold' : 'bg-none'
+                            }`}
                           checked={selectedUserIds.has(user.userId)}
                           onCheckedChange={(checked) =>
-                            handleIndividualCheckboxChange(
-                              user.userId,
-                              checked as boolean
-                            )
+                            handleIndividualCheckboxChange(user.userId, checked as boolean)
                           }
                           aria-label={`Select user ${user.firstName} ${user.lastName}`}
                         />
@@ -367,17 +358,14 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                     {tdIndex === 3 && (user.subRoleName || 'N/A')}
                     {tdIndex === 4 && (
                       <Badge
-                        className={`flex min-w-[100px] items-center justify-center border ${
-                          user.status === 'pending'
-                            ? 'golden-style'
-                            : 'red-style'
-                        }`}
+                        className={`flex min-w-[100px] items-center justify-center border ${user.status === 'pending' ? 'golden-style' : 'red-style'
+                          }`}
                       >
                         {user.status === 'approved'
                           ? 'Rejected'
                           : user.status === 'pending'
-                          ? 'Pending'
-                          : 'Rejected'}
+                            ? 'Pending'
+                            : 'Rejected'}
                       </Badge>
                     )}
                   </td>
@@ -420,6 +408,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                   </td>
                 )}
               </tr>
+
             ))
           )}
         </tbody>

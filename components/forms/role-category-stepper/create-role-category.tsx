@@ -56,6 +56,7 @@ import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
+import { getTextColor } from '@/utils/access-zone-Text-color';
 
 interface SubRoleCategory {
   subRoleCategoryName: string;
@@ -490,6 +491,8 @@ export const CreateRoleCategory: React.FC = () => {
       prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
     );
   };
+
+
   return (
     <div className="w-full ">
       {/* Stepper */}
@@ -514,16 +517,16 @@ export const CreateRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 0 && index === 0)) && (
-                  <span className="text-nowrap text-[16px] text-black">
-                    {step.step}
-                  </span>
-                )}
+                    <span className="text-nowrap text-[16px] text-black">
+                      {step.step}
+                    </span>
+                  )}
                 {(currentStep === index ||
                   (currentStep === 0 && index === 0)) && (
-                  <div className="flex w-full ">
-                    <div className="h-[3px] flex-grow bg-white" />
-                  </div>
-                )}
+                    <div className="flex w-full ">
+                      <div className="h-[3px] flex-grow bg-white" />
+                    </div>
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -536,10 +539,10 @@ export const CreateRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 0 && index === 0)) && (
-                  <div className="flex w-full ">
-                    <div className="h-[3px] flex-grow bg-white" />
-                  </div>
-                )}
+                    <div className="flex w-full ">
+                      <div className="h-[3px] flex-grow bg-white" />
+                    </div>
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -566,10 +569,10 @@ export const CreateRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 1 && index === 0)) && (
-                  <div className="flex w-full items-center  justify-start gap-[12px]">
-                    <div className="h-[3px] flex-grow bg-[#881439]" />
-                  </div>
-                )}
+                    <div className="flex w-full items-center  justify-start gap-[12px]">
+                      <div className="h-[3px] flex-grow bg-[#881439]" />
+                    </div>
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -582,14 +585,14 @@ export const CreateRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 1 && index === 0)) && (
-                  <span className=" text-nowrap  text-[16px] font-normal text-black">
-                    {step.step}
-                  </span>
-                )}
+                    <span className=" text-nowrap  text-[16px] font-normal text-black">
+                      {step.step}
+                    </span>
+                  )}
                 {(currentStep === index ||
                   (currentStep === 1 && index === 0)) && (
-                  <div className="h-[3px] w-full   bg-white" />
-                )}
+                    <div className="h-[3px] w-full   bg-white" />
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -616,8 +619,8 @@ export const CreateRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 2 && index === 0)) && (
-                  <div className="h-[3px] w-full bg-[#881439]" />
-                )}
+                    <div className="h-[3px] w-full bg-[#881439]" />
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -630,8 +633,8 @@ export const CreateRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 2 && index === 0)) && (
-                  <div className="h-[3px] w-full bg-[#881439]" />
-                )}
+                    <div className="h-[3px] w-full bg-[#881439]" />
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -644,12 +647,12 @@ export const CreateRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 2 && index === 0)) && (
-                  <div className="flex w-full items-center  justify-start gap-[12px]">
-                    <span className="text-nowrap  text-[16px] font-normal text-black">
-                      {step.step}
-                    </span>
-                  </div>
-                )}
+                    <div className="flex w-full items-center  justify-start gap-[12px]">
+                      <span className="text-nowrap  text-[16px] font-normal text-black">
+                        {step.step}
+                      </span>
+                    </div>
+                  )}
               </div>
             )}
           </>
@@ -658,10 +661,9 @@ export const CreateRoleCategory: React.FC = () => {
 
       <Form {...form}>
         <form
-          onSubmit={form.handleSubmit(() => {})}
-          className={`"  space-y-8 ${
-            currentStep === 0 && 'relative max-w-[50%]'
-          }`}
+          onSubmit={form.handleSubmit(() => { })}
+          className={`"  space-y-8 ${currentStep === 0 && 'relative max-w-[50%]'
+            }`}
         >
           {/* General Information Step */}
           {currentStep === 0 && (
@@ -847,9 +849,8 @@ export const CreateRoleCategory: React.FC = () => {
                 </div>
               ) : (
                 <div
-                  className={`${
-                    fields.length > 2 ? 'max-h-screen' : 'min-h-screen'
-                  } selectscroll overflow-y-auto px-1 py-4`}
+                  className={`${fields.length > 2 ? 'max-h-screen' : 'min-h-screen'
+                    } selectscroll overflow-y-auto px-1 py-4`}
                 >
                   {fields.map((fields, index) => {
                     const selected = selectedSubRole.includes(index);
@@ -862,9 +863,8 @@ export const CreateRoleCategory: React.FC = () => {
                           <Checkbox
                             checked={selected}
                             onClick={() => toggleSelectSubRole(index)}
-                            className={`rounded-md border-2 border-white !bg-transparent p-1 ${
-                              selected && '!bg-gold'
-                            }`}
+                            className={`rounded-md border-2 border-white !bg-transparent p-1 ${selected && '!bg-gold'
+                              }`}
                           />
                           <span className="text-xs text-white">
                             sub role category {index + 1}
@@ -957,7 +957,7 @@ export const CreateRoleCategory: React.FC = () => {
                                 <div
                                   ref={(el) =>
                                     (dropdownRefs.current[index] = el)
-                                  } // Assign ref for each dropdown
+                                  }
                                   className="flex w-full justify-end gap-2"
                                 >
                                   <div className="flex w-full justify-between">
@@ -971,8 +971,7 @@ export const CreateRoleCategory: React.FC = () => {
                                                 prev.filter(
                                                   (prevItem) =>
                                                     !(
-                                                      prevItem.name ===
-                                                        item.name &&
+                                                      prevItem.name === item.name &&
                                                       prevItem.id === fields.id
                                                     )
                                                 )
@@ -985,7 +984,7 @@ export const CreateRoleCategory: React.FC = () => {
                                               className="cursor-pointer text-xs"
                                               style={{
                                                 backgroundColor: item.color,
-                                                color: '#000',
+                                                color: getTextColor(String(item.color)), // Determine text color based on background
                                                 padding: '4px 8px',
                                                 borderRadius: '4px'
                                               }}
@@ -1018,7 +1017,7 @@ export const CreateRoleCategory: React.FC = () => {
                                                 backgroundColor:
                                                   zone.access_zone_color ||
                                                   '#FFFFFF',
-                                                color: '#000000',
+                                                color: getTextColor(String(zone.access_zone_color)),
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '4px'
@@ -1037,9 +1036,9 @@ export const CreateRoleCategory: React.FC = () => {
                                                         (item: any) =>
                                                           !(
                                                             item.id ===
-                                                              fields.id &&
+                                                            fields.id &&
                                                             item.name ===
-                                                              zone.name
+                                                            zone.name
                                                           )
                                                       );
                                                     } else {
@@ -1266,7 +1265,7 @@ export const CreateRoleCategory: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   {sortedFields.map((field) =>
                     selectedFields.includes(field.field_id) &&
-                    field.field_id !== 9 ? (
+                      field.field_id !== 9 ? (
                       <div key={field.field_id}>
                         <Input
                           label={field.field_name}
@@ -1327,9 +1326,8 @@ export const CreateRoleCategory: React.FC = () => {
             </div>
           )}
           <div
-            className={`mt-8 flex w-full justify-end  ${
-              currentStep !== 0 ? 'justify-between' : 'justify-end'
-            } `}
+            className={`mt-8 flex w-full justify-end  ${currentStep !== 0 ? 'justify-between' : 'justify-end'
+              } `}
           >
             {currentStep !== 0 && (
               <Button
@@ -1505,11 +1503,10 @@ const SortableRow: React.FC<SortableRowProps> = ({
         <button
           onClick={() => handleToggleField(field.field_id)}
           disabled={field.is_required}
-          className={`mr-2 rounded-full p-1 text-white ${
-            selectedFields.includes(field.field_id)
-              ? 'bg-red-600'
-              : 'bg-green-600'
-          } ${field.is_required ? 'cursor-not-allowed opacity-50' : ''}`}
+          className={`mr-2 rounded-full p-1 text-white ${selectedFields.includes(field.field_id)
+            ? 'bg-red-600'
+            : 'bg-green-600'
+            } ${field.is_required ? 'cursor-not-allowed opacity-50' : ''}`}
         >
           {selectedFields.includes(field.field_id) ? (
             <MinusIcon className="h-4 w-4" />
