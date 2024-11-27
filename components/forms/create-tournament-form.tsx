@@ -39,14 +39,6 @@ const CreateTournamentForm = () => {
 
   const { mutate: createTournament, isPending, isSuccess } = useCreateTournament();
 
-  useEffect(() => {
-    if (isSuccess) {
-      toast.success('Tournament created successfully!');
-      resetForm();
-      router.push('/portal');
-    }
-  }, [isSuccess]);
-
   const resetForm = () => {
     setTournamentName('');
     setTournamentShortName('');
@@ -64,12 +56,6 @@ const CreateTournamentForm = () => {
     });
     setDiscardModal(false);
   };
-
-  const {
-    mutate: createTournament,
-    isPending,
-    isSuccess
-  } = useCreateTournament();
 
   const validateForm = (): Record<string, string> => {
     const newErrors: Record<string, string> = {};
@@ -96,11 +82,13 @@ const CreateTournamentForm = () => {
       return newErrors;
 
     }
+
     if (!endDate) {
       newErrors.endDate = ERROR_MESSAGES.required.endDate;
       return newErrors;
     }
-    if (startDate && endDate && startDate >= endDate) {
+
+    if (startDate && endDate && startDate > endDate) {
       newErrors.dateRange = ERROR_MESSAGES.invalid.dateRange;
     }
 
@@ -136,17 +124,7 @@ const CreateTournamentForm = () => {
       return;
     }
 
-    const requestBody: {
-      token: string;
-      email: string;
-      official_full_name: string;
-      short_name: string;
-      start_date: Date;
-      end_date: Date;
-      location: string;
-      status: string;
-    } = {
-      token,
+    const requestBody = {
       email: userEmail.trim(),
       official_full_name: tournamentName.trim(),
       short_name: tournamentShortName.trim(),
@@ -156,8 +134,16 @@ const CreateTournamentForm = () => {
       status: 'active'
     };
 
-    createTournament(requestBody);
+    createTournament({ ...requestBody, token });
   };
+
+  useEffect(() => {
+    if (isSuccess) {
+      toast.success('Tournament created successfully!');
+      resetForm();
+      router.push('/portal');
+    }
+  }, [isSuccess, router]);
 
   const handleInputBlur = (value: string, type: 'start' | 'end') => {
     if (!value.trim()) {
@@ -177,6 +163,7 @@ const CreateTournamentForm = () => {
     if (!isNaN(parsedDate.getTime())) {
       if (isPastDate(parsedDate)) {
         toast.error('Please select a valid date. Past dates are not allowed.');
+
         if (type === 'start') {
           setStartDate(undefined);
           setStartInput('');

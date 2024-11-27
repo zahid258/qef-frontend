@@ -1,17 +1,14 @@
+/* eslint-disable max-lines */
 'use client';
-import { parse } from 'date-fns';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
-import { parse, isBefore } from 'date-fns';
 import { CustomUser } from '@/auth.config';
 import { Input } from '@/components/ui/input';
 import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
-import { ERROR_MESSAGES } from '@/constants/errorMessage';
-import { Input } from '@/components/ui/input';
-import { CustomUser } from '@/auth.config';
+import { isBefore, parse } from 'date-fns';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import DateRangeSelector from '../date-range-picker-calander';
 import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
 import DiscardChangesModal from '../modal/discard-changes-modal';
@@ -25,7 +22,7 @@ const DuplicateTournamentForm = ({
   setIsModalOpen,
   discardModal,
   setDiscardModal,
-  setIsDisable,
+  setIsDisable
 }: {
   tableRowData: any;
   modelOpen: boolean;
@@ -34,8 +31,7 @@ const DuplicateTournamentForm = ({
   checkValidation: boolean;
   setIsModalOpen: any;
   setcheckValidation: any;
-  setIsDisable: any
-
+  setIsDisable: any;
 }) => {
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
@@ -72,16 +68,6 @@ const DuplicateTournamentForm = ({
   const token = user?.token;
 
   useEffect(() => {
-    setTournamentName(name);
-    setTournamentShortName(shortName);
-    setLocation(rowLocation);
-    setStartDate(new Date(rowStartDate));
-    setEndDate(new Date(rowEndDate));
-    setStartInput(new Date(rowStartDate).toLocaleDateString());
-    setEndInput(new Date(rowEndDate).toLocaleDateString());
-  }, [name, rowLocation, rowStartDate, rowEndDate]);
-
-  useEffect(() => {
     if (checkValidation) {
       const res = validateForm();
 
@@ -93,6 +79,14 @@ const DuplicateTournamentForm = ({
       setcheckValidation(false);
     }
   }, [checkValidation === true && modelOpen === false]);
+
+  useEffect(() => {
+    setTournamentName(name);
+    setTournamentShortName(shortName);
+    setLocation(rowLocation);
+    setStartDate(new Date(rowStartDate));
+    setEndDate(new Date(rowEndDate));
+  }, [name, rowLocation, rowStartDate, rowEndDate]);
 
   const { mutateAsync: duplicate } = useDuplicateTournament();
 
@@ -122,7 +116,7 @@ const DuplicateTournamentForm = ({
       return false;
     }
 
-    if (startDate && endDate && startDate >= endDate) {
+    if (startDate && endDate && startDate > endDate) {
       toast.error(ERROR_MESSAGES.invalid.dateRange);
       return false;
     }
@@ -159,6 +153,7 @@ const DuplicateTournamentForm = ({
       }
       return;
     }
+
     const isPastDate = (date: Date) => {
       return isBefore(date, new Date());
     };
@@ -167,6 +162,7 @@ const DuplicateTournamentForm = ({
     if (!isNaN(parsedDate.getTime())) {
       if (isPastDate(parsedDate)) {
         toast.error('Please select a valid date. Past dates are not allowed.');
+
         if (type === 'start') {
           setStartDate(undefined);
           setStartInput('');
@@ -175,7 +171,6 @@ const DuplicateTournamentForm = ({
           setEndInput('');
         }
       } else {
-
         if (type === 'start') {
           setStartDate(parsedDate);
           setStartInput(parsedDate.toLocaleDateString());
@@ -184,7 +179,6 @@ const DuplicateTournamentForm = ({
           setEndInput(parsedDate.toLocaleDateString());
         }
       }
-
     } else {
       toast.error('Invalid date format. Use MM/DD/YYYY.');
     }
@@ -222,16 +216,20 @@ const DuplicateTournamentForm = ({
     toast.success('Form fields have been cleared.');
     setDiscardModal(false);
   };
-  const isFormEmpty = !tournamentName && !tournamentShortName && !location && !startDate && !endDate;
+  const isFormEmpty =
+    !tournamentName &&
+    !tournamentShortName &&
+    !location &&
+    !startDate &&
+    !endDate;
 
   useEffect(() => {
     if (isFormEmpty) {
-      setIsDisable(true)
+      setIsDisable(true);
     } else {
-      setIsDisable(false)
-
+      setIsDisable(false);
     }
-  }, [isFormEmpty, tournamentId])
+  }, [isFormEmpty, setIsDisable, tournamentId]);
 
   return (
     <div className="w-full">
@@ -280,11 +278,9 @@ const DuplicateTournamentForm = ({
               label="End Date *"
               placeholder="Sep 29, 2024"
               className="w-full bg-white"
-
               value={endInput}
               onChange={(e) => setEndInput(e.target.value)}
               onBlur={(e) => handleInputBlur(e.target.value, 'end')}
-
             />
           </div>
           <div className="flex">

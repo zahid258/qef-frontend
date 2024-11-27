@@ -169,6 +169,7 @@ body[data-loaded='true'] {
   scrollbar-color: var(--scroll-bar-color) var(--scroll-bar-bg-color);
   /* For Firefox */
 }
+
 .selectscroll::-webkit-scrollbar {
   width: 1px;
 }
