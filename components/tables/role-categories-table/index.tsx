@@ -78,7 +78,8 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   const {
     mutate: updateRoleCategoryStatus,
     isError: updateRoleError,
-    isSuccess: updateRoleSuccess
+    isSuccess: updateRoleSuccess,
+    error
   } = useUpdateRoleCategoryStatus();
 
   const {
@@ -129,23 +130,38 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
     setIsDisableModalOpen(false);
 
     if (selectedRoleCategoryId !== null) {
-      updateRoleCategoryStatus({
-        token,
-        roleCategoryId: selectedRoleCategoryId!,
-        status: false
-      });
+      if (user?.role === 'Admin') {
+        updateRoleCategoryStatus({
+          token,
+          roleCategoryId: selectedRoleCategoryId!,
+          status: false,
+          adminId: String(user?.user_id)
+        });
+      } else {
+        updateRoleCategoryStatus({
+          token,
+          roleCategoryId: selectedRoleCategoryId!,
+          status: false
+        });
+      }
     }
   };
 
   const handleEnable = (roleCategoryId: string) => {
-    updateRoleCategoryStatus({
-      token,
-
-      roleCategoryId,
-
-      status: true
-    });
-    toast.success('The Role Category was successfully enabled.');
+    if (user?.role == 'Admin') {
+      updateRoleCategoryStatus({
+        token,
+        roleCategoryId,
+        status: true,
+        adminId: String(user?.user_id)
+      });
+    } else {
+      updateRoleCategoryStatus({
+        token,
+        roleCategoryId,
+        status: true
+      });
+    }
   };
 
   const copyToClipboard = (link: string) => {
@@ -194,7 +210,11 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
 
   useEffect(() => {
     if (updateRoleError) {
-      toast.error('Failed to update role category status.');
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Failed to update role category status.'
+      );
     }
 
     if (updateRoleSuccess) {
@@ -224,6 +244,18 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
     setIsVerifyModalOpen(true);
   };
 
+  const canChangeRoleCategoryStatus = (category: any) => {
+    let canChange = false;
+    if (category?.roleCategoryAdmins?.length > 0) {
+      canChange = category?.roleCategoryAdmins?.some(
+        (roleCategoryAdmin: any) => {
+          return roleCategoryAdmin.user_id == user?.user_id;
+        }
+      );
+    }
+    return canChange;
+  };
+
   return (
     <div className="w-full">
       {/* Search bar and buttons */}
@@ -242,10 +274,11 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
           )}
           <button
             onClick={toggleSearch}
-            className={`rounded-lg p-1.5 ${searchActive
+            className={`rounded-lg p-1.5 ${
+              searchActive
                 ? 'bg-maroon text-white'
                 : 'bg-transparent text-gray-500'
-              }`}
+            }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
@@ -266,16 +299,18 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
             <button
               onClick={() => setCurrentPage(1)}
               disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
-                }`}
+              className={`rounded-full text-gray-600 ${
+                currentPage === 1 ? 'opacity-50' : ''
+              }`}
             >
               <ChevronFirst className="size-5" />
             </button>
             <button
               onClick={handlePrevPage}
               disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
-                }`}
+              className={`rounded-full text-gray-600 ${
+                currentPage === 1 ? 'opacity-50' : ''
+              }`}
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -285,16 +320,18 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
             <button
               onClick={handleNextPage}
               disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
-                }`}
+              className={`rounded-full text-gray-600 ${
+                currentPage === totalPages ? 'opacity-50' : ''
+              }`}
             >
               <ChevronRight className="size-5" />
             </button>
             <button
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
-                }`}
+              className={`rounded-full text-gray-600 ${
+                currentPage === totalPages ? 'opacity-50' : ''
+              }`}
             >
               <ChevronLast className="size-5" />
             </button>
@@ -356,29 +393,30 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                   {hasPermission(permissions, [
                     'Create Subrole Categories'
                   ]) && (
-                      <td className="relative p-4 text-right">
-                        <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                          <ThreeDotsButton
-                            onClick={() => toggleDropdown(index)}
-                          />
+                    <td className="relative p-4 text-right">
+                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
+                        <ThreeDotsButton
+                          onClick={() => toggleDropdown(index)}
+                        />
 
-                          {dropdownStates[index] && (
-                            <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                              <ul className="flex flex-col">
-                                <li className="hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      onEditClick(
-                                        String(category.role_category_id)
-                                      );
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <Edit className="h-4 w-4" />
-                                    <span>Edit</span>
-                                  </button>
-                                </li>
+                        {dropdownStates[index] && (
+                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
+                            <ul className="flex flex-col">
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    onEditClick(
+                                      String(category.role_category_id)
+                                    );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Edit className="h-4 w-4" />
+                                  <span>Edit</span>
+                                </button>
+                              </li>
+                              {canChangeRoleCategoryStatus(category) && (
                                 <li className="hover:bg-gray-100">
                                   <button
                                     onClick={() => {
@@ -394,6 +432,8 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                                     <span>Disable</span>
                                   </button>
                                 </li>
+                              )}
+                              {canChangeRoleCategoryStatus(category) && (
                                 <li className="hover:bg-gray-100">
                                   <button
                                     onClick={() => {
@@ -414,29 +454,30 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                                     <span>Enable</span>
                                   </button>
                                 </li>
-                                <li className="rounded-2xl hover:bg-gray-100">
-                                  <button
-                                    onClick={() => {
-                                      openVerifyIdentityModal(
-                                        category.role_category_id
-                                      );
-                                      // handleDeleteRoleCategory(
-                                      //   String(category.role_category_id)
-                                      // );
-                                      closeAllDropdowns();
-                                    }}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <BanIcon className="h-4 w-4" />
-                                    <span>Delete</span>
-                                  </button>
-                                </li>
-                              </ul>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                    )}
+                              )}
+                              <li className="rounded-2xl hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    openVerifyIdentityModal(
+                                      category.role_category_id
+                                    );
+                                    // handleDeleteRoleCategory(
+                                    //   String(category.role_category_id)
+                                    // );
+                                    closeAllDropdowns();
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Delete</span>
+                                </button>
+                              </li>
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}
