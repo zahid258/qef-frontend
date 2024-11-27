@@ -191,7 +191,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
           </Button>
           <Button
             type="submit"
-            className="flex items-center rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700"
+            className="flex items-center rounded-md px-4 py-2"
             disabled={isPending}
           >
             {isPending ? <ButtonLoader /> : 'Send Invite'}
