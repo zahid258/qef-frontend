@@ -1,12 +1,10 @@
-import {
-  DropdownMenuContent,
-  DropdownMenuItem
-} from '@radix-ui/react-dropdown-menu';
 import { useState } from 'react';
 import { BanIcon, Edit } from 'lucide-react';
 import Image from 'next/image';
 import {
   DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import ThreeDot from '@/components/ui/ThreeDot';
