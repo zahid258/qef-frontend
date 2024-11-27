@@ -1,4 +1,3 @@
-import { CircleEllipsis } from 'lucide-react';
 import { useState } from 'react';
 import {
   DropdownMenu,
@@ -6,6 +5,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import ThreeDot from '@/components/ui/ThreeDot';
 
 type Props = {
   tournament: any;
@@ -22,8 +22,8 @@ const TournamentTableDropdown = ({
 
   return (
     <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
-      <DropdownMenuTrigger asChild>
-        <CircleEllipsis className="cursor-pointer text-black" />
+      <DropdownMenuTrigger className="outline-none">
+        <ThreeDot />
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
