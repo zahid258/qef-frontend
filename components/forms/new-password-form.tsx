@@ -17,6 +17,8 @@ import Logo from '@/public/logo.svg';
 import { useResetPassword } from '@/react-query/hooks/auth/updatePassword';
 import { AuthFormProps } from '@/types';
 import ButtonLoader from '../loaders/ButtonLoader';
+import toast from 'react-hot-toast';
+import { useEffect } from 'react';
 
 const formSchema = z.object({
   newPassword: z
@@ -48,16 +50,25 @@ export default function NewPasswordForm({ onNext }: AuthFormProps) {
     const token = localStorage.getItem('reset-token');
 
     if (!token) {
-      alert('No token found. Please request a new OTP.');
+      toast.error('Token is not provided.');
       return;
     }
 
     try {
       await mutation.mutateAsync({ token, newPassword, confirmPassword });
-    } catch (error) {
-      console.error('Error during mutation:', error);
+    } catch (error: any) {
+      const errorMessage =
+        error.response?.data?.message || 'An unexpected error occurred.';
+      console.error('Error during mutation:', errorMessage);
+      toast.error(errorMessage);
     }
   };
+
+  useEffect(() => {
+    if (mutation.isSuccess) {
+      toast.success('Password reset successfully.');
+    }
+  }, [mutation.isSuccess]);
 
   return (
     <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-4 rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">
