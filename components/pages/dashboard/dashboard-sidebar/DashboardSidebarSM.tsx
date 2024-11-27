@@ -2,13 +2,7 @@ import { Menu } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogPortal,
-  DialogTitle,
-  DialogTrigger
-} from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import DashboardSidebarMenu from './DashboardSidebarMenu';
 
 const DashboardSidebarSM = () => {
@@ -21,22 +15,16 @@ const DashboardSidebarSM = () => {
   }, [pathname]);
 
   return (
-    <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-      <DialogTrigger asChild>
+    <Sheet open={isModalOpen} onOpenChange={setIsModalOpen}>
+      <SheetTrigger>
         <Button variant="ghost" className="h-15 mr-4 p-0 xl:hidden">
           <Menu className="size-8 text-black" />
         </Button>
-      </DialogTrigger>
-      <DialogPortal>
-        <DialogTitle className="hidden">QEF</DialogTitle>
-        <DialogContent
-          aria-describedby={undefined}
-          className="left-0 h-screen !max-w-xs translate-x-0"
-        >
-          <DashboardSidebarMenu />
-        </DialogContent>
-      </DialogPortal>
-    </Dialog>
+      </SheetTrigger>
+      <SheetContent side="left">
+        <DashboardSidebarMenu />
+      </SheetContent>
+    </Sheet>
   );
 };
 

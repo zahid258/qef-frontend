@@ -1,5 +1,5 @@
 import { DropdownMenu } from '@radix-ui/react-dropdown-menu';
-import { BanIcon, CircleEllipsis, Edit, Trash } from 'lucide-react';
+import { BanIcon, Edit, Trash } from 'lucide-react';
 import { useState } from 'react';
 import Image from 'next/image';
 import enableDisable from '@/public/enable-Disable.svg';
@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import ThreeDot from '@/components/ui/ThreeDot';
 
 type Props = {
   isActive: boolean;
@@ -28,8 +29,8 @@ const BadgePageListDropdown = ({
 
   return (
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-      <DropdownMenuTrigger asChild>
-        <CircleEllipsis className="cursor-pointer text-black" />
+      <DropdownMenuTrigger className="outline-none">
+        <ThreeDot />
       </DropdownMenuTrigger>
 
       {isActive ? (
