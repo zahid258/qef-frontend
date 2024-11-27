@@ -1,4 +1,2 @@
-#!/bin/sh
-. "$(dirname "$0")/_/husky.sh"
-
+echo "Fix Lint Errors before pushing"
 npm run lint --fix
