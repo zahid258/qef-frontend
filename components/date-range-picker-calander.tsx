@@ -5,9 +5,9 @@ import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
 
 interface DateRangeSelectorProps {
-  startDate: Date | any;
-  endDate: Date | any;
-  onDateChange: (newStartDate: Date, newEndDate: Date) => void;
+  startDate: any;
+  endDate: any;
+  onDateChange: (newStartDate: any, newEndDate: any) => void;
 }
 
 const DateRangeSelector = ({

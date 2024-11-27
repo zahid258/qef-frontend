@@ -8,7 +8,6 @@ type DiscardChangesModalProps = {
   handleDiscard?: any;
   closeModal: () => void;
   entityName?: string;
-
 };
 
 const DiscardChangesModal = ({
@@ -23,18 +22,15 @@ const DiscardChangesModal = ({
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
       <DialogContent className="bg-white text-black">
         <DialogHeader>
-          {
-            tournament ? (
-              <DialogTitle className="text-2xl font-medium text-black">
-                Discard Tournament
-              </DialogTitle>
-            ) : (
-
-              <DialogTitle className="text-2xl font-medium text-black">
-                Discard Changes to {entityName}
-              </DialogTitle>
-            )
-          }
+          {tournament ? (
+            <DialogTitle className="text-2xl font-medium text-black">
+              Discard Tournament
+            </DialogTitle>
+          ) : (
+            <DialogTitle className="text-2xl font-medium text-black">
+              Discard Changes to {entityName}
+            </DialogTitle>
+          )}
         </DialogHeader>
         <div className="text-sm text-gray-700">
           {supervisor ? (
@@ -44,9 +40,9 @@ const DiscardChangesModal = ({
             </p>
           ) : tournament ? (
             <p>
-              This action cannot be undone. Are you sure you want to discard this tournament?
+              This action cannot be undone. Are you sure you want to discard
+              this tournament?
             </p>
-
           ) : (
             <p>
               This action cannot be undone. Are you sure you want to discard
@@ -60,8 +56,7 @@ const DiscardChangesModal = ({
               handleDiscard();
               closeModal();
             }}
-            className={`w-full  ${supervisor && ''
-              }`}
+            className={`w-full  ${supervisor && ''}`}
           >
             Discard changes
           </Button>
