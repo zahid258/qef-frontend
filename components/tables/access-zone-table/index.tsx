@@ -298,6 +298,7 @@ const AccessZoneTable = ({
                     </td>
                     <td className="w-32 p-4 text-center">
                       <Badge
+                        className="capitalize"
                         variant={
                           zone.status === 'active' ? 'active' : 'inactive'
                         }
