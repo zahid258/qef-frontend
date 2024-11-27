@@ -5,8 +5,8 @@ import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
 
 interface DateRangeSelectorProps {
-  startDate: Date | undefined;
-  endDate: Date | undefined;
+  startDate: Date | any;
+  endDate: Date | any;
   onDateChange: (newStartDate: Date, newEndDate: Date) => void;
 }
 
@@ -28,8 +28,8 @@ const DateRangeSelector = ({
       months={2}
       ranges={[
         {
-          startDate: startDate || new Date(),
-          endDate: endDate || addDays(new Date(), 7),
+          startDate: startDate || endDate || new Date(),
+          endDate: endDate || startDate || new Date(),
           key: 'selection'
         }
       ]}
