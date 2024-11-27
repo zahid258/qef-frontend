@@ -1,10 +1,10 @@
 'use client';
-import React from 'react';
-import { X } from 'lucide-react';
-import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
-import { useSession } from 'next-auth/react';
 import { CustomUser } from '@/auth.config';
 import { supervisorITRoom } from '@/constants/supervisor';
+import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
+import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import React from 'react';
 
 interface SupervisorSubRoleCategoriesProps {
   onClose: () => void;
@@ -41,7 +41,7 @@ const SupervisorSubRoleCategories: React.FC<
       </div>
 
       <div className="flex flex-col gap-y-[10px] selectscroll max-h-screen pr-3 overflow-y-auto">
-        {Object.entries(roleCategories).map(([key, roleCategory]: [string, any]) => {
+        {Object.entries(roleCategories).map(([, roleCategory]: [string, any]) => {
           return (
             <div
               key={roleCategory.role_category_id}

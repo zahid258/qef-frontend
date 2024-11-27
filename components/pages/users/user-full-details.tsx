@@ -13,7 +13,7 @@ import BadgePreview, {
   badgeDimensions
 } from '../badge-configuration/badge-preview';
 
-interface UserFullDetailsProps {
+export interface UserFullDetailsProps {
   redirect?: boolean;
   user: IUser;
   onClose: () => void;

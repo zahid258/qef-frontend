@@ -3,12 +3,14 @@
 import { Key } from 'readline';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUser from '@/components/floating-menu-user';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import UserDetails from '@/components/user-details';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -54,6 +56,8 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   const [id, setId] = useState(null);
   const [roleId, setRoleId] = useState(null);
   const [subRoleId, setSubRoleId] = useState(null);
+  const [showUserDetails, setShowUserDetails] = useState(false);
+  const [selectedUserDetails, setSelectedUserDetails] = useState<IUser | null>(null);
 
   const isUserDetailsOpen = selectedUser !== null;
   const isEditUserOpen = editingUser !== null;
@@ -162,7 +166,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   };
 
   return (
-    <>
+    <div className="relative">
       <div className=" min-h-[79vh] rounded-xl  bg-charcoal">
         <table className="min-w-full bg-charcoal">
           <thead>
@@ -317,16 +321,25 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                         <div className="absolute right-4 z-10 mt-2 w-[227px] rounded-lg bg-charcoal py-3 shadow-md">
                           <ul className="flex flex-col">
                             <li className="hover:bg-gray-100">
-                              <button className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600">
+                              <button 
+                                onClick={() => {
+                                  setSelectedUserDetails(user);
+                                  setShowUserDetails(true);
+                                }}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
                                 <Image src={profileCard} alt="profile Card" />
                                 <span>Preview User Details</span>
                               </button>
                             </li>
                             <li className="hover:bg-gray-100">
-                              <button className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600">
+                              <Link
+                                href={`/users/${user.userId}`}
+                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                              >
                                 <Image src={personalCard} alt="personal Card" />
                                 <span>Preview Badge</span>
-                              </button>
+                              </Link>
                             </li>
                           </ul>
                         </div>
@@ -339,6 +352,20 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
           </tbody>
         </table>
       </div>
+      
+      {showUserDetails && selectedUserDetails && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="w-[500px] rounded-lg bg-white p-6">
+            <UserDetails
+              user={selectedUserDetails}
+              onClose={() => setShowUserDetails(false)}
+              onUpdate={() => {}}
+              onEditUser={() => {}}
+            />
+          </div>
+        </div>
+      )}
+      
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
@@ -363,7 +390,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         onPrint={() => toast.success('Badge printed successfully')}
         userId={String(Array.from(selectedUserIds)[0])}
       />
-    </>
+    </div>
   );
 };
 
