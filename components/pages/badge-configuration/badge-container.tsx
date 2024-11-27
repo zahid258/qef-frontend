@@ -1,13 +1,13 @@
 /* eslint-disable max-lines */
 'use client';
-import { X } from 'lucide-react';
-import React, { useRef } from 'react';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
-import { IUserResponse } from '@/interface/users/mutliUsers';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
+import { IUserResponse } from '@/interface/users/mutliUsers';
+import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
+import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import React, { useRef } from 'react';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 
 interface BadgeContainerProps {
@@ -48,7 +48,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       : role === 'Admin'
       ? '/dashboard/users'
       : '/';
-
 
   //handle print badge for single user
   const handlePrintSingle = () => {
@@ -102,14 +101,19 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
                   <!-- Profile Image and Badge Information -->
                   <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: left;">
-                    <div class="profile-image" style="padding-left: 10px; width: 160px; height: 160px; background-color: #6b7280; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: black;">
-                      <span>Uploaded Image</span>
-                    </div>
-                    <div class="profile-details" style="display: flex; font-size: 0.75rem; color: #808080;">
-                      <p>ID: 000000000</p>
-                      <p style=" margin-left: 5px;">Badge #000</p>
-                    </div>
+                  ${
+                    user.profileImage
+                      ? `<img src="${user.profileImage}" alt="Profile" style="padding-left: 10px; width: 160px; height: 160px; border-radius: 10px; object-fit: cover;" />`
+                      : `<div class="profile-image" style="padding-left: 10px; width: 160px; height: 160px; background-color: #6b7280; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: black;">
+                        <span>Uploaded Image</span>
+                    </div>`
+                  }
+                  <div class="profile-details" style="display: flex; font-size: 0.75rem; color: #808080; margin-top: 10px;">
+                    <p>ID: 000000000</p>
+                    <p style="margin-left: 5px;">Badge #000</p>
                   </div>
+                  </div>
+
                 </div>
 
                 <!-- User Details Section -->
@@ -249,6 +253,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           });
         };
       }
+      onClose();
     }
   };
 
@@ -301,15 +306,20 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                         .join('')}
                     </div>
 
-                    <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: left;">
-                      <div class="profile-image" style="padding-left: 10px; width: 160px; height: 160px; background-color: #6b7280; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: black;">
+                    <!-- Profile Image and Badge Information -->
+                  <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: left;">
+                  ${
+                    user.profileImage
+                      ? `<img src="${user.profileImage}" alt="Profile" style="padding-left: 10px; width: 160px; height: 160px; border-radius: 10px; object-fit: cover;" />`
+                      : `<div class="profile-image" style="padding-left: 10px; width: 160px; height: 160px; background-color: #6b7280; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; color: black;">
                         <span>Uploaded Image</span>
-                      </div>
-                      <div class="profile-details" style="display: flex; font-size: 0.75rem; color: #808080;">
-                        <p>ID: 000000000</p>
-                        <p style="margin-left: 5px;">Badge #000</p>
-                      </div>
-                    </div>
+                    </div>`
+                  }
+                  <div class="profile-details" style="display: flex; font-size: 0.75rem; color: #808080; margin-top: 10px;">
+                    <p>ID: 000000000</p>
+                    <p style="margin-left: 5px;">Badge #000</p>
+                  </div>
+                  </div>
                   </div>
 
                   <div class="user-details" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px; width: 100%;">
@@ -458,6 +468,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
         });
       };
     }
+    onClose();
   };
 
   return (

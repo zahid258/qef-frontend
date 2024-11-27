@@ -2,7 +2,6 @@
 'use client';
 import { Key } from 'readline';
 import {
-  // CheckCircle,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,

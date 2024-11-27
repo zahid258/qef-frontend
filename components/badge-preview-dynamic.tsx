@@ -108,28 +108,40 @@ const BadgePreviewDynamic = forwardRef<
                   )}
 
                   <div className="flex flex-col items-center text-black">
-                    <div
-                      className="relative mx-auto  mb-1 flex items-center justify-center  rounded-md border bg-gray-500 text-black"
-                      style={{
-                        height: '160px',
-                        width: '160px'
-                      }}
-                    >
-                      {previewImage && <img src={previewImage} alt="" />}
-                    </div>
+                    {userDetails.profileImage ? (
+                      <img
+                        src={userDetails.profileImage}
+                        alt="Profile"
+                        style={{
+                          height: '160px',
+                          width: '160px',
+                          borderRadius: '8px'
+                        }}
+                      />
+                    ) : (
+                      <div
+                        className="relative mb-1 flex items-center justify-center rounded-md bg-gray-500 text-black"
+                        style={{
+                          height: '160px',
+                          width: '160px'
+                        }}
+                      >
+                        <span>Uploaded Image</span>
+                      </div>
+                    )}
+
                     <span className="flex">
                       <p
                         className="text-xs text-gray-500 "
                         style={{ fontSize: '0.75rem' }}
                       >
-                        ID:{' '}
-                        {userDetails?.userId && <>ID: {userDetails.userId}</>}
+                        {userDetails.regNumber || "ID: 000000"}
                       </p>
                       <p
                         className="ml-1 text-xs text-gray-500"
                         style={{ fontSize: '0.75rem' }}
                       >
-                        Badge #000
+                        {userDetails.regNumber ? "" : "Badege #00000"}
                       </p>
                     </span>
                   </div>
