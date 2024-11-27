@@ -169,7 +169,6 @@ body[data-loaded='true'] {
   scrollbar-color: var(--scroll-bar-color) var(--scroll-bar-bg-color);
   /* For Firefox */
 }
-
 .selectscroll::-webkit-scrollbar {
   width: 1px;
 }
@@ -182,6 +181,9 @@ body[data-loaded='true'] {
   background-color: var(--scroll-bar-color);
   border-radius: 2px;
   border: 1px solid var(--scroll-bar-bg-color);
+}
+.rdrDateRangePickerWrapper > .rdrDefinedRangesWrapper {
+  border-right: 0px !important;
 }
 
 .rdrStaticRanges > .rdrStaticRange {

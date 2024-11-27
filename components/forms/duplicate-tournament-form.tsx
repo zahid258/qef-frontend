@@ -3,7 +3,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { parse } from 'date-fns';
+import { parse, isBefore } from 'date-fns';
 import { CustomUser } from '@/auth.config';
 import { Input } from '@/components/ui/input';
 import { ERROR_MESSAGES } from '@/constants/errorMessage';
@@ -20,7 +20,8 @@ const DuplicateTournamentForm = ({
   setcheckValidation,
   setIsModalOpen,
   discardModal,
-  setDiscardModal
+  setDiscardModal,
+  setIsDisable,
 }: {
   tableRowData: any;
   modelOpen: boolean;
@@ -29,6 +30,8 @@ const DuplicateTournamentForm = ({
   checkValidation: boolean;
   setIsModalOpen: any;
   setcheckValidation: any;
+  setIsDisable: any
+
 }) => {
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
@@ -152,17 +155,32 @@ const DuplicateTournamentForm = ({
       }
       return;
     }
-
+    const isPastDate = (date: Date) => {
+      return isBefore(date, new Date());
+    };
     const parsedDate = parse(value, 'MM/dd/yyyy', new Date());
 
     if (!isNaN(parsedDate.getTime())) {
-      if (type === 'start') {
-        setStartDate(parsedDate);
-        setStartInput(parsedDate.toLocaleDateString());
+      if (isPastDate(parsedDate)) {
+        toast.error('Please select a valid date. Past dates are not allowed.');
+        if (type === 'start') {
+          setStartDate(undefined);
+          setStartInput('');
+        } else {
+          setEndDate(undefined);
+          setEndInput('');
+        }
       } else {
-        setEndDate(parsedDate);
-        setEndInput(parsedDate.toLocaleDateString());
+
+        if (type === 'start') {
+          setStartDate(parsedDate);
+          setStartInput(parsedDate.toLocaleDateString());
+        } else {
+          setEndDate(parsedDate);
+          setEndInput(parsedDate.toLocaleDateString());
+        }
       }
+
     } else {
       toast.error('Invalid date format. Use MM/DD/YYYY.');
     }
@@ -200,6 +218,16 @@ const DuplicateTournamentForm = ({
     toast.success('Form fields have been cleared.');
     setDiscardModal(false);
   };
+  const isFormEmpty = !tournamentName && !tournamentShortName && !location && !startDate && !endDate;
+
+  useEffect(() => {
+    if (isFormEmpty) {
+      setIsDisable(true)
+    } else {
+      setIsDisable(false)
+
+    }
+  }, [isFormEmpty, tournamentId])
 
   return (
     <div className="w-full">
@@ -248,9 +276,11 @@ const DuplicateTournamentForm = ({
               label="End Date *"
               placeholder="Sep 29, 2024"
               className="w-full bg-white"
+
               value={endInput}
               onChange={(e) => setEndInput(e.target.value)}
               onBlur={(e) => handleInputBlur(e.target.value, 'end')}
+
             />
           </div>
           <div className="flex">

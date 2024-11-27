@@ -1,10 +1,9 @@
 'use client';
-
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { parse } from 'date-fns';
+import { parse, isBefore } from 'date-fns';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,6 +36,16 @@ const CreateTournamentForm = () => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
+  const { mutate: createTournament, isPending, isSuccess } = useCreateTournament();
+
+  useEffect(() => {
+    if (isSuccess) {
+      toast.success('Tournament created successfully!');
+      resetForm();
+      router.push('/portal');
+    }
+  }, [isSuccess]);
+
   const resetForm = () => {
     setTournamentName('');
     setTournamentShortName('');
@@ -55,23 +64,36 @@ const CreateTournamentForm = () => {
     setDiscardModal(false);
   };
 
-  const { mutate: createTournament, isPending, isSuccess } = useCreateTournament();
 
   const validateForm = (): Record<string, string> => {
     const newErrors: Record<string, string> = {};
 
-    if (!tournamentName.trim())
+    if (!tournamentName.trim()) {
       newErrors.tournamentName = ERROR_MESSAGES.required.tournamentName;
+      return newErrors;
+    }
 
-    if (!tournamentShortName.trim())
+    if (!tournamentShortName.trim()) {
+
       newErrors.tournamentShortName = ERROR_MESSAGES.required.tournamentShortName;
 
-    if (!location.trim()) newErrors.location = ERROR_MESSAGES.required.location;
+      return newErrors;
+    }
 
-    if (!startDate) newErrors.startDate = ERROR_MESSAGES.required.startDate;
+    if (!location.trim()) {
+      newErrors.location = ERROR_MESSAGES.required.location;
+      return newErrors;
+    }
 
-    if (!endDate) newErrors.endDate = ERROR_MESSAGES.required.endDate;
+    if (!startDate) {
+      newErrors.startDate = ERROR_MESSAGES.required.startDate;
+      return newErrors;
 
+    }
+    if (!endDate) {
+      newErrors.endDate = ERROR_MESSAGES.required.endDate;
+      return newErrors;
+    }
     if (startDate && endDate && startDate >= endDate) {
       newErrors.dateRange = ERROR_MESSAGES.invalid.dateRange;
     }
@@ -145,13 +167,25 @@ const CreateTournamentForm = () => {
 
     const parsedDate = parse(value, 'MM/dd/yyyy', new Date());
 
+
     if (!isNaN(parsedDate.getTime())) {
-      if (type === 'start') {
-        setStartDate(parsedDate);
-        setStartInput(parsedDate.toLocaleDateString());
+      if (isPastDate(parsedDate)) {
+        toast.error('Please select a valid date. Past dates are not allowed.');
+        if (type === 'start') {
+          setStartDate(undefined);
+          setStartInput('');
+        } else {
+          setEndDate(undefined);
+          setEndInput('');
+        }
       } else {
-        setEndDate(parsedDate);
-        setEndInput(parsedDate.toLocaleDateString());
+        if (type === 'start') {
+          setStartDate(parsedDate);
+          setStartInput(parsedDate.toLocaleDateString());
+        } else {
+          setEndDate(parsedDate);
+          setEndInput(parsedDate.toLocaleDateString());
+        }
       }
     } else {
       setErrors((prev) => ({
@@ -167,13 +201,11 @@ const CreateTournamentForm = () => {
     }
   };
 
-  useEffect(() => {
-    if (isSuccess) {
-      toast.success('Tournament created successfully!');
-      resetForm();
-      router.push('/portal');
-    }
-  }, [isSuccess]);
+
+  const isPastDate = (date: Date) => {
+    return isBefore(date, new Date());
+  };
+  const isFormEmpty = !tournamentName && !tournamentShortName && !location && !startDate && !endDate;
 
   return (
     <div className="w-full max-w-[715px] py-5" onKeyDown={handleKeyPress}>
@@ -247,7 +279,7 @@ const CreateTournamentForm = () => {
         />
       </div>
       <div className="mt-8 flex justify-end space-x-4">
-        <Button variant="faded" onClick={() => setDiscardModal(true)}>
+        <Button variant="faded" disabled={isFormEmpty} onClick={() => setDiscardModal(true)}>
           Discard
         </Button>
         <Button

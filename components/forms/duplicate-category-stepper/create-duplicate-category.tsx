@@ -26,6 +26,7 @@ export const CreateDuplicateCategory: React.FC = () => {
   const [tableRowData, setIsTableRowData] = useState<TableRowData>();
   const [checkValidation, setcheckValidation] = useState(false);
   const [discardModal, setDiscardModal] = useState(false);
+  const [disable, setIsDisable] = useState(true);
 
   const nextStep = async () => {
     if (tableRowData) {
@@ -227,6 +228,7 @@ export const CreateDuplicateCategory: React.FC = () => {
           discardModal={discardModal}
           setDiscardModal={setDiscardModal}
           setcheckValidation={setcheckValidation}
+          setIsDisable={setIsDisable}
         />
       ) : currentStep === 2 ? (
         <DuplicateRoleCategoryForm />
@@ -239,7 +241,7 @@ export const CreateDuplicateCategory: React.FC = () => {
           <Button
             className="bg-black40 text-black hover:bg-black50"
             onClick={() => setDiscardModal(true)}
-            disabled={currentStep === 0}
+            disabled={currentStep === 0 || disable}
           >
             Discard
           </Button>
