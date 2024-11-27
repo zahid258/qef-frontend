@@ -49,20 +49,22 @@ const AdminDetails = ({ admin, onClose, onEditClick }: AdminDetailsProps) => {
         </button>
       </div>
 
-      <div className="h-full w-full rounded-lg bg-white p-3">
+      <div className="h-full  w-full rounded-xl  bg-white p-3">
         <div className="mb-4 rounded-lg bg-gray-100 p-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs text-gray-600">PERSONAL INFORMATION</h3>
-            <div className="flex gap-2">
-              <Edit3
-                className="size-4 cursor-pointer text-gray-500"
-                onClick={onEditClick}
-              />
-              <Trash2
-                className="size-4 cursor-pointer text-gray-500"
-                onClick={handleDeleteAdmin}
-              />
-            </div>
+            {admin.status != 'invited' && (
+              <div className="flex gap-2">
+                <Edit3
+                  className="size-4 cursor-pointer text-gray-500"
+                  onClick={onEditClick}
+                />
+                <Trash2
+                  className="size-4 cursor-pointer text-gray-500"
+                  onClick={handleDeleteAdmin}
+                />
+              </div>
+            )}
           </div>
           <div className="mt-2 text-gray-700">
             <p className="text-sm">

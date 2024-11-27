@@ -1,19 +1,22 @@
 'use client';
+import { Key } from 'readline';
 import { X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
+import toast from 'react-hot-toast';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
 import PreviewBadges from '@/public/personalcard.svg';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import { CustomUser } from '@/auth.config';
 import { Badge } from './ui/badge';
 
 interface UserDetailsProps {
   user: IUser;
   requestUser?: boolean;
   onClose: () => void;
-  // setBadge: any;
-  // setBadgeOpen: any;
   onUpdate: (updatedUser: IUser) => void;
   onEditUser: (user: IUser) => void;
 }
@@ -24,6 +27,18 @@ const UserDetails = ({
   requestUser,
   onEditUser
 }: UserDetailsProps) => {
+
+  const { data: session } = useSession();
+  const currentUser = session?.user as CustomUser;
+  const token = currentUser?.token;
+
+  const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
+
+  const handleDisableUser = (userId: Key | string | number) => {
+    updateAdminStatus({ userId: typeof userId === 'number' ? userId : +userId, status: 'pending'});
+    toast.success('User disabled successfully.');
+  };
+
   return (
     <div className="no-scrollbar h-auto w-full overflow-auto">
       {/* Header */}
@@ -54,14 +69,12 @@ const UserDetails = ({
             <div className="flex gap-x-10">
               <span className="text-nowrap">Reason for Rejection</span>
               <p className="text-gray-400">{user.rejectedReason}</p>
-
             </div>
           )}
         </div>
       )}
       {/* Profile Section with Icons */}
       <div className="h-full w-full rounded-lg bg-charcoal p-3">
-        {/* <div className="mb-6 flex justify-start items-start  gap-x-2"> */}
         <div
           className={`mb-6 flex ${
             requestUser ? ' items-start justify-start ' : 'items-center'
@@ -71,7 +84,7 @@ const UserDetails = ({
           <Image
             width={64}
             height={64}
-            src={user.profileImage || "/user.jpeg"} 
+            src={user.profileImage || '/user.jpeg'}
             alt={`${user?.firstName} ${user?.lastName}`}
             className={`${
               requestUser
@@ -118,8 +131,10 @@ const UserDetails = ({
                     className="h-5 w-5"
                   />
                 </Link>
-
-                <button className="hover:text-gray-700">
+                <button 
+                  className="hover:text-gray-700"
+                  onClick={() => handleDisableUser(user.userId)}
+                >
                   <Image src={Disable} alt="Disable" className="h-5 w-5" />
                 </button>
               </>

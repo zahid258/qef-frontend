@@ -20,7 +20,7 @@ import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
@@ -54,7 +54,9 @@ import { useGenerateForm } from '@/react-query/hooks/form/useGenerateForm';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
+import { getTextColor } from '@/utils/access-zone-Text-color';
 import 'react-phone-input-2/lib/style.css';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -114,17 +116,24 @@ export const CreateRoleCategory: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [, setCroppedImage] = useState<string | null>(null);
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [crop, setCrop] = useState({
+    x: 0,
+    y: 0
+  });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [roleCategoryId, setRoleCategoryId] = useState<number | null>(null);
   const [selectedFields, setSelectedFields] = useState<number[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  // const [isRoleOpen, setIsRoleOpen] = useState(false);
   const [openDropdowns, setOpenDropdowns] = useState<Record<number, boolean>>(
     {}
   );
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(
+    null
+  ); // Tracks open dropdown by index
+  const dropdownRefs = useRef<(HTMLDivElement | null)[]>([]); // Array of refs for dropdowns
 
   const [selectedSubRole, setSelectedSubRole] = useState<number[]>([]);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
@@ -135,7 +144,9 @@ export const CreateRoleCategory: React.FC = () => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { data: adminsData } = useGetAdminUsers({ token });
+  const { data: adminsData } = useGetAdminUsers({
+    token
+  });
   const admins = adminsData?.adminUsers;
 
   const { data: accessZones } = useGetAccessZones({
@@ -155,7 +166,44 @@ export const CreateRoleCategory: React.FC = () => {
       is_required: boolean;
     }>
   >([]);
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
 
+    document.addEventListener('mousedown', handleOutsideClick);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, []);
+  // Close the dropdown when clicking outside
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        dropdownRefs.current.every(
+          (ref) => ref && !ref.contains(event.target as Node)
+        )
+      ) {
+        setOpenDropdownIndex(null); // Close all dropdowns
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, []);
+
+  const toggleDropdowns = (index: number) => {
+    setOpenDropdownIndex((prev) => (prev === index ? null : index));
+  };
   useEffect(() => {
     if (FormFields?.data) {
       const formattedFields = FormFields.data.map((field) => ({
@@ -274,23 +322,12 @@ export const CreateRoleCategory: React.FC = () => {
 
         setCurrentStep(currentStep + 1);
       } catch (err) {
-        console.error('Error creating role category:', err);
         toast.error('Error creating role category');
       }
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues();
 
       for (const subRole of subRoleCategories) {
-        if (subRole.assignedZones.length === 0) {
-          toast.error('At least one access zone must be assigned.');
-          return;
-        }
-
-        if (!subRole.arabicSubRoleCategoryName) {
-          toast.error('Arabic sub-role category name is required.');
-          return;
-        }
-
         if (!subRole.maxIndividuals) {
           toast.error('Max individuals not set. Please define it.');
           return;
@@ -329,14 +366,14 @@ export const CreateRoleCategory: React.FC = () => {
 
         return {
           engName: subRole.subRoleCategoryName,
-          arbName: subRole.arabicSubRoleCategoryName,
+          arbName: subRole.arabicSubRoleCategoryName || '',
           maxUsers: Number(subRole.maxIndividuals),
           supervisor: {
             firstName: supervisorNameParts[0],
             lastName: supervisorNameParts[1] || '',
             email: subRole.supervisorEmail
           },
-          accessZones: subRole.assignedZones
+          accessZones: subRole.assignedZones || []
         };
       });
 
@@ -358,7 +395,7 @@ export const CreateRoleCategory: React.FC = () => {
 
         setCurrentStep(currentStep + 1);
       } catch (err) {
-        console.error('Error creating sub-role category:', err);
+        toast.error('Error create role category');
       }
     } else if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
@@ -388,7 +425,10 @@ export const CreateRoleCategory: React.FC = () => {
   const handleModalClose = () => {
     setIsModalOpen(false);
     setFile(null);
-    setCrop({ x: 0, y: 0 });
+    setCrop({
+      x: 0,
+      y: 0
+    });
     setZoom(1);
     setRotation(0);
   };
@@ -440,7 +480,20 @@ export const CreateRoleCategory: React.FC = () => {
       form.reset();
       setSelectedItems([]);
     } else if (currentStep === 1) {
-      fields.forEach((_, index) => remove(index));
+      const currentSubRoles = form.getValues('subRoleCategories');
+      const resetSubRoles = currentSubRoles.map((subRole) => ({
+        ...subRole,
+        subRoleCategoryName: '',
+        arabicSubRoleCategoryName: '',
+        maxIndividuals: 0,
+        supervisorName: '',
+        supervisorEmail: '',
+        assignedZones: []
+      }));
+
+      form.setValue('subRoleCategories', resetSubRoles);
+      setSelectedSubRole([]);
+      setSelectedRoleItems([]);
     } else {
       // Reset only input fields for step 2
       setSortedFields((prevFields) =>
@@ -460,6 +513,9 @@ export const CreateRoleCategory: React.FC = () => {
       prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
     );
   };
+
+  const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
+
   return (
     <div className="w-full ">
       {/* Stepper */}
@@ -686,93 +742,102 @@ export const CreateRoleCategory: React.FC = () => {
                       Assigned Admins
                     </FormLabel>
                     <FormControl>
-                      <div className=" flex  justify-between">
-                        <div className="flex flex-wrap gap-2">
-                          {selectedItems?.map((item, index) => {
-                            return (
-                              <button
-                                key={index}
-                                className={cn(
-                                  'rounded border px-3 py-1 text-xs text-black',
-                                  field.value.includes(String(item))
-                                    ? 'bg-gray-300'
-                                    : 'bg-white'
-                                )}
-                                onClick={() => {
-                                  setSelectedItems((prev) =>
-                                    prev.filter(
-                                      (selectedItem) => selectedItem !== item
-                                    )
-                                  );
-                                  field.onChange(
-                                    field.value.filter(
-                                      (id) => id !== String(item)
-                                    )
-                                  );
-                                }}
-                                type="button"
-                              >
-                                {item}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        {isOpen && (
-                          <div className="absolute left-0 top-[280px] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 ">
-                            {admins?.slice(0).map((admin) => {
-                              const fullName = `${admin.first_name} ${admin.last_name}`;
+                      <div ref={dropdownRef}>
+                        <div className=" flex  justify-between">
+                          <div className="flex flex-wrap gap-x-6 gap-y-4">
+                            {selectedItems?.map((item, index) => {
                               return (
                                 <button
-                                  key={admin.user_id}
+                                  key={index}
                                   className={cn(
-                                    ' w-full rounded px-3 py-1 text-start text-xs text-black',
-                                    field.value.includes(String(admin.user_id))
+                                    'rounded border px-3 py-1 text-xs text-black',
+                                    field.value.includes(String(item))
                                       ? 'bg-gray-300'
                                       : 'bg-white'
                                   )}
                                   onClick={() => {
-                                    const adminId = String(admin.user_id);
-
-                                    if (field.value.includes(adminId)) {
-                                      field.onChange(
-                                        field.value.filter(
-                                          (id) => id !== adminId
-                                        )
-                                      );
-
-                                      setSelectedItems((prev) =>
-                                        prev.filter((item) => item !== fullName)
-                                      );
-                                    } else {
-                                      field.onChange([...field.value, adminId]);
-
-                                      setSelectedItems((prev: any) => {
-                                        if (!prev.includes(fullName)) {
-                                          return [...prev, fullName];
-                                        }
-                                        return prev;
-                                      });
-                                    }
+                                    setSelectedItems((prev) =>
+                                      prev.filter(
+                                        (selectedItem) => selectedItem !== item
+                                      )
+                                    );
+                                    field.onChange(
+                                      field.value.filter(
+                                        (id) => id !== String(item)
+                                      )
+                                    );
                                   }}
                                   type="button"
                                 >
-                                  {fullName} {/* Display the full name */}
+                                  {item}
                                 </button>
                               );
                             })}
                           </div>
-                        )}
-                        <button
-                          className="inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700 "
-                          onClick={toggleDropdown}
-                        >
-                          {isOpen ? (
-                            <ChevronUp className="ml-2 h-6 w-6" />
-                          ) : (
-                            <ChevronDown className="ml-2 h-6 w-6" />
+
+                          {isOpen && (
+                            <div className="absolute left-0 top-[280px] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 ">
+                              {admins?.slice(0).map((admin) => {
+                                const fullName = `${admin.first_name} ${admin.last_name}`;
+                                return (
+                                  <button
+                                    key={admin.user_id}
+                                    className={cn(
+                                      ' w-full rounded px-3 py-1 text-start text-xs text-black',
+                                      field.value.includes(
+                                        String(admin.user_id)
+                                      )
+                                        ? 'bg-gray-300'
+                                        : 'bg-white'
+                                    )}
+                                    onClick={() => {
+                                      const adminId = String(admin.user_id);
+
+                                      if (field.value.includes(adminId)) {
+                                        field.onChange(
+                                          field.value.filter(
+                                            (id) => id !== adminId
+                                          )
+                                        );
+
+                                        setSelectedItems((prev) =>
+                                          prev.filter(
+                                            (item) => item !== fullName
+                                          )
+                                        );
+                                      } else {
+                                        field.onChange([
+                                          ...field.value,
+                                          adminId
+                                        ]);
+
+                                        setSelectedItems((prev: any) => {
+                                          if (!prev.includes(fullName)) {
+                                            return [...prev, fullName];
+                                          }
+                                          return prev;
+                                        });
+                                      }
+                                    }}
+                                    type="button"
+                                  >
+                                    {fullName} {/* Display the full name */}
+                                  </button>
+                                );
+                              })}
+                            </div>
                           )}
-                        </button>
+                          <button
+                            className="inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700 "
+                            onClick={toggleDropdown}
+                          >
+                            {isOpen ? (
+                              <ChevronUp className="ml-2 h-6 w-6" />
+                            ) : (
+                              <ChevronDown className="ml-2 h-6 w-6" />
+                            )}
+                          </button>
+                        </div>
                       </div>
                     </FormControl>
                     <FormMessage>{errors.assignedAdmins?.message}</FormMessage>
@@ -814,7 +879,6 @@ export const CreateRoleCategory: React.FC = () => {
                 >
                   {fields.map((fields, index) => {
                     const selected = selectedSubRole.includes(index);
-                    // console.log(fields);
                     return (
                       <div
                         key={fields.id}
@@ -865,7 +929,6 @@ export const CreateRoleCategory: React.FC = () => {
                               <FormControl>
                                 <Input
                                   arabic
-                                  required
                                   className="mt-1"
                                   label="Arabic Sub-Role Category Name"
                                   placeholder="دعم تكنولوجيا المعلومات"
@@ -917,7 +980,12 @@ export const CreateRoleCategory: React.FC = () => {
                                 Assigned Access Zones
                               </FormLabel>
                               <FormControl>
-                                <div className="flex w-full justify-end gap-2">
+                                <div
+                                  ref={(el) =>
+                                    (dropdownRefs.current[index] = el)
+                                  }
+                                  className="flex w-full justify-end gap-2"
+                                >
                                   <div className="flex w-full justify-between">
                                     <div className="flex gap-x-1">
                                       {selectedRoleItems
@@ -943,7 +1011,9 @@ export const CreateRoleCategory: React.FC = () => {
                                               className="cursor-pointer text-xs"
                                               style={{
                                                 backgroundColor: item.color,
-                                                color: '#000',
+                                                color: getTextColor(
+                                                  String(item.color)
+                                                ), // Determine text color based on background
                                                 padding: '4px 8px',
                                                 borderRadius: '4px'
                                               }}
@@ -954,8 +1024,8 @@ export const CreateRoleCategory: React.FC = () => {
                                         ))}
                                     </div>
                                   </div>
-                                  {openDropdowns[index] && (
-                                    <div className="absolute left-0 top-[68px] z-40 flex w-full flex-col gap-y-4 rounded bg-white p-4">
+                                  {openDropdownIndex === index && (
+                                    <div className="absolute left-0 top-[70px] z-40 flex w-full flex-col gap-y-4 rounded bg-white p-4">
                                       {accessZones?.accessZones?.map(
                                         (zone, zoneIndex) => {
                                           const isSelected =
@@ -976,7 +1046,9 @@ export const CreateRoleCategory: React.FC = () => {
                                                 backgroundColor:
                                                   zone.access_zone_color ||
                                                   '#FFFFFF',
-                                                color: '#000000',
+                                                color: getTextColor(
+                                                  String(zone.access_zone_color)
+                                                ),
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '4px'
@@ -1059,7 +1131,10 @@ export const CreateRoleCategory: React.FC = () => {
 
                                   <button
                                     className="inline-flex items-center text-lg font-medium text-gray-700"
-                                    onClick={() => toggleSubRoleDropdown(index)}
+                                    onClick={() => {
+                                      toggleSubRoleDropdown(index);
+                                      toggleDropdowns(index);
+                                    }}
                                   >
                                     {openDropdowns[index] ? (
                                       <ChevronUp className="ml-2 h-6 w-6" />
@@ -1151,15 +1226,13 @@ export const CreateRoleCategory: React.FC = () => {
                       + Add
                     </Button>
                     <Button
-                      className={` text-black70 min-w-[100px] bg-black40 hover:bg-black50`}
+                      className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
                       onClick={() => {
-                        const updatedFields = fields.filter(
-                          (_, index) => !selectedSubRole.includes(index)
-                        );
-                        setSelectedSubRole([]);
-                        form.setValue('subRoleCategories', updatedFields);
+                        if (fields.length > 0) {
+                          remove(fields.length - 1);
+                        }
                       }}
-                      disabled={selectedSubRole.length === 0}
+                      disabled={fields.length === 0}
                     >
                       - Remove
                     </Button>
@@ -1288,8 +1361,8 @@ export const CreateRoleCategory: React.FC = () => {
           >
             {currentStep !== 0 && (
               <Button
-                className={`text-black70  mr-2 bg-black40 hover:bg-black50 `}
-                onClick={discardField}
+                className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
+                onClick={() => setIsDiscardModalOpen(true)}
                 disabled={currentStep === 0}
               >
                 Discard
@@ -1299,8 +1372,8 @@ export const CreateRoleCategory: React.FC = () => {
               {/* {currentStep !== 0 && ( */}
               <div>
                 <Button
-                  className={`text-black70  mr-2 bg-black40 hover:bg-black50 `}
-                  onClick={currentStep === 0 ? discardField : prevStep}
+                  className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
+                  onClick={currentStep === 0 ? () => setIsDiscardModalOpen(true) : prevStep}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
                 </Button>
@@ -1309,7 +1382,7 @@ export const CreateRoleCategory: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 {currentStep === 1 && fields.length === 0 && (
                   <Button
-                    className="text-black70 mr-2 bg-black40 hover:bg-black50"
+                    className="mr-2 bg-black40 text-black70 hover:bg-black50"
                     onClick={handleSkip}
                   >
                     Skip
@@ -1318,7 +1391,7 @@ export const CreateRoleCategory: React.FC = () => {
                 {currentStep === 1 && fields.length > 0 && (
                   <>
                     <Button
-                      className="text-black70 mr-2 bg-black40 hover:bg-black50"
+                      className="mr-2 bg-black40 text-black70 hover:bg-black50"
                       onClick={handleSkip}
                     >
                       Skip
@@ -1410,6 +1483,13 @@ export const CreateRoleCategory: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {/* Discard Changes Modal */}
+      <DiscardChangesModal
+        isModalOpen={isDiscardModalOpen}
+        closeModal={() => setIsDiscardModalOpen(false)}
+        handleDiscard={discardField}
+        entityName="Role Category"
+      />
     </div>
   );
 };

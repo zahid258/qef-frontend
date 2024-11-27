@@ -2,18 +2,16 @@
 'use client';
 import { Key } from 'readline';
 import {
-  // CheckCircle,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
   ChevronRight,
-  Printer,
-  Trash
+  Printer
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUser from '@/components/floating-menu-user';
@@ -21,18 +19,15 @@ import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { useTournament } from '@/context/TournamentContext';
 import NotPrinted from '@/public/notPrint.svg';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
-import Edit from '@/public/edit.svg';
-import Disable from '@/public/lock-slash.svg';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
-import enableDisable from '@/public/enable-Disable.svg';
+import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
   roleCategory: string;
@@ -63,10 +58,6 @@ const UserTable: React.FC<UserTableProps> = ({
   filters
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [dropdownStates, setDropdownStates] = useState<{
-    [key: number]: boolean;
-  }>({});
-  const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
@@ -136,17 +127,6 @@ const UserTable: React.FC<UserTableProps> = ({
     if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
 
-  const toggleDropdown = (id: number) => {
-    setDropdownStates((prev) => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
-  };
-
-  const closeAllDropdowns = () => {
-    setDropdownStates({});
-  };
-
   const openVerifyIdentityModal = (userId: string) => {
     setSelectedUserId(userId);
     setIsVerifyModalOpen(true);
@@ -163,7 +143,7 @@ const UserTable: React.FC<UserTableProps> = ({
     : [];
 
   const handleDisableUser = (userId: Key) => {
-    updateAdminStatus({ userId: +userId, status: 'pending'});
+    updateAdminStatus({ userId: +userId, status: 'pending' });
     toast.success('User disabled successfully.');
   };
 
@@ -182,11 +162,6 @@ const UserTable: React.FC<UserTableProps> = ({
     } else if (selectedUserIds.size === 1) {
       setIsPrintBadgeModalOpen(true);
     }
-  };
-
-  const onEditClick = (user: IUser) => {
-    onEditUser(user);
-    closeAllDropdowns();
   };
 
   const handleSelectAllChange = (checked: boolean) => {
@@ -352,26 +327,25 @@ const UserTable: React.FC<UserTableProps> = ({
                     {tdIndex === 3 && (user.subRoleName || 'N/A')}
                     {tdIndex === 4 && (
                       <Badge
-                        className={`flex min-w-[100px] items-center justify-center border ${
-                          user.status === 'approved'
+                        className={`flex min-w-[100px] items-center justify-center border ${user.status === 'approved'
                             ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
                             : user.status === 'pending'
-                            ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
-                            : 'border-red-500 bg-red-100 text-red-500'
-                        }`}
+                              ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
+                              : 'border-red-500 bg-red-100 text-red-500'
+                          }`}
                         variant={
                           user.status === 'approved'
                             ? 'secondary'
                             : user.status === 'pending'
-                            ? 'outline'
-                            : 'outline'
+                              ? 'outline'
+                              : 'outline'
                         }
                       >
                         {user.status === 'approved'
                           ? 'Approved'
                           : user.status === 'pending'
-                          ? 'Pending'
-                          : 'Rejected'}
+                            ? 'Pending'
+                            : 'Rejected'}
                       </Badge>
                     )}
                     {tdIndex === 5 && (
@@ -415,67 +389,17 @@ const UserTable: React.FC<UserTableProps> = ({
                 </td>
                 {hasPermission(permissions, ['Create Users']) && (
                   <td className="relative p-3 text-right">
-                    <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                      <ThreeDotsButton onClick={() => toggleDropdown(index)} />
-                      {dropdownStates[index] && (
-                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
-                          <ul className="flex flex-col">
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={() => {
-                                  openVerifyIdentityModal(String(user.userId));
-                                  closeAllDropdowns();
-                                }}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Trash className="h-4 w-4" />
-                                <span>Delete</span>
-                              </button>
-                            </li>
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={() => onEditClick(user)}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Image src={Edit} alt="Edit" />
-                                <span>Edit</span>
-                              </button>
-                            </li>
-                            {user.status === 'approved' ? (
-                              <li className="rounded-lg hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    handleDisableUser(user.userId);
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Image src={Disable} alt="Disable" />
-                                  <span>Disable</span>
-                                </button>
-                              </li>
-                            ) : (
-                              <li className="rounded-2xl hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    handleDisableAdmin(+user.userId);
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Image
-                                    src={enableDisable}
-                                    alt=""
-                                    className="h-4 w-4"
-                                  />
-                                  <span>Enable</span>
-                                </button>
-                              </li>
-                            )}
-                          </ul>
-                        </div>
-                      )}
-                    </div>
+                    <UsersTableDropdown
+                      status={user.status}
+                      openVerifyIdentityModal={() =>
+                        openVerifyIdentityModal(String(user.userId))
+                      }
+                      onEditClick={() => onEditUser(user)}
+                      handleDisableUser={() => handleDisableUser(user.userId)}
+                      handleDisableAdmin={() =>
+                        handleDisableAdmin(+user.userId)
+                      }
+                    />
                   </td>
                 )}
               </tr>

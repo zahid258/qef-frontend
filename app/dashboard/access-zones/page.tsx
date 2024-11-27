@@ -40,9 +40,8 @@ export default function AccessZone() {
   return (
     <div className="grid w-full grid-cols-3 gap-5">
       <div
-        className={`${
-          isRightSideOpen ? 'col-span-3 lg:col-span-2' : 'col-span-3'
-        }`}
+        className={`${isRightSideOpen ? 'col-span-3 lg:col-span-2' : 'col-span-3'
+          }`}
       >
         <AccessZoneTable
           editingZoneId={editingZoneId}

@@ -226,28 +226,53 @@ const SupervisorTable = ({
               const isSelected = selectedRow === tournament.tournament_id;
               return (
                 <tr
-                  onClick={() => {
-                    setSelectedRow(tournament.tournament_id);
-                    onStatusClick(tournament);
-                    setTournamentDetails(
-                      tournament.tournament_id,
-                      tournament.official_full_name
-                    );
-                  }}
+
                   key={tournament.tournament_id}
-                  className={`border-b border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${isSelected ? 'bg-gray-100' : ''
+                  className={`border-b border-gray-300  hover:bg-gray-100 ${isSelected ? 'bg-gray-100' : ''
                     }`}
                 >
-                  <td className="cursor-pointer p-4 text-gray-800">
+                  <td className="cursor-pointer p-4 text-gray-800"
+                    onClick={() => {
+                      setSelectedRow(tournament.tournament_id);
+                      onStatusClick(tournament);
+                      setTournamentDetails(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      );
+                    }}>
                     {tournament.official_full_name}
                   </td>
-                  <td className="p-4 text-left text-gray-800">
+                  <td className="p-4 cursor-pointer text-left text-gray-800"
+                    onClick={() => {
+                      setSelectedRow(tournament.tournament_id);
+                      onStatusClick(tournament);
+                      setTournamentDetails(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      );
+                    }}>
                     {formatDate(tournament.start_date)}
                   </td>
-                  <td className="p-4 text-left text-gray-800">
+                  <td className="p-4 cursor-pointer text-left text-gray-800"
+                    onClick={() => {
+                      setSelectedRow(tournament.tournament_id);
+                      onStatusClick(tournament);
+                      setTournamentDetails(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      );
+                    }}>
                     {formatDate(tournament.end_date)}
                   </td>
-                  <td className="p-4 text-left text-gray-800">
+                  <td className="p-4 cursor-pointer text-left text-gray-800"
+                    onClick={() => {
+                      setSelectedRow(tournament.tournament_id);
+                      onStatusClick(tournament);
+                      setTournamentDetails(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      );
+                    }}>
                     {tournament.location}
                   </td>
                   <td className="p-3 text-center">

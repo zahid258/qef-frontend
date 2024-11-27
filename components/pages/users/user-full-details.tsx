@@ -55,7 +55,7 @@ const UserFullDetails = ({
       {/* Left Side: User Details */}
       {redirect && (
         <div className="flex w-[60%] flex-col">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="  flex items-center justify-between">
             <h2 className="text-xl font-normal text-gray-800">User Details</h2>
             <button
               onClick={onClose}
@@ -65,12 +65,12 @@ const UserFullDetails = ({
             </button>
           </div>
 
-          <div className="flex-grow rounded-lg bg-charcoal p-6 shadow-lg">
-            <div className="mb-6 flex items-center">
+          <div className="flex-grow flex-col gap-y-2 flex rounded-lg bg-charcoal p-6 shadow-lg">
+            <div className=" flex items-center">
               <Image
                 width={80}
                 height={80}
-                src="/profile-image.jpeg"
+                src={user.profileImage || "/user.jpeg"}
                 alt={user.name}
                 className="mr-4 h-20 w-20 rounded-full"
               />
@@ -100,7 +100,7 @@ const UserFullDetails = ({
               </div>
             </div>
 
-            <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
+            <div className=" rounded-lg bg-white p-4 shadow-sm">
               <h3 className="text-xs font-semibold text-gray-600">
                 BADGE INFORMATION
               </h3>
@@ -114,7 +114,7 @@ const UserFullDetails = ({
               </div>
             </div>
 
-            <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
+            <div className=" rounded-lg bg-white p-4 shadow-sm">
               <h3 className="text-xs font-semibold text-gray-600">
                 CONTACT INFORMATION
               </h3>
@@ -124,7 +124,7 @@ const UserFullDetails = ({
               </div>
             </div>
 
-            <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
+            <div className=" rounded-lg bg-white p-4 shadow-sm">
               <h3 className="text-xs font-semibold text-gray-600">
                 PERSONAL INFORMATION
               </h3>

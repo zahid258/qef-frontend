@@ -17,6 +17,7 @@ interface IAdminUserResponse {
 
 interface InviteAdminVariables extends IInviteAdminRequest {
   token: string;
+  resend?: boolean;
 }
 
 export const useInviteNewAdmin = (): UseMutationResult<
@@ -26,8 +27,8 @@ export const useInviteNewAdmin = (): UseMutationResult<
 > => {
   const queryClient = useQueryClient();
   return useMutation<IAdminUserResponse, Error, InviteAdminVariables>({
-    mutationFn: ({ token, fullName, email }: InviteAdminVariables) =>
-      inviteNewAdmin(token, fullName, email),
+    mutationFn: ({ token, fullName, email, resend }: InviteAdminVariables) =>
+      inviteNewAdmin(token, fullName, email, resend),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
     }

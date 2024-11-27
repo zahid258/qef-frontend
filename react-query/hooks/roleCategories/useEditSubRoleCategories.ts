@@ -9,6 +9,7 @@ import { ISubRoleCategory } from '@/interface/role-categories/getRoleCategories'
 interface UseEditSubRoleCategoryOptions {
   token: string;
   subRoleCategoryId: string;
+  roleCategoryId: string;
   engName: string;
   arbName: string;
   maxUsers: number;
@@ -32,6 +33,7 @@ export const useEditSubRoleCategory = (): UseMutationResult<
     mutationFn: ({
       token,
       subRoleCategoryId,
+      roleCategoryId,
       engName,
       arbName,
       maxUsers,
@@ -41,6 +43,7 @@ export const useEditSubRoleCategory = (): UseMutationResult<
       editSubRoleCategory({
         token,
         subRoleCategoryId,
+        roleCategoryId,
         engName,
         arbName,
         maxUsers,

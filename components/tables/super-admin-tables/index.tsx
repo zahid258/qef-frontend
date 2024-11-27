@@ -33,6 +33,7 @@ import { IAdminUser } from '@/interface/super-admin/getAllAdminUser';
 import ThreeDotsButton from '../../ui/three-dots-button';
 
 interface SuperAdminTableProps {
+  editingUserId?: any
   onInviteClick: () => void;
   onEditClick: (userId: number) => void;
   onSuperAdminClick: () => void;
@@ -40,7 +41,8 @@ interface SuperAdminTableProps {
 
 const SuperAdminTable = ({
   onInviteClick,
-  onEditClick
+  onEditClick,
+  editingUserId
 }: SuperAdminTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [searchActive, setSearchActive] = useState(false);
@@ -71,6 +73,7 @@ const SuperAdminTable = ({
         (tempFilteredUsers?.length || 0) / usersPerPage
       );
       setTotalPages(tempTotalPages);
+
       if (tempFilteredUsers && tempFilteredUsers?.length > 0) {
         setFilteredUsers([...tempFilteredUsers]);
       }
@@ -193,6 +196,7 @@ const SuperAdminTable = ({
   useEffect(() => {
     const startIndex = (currentPage - 1) * usersPerPage;
     let tempSortedUsers: any = [];
+
     if (filteredUsers?.length > 0 && sortType) {
       if (sortType == 'desc') {
         tempSortedUsers = filteredUsers?.sort(
@@ -207,11 +211,13 @@ const SuperAdminTable = ({
             new Date(b.created_at as string).getTime()
         );
       }
+
       if (tempSortedUsers && tempSortedUsers?.length > 0) {
         const tempCurrentUsers = tempSortedUsers?.slice(
           startIndex,
           startIndex + usersPerPage
         );
+
         if (tempCurrentUsers && tempCurrentUsers?.length > 0) {
           setCurrentUsers([...tempCurrentUsers]);
         }
@@ -244,7 +250,7 @@ const SuperAdminTable = ({
     fullName: string,
     token: string
   ) => {
-    inviteAdmin({ email, fullName, token });
+    inviteAdmin({ email, fullName, token, resend: true });
   };
 
   useEffect(() => {
@@ -297,6 +303,7 @@ const SuperAdminTable = ({
     if (isDeleteSuccess) {
       toast.success('Super Admin deleted successfully');
     }
+
     if (isDeleteError) {
       toast.error('Error in deleting super admin');
     }
@@ -319,11 +326,10 @@ const SuperAdminTable = ({
           )}
           <button
             onClick={toggleSearch}
-            className={`rounded-lg p-1.5 ${
-              searchActive
-                ? 'bg-maroon text-white'
-                : 'bg-transparent text-gray-500'
-            }`}
+            className={`rounded-lg p-1.5 ${searchActive
+              ? 'bg-maroon text-white'
+              : 'bg-transparent text-gray-500'
+              }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
@@ -342,18 +348,16 @@ const SuperAdminTable = ({
               <button
                 onClick={() => setCurrentPage(1)}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === 1 ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronFirst className="size-5" />
               </button>
               <button
                 onClick={handlePrevPage}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === 1 ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronLeft className="size-5" />
               </button>
@@ -363,18 +367,16 @@ const SuperAdminTable = ({
               <button
                 onClick={handleNextPage}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === totalPages ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronRight className="size-5" />
               </button>
               <button
                 onClick={() => setCurrentPage(totalPages)}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === totalPages ? 'opacity-50' : ''
-                }`}
+                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                  }`}
               >
                 <ChevronLast className="size-5" />
               </button>
@@ -396,13 +398,13 @@ const SuperAdminTable = ({
               { title: '', className: 'text-right w-[5%]' }
             ]}
             onSort={onSort}
-            sortKey={'Created on'}
+            sortKey="Created on"
             sortType={sortType}
           />
           <tbody>
             {currentUsers && currentUsers.length > 0 ? (
               currentUsers.map((admin) => (
-                <tr key={admin.user_id} className="border-t border-gray-300">
+                <tr key={admin.user_id} className={`border-t hover:bg-gray-100 border-gray-300 ${admin.user_id === editingUserId ? "bg-gray-100" : ""} `}>
                   <td className="p-4">
                     <Checkbox />
                   </td>

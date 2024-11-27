@@ -18,6 +18,7 @@ interface IAdminUserResponse {
 
 interface InviteAdminVariables extends IInviteAdminRequest {
   token: string;
+  resend?: boolean;
 }
 
 export const useInviteAdmin = (): UseMutationResult<
@@ -31,9 +32,10 @@ export const useInviteAdmin = (): UseMutationResult<
       token,
       fullName,
       email,
-      assignedRoles
+      assignedRoles,
+      resend
     }: InviteAdminVariables) =>
-      inviteAdmin(token, fullName, email, assignedRoles),
+      inviteAdmin(token, fullName, email, assignedRoles, resend),
     onSuccess: () => {
       queryClient.refetchQueries({ queryKey: ['adminUsers'] });
     }

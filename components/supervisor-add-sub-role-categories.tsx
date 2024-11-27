@@ -138,7 +138,8 @@ const SupervisorAddSubRoleCategories: React.FC<
         occupation: user.designation,
         national_id: user.nationalId,
         roleCategoryId: categoryDetails.roleCategoryId,
-        subRoleCategoryId: categoryDetails.subRoleCategoryId
+        subRoleCategoryId: categoryDetails.subRoleCategoryId,
+        status: false,
       };
       registerUser(registrationData);
     });

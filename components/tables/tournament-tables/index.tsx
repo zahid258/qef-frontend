@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
@@ -20,6 +20,7 @@ import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTo
 import { formatDate } from '@/utils/formateDate';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
+import TournamentTableDropdown from './TournamentTableDropdown';
 
 const TournamentTable = ({
   activeTab,
@@ -29,10 +30,6 @@ const TournamentTable = ({
   searchText: string;
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [dropdownStates, setDropdownStates] = useState<{
-    [key: number]: boolean;
-  }>({});
-  const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedTournamentId, setSelectedTournamentId] = useState<
     string | null
@@ -77,17 +74,6 @@ const TournamentTable = ({
 
   const handleNextPage = () => {
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
-  };
-
-  const toggleDropdown = (id: number) => {
-    setDropdownStates((prev) => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
-  };
-
-  const closeAllDropdowns = () => {
-    setDropdownStates({});
   };
 
   const openVerifyIdentityModal = (tournamentId: number) => {
@@ -137,26 +123,8 @@ const TournamentTable = ({
     }
   };
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      Object.keys(dropdownRefs.current).forEach((key) => {
-        const ref = dropdownRefs.current[parseInt(key)];
-
-        if (ref && !ref.contains(event.target as Node)) {
-          setDropdownStates((prev) => ({ ...prev, [parseInt(key)]: false }));
-        }
-      });
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
-
   return (
-    <div className="min-w-screen min-h-screen rounded-xl bg-white p-5">
+    <div className="min-w-screen  rounded-xl bg-white p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -265,11 +233,19 @@ const TournamentTable = ({
                       : 'border-b'
                   }`}
                 >
-                  <td className="p-3 text-gray-400">
+                  <td className={`p-3 text-gray-400 cursor-pointer `}
+                    onClick={() =>
+                      handleTournamentClick(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      )
+
+                    }>
                     {index + 1 + (currentPage - 1) * 10}
                   </td>
                   <td
                     className="cursor-pointer p-3 text-gray-800 hover:text-blue-500"
+
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
@@ -279,13 +255,32 @@ const TournamentTable = ({
                   >
                     {tournament.official_full_name}
                   </td>
-                  <td className="p-3 text-left text-gray-800">
+                  <td className="p-3 text-left cursor-pointer text-gray-800"
+                    onClick={() =>
+                      handleTournamentClick(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      )
+                    }>
                     {formatDate(tournament.start_date)}
                   </td>
-                  <td className="p-3 text-left text-gray-800">
+                  <td className="p-3 text-left cursor-pointer text-gray-800"
+
+                    onClick={() =>
+                      handleTournamentClick(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      )
+                    }>
                     {formatDate(tournament.end_date)}
                   </td>
-                  <td className="p-3 text-left text-gray-800">
+                  <td className="p-3 text-left cursor-pointer text-gray-800"
+                    onClick={() =>
+                      handleTournamentClick(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      )
+                    }>
                     {tournament.location}
                   </td>
                   {activeTab === 'current' && (
@@ -304,44 +299,11 @@ const TournamentTable = ({
                     'Duplicate Tournaments'
                   ]) && (
                     <td className="relative p-4 text-right">
-                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                        <button
-                          className="flex h-10 w-10 items-start justify-center rounded-lg border-2 border-gray-700 text-xl font-bold text-gray-700 focus:outline-none"
-                          onClick={() => toggleDropdown(index)}
-                        >
-                          <span className="text-xl font-bold">...</span>
-                        </button>
-                        {dropdownStates[index] && (
-                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                            <ul className="flex flex-col">
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    handleDuplicateTournament();
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <span>Duplicate</span>
-                                </button>
-                              </li>
-                              <li className="rounded-2xl hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    openVerifyIdentityModal(
-                                      tournament.tournament_id
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <span>Delete</span>
-                                </button>
-                              </li>
-                            </ul>
-                          </div>
-                        )}
-                      </div>
+                      <TournamentTableDropdown
+                        tournament={tournament}
+                        handleDuplicateTournament={handleDuplicateTournament}
+                        openVerifyIdentityModal={openVerifyIdentityModal}
+                      />
                     </td>
                   )}
                 </tr>
