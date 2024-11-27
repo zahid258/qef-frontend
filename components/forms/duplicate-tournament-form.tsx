@@ -154,6 +154,7 @@ const DuplicateTournamentForm = ({
     }
 
     const parsedDate = parse(value, 'MM/dd/yyyy', new Date());
+
     if (!isNaN(parsedDate.getTime())) {
       if (type === 'start') {
         setStartDate(parsedDate);
