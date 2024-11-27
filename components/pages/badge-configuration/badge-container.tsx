@@ -1,13 +1,13 @@
 /* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
-import { Button } from '@/components/ui/button';
-import { IUserResponse } from '@/interface/users/mutliUsers';
-import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import React, { useRef } from 'react';
+import { CustomUser } from '@/auth.config';
+import { Button } from '@/components/ui/button';
+import { IUserResponse } from '@/interface/users/mutliUsers';
+import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 
 interface BadgeContainerProps {
