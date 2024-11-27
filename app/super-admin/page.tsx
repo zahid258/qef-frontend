@@ -45,11 +45,11 @@ const SuperAdmin = () => {
     <BaseLayout title="Super Admin Management">
       <div className="grid w-full grid-cols-3 gap-x-4">
         <div
-          className={`${
-            isRightSideOpen ? 'col-span-3 lg:col-span-2' : 'col-span-3'
-          }`}
+          className={`${isRightSideOpen ? 'col-span-3 lg:col-span-2' : 'col-span-3'
+            }`}
         >
           <SuperAdminTable
+            editingUserId={editingUserId}
             onInviteClick={() => handleModalOpen('invite')}
             onEditClick={(userId) => handleModalOpen('edit', userId)}
             onSuperAdminClick={() => handleModalOpen('details')}

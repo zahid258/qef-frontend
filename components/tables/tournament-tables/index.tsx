@@ -233,11 +233,19 @@ const TournamentTable = ({
                       : 'border-b'
                   }`}
                 >
-                  <td className="p-3 text-gray-400">
+                  <td className={`p-3 text-gray-400 cursor-pointer `}
+                    onClick={() =>
+                      handleTournamentClick(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      )
+
+                    }>
                     {index + 1 + (currentPage - 1) * 10}
                   </td>
                   <td
                     className="cursor-pointer p-3 text-gray-800 hover:text-blue-500"
+
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
@@ -247,13 +255,32 @@ const TournamentTable = ({
                   >
                     {tournament.official_full_name}
                   </td>
-                  <td className="p-3 text-left text-gray-800">
+                  <td className="p-3 text-left cursor-pointer text-gray-800"
+                    onClick={() =>
+                      handleTournamentClick(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      )
+                    }>
                     {formatDate(tournament.start_date)}
                   </td>
-                  <td className="p-3 text-left text-gray-800">
+                  <td className="p-3 text-left cursor-pointer text-gray-800"
+
+                    onClick={() =>
+                      handleTournamentClick(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      )
+                    }>
                     {formatDate(tournament.end_date)}
                   </td>
-                  <td className="p-3 text-left text-gray-800">
+                  <td className="p-3 text-left cursor-pointer text-gray-800"
+                    onClick={() =>
+                      handleTournamentClick(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      )
+                    }>
                     {tournament.location}
                   </td>
                   {activeTab === 'current' && (

@@ -54,7 +54,9 @@ import { useGenerateForm } from '@/react-query/hooks/form/useGenerateForm';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
+import { getTextColor } from '@/utils/access-zone-Text-color';
 import 'react-phone-input-2/lib/style.css';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -114,7 +116,10 @@ export const CreateRoleCategory: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [, setCroppedImage] = useState<string | null>(null);
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [crop, setCrop] = useState({
+    x: 0,
+    y: 0
+  });
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [formData, setFormData] = useState<Record<string, string>>({});
@@ -139,7 +144,9 @@ export const CreateRoleCategory: React.FC = () => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { data: adminsData } = useGetAdminUsers({ token });
+  const { data: adminsData } = useGetAdminUsers({
+    token
+  });
   const admins = adminsData?.adminUsers;
 
   const { data: accessZones } = useGetAccessZones({
@@ -418,7 +425,10 @@ export const CreateRoleCategory: React.FC = () => {
   const handleModalClose = () => {
     setIsModalOpen(false);
     setFile(null);
-    setCrop({ x: 0, y: 0 });
+    setCrop({
+      x: 0,
+      y: 0
+    });
     setZoom(1);
     setRotation(0);
   };
@@ -470,7 +480,20 @@ export const CreateRoleCategory: React.FC = () => {
       form.reset();
       setSelectedItems([]);
     } else if (currentStep === 1) {
-      fields.forEach((_, index) => remove(index));
+      const currentSubRoles = form.getValues('subRoleCategories');
+      const resetSubRoles = currentSubRoles.map((subRole) => ({
+        ...subRole,
+        subRoleCategoryName: '',
+        arabicSubRoleCategoryName: '',
+        maxIndividuals: 0,
+        supervisorName: '',
+        supervisorEmail: '',
+        assignedZones: []
+      }));
+
+      form.setValue('subRoleCategories', resetSubRoles);
+      setSelectedSubRole([]);
+      setSelectedRoleItems([]);
     } else {
       // Reset only input fields for step 2
       setSortedFields((prevFields) =>
@@ -490,6 +513,9 @@ export const CreateRoleCategory: React.FC = () => {
       prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
     );
   };
+
+  const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
+
   return (
     <div className="w-full ">
       {/* Stepper */}
@@ -957,7 +983,7 @@ export const CreateRoleCategory: React.FC = () => {
                                 <div
                                   ref={(el) =>
                                     (dropdownRefs.current[index] = el)
-                                  } // Assign ref for each dropdown
+                                  }
                                   className="flex w-full justify-end gap-2"
                                 >
                                   <div className="flex w-full justify-between">
@@ -985,7 +1011,9 @@ export const CreateRoleCategory: React.FC = () => {
                                               className="cursor-pointer text-xs"
                                               style={{
                                                 backgroundColor: item.color,
-                                                color: '#000',
+                                                color: getTextColor(
+                                                  String(item.color)
+                                                ), // Determine text color based on background
                                                 padding: '4px 8px',
                                                 borderRadius: '4px'
                                               }}
@@ -1018,7 +1046,9 @@ export const CreateRoleCategory: React.FC = () => {
                                                 backgroundColor:
                                                   zone.access_zone_color ||
                                                   '#FFFFFF',
-                                                color: '#000000',
+                                                color: getTextColor(
+                                                  String(zone.access_zone_color)
+                                                ),
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '4px'
@@ -1198,13 +1228,11 @@ export const CreateRoleCategory: React.FC = () => {
                     <Button
                       className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
                       onClick={() => {
-                        const updatedFields = fields.filter(
-                          (_, index) => !selectedSubRole.includes(index)
-                        );
-                        setSelectedSubRole([]);
-                        form.setValue('subRoleCategories', updatedFields);
+                        if (fields.length > 0) {
+                          remove(fields.length - 1);
+                        }
                       }}
-                      disabled={selectedSubRole.length === 0}
+                      disabled={fields.length === 0}
                     >
                       - Remove
                     </Button>
@@ -1334,7 +1362,7 @@ export const CreateRoleCategory: React.FC = () => {
             {currentStep !== 0 && (
               <Button
                 className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
-                onClick={discardField}
+                onClick={() => setIsDiscardModalOpen(true)}
                 disabled={currentStep === 0}
               >
                 Discard
@@ -1345,7 +1373,7 @@ export const CreateRoleCategory: React.FC = () => {
               <div>
                 <Button
                   className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
-                  onClick={currentStep === 0 ? discardField : prevStep}
+                  onClick={currentStep === 0 ? () => setIsDiscardModalOpen(true) : prevStep}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
                 </Button>
@@ -1455,6 +1483,13 @@ export const CreateRoleCategory: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {/* Discard Changes Modal */}
+      <DiscardChangesModal
+        isModalOpen={isDiscardModalOpen}
+        closeModal={() => setIsDiscardModalOpen(false)}
+        handleDiscard={discardField}
+        entityName="Role Category"
+      />
     </div>
   );
 };

@@ -93,9 +93,8 @@ const AccreditationPortal = () => {
                 setActiveModal(null);
                 setUserDetails(null);
               }}
-              className={`rounded-xl !bg-transparent  bg-none px-4 py-2 !text-black ${
-                activeModalTab === tab ? '!bg-white' : ''
-              }`}
+              className={`rounded-xl !bg-transparent  bg-none px-4 py-2 !text-black ${activeModalTab === tab ? '!bg-white' : ''
+                }`}
               value={tab}
             >
               {tab}

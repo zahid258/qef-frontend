@@ -1,3 +1,4 @@
+/* eslint-disable import/no-unused-modules */
 /* eslint-disable max-lines */
 'use client';
 import {
@@ -55,6 +56,8 @@ import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditR
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
 import 'react-phone-input-2/lib/style.css';
+import { getTextColor } from '@/utils/access-zone-Text-color';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -105,7 +108,7 @@ export const EditRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const { fields, append } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -142,6 +145,8 @@ export const EditRoleCategory: React.FC = () => {
   const [selectedRoleItems, setSelectedRoleItems] = useState<
     Array<{ name: string; color: string; index: number; id: string }>
   >([]);
+
+  const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -247,10 +252,6 @@ export const EditRoleCategory: React.FC = () => {
     isError: formError
   } = useUpdateForm();
 
-  // const { remove } = useFieldArray({
-  //   control,
-  //   name: 'subRoleCategories'
-  // });
   const steps = RoleSteps;
 
   const handleCreate = () => {
@@ -455,31 +456,36 @@ export const EditRoleCategory: React.FC = () => {
   };
 
   const discardField = () => {
-    if (!initialValuesRef.current) {
-      return;
-    }
-
-    // Reset the current step's data to initial values
     if (currentStep === 0) {
       form.reset({
-        englishRoleName: initialValuesRef.current.englishRoleName,
-        arabicRoleName: initialValuesRef.current.arabicRoleName,
-        assignedAdmins: initialValuesRef.current.assignedAdmins
+        englishRoleName: '',
+        arabicRoleName: '',
+        assignedAdmins: []
       });
-      setSelectedItems(
-        roleCategoryDetails?.data?.roleCategory.Admins.map(
-          (admin) => `${admin.first_name} ${admin.last_name}`
-        ) || []
-      );
+      setSelectedItems([]);
     } else if (currentStep === 1) {
-      form.setValue(
-        'subRoleCategories',
-        initialValuesRef.current.subRoleCategories
-      );
-      setSelectedSubRole([]); // Clear selected sub-roles
+      const currentSubRoles = form.getValues('subRoleCategories');
+      const resetSubRoles = currentSubRoles.map(subRole => ({
+        ...subRole,
+        subRoleCategoryName: '',
+        arabicSubRoleCategoryName: '',
+        maxIndividuals: 0,
+        supervisorName: '',
+        supervisorEmail: '',
+        assignedZones: []
+      }));
+
+      form.setValue('subRoleCategories', resetSubRoles);
+      setSelectedSubRole([]);
+      setSelectedRoleItems([]);
     } else if (currentStep === 2) {
-      setSelectedFields([]); // Clear selected fields
-      setFormData({}); // Clear form preview data
+      setSortedFields((prevFields) =>
+        prevFields.map((field) => ({
+          ...field,
+          value: ''
+        }))
+      );
+      setFormData({});
     }
   };
 
@@ -570,16 +576,16 @@ export const EditRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 0 && index === 0)) && (
-                  <span className="text-nowrap text-[16px] text-black">
-                    {step.step}
-                  </span>
-                )}
+                    <span className="text-nowrap text-[16px] text-black">
+                      {step.step}
+                    </span>
+                  )}
                 {(currentStep === index ||
                   (currentStep === 0 && index === 0)) && (
-                  <div className="flex w-full ">
-                    <div className="h-[3px] flex-grow bg-white" />
-                  </div>
-                )}
+                    <div className="flex w-full ">
+                      <div className="h-[3px] flex-grow bg-white" />
+                    </div>
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -592,10 +598,10 @@ export const EditRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 0 && index === 0)) && (
-                  <div className="flex w-full ">
-                    <div className="h-[3px] flex-grow bg-white" />
-                  </div>
-                )}
+                    <div className="flex w-full ">
+                      <div className="h-[3px] flex-grow bg-white" />
+                    </div>
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -622,10 +628,10 @@ export const EditRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 1 && index === 0)) && (
-                  <div className="flex w-full items-center  justify-start gap-[12px]">
-                    <div className="h-[3px] flex-grow bg-[#881439]" />
-                  </div>
-                )}
+                    <div className="flex w-full items-center  justify-start gap-[12px]">
+                      <div className="h-[3px] flex-grow bg-[#881439]" />
+                    </div>
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -638,14 +644,14 @@ export const EditRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 1 && index === 0)) && (
-                  <span className=" text-nowrap  text-[16px] font-normal text-black">
-                    {step.step}
-                  </span>
-                )}
+                    <span className=" text-nowrap  text-[16px] font-normal text-black">
+                      {step.step}
+                    </span>
+                  )}
                 {(currentStep === index ||
                   (currentStep === 1 && index === 0)) && (
-                  <div className="h-[3px] w-full   bg-white" />
-                )}
+                    <div className="h-[3px] w-full   bg-white" />
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -672,8 +678,8 @@ export const EditRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 2 && index === 0)) && (
-                  <div className="h-[3px] w-full bg-[#881439]" />
-                )}
+                    <div className="h-[3px] w-full bg-[#881439]" />
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -686,8 +692,8 @@ export const EditRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 2 && index === 0)) && (
-                  <div className="h-[3px] w-full bg-[#881439]" />
-                )}
+                    <div className="h-[3px] w-full bg-[#881439]" />
+                  )}
                 <div
                   className={cn(
                     'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -700,12 +706,12 @@ export const EditRoleCategory: React.FC = () => {
                 </div>
                 {(currentStep === index ||
                   (currentStep === 2 && index === 0)) && (
-                  <div className="flex w-full items-center  justify-start gap-[12px]">
-                    <span className="text-nowrap  text-[16px] font-normal text-black">
-                      {step.step}
-                    </span>
-                  </div>
-                )}
+                    <div className="flex w-full items-center  justify-start gap-[12px]">
+                      <span className="text-nowrap  text-[16px] font-normal text-black">
+                        {step.step}
+                      </span>
+                    </div>
+                  )}
               </div>
             )}
           </>
@@ -714,10 +720,9 @@ export const EditRoleCategory: React.FC = () => {
 
       <Form {...form}>
         <form
-          onSubmit={form.handleSubmit(() => {})}
-          className={`"  space-y-8 ${
-            currentStep === 0 && 'relative max-w-[50%]'
-          }`}
+          onSubmit={form.handleSubmit(() => { })}
+          className={`"  space-y-8 ${currentStep === 0 && 'relative max-w-[50%]'
+            }`}
         >
           {/* General Information Step */}
           {currentStep === 0 && (
@@ -767,7 +772,7 @@ export const EditRoleCategory: React.FC = () => {
                 control={control}
                 name="assignedAdmins"
                 render={({ field }) => (
-                  <FormItem className="rounded-lg bg-white p-3">
+                  <FormItem className="h-24 rounded-lg bg-white p-3">
                     <FormLabel className="font-normal text-gray-500">
                       Assigned Admins
                     </FormLabel>
@@ -910,9 +915,8 @@ export const EditRoleCategory: React.FC = () => {
                 </div>
               ) : (
                 <div
-                  className={`${
-                    fields.length > 2 ? 'max-h-screen' : 'min-h-screen'
-                  } selectscroll overflow-y-auto px-1 py-4`}
+                  className={`${fields.length > 2 ? 'max-h-screen' : 'min-h-screen'
+                    } selectscroll overflow-y-auto px-1 py-4`}
                 >
                   {fields.map((fields, index) => {
                     const selected = selectedSubRole.includes(index);
@@ -927,9 +931,8 @@ export const EditRoleCategory: React.FC = () => {
                           <Checkbox
                             checked={selected}
                             onClick={() => toggleSelectSubRole(index)}
-                            className={`rounded-md border-2 border-white !bg-transparent p-1 ${
-                              selected && '!bg-gold'
-                            }`}
+                            className={`rounded-md border-2 border-white !bg-transparent p-1 ${selected && '!bg-gold'
+                              }`}
                           />
                           <span className="text-xs text-white">
                             sub role category {index + 1}
@@ -1035,7 +1038,7 @@ export const EditRoleCategory: React.FC = () => {
                                                   (prevItem) =>
                                                     !(
                                                       prevItem.name ===
-                                                        item.name &&
+                                                      item.name &&
                                                       prevItem.id === fields.id
                                                     )
                                                 )
@@ -1048,7 +1051,7 @@ export const EditRoleCategory: React.FC = () => {
                                               className="cursor-pointer text-xs"
                                               style={{
                                                 backgroundColor: item.color,
-                                                color: '#000',
+                                                color: getTextColor(String(item.color)),
                                                 padding: '4px 8px',
                                                 borderRadius: '4px'
                                               }}
@@ -1081,7 +1084,7 @@ export const EditRoleCategory: React.FC = () => {
                                                 backgroundColor:
                                                   zone.access_zone_color ||
                                                   '#FFFFFF',
-                                                color: '#000000',
+                                                color: getTextColor(String(zone.access_zone_color)),
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '4px'
@@ -1100,9 +1103,9 @@ export const EditRoleCategory: React.FC = () => {
                                                         (item: any) =>
                                                           !(
                                                             item.id ===
-                                                              fields.id &&
+                                                            fields.id &&
                                                             item.name ===
-                                                              zone.name
+                                                            zone.name
                                                           )
                                                       );
                                                     } else {
@@ -1295,15 +1298,13 @@ export const EditRoleCategory: React.FC = () => {
                           subRoleCategoryName: '',
                           arabicSubRoleCategoryName: '',
                           maxIndividuals: 0,
-                          supervisorName: `${
-                            roleCategoryDetails?.data?.roleCategory
-                              ?.SubRoleCategories[0]?.supervisor?.first_name ||
+                          supervisorName: `${roleCategoryDetails?.data?.roleCategory
+                            ?.SubRoleCategories[0]?.supervisor?.first_name ||
                             ''
-                          } ${
-                            roleCategoryDetails?.data?.roleCategory
+                            } ${roleCategoryDetails?.data?.roleCategory
                               ?.SubRoleCategories[0]?.supervisor?.last_name ||
                             ''
-                          }`,
+                            }`,
                           supervisorEmail:
                             roleCategoryDetails?.data?.roleCategory
                               ?.SubRoleCategories[0]?.supervisor?.email || '',
@@ -1316,13 +1317,11 @@ export const EditRoleCategory: React.FC = () => {
                     <Button
                       className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
                       onClick={() => {
-                        const updatedFields = fields.filter(
-                          (_, index) => !selectedSubRole.includes(index)
-                        );
-                        setSelectedSubRole([]);
-                        form.setValue('subRoleCategories', updatedFields);
+                        if (fields.length > 0) {
+                          remove(fields.length - 1);
+                        }
                       }}
-                      disabled={selectedSubRole.length === 0}
+                      disabled={fields.length === 0}
                     >
                       - Remove
                     </Button>
@@ -1384,7 +1383,7 @@ export const EditRoleCategory: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   {sortedFields.map((field) =>
                     selectedFields.includes(field.field_id) &&
-                    field.field_id !== 9 ? (
+                      field.field_id !== 9 ? (
                       <div key={field.field_id}>
                         <Input
                           label={field.field_name}
@@ -1531,14 +1530,13 @@ export const EditRoleCategory: React.FC = () => {
           )}
           {/* Action Buttons */}
           <div
-            className={`mt-8 flex w-full justify-end  ${
-              currentStep !== 0 ? 'justify-between' : 'justify-end'
-            } `}
+            className={`mt-8 flex w-full justify-end  ${currentStep !== 0 ? 'justify-between' : 'justify-end'
+              } `}
           >
             {currentStep !== 0 && (
               <Button
                 className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
-                onClick={discardField}
+                onClick={() => setIsDiscardModalOpen(true)}
                 disabled={currentStep === 0}
               >
                 Discard
@@ -1549,7 +1547,7 @@ export const EditRoleCategory: React.FC = () => {
               <div>
                 <Button
                   className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
-                  onClick={currentStep === 0 ? discardField : prevStep}
+                  onClick={currentStep === 0 ? () => setIsDiscardModalOpen(true) : prevStep}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
                 </Button>
@@ -1575,7 +1573,7 @@ export const EditRoleCategory: React.FC = () => {
                     <Button
                       className="bg-maroon text-white"
                       onClick={nextStep}
-                      // disabled={isPending || isCreatingSubRole}
+                    // disabled={isPending || isCreatingSubRole}
                     >
                       Next
                     </Button>
@@ -1685,6 +1683,13 @@ export const EditRoleCategory: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {/* Discard Changes Modal */}
+      <DiscardChangesModal
+        isModalOpen={isDiscardModalOpen}
+        closeModal={() => setIsDiscardModalOpen(false)}
+        handleDiscard={discardField}
+        entityName="Role Category"
+      />
     </div>
   );
 };
@@ -1735,11 +1740,10 @@ const SortableRow: React.FC<SortableRowProps> = ({
         <button
           onClick={() => handleToggleField(field.field_id)}
           disabled={field.is_required}
-          className={`mr-2 rounded-full p-1 text-white ${
-            selectedFields.includes(field.field_id)
-              ? 'bg-red-600'
-              : 'bg-green-600'
-          } ${field.is_required ? 'cursor-not-allowed opacity-50' : ''}`}
+          className={`mr-2 rounded-full p-1 text-white ${selectedFields.includes(field.field_id)
+            ? 'bg-red-600'
+            : 'bg-green-600'
+            } ${field.is_required ? 'cursor-not-allowed opacity-50' : ''}`}
         >
           {selectedFields.includes(field.field_id) ? (
             <MinusIcon className="h-4 w-4" />

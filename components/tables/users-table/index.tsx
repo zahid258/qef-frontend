@@ -327,26 +327,25 @@ const UserTable: React.FC<UserTableProps> = ({
                     {tdIndex === 3 && (user.subRoleName || 'N/A')}
                     {tdIndex === 4 && (
                       <Badge
-                        className={`flex min-w-[100px] items-center justify-center border ${
-                          user.status === 'approved'
+                        className={`flex min-w-[100px] items-center justify-center border ${user.status === 'approved'
                             ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
                             : user.status === 'pending'
-                            ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
-                            : 'border-red-500 bg-red-100 text-red-500'
-                        }`}
+                              ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
+                              : 'border-red-500 bg-red-100 text-red-500'
+                          }`}
                         variant={
                           user.status === 'approved'
                             ? 'secondary'
                             : user.status === 'pending'
-                            ? 'outline'
-                            : 'outline'
+                              ? 'outline'
+                              : 'outline'
                         }
                       >
                         {user.status === 'approved'
                           ? 'Approved'
                           : user.status === 'pending'
-                          ? 'Pending'
-                          : 'Rejected'}
+                            ? 'Pending'
+                            : 'Rejected'}
                       </Badge>
                     )}
                     {tdIndex === 5 && (
