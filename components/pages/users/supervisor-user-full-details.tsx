@@ -4,8 +4,6 @@ import { useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
-import EditIcon from '@/public/edit.svg';
-import DisableIcon from '@/public/lock-slash.svg';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import BadgePreview, {
@@ -17,7 +15,6 @@ const SupervisorUserFullDetails = ({
   user,
   onClose,
   redirect,
-  onEditClick
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
@@ -80,7 +77,8 @@ const SupervisorUserFullDetails = ({
                 <p className="text-gray-600">{user.subRoleCategory}</p>
                 <p className="text-gray-400">{user.roleCategory}</p>
               </div>
-              <div className="flex space-x-3">
+              {/* <div className="flex space-x-3">
+              //TODO: This is not needed
                 <button className="text-gray-500 hover:text-gray-700">
                   <Image src={DisableIcon} alt="Disable" className="h-5 w-5" />
                 </button>
@@ -90,7 +88,7 @@ const SupervisorUserFullDetails = ({
                 >
                   <Image src={EditIcon} alt="Edit" className="h-5 w-5" />
                 </button>
-              </div>
+              </div> */}
             </div>
 
             <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
