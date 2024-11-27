@@ -1,5 +1,6 @@
 import { useMutation, UseMutationResult } from '@tanstack/react-query';
 import { resetPassword } from '@/react-query/api/auth/updatePassword';
+import toast from 'react-hot-toast';
 
 interface ResetPasswordVariables {
   token: string;
@@ -24,6 +25,7 @@ export const useResetPassword = (
     },
     onSuccess: () => {
       console.log('Password reset successfully');
+      toast.success('Password reset successfully');
       onNext();
     },
     onError: (error: Error) => {

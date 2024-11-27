@@ -7,6 +7,7 @@ import Logo from '@/public/logo.svg';
 import { useVerifyOtp } from '@/react-query/hooks/auth/verifyOtp';
 import { AuthFormProps } from '@/types';
 import ButtonLoader from '../loaders/ButtonLoader';
+import toast from 'react-hot-toast';
 
 export default function OTPForm({ onNext }: AuthFormProps) {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
@@ -41,21 +42,24 @@ export default function OTPForm({ onNext }: AuthFormProps) {
     e.preventDefault();
 
     if (otpCode.length < 6) {
-      alert('Please enter the 6-digit code');
+      toast.error('Please enter the 6-digit code');
       return;
     }
 
     const token = localStorage.getItem('reset-token');
 
     if (!token) {
-      alert('No token found. Please request a new OTP.');
+      toast.error('No token found. Please request a new OTP.');
       return;
     }
 
     try {
       await mutation.mutateAsync({ token, otpCode });
-    } catch (error) {
-      console.error('Error during mutation:', error);
+    } catch (error: any) {
+      const errorMessage =
+      error.response?.data?.message || 'An unexpected error occurred.';
+      console.error('Error during mutation:', errorMessage);
+      toast.error(errorMessage);
     }
   };
 

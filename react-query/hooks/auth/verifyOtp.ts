@@ -25,7 +25,6 @@ export const useVerifyOtp = (
     },
     onError: (error: Error) => {
       console.error('Error verifying OTP:', error.message);
-      alert('Failed to verify OTP, please try again.');
     }
   });
 };
