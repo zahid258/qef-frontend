@@ -1,10 +1,10 @@
 'use client';
-import { CustomUser } from '@/auth.config';
-import { supervisorITRoom } from '@/constants/supervisor';
-import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React from 'react';
+import { CustomUser } from '@/auth.config';
+import { supervisorITRoom } from '@/constants/supervisor';
+import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
 
 interface SupervisorSubRoleCategoriesProps {
   onClose: () => void;

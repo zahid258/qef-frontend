@@ -1,12 +1,12 @@
 'use client';
 
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { CustomUser } from '@/auth.config';
 import BaseLayout from '@/components/layout/BaseLayout';
 import SupervisorUserFullDetails from '@/components/pages/users/supervisor-user-full-details';
 import { useTournament } from '@/context/TournamentContext';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 
 const SupervisorUserDetailsPage = ({ params }: { params: { id: string } }) => {
   const router = useRouter();
