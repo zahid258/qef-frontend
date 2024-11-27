@@ -98,7 +98,16 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   }, [selectedUserIds]);
 
   // Fetch users using the custom hook
-  const { data } = useGetAllUsers({
+  const { data } = useGetAllUsers(user?.role=='Admin'?{
+    token,
+    page: currentPage,
+    search: debouncedSearchText,
+    tournamentId: String(tournamentId),
+    roleCategoryId: String(filters.roleCategoryId),
+    subRoleCategoryId: String(filters.subRoleCategoryId),
+    status: userStatus,
+    adminId:user?.user_id,
+  }:{
     token,
     page: currentPage,
     search: debouncedSearchText,

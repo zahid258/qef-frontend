@@ -113,16 +113,30 @@ const UserTable: React.FC<UserTableProps> = ({
   }, [selectedUserIds]);
 
   // Fetch users using the custom hook
-  const { data } = useGetAllUsers({
-    token,
-    page: currentPage,
-    search: debouncedSearchText,
-    tournamentId: String(tournamentId),
-    roleCategoryId: String(filters.roleCategoryId),
-    subRoleCategoryId: String(filters.subRoleCategoryId),
-    printed,
-    status: 'approved'
-  });
+  const { data } = useGetAllUsers(
+    user?.role == 'Admin'
+      ? {
+          token,
+          page: currentPage,
+          search: debouncedSearchText,
+          tournamentId: String(tournamentId),
+          roleCategoryId: String(filters.roleCategoryId),
+          subRoleCategoryId: String(filters.subRoleCategoryId),
+          printed,
+          status: 'approved',
+          adminId: user?.user_id
+        }
+      : {
+          token,
+          page: currentPage,
+          search: debouncedSearchText,
+          tournamentId: String(tournamentId),
+          roleCategoryId: String(filters.roleCategoryId),
+          subRoleCategoryId: String(filters.subRoleCategoryId),
+          printed,
+          status: 'approved'
+        }
+  );
 
   // Handle pagination
   const totalPages = data ? Math.ceil(data.total / data.limit) : 0;
