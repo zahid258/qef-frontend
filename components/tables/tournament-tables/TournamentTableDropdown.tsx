@@ -27,14 +27,10 @@ const TournamentTableDropdown = ({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
-        <DropdownMenuItem
-          className="text-md flex cursor-pointer gap-3 p-2 hover:bg-gray-100"
-          onClick={handleDuplicateTournament}
-        >
+        <DropdownMenuItem onClick={handleDuplicateTournament}>
           Duplicate
         </DropdownMenuItem>
         <DropdownMenuItem
-          className="text-md flex cursor-pointer gap-3 p-2 hover:bg-gray-100"
           onClick={() => openVerifyIdentityModal(tournament.tournament_id)}
         >
           Delete

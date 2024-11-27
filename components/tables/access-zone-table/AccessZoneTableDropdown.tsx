@@ -34,33 +34,21 @@ const AccessZoneTableDropdown = ({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
-        <DropdownMenuItem
-          className="text-md flex cursor-pointer gap-3 p-2 hover:bg-gray-100"
-          onClick={onEditClick}
-        >
+        <DropdownMenuItem onClick={onEditClick}>
           <Edit className="h-4 w-4" />
           <span>Edit</span>
         </DropdownMenuItem>
-        <DropdownMenuItem
-          className="text-md flex cursor-pointer gap-3 p-2 hover:bg-gray-100"
-          onClick={openEnableModal}
-        >
+        <DropdownMenuItem onClick={openEnableModal}>
           <Image src={enableDisable} alt="" className="h-4 w-4" />
           <span>Enable</span>
         </DropdownMenuItem>
 
-        <DropdownMenuItem
-          className="text-md flex cursor-pointer gap-3 p-2 hover:bg-gray-100"
-          onClick={openDisableModal}
-        >
+        <DropdownMenuItem onClick={openDisableModal}>
           <BanIcon className="h-4 w-4" />
           <span>Disable</span>
         </DropdownMenuItem>
         {showDelete && (
-          <DropdownMenuItem
-            className="text-md flex cursor-pointer gap-3 p-2 hover:bg-gray-100"
-            onClick={openVerifyIdentityModal}
-          >
+          <DropdownMenuItem onClick={openVerifyIdentityModal}>
             <BanIcon className="h-4 w-4" />
             <span>Delete</span>
           </DropdownMenuItem>
