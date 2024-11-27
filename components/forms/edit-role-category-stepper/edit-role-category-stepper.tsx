@@ -56,8 +56,9 @@ import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditR
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
 import 'react-phone-input-2/lib/style.css';
-import tick from '../../../public/tick-circle.svg';
 import { getTextColor } from '@/utils/access-zone-Text-color';
+import tick from '../../../public/tick-circle.svg';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 
 interface SubRoleCategory {
   subRoleCategoryId: string;
@@ -107,7 +108,7 @@ export const EditRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const { fields, append } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -144,6 +145,8 @@ export const EditRoleCategory: React.FC = () => {
   const [selectedRoleItems, setSelectedRoleItems] = useState<
     Array<{ name: string; color: string; index: number; id: string }>
   >([]);
+
+  const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -249,10 +252,6 @@ export const EditRoleCategory: React.FC = () => {
     isError: formError
   } = useUpdateForm();
 
-  // const { remove } = useFieldArray({
-  //   control,
-  //   name: 'subRoleCategories'
-  // });
   const steps = RoleSteps;
 
   const handleCreate = () => {
@@ -1318,13 +1317,11 @@ export const EditRoleCategory: React.FC = () => {
                     <Button
                       className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
                       onClick={() => {
-                        const updatedFields = fields.filter(
-                          (_, index) => !selectedSubRole.includes(index)
-                        );
-                        setSelectedSubRole([]);
-                        form.setValue('subRoleCategories', updatedFields);
+                        if (fields.length > 0) {
+                          remove(fields.length - 1);
+                        }
                       }}
-                      disabled={selectedSubRole.length === 0}
+                      disabled={fields.length === 0}
                     >
                       - Remove
                     </Button>
@@ -1539,7 +1536,7 @@ export const EditRoleCategory: React.FC = () => {
             {currentStep !== 0 && (
               <Button
                 className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
-                onClick={discardField}
+                onClick={() => setIsDiscardModalOpen(true)}
                 disabled={currentStep === 0}
               >
                 Discard
@@ -1550,7 +1547,7 @@ export const EditRoleCategory: React.FC = () => {
               <div>
                 <Button
                   className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
-                  onClick={currentStep === 0 ? discardField : prevStep}
+                  onClick={currentStep === 0 ? () => setIsDiscardModalOpen(true) : prevStep}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
                 </Button>
@@ -1686,6 +1683,13 @@ export const EditRoleCategory: React.FC = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {/* Discard Changes Modal */}
+      <DiscardChangesModal
+        isModalOpen={isDiscardModalOpen}
+        closeModal={() => setIsDiscardModalOpen(false)}
+        handleDiscard={discardField}
+        entityName="Role Category"
+      />
     </div>
   );
 };

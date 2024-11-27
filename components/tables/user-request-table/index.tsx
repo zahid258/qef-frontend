@@ -309,7 +309,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
             <th className="p-3 text-start font-normal !text-black50">Role Category</th>
             <th className="p-3 text-start font-normal !text-black50 ">Sub-Role Category</th>
             <th className="p-3 font-normal !text-black50">Status</th>
-            <th className="p-3 font-normal !text-black50"></th>
+            <th className="p-3 font-normal !text-black50" />
           </tr>
         </thead>
         <tbody className="overflow-hidden">
