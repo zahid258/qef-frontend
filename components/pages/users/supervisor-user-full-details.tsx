@@ -6,9 +6,7 @@ import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
-import BadgePreview, {
-  badgeDimensions
-} from '../badge-configuration/badge-preview';
+import BadgePreview, { badgeDimensions } from '../badge-configuration/badge-preview';
 import { UserFullDetailsProps } from './user-full-details';
 
 const SupervisorUserFullDetails = ({
@@ -30,7 +28,6 @@ const SupervisorUserFullDetails = ({
     contentRef: badgeRef,
     documentTitle: `${user.first_name}_${user.last_name}_Badge`,
     onAfterPrint: () => {
-      // Increment the print count after printing
       incrementPrint({
         userId: Number(user.userId),
         subRoleCategoryId: Number(user.subRoleCategoryId)
@@ -41,10 +38,10 @@ const SupervisorUserFullDetails = ({
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
 
   return (
-    <div className="flex h-screen w-full space-x-4 ">
+    <div className="grid grid-cols-2  w-full space-x-4 ">
       {/* Left Side: User Details */}
       {redirect && (
-        <div className="flex w-[60%] flex-col">
+        <div className="flex w-[100%] flex-col">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xl font-normal text-gray-800">User Details</h2>
             <button
@@ -77,18 +74,7 @@ const SupervisorUserFullDetails = ({
                 <p className="text-gray-600">{user.subRoleCategory}</p>
                 <p className="text-gray-400">{user.roleCategory}</p>
               </div>
-              {/* <div className="flex space-x-3">
-              //TODO: This is not needed
-                <button className="text-gray-500 hover:text-gray-700">
-                  <Image src={DisableIcon} alt="Disable" className="h-5 w-5" />
-                </button>
-                <button
-                  className="text-gray-500 hover:text-gray-700"
-                  onClick={onEditClick}
-                >
-                  <Image src={EditIcon} alt="Edit" className="h-5 w-5" />
-                </button>
-              </div> */}
+
             </div>
 
             <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
@@ -147,7 +133,7 @@ const SupervisorUserFullDetails = ({
       )}
 
       {/* Right Side: Badge Preview */}
-      <div className={`flex flex-col ${redirect ? 'w-[40%]' : ' w-[100%]'} `}>
+      <div className={`flex flex-col  w-[100%] '} `}>
         {/* Title for Badge Preview */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>

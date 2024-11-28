@@ -1,9 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
-import toast from 'react-hot-toast';
-import DiscardChangesModal from '@/components/modal/discard-changes-modal';
-import SaveChangesModal from '@/components/modal/save-changes-modal';
 import SupervisorAddSubRoleCategories from '@/components/supervisor-add-sub-role-categories';
 import SupervisorFullDetail from '@/components/supervisor-full-detail';
 import SupervisorSubRoleCategories from '@/components/supervisor-sub-role-categories';
@@ -13,11 +10,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { demoData } from '@/constants/demo';
 import {
   SupervisorSubRoleText,
-  toastNotification
 } from '@/constants/StaticText/supervisor';
 import { supervisorTabs } from '@/constants/tabs';
 import BaseLayout from '@/components/layout/BaseLayout';
 import { useTournament } from '@/context/TournamentContext';
+import UserDetails from '@/components/user-details';
+import EditUserForm from '@/components/forms/edit-user-form';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
 
 const SupervisorProfile = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
@@ -26,14 +25,14 @@ const SupervisorProfile = () => {
   const [activeTournament, setActiveTournament] = useState<any | null>(null);
   const [viewTable, setViewTable] = useState(false);
   const [inviteUser, setInviteUser] = useState(false);
-  const [saveCancelOpen, setSaveCancelOpen] = useState(false);
-  const [newInviteUser, setNewInviteUser] = useState<any[]>([]);
-  const [savedDiscard, setSavedDiscard] = useState(false);
   const [registrationStatus, setRegistrationStatus] = useState();
   const [printBadgeModal] = useState();
   const [categoryDetails, setCategoryDetails] = useState<any>({});
-
-  const { officialFullName } = useTournament();
+  const [userPreview, setIsUserPreview] = useState(false);
+  const [userDetail, setIsUserDetail] = useState();
+  const [editPreview, setIsEditPreview] = useState(false);
+  const [editUserDetail, setIsEditUserDetail] = useState<IUser | null>(null);
+  const { officialFullName } = useTournament(); null
 
   // subRole Category
   const subRoleCategoryModal = (tournament: any) => {
@@ -63,41 +62,22 @@ const SupervisorProfile = () => {
     setViewTable(true);
   };
 
-  const AddNewUser = (userData: any) => {
-    setSaveCancelOpen(true);
-    setSavedDiscard(true);
-    setNewInviteUser(userData);
+
+  //  preview user section
+  const previewUser = (details: any) => {
+    setIsUserDetail(details);
+    setStatus(false);
+    setIsUserPreview(true);
+  };
+  //  preview edit user section
+  const previewEditUser = (editDetails: any) => {
+    setIsEditUserDetail(editDetails);
+    setStatus(false);
+    setIsEditPreview(true);
+    setIsUserPreview(false);
   };
 
-  // cancel user to store in array
-  const cancelUser = (userData: any) => {
-    setSaveCancelOpen(true);
-    setSavedDiscard(false);
-    setNewInviteUser(userData);
-  };
-
-  //  close modal save and cancel
-  const closeSaveCancelModal = () => {
-    setSaveCancelOpen(false);
-  };
-
-  // const handleDiscard = () => {
-  //   setNewInviteUser([]);
-  //   setSaveCancelOpen(false);
-  //   setInviteUser(false);
-  // };
-
-  const handleSaved = () => {
-    setActiveUser((prevActiveUser: any) => [
-      ...prevActiveUser,
-      ...newInviteUser
-    ]);
-    toast.success(toastNotification.listedSaved);
-    setSaveCancelOpen(false);
-    setInviteUser(false);
-  };
-
-  const isRightSideOpen = status || inviteUser || registrationStatus;
+  const isRightSideOpen = status || inviteUser || registrationStatus || userPreview || editPreview;
   return (
     <BaseLayout
       title={viewTable ? `${officialFullName} - Users List` : 'QEF Accreditation Portal'}
@@ -135,6 +115,8 @@ const SupervisorProfile = () => {
                 printBadgeModal={printBadgeModal}
                 categoryDetails={categoryDetails}
                 tournamentId={activeTournament?.tournament_id}
+                previewUser={previewUser}
+
               />
             </div>
           ) : (
@@ -187,27 +169,28 @@ const SupervisorProfile = () => {
               <SupervisorAddSubRoleCategories
                 activeUser={activeUser}
                 onClose={handleModalClose}
-                addUsers={AddNewUser}
-                cancelUsers={cancelUser}
+                activeTournament={activeTournament}
                 categoryDetails={categoryDetails}
               />
             )}
-            {saveCancelOpen && savedDiscard ? (
-              <SaveChangesModal
-                supervisor={true}
-                entityName="User List ?"
-                isModalOpen={saveCancelOpen}
-                closeModal={closeSaveCancelModal}
-                handleSave={handleSaved}
+            {
+              userPreview &&
+              <UserDetails
+                user={userDetail}
+                onClose={() => setIsUserPreview(false)}
+                onUpdate={() => { }}
+                onEditUser={previewEditUser}
               />
-            ) : (
-              <DiscardChangesModal
-                supervisor={true}
-                entityName="User List ?"
-                isModalOpen={saveCancelOpen}
-                closeModal={closeSaveCancelModal}
+            }
+            {
+              editPreview &&
+              <EditUserForm
+                user={editUserDetail}
+                onClose={() => { setIsEditPreview(false); setIsUserPreview(true) }}
+                onUpdate={() => { }}
               />
-            )}
+            }
+
             {registrationStatus && (
               <SupervisorFullDetail
                 user={registrationStatus}

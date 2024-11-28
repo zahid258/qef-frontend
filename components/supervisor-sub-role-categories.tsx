@@ -103,32 +103,27 @@ const SupervisorSubRoleCategories: React.FC<
                   {roleCategory?.SubRoleCategories.length || 0} Users
                 </p>
 
-                {/* Action Buttons */}
                 <div className="flex items-center justify-end gap-3">
-                  {/* Action Buttons */}
-                  <div className="flex items-center justify-end gap-3">
-                    <button
-                      className="text-maroon"
-                      onClick={() =>
-                        addUsers({
-                          roleCategoryId: roleCategory?.role_category_id,
-                          subRoleCategoryId: roleCategory?.SubRoleCategories
-                        })
-                      }
-                    >
-                      Add Users
-                    </button>
-                    <button
-                      className="text-maroon"
-                      onClick={() =>
-                        viewUsers({
-                          roleCategoryId: roleCategory.role_category_id,
-                        })
-                      }
-                    >
-                      View Users
-                    </button>
-                  </div>
+                  <button
+                    className="text-maroon"
+                    onClick={() =>
+                      addUsers({
+                        roleCategoryId: roleCategory.role_category_id,
+                      })
+                    }
+                  >
+                    Add Users
+                  </button>
+                  <button
+                    className="text-maroon"
+                    onClick={() =>
+                      viewUsers({
+                        roleCategoryId: roleCategory.role_category_id,
+                      })
+                    }
+                  >
+                    View Users
+                  </button>
                 </div>
               </div>
             </div>
