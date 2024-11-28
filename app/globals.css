@@ -183,6 +183,9 @@ body[data-loaded='true'] {
   border-radius: 2px;
   border: 1px solid var(--scroll-bar-bg-color);
 }
+.rdrDateRangePickerWrapper > .rdrDefinedRangesWrapper {
+  border-right: 0px !important;
+}
 
 .rdrStaticRanges > .rdrStaticRange {
   color: black;

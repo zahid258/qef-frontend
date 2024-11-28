@@ -105,18 +105,16 @@ const SupervisorTable = ({
           <button
             onClick={() => setCurrentPage(1)}
             disabled={currentPage === 1}
-            className={`rounded-full text-gray-600 ${
-              currentPage === 1 ? 'opacity-50' : ''
-            }`}
+            className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+              }`}
           >
             <ChevronFirst className="size-5" />
           </button>
           <button
             onClick={handlePrevPage}
             disabled={currentPage === 1}
-            className={`rounded-full text-gray-600 ${
-              currentPage === 1 ? 'opacity-50' : ''
-            }`}
+            className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+              }`}
           >
             <ChevronLeft className="size-5" />
           </button>
@@ -126,18 +124,16 @@ const SupervisorTable = ({
           <button
             onClick={handleNextPage}
             disabled={currentPage === totalPages}
-            className={`rounded-full text-gray-600 ${
-              currentPage === totalPages ? 'opacity-50' : ''
-            }`}
+            className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+              }`}
           >
             <ChevronRight className="size-5" />
           </button>
           <button
             onClick={() => setCurrentPage(totalPages)}
             disabled={currentPage === totalPages}
-            className={`rounded-full text-gray-600 ${
-              currentPage === totalPages ? 'opacity-50' : ''
-            }`}
+            className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+              }`}
           >
             <ChevronLast className="size-5" />
           </button>
@@ -159,12 +155,12 @@ const SupervisorTable = ({
             activeTab === 'users'
               ? []
               : activeTab === 'print'
-              ? [
+                ? [
                   { title: 'Full Name', className: 'text-left' },
                   { title: 'Print Count', className: 'text-center w-[220px]' },
                   { title: '', className: 'text-center w-[50px]' }
                 ]
-              : [
+                : [
                   {
                     title: 'Name of Tournament',
                     className: 'text-left w-[30%]'
@@ -199,9 +195,8 @@ const SupervisorTable = ({
                     setMultiplePrintBadgeModal(users);
                   }}
                   key={users.id}
-                  className={`border-b border-gray-300  hover:bg-gray-100 ${
-                    selected && 'bg-gray-100'
-                  } `}
+                  className={`border-b border-gray-300  hover:bg-gray-100 ${selected && 'bg-gray-100'
+                    } `}
                 >
                   <td className="cursor-pointer p-4 text-gray-800">
                     {users.name}
@@ -232,29 +227,53 @@ const SupervisorTable = ({
 
               return (
                 <tr
-                  onClick={() => {
-                    setSelectedRow(tournament.tournament_id);
-                    onStatusClick(tournament);
-                    setTournamentDetails(
-                      tournament.tournament_id,
-                      tournament.official_full_name
-                    );
-                  }}
+
                   key={tournament.tournament_id}
-                  className={`border-b border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${
-                    isSelected ? 'bg-gray-100' : ''
-                  }`}
+                  className={`border-b border-gray-300  hover:bg-gray-100 ${isSelected ? 'bg-gray-100' : ''
+                    }`}
                 >
-                  <td className="cursor-pointer p-4 text-gray-800">
+                  <td className="cursor-pointer p-4 text-gray-800"
+                    onClick={() => {
+                      setSelectedRow(tournament.tournament_id);
+                      onStatusClick(tournament);
+                      setTournamentDetails(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      );
+                    }}>
                     {tournament.official_full_name}
                   </td>
-                  <td className="p-4 text-left text-gray-800">
+                  <td className="p-4 cursor-pointer text-left text-gray-800"
+                    onClick={() => {
+                      setSelectedRow(tournament.tournament_id);
+                      onStatusClick(tournament);
+                      setTournamentDetails(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      );
+                    }}>
                     {formatDate(tournament.start_date)}
                   </td>
-                  <td className="p-4 text-left text-gray-800">
+                  <td className="p-4 cursor-pointer text-left text-gray-800"
+                    onClick={() => {
+                      setSelectedRow(tournament.tournament_id);
+                      onStatusClick(tournament);
+                      setTournamentDetails(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      );
+                    }}>
                     {formatDate(tournament.end_date)}
                   </td>
-                  <td className="p-4 text-left text-gray-800">
+                  <td className="p-4 cursor-pointer text-left text-gray-800"
+                    onClick={() => {
+                      setSelectedRow(tournament.tournament_id);
+                      onStatusClick(tournament);
+                      setTournamentDetails(
+                        tournament.tournament_id,
+                        tournament.official_full_name
+                      );
+                    }}>
                     {tournament.location}
                   </td>
                   <td className="p-3 text-center">
