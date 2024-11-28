@@ -21,10 +21,19 @@ import ButtonLoader from '../loaders/ButtonLoader';
 const formSchema = z.object({
   newPassword: z
     .string()
-    .min(6, { message: 'Password must be at least 6 characters' }),
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,12}$/,
+      'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
+    ),
   confirmPassword: z
     .string()
-    .min(6, { message: 'Password must be at least 6 characters' })
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,12}$/,
+      'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
+    )
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"]
 });
 
 type UserFormValue = z.infer<typeof formSchema>;
