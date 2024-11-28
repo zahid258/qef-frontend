@@ -278,8 +278,11 @@ export default function BadgeConfigurationPreview({
             toast.success(
               `New badge configuration for ${size} has been successfully created.`
             );
-          } catch (error) {
-            toast.error(`Failed to create badge configuration for ${size}.`);
+          } catch (error: any) {
+            const errorMessage =
+              error?.message || 'An unexpected error occurred.';
+            console.error('Error during mutation:', errorMessage);
+            toast.error(errorMessage);
           }
         }
       }
@@ -441,8 +444,10 @@ export default function BadgeConfigurationPreview({
       toast.success(
         `New badge configuration for ${size} has been successfully created.`
       );
-    } catch (error) {
-      toast.error(`Failed to create badge configuration for ${size}.`);
+    } catch (error: any) {
+      const errorMessage = error?.message || 'An unexpected error occurred.';
+      console.error('Error during mutation:', errorMessage);
+      toast.error(errorMessage);
     }
   };
 
