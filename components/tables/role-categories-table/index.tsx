@@ -67,13 +67,24 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   const { tournamentId } = useTournament();
 
   const { data, isLoading, isError, isSuccess } =
-    useGetRoleCategoriesByTournament({
-      token,
-      tournamentId: String(tournamentId),
-      page: 1,
-      limit: 10,
-      search: debouncedSearchText
-    });
+    useGetRoleCategoriesByTournament(
+      user?.role == 'Admin'
+        ? {
+            token,
+            tournamentId: String(tournamentId),
+            page: 1,
+            limit: 10,
+            search: debouncedSearchText,
+            adminId:user?.user_id
+          }
+        : {
+            token,
+            tournamentId: String(tournamentId),
+            page: 1,
+            limit: 10,
+            search: debouncedSearchText
+          }
+    );
 
   const {
     mutate: updateRoleCategoryStatus,
