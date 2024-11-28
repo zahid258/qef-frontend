@@ -58,7 +58,6 @@ export default function OTPForm({ onNext }: AuthFormProps) {
     } catch (error: any) {
       const errorMessage =
       error.response?.data?.message || 'An unexpected error occurred.';
-      console.error('Error during mutation:', errorMessage);
       toast.error(errorMessage);
     }
   };
