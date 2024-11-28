@@ -6,13 +6,15 @@ export const getRoleCategoriesByTournament = async (
   tournamentId: string,
   page: number = 1,
   limit: number = 10,
-  search?: string
+  search?: string,
+  adminId?: string,
 ): Promise<IRoleCategoriesResponse> => {
   try {
     const requestPayload = {
       page,
       limit,
-      search
+      search,
+      adminId: adminId
     };
 
     const response = await fetcher.post<IRoleCategoriesResponse>(

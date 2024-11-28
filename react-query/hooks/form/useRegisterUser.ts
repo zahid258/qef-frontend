@@ -20,6 +20,8 @@ interface UseRegisterUserOptions {
   subRoleCategoryId: string;
   profileImage?: File | undefined;
   status?: boolean;
+  tournamentId?: string;
+  tournamentName?: string;
 }
 
 interface RegisterUserResponse {
@@ -46,7 +48,9 @@ export const useRegisterUser = (): UseMutationResult<
       roleCategoryId,
       subRoleCategoryId,
       profileImage,
-      status
+      status,
+      tournamentId,
+      tournamentName
     }: UseRegisterUserOptions) =>
       registerUser({
         email,
@@ -60,7 +64,9 @@ export const useRegisterUser = (): UseMutationResult<
         roleCategoryId,
         subRoleCategoryId,
         profileImage,
-        status
+        status,
+        tournamentId,
+        tournamentName
       }),
     onSuccess: () => {
       queryClient.refetchQueries({

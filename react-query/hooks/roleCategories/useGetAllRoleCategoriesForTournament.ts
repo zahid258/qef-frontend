@@ -12,6 +12,7 @@ interface UseGetRoleCategoriesByTournamentOptions {
   page?: number;
   limit?: number;
   search?: string;
+  adminId?: string;
 }
 
 export const useGetRoleCategoriesByTournament = ({
@@ -19,7 +20,8 @@ export const useGetRoleCategoriesByTournament = ({
   tournamentId,
   page = 1,
   limit = 10,
-  search
+  search,
+  adminId
 }: UseGetRoleCategoriesByTournamentOptions): UseQueryResult<
   IRoleCategoriesResponse,
   Error
@@ -27,7 +29,7 @@ export const useGetRoleCategoriesByTournament = ({
   return useQuery({
     queryKey: ['roleCategories', tournamentId, page, limit, search],
     queryFn: () =>
-      getRoleCategoriesByTournament(token, tournamentId, page, limit, search),
+      getRoleCategoriesByTournament(token, tournamentId, page, limit, search, adminId),
     enabled: !!token && !!tournamentId,
     placeholderData: keepPreviousData
   });
