@@ -371,7 +371,6 @@ const AdminTable = ({
             {adminUsers && adminUsers.length > 0 ? (
               sortedAdmins?.map((admin) => (
                 <tr
-                  onClick={() => onDetailClick(admin)}
                   key={admin.user_id}
                   className={`border-t border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${
                     selectedAdmin?.user_id === admin?.user_id
@@ -379,15 +378,29 @@ const AdminTable = ({
                       : ''
                   }`}
                 >
-                  <td className="p-4">
+                  <td className="p-4"
+                    onClick={() => onDetailClick(admin)}
+
+                  >
                     <Checkbox />
                   </td>
-                  <td className="p-4 text-black">{`${admin.first_name} ${admin.last_name}`}</td>
-                  <td className="p-4 text-black">{admin.email}</td>
-                  <td className="p-4 text-black">
+                  <td className="p-4 text-black"
+                    onClick={() => onDetailClick(admin)}
+
+                  >{`${admin.first_name} ${admin.last_name}`}</td>
+                  <td className="p-4 text-black"
+                    onClick={() => onDetailClick(admin)}
+
+                  >{admin.email}</td>
+                  <td className="p-4 text-black"
+                    onClick={() => onDetailClick(admin)}
+
+                  >
                     {admin.roleCategories.length}
                   </td>
-                  <td className="p-4 text-black">
+                  <td className="p-4 text-black"
+                    onClick={() => onDetailClick(admin)}
+                  >
                     {formatDate(admin.created_at)}
                   </td>
                   <td className="w-32 p-4 text-center">

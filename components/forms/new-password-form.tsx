@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import Logo from '@/public/logo.svg';
 import { useResetPassword } from '@/react-query/hooks/auth/updatePassword';
 import { AuthFormProps } from '@/types';
+import { validatePassword } from '@/utils/validatePassword';
 import ButtonLoader from '../loaders/ButtonLoader';
 import toast from 'react-hot-toast';
 import { useEffect } from 'react';
@@ -23,10 +24,17 @@ import { useEffect } from 'react';
 const formSchema = z.object({
   newPassword: z
     .string()
-    .min(6, { message: 'Password must be at least 6 characters' }),
+    .refine((val) => validatePassword(val, false), {
+      message: 'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
+    }),
   confirmPassword: z
     .string()
-    .min(6, { message: 'Password must be at least 6 characters' })
+    .refine((val) => validatePassword(val, false), {
+      message: 'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
+    })
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"]
 });
 
 type UserFormValue = z.infer<typeof formSchema>;

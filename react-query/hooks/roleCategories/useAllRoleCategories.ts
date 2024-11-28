@@ -5,18 +5,20 @@ import { getRoleCategories } from '@/react-query/api/roleCategories/allRoleCateg
 interface UseGetRoleCategoriesForTournamentOptions {
   token: string;
   tournamentId: string;
+  status?: boolean;
 }
 
 export const useGetRoleCategories = ({
   token,
-  tournamentId
+  tournamentId,
+  status
 }: UseGetRoleCategoriesForTournamentOptions): UseQueryResult<
   IRoleCategoriesResponse,
   Error
 > => {
   return useQuery({
     queryKey: ['roleCategories', tournamentId],
-    queryFn: () => getRoleCategories(token, tournamentId),
+    queryFn: () => getRoleCategories(token, tournamentId, status),
     enabled: !!token && !!tournamentId
   });
 };

@@ -93,22 +93,32 @@ const AccreditationTable = ({
           <tbody>
             {tournaments?.map((tournament: any) => (
               <tr
-                onClick={() => {
-                  onStatusClick(tournament.status, tournament.tournament_id);
-                }}
+
                 key={tournament.id}
-                className="cursor-pointer border-b border-gray-300 hover:bg-gray-100"
+                className=" border-b border-gray-300 hover:bg-gray-100"
               >
-                <td className="cursor-pointer p-4 text-gray-800">
+                <td className="cursor-pointer p-4 text-gray-800"
+                  onClick={() => {
+                    onStatusClick(tournament.status, tournament.tournament_id);
+                  }}>
                   {tournament.official_full_name}
                 </td>
-                <td className="p-4 text-center text-gray-800">
+                <td className="p-4 text-center cursor-pointer text-gray-800"
+                  onClick={() => {
+                    onStatusClick(tournament.status, tournament.tournament_id);
+                  }}>
                   {formatDate(tournament.start_date)}
                 </td>
-                <td className="p-4 text-center text-gray-800">
+                <td className="p-4 text-center cursor-pointer text-gray-800"
+                  onClick={() => {
+                    onStatusClick(tournament.status, tournament.tournament_id);
+                  }}>
                   {formatDate(tournament.end_date)}
                 </td>
-                <td className="p-4 text-center text-gray-800">
+                <td className="p-4 text-center cursor-pointer text-gray-800"
+                  onClick={() => {
+                    onStatusClick(tournament.status, tournament.tournament_id);
+                  }}>
                   {tournament.location}
                 </td>
                 <td className="p-3 text-center">

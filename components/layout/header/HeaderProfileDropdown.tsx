@@ -60,29 +60,20 @@ const HeaderProfileDropdown = ({ toggleLogoutModal }: HeaderProfileProps) => {
 
       <DropdownMenuContent align="end">
         {role === 'Super Admin' && (
-          <DropdownMenuItem
-            className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
-            onClick={() => router.push('/super-admin')}
-          >
+          <DropdownMenuItem onClick={() => router.push('/super-admin')}>
             <Image src={SuperAdmin} alt="Super Admin" className="mr-2 size-5" />
             <span className="text-black">Super Admin Management</span>
           </DropdownMenuItem>
         )}
 
         {getProfileRoute() && (
-          <DropdownMenuItem
-            className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
-            onClick={() => router.push(getProfileRoute())}
-          >
+          <DropdownMenuItem onClick={() => router.push(getProfileRoute())}>
             <Image src={ProfileIcon} alt="Profile" className="mr-2 size-5" />
             <span className="text-black">Profile</span>
           </DropdownMenuItem>
         )}
 
-        <DropdownMenuItem
-          className="flex cursor-pointer items-center px-4 py-2 hover:bg-gray-100"
-          onClick={toggleLogoutModal}
-        >
+        <DropdownMenuItem onClick={toggleLogoutModal}>
           <Image src={LogOutIcon} alt="Logout" className="mr-2 size-5" />
           <span className="text-black">Logout</span>
         </DropdownMenuItem>

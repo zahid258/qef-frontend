@@ -54,7 +54,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
-    tournamentId: String(tournamentId)
+    tournamentId: String(tournamentId),
+    status: true
   });
 
   const { data: subroleCategories } = useGetSubrolesByRole({
@@ -79,12 +80,18 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     mutateAsync: registerUser,
     isPending,
     isError,
-    isSuccess
+    isSuccess,
+    error
   } = useRegisterUser();
 
   useEffect(() => {
     if (isError) {
-      toast.error('Failed to craete new user.');
+      const newError: any = error;
+      if (newError?.status == 429 && newError?.response?.data?.message) {
+        toast.error(`${newError?.response?.data?.message}`);
+      } else {
+        toast.error('Failed to craete new user.');
+      }
     }
 
     if (isSuccess) {
@@ -117,13 +124,12 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         affiliation,
         roleCategoryId: selectedRoleCategory,
         profileImage: profileImage || undefined,
-        status: true
+        status: true,
+        tournamentId:String(tournamentId)
       });
-
-      toast.success('User successfully created');
       onClose();
     } catch (error) {
-      toast.error('Error creating user');
+      console.log('error')
     }
   };
 

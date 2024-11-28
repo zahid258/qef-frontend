@@ -16,6 +16,7 @@ interface UseGetAllUsersOptions {
   subRoleCategoryId?: string;
   printed?: boolean;
   status?: string;
+  adminId?: string;
 }
 
 export const useGetAllUsers = ({
@@ -27,7 +28,8 @@ export const useGetAllUsers = ({
   roleCategoryId,
   subRoleCategoryId,
   printed,
-  status
+  status,
+  adminId
 }: UseGetAllUsersOptions): UseQueryResult<IUsersResponse, Error> => {
   return useQuery({
     queryKey: [
@@ -38,7 +40,8 @@ export const useGetAllUsers = ({
       roleCategoryId,
       subRoleCategoryId,
       printed,
-      status
+      status,
+      adminId
     ],
     queryFn: () =>
       getAllUsers(
@@ -50,7 +53,8 @@ export const useGetAllUsers = ({
         String(roleCategoryId),
         String(subRoleCategoryId),
         printed,
-        status
+        status,
+        adminId
       ),
     enabled: !!token,
     staleTime: 0,
