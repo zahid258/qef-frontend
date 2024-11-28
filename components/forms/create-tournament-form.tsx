@@ -1,10 +1,10 @@
 /* eslint-disable max-lines */
 'use client';
-
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { parse, isBefore } from 'date-fns';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,13 +12,17 @@ import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
 import DateRangeSelector from '../date-range-picker-calander';
 import ButtonLoader from '../loaders/ButtonLoader';
+import DiscardChangesModal from '../modal/discard-changes-modal';
 
 const CreateTournamentForm = () => {
   const [startDate, setStartDate] = useState<Date | undefined>();
   const [endDate, setEndDate] = useState<Date | undefined>();
+  const [startInput, setStartInput] = useState('');
+  const [endInput, setEndInput] = useState('');
   const [tournamentName, setTournamentName] = useState('');
   const [tournamentShortName, setTournamentShortName] = useState('');
   const [location, setLocation] = useState('');
+  const [discardModal, setDiscardModal] = useState(false);
 
   const [errors, setErrors] = useState({
     tournamentName: '',
@@ -28,14 +32,12 @@ const CreateTournamentForm = () => {
     endDate: ''
   });
 
-  const generateUrlSlug = (name: string) => {
-    return name.toLowerCase().replace(/\s+/g, '-');
-  };
-
   const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+
+  const { mutate: createTournament, isPending, isSuccess } = useCreateTournament();
 
   const resetForm = () => {
     setTournamentName('');
@@ -43,6 +45,8 @@ const CreateTournamentForm = () => {
     setLocation('');
     setStartDate(undefined);
     setEndDate(undefined);
+    setStartInput('');
+    setEndInput('');
     setErrors({
       tournamentName: '',
       tournamentShortName: '',
@@ -50,31 +54,41 @@ const CreateTournamentForm = () => {
       startDate: '',
       endDate: ''
     });
+    setDiscardModal(false);
   };
-
-  const {
-    mutate: createTournament,
-    isPending,
-    isSuccess
-  } = useCreateTournament();
 
   const validateForm = (): Record<string, string> => {
     const newErrors: Record<string, string> = {};
 
-    if (!tournamentName.trim())
+    if (!tournamentName.trim()) {
       newErrors.tournamentName = ERROR_MESSAGES.required.tournamentName;
+      return newErrors;
+    }
 
-    if (!tournamentShortName.trim())
-      newErrors.tournamentShortName =
-        ERROR_MESSAGES.required.tournamentShortName;
+    if (!tournamentShortName.trim()) {
 
-    if (!location.trim()) newErrors.location = ERROR_MESSAGES.required.location;
+      newErrors.tournamentShortName = ERROR_MESSAGES.required.tournamentShortName;
 
-    if (!startDate) newErrors.startDate = ERROR_MESSAGES.required.startDate;
+      return newErrors;
+    }
 
-    if (!endDate) newErrors.endDate = ERROR_MESSAGES.required.endDate;
+    if (!location.trim()) {
+      newErrors.location = ERROR_MESSAGES.required.location;
+      return newErrors;
+    }
 
-    if (startDate && endDate && startDate >= endDate) {
+    if (!startDate) {
+      newErrors.startDate = ERROR_MESSAGES.required.startDate;
+      return newErrors;
+
+    }
+
+    if (!endDate) {
+      newErrors.endDate = ERROR_MESSAGES.required.endDate;
+      return newErrors;
+    }
+
+    if (startDate && endDate && startDate > endDate) {
       newErrors.dateRange = ERROR_MESSAGES.invalid.dateRange;
     }
 
@@ -86,9 +100,9 @@ const CreateTournamentForm = () => {
     const val = validateForm();
 
     if (Object.keys(val).length > 0) {
-      // Show error messages in toast
       Object.values(val).forEach((message) => {
-        toast.error(message); // Display each error message in a toast
+        toast.error(message);
+        return;
       });
       return;
     }
@@ -100,14 +114,13 @@ const CreateTournamentForm = () => {
       return;
     }
 
-    // Ensure start_date and end_date are non-undefined
-    if (!startDate || !endDate) {
-      toast.error(ERROR_MESSAGES.required.starDateEndDate);
+    if (!startDate || !(startDate instanceof Date)) {
+      toast.error(ERROR_MESSAGES.required.startDate);
       return;
     }
 
-    if (startDate >= endDate) {
-      toast.error('Start Date must be earlier than End Date.');
+    if (!endDate || !(endDate instanceof Date)) {
+      toast.error(ERROR_MESSAGES.required.endDate);
       return;
     }
 
@@ -130,16 +143,65 @@ const CreateTournamentForm = () => {
       resetForm();
       router.push('/portal');
     }
-  }, [isSuccess]);
+  }, [isSuccess, router]);
 
-  // If the user does not have the required permission, redirect them
-  // if (!hasPermission('Create Tournaments')) {
-  //   router.push('/portal');
-  //   return null;
-  // }
+  const handleInputBlur = (value: string, type: 'start' | 'end') => {
+    if (!value.trim()) {
+      if (type === 'start') {
+        setStartDate(undefined);
+        setStartInput('');
+      } else {
+        setEndDate(undefined);
+        setEndInput('');
+      }
+      return;
+    }
+
+    const parsedDate = parse(value, 'MM/dd/yyyy', new Date());
+
+
+    if (!isNaN(parsedDate.getTime())) {
+      if (isPastDate(parsedDate)) {
+        toast.error('Please select a valid date. Past dates are not allowed.');
+
+        if (type === 'start') {
+          setStartDate(undefined);
+          setStartInput('');
+        } else {
+          setEndDate(undefined);
+          setEndInput('');
+        }
+      } else {
+        if (type === 'start') {
+          setStartDate(parsedDate);
+          setStartInput(parsedDate.toLocaleDateString());
+        } else {
+          setEndDate(parsedDate);
+          setEndInput(parsedDate.toLocaleDateString());
+        }
+      }
+    } else {
+      setErrors((prev) => ({
+        ...prev,
+        [type === 'start' ? 'startDate' : 'endDate']: 'Invalid date format.'
+      }));
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter') {
+      handleCreateTournament();
+    }
+  };
+
+
+  const isPastDate = (date: Date) => {
+    return isBefore(date, new Date());
+  };
+  const isFormEmpty = !tournamentName && !tournamentShortName && !location && !startDate && !endDate;
 
   return (
-    <div className="w-full max-w-[715px] py-5">
+    <div className="w-full max-w-[715px] py-5" onKeyDown={handleKeyPress}>
       <h2 className="mb-2 text-xl font-normal text-gray-800 md:mb-6">
         Create New Tournament
       </h2>
@@ -149,14 +211,10 @@ const CreateTournamentForm = () => {
             type="text"
             label="Tournament Name"
             placeholder="Equestrian - Doha Tournament 2025"
+            value={tournamentName}
+            onChange={(e) => setTournamentName(e.target.value)}
             className={`mt-1 w-full bg-white ${errors.tournamentName && 'border-red-500'
               }`}
-            value={tournamentName}
-            onChange={(e) => {
-              setTournamentName(e.target.value);
-              if (errors.tournamentShortName)
-                setErrors((prev) => ({ ...prev, tournamentShortName: '' }));
-            }}
           />
           {errors.tournamentName && (
             <p className="text-sm text-red-500">{errors.tournamentName}</p>
@@ -167,23 +225,16 @@ const CreateTournamentForm = () => {
             type="text"
             label="Tournament Short Name"
             placeholder="Doha Tour 2025"
+            value={tournamentShortName}
+            onChange={(e) => setTournamentShortName(e.target.value)}
             className={`mt-1 w-full bg-white ${errors.tournamentShortName && 'border-red-500'
               }`}
-            value={tournamentShortName}
-            onChange={(e) => {
-              setTournamentShortName(e.target.value);
-              if (errors.tournamentShortName)
-                setErrors((prev) => ({ ...prev, tournamentShortName: '' }));
-            }}
           />
           <p className="mt-1 text-sm text-[#b6bdc9] ">
-            Generated URL: /{generateUrlSlug(tournamentShortName)}
+            Generated URL: /
+            {tournamentShortName.toLowerCase().replace(/\s+/g, '-')}
           </p>
-          {errors.tournamentShortName && (
-            <p className="text-sm text-red-500">{errors.tournamentShortName}</p>
-          )}
         </div>
-        {/* Location */}
         <div>
           <Input
             label="Location"
@@ -191,38 +242,27 @@ const CreateTournamentForm = () => {
             className={`mt-1 w-full bg-white ${errors.location && 'border-red-500'
               }`}
             value={location}
-            onChange={(e) => {
-              const updatedLocation = e.target.value.replace(
-                /[^a-zA-Z,\s]/g,
-                ''
-              ); // Allow letters, commas, and spaces
-
-              setLocation(updatedLocation);
-
-              if (errors.location) {
-                setErrors((prev) => ({ ...prev, location: '' }));
-              }
-            }}
+            onChange={(e) =>
+              setLocation(e.target.value.replace(/[^a-zA-Z,\s]/g, ''))
+            }
           />
-          {errors.location && (
-            <p className="text-sm text-red-500">{errors.location}</p>
-          )}
         </div>
         <div className="flex gap-5">
           <Input
             label="Start Date *"
             placeholder="Oct 2, 2024"
-            className={`w-full bg-white ${errors.startDate && 'border-red-500'
-              }`}
-            value={startDate ? startDate.toLocaleDateString() : ''}
-            readOnly
+            value={startInput}
+            onChange={(e) => setStartInput(e.target.value)}
+            onBlur={(e) => handleInputBlur(e.target.value, 'start')}
+            className={`w-full ${errors.startDate && 'border-red-500'}`}
           />
           <Input
             label="End Date *"
             placeholder="Sep 29, 2024"
-            className={`w-full bg-white ${errors.endDate && 'border-red-500'}`}
-            value={endDate ? endDate.toLocaleDateString() : ''}
-            readOnly
+            value={endInput}
+            onChange={(e) => setEndInput(e.target.value)}
+            onBlur={(e) => handleInputBlur(e.target.value, 'end')}
+            className={`w-full ${errors.endDate && 'border-red-500'}`}
           />
         </div>
         <DateRangeSelector
@@ -231,16 +271,13 @@ const CreateTournamentForm = () => {
           onDateChange={(newStartDate, newEndDate) => {
             setStartDate(newStartDate);
             setEndDate(newEndDate);
-
-            if (errors.startDate || errors.endDate) {
-              setErrors((prev) => ({ ...prev, startDate: '', endDate: '' }));
-            }
+            setStartInput(newStartDate.toLocaleDateString());
+            setEndInput(newEndDate.toLocaleDateString());
           }}
         />
       </div>
-
       <div className="mt-8 flex justify-end space-x-4">
-        <Button variant="faded" onClick={resetForm}>
+        <Button variant="faded" disabled={isFormEmpty} onClick={() => setDiscardModal(true)}>
           Discard
         </Button>
         <Button
@@ -251,6 +288,12 @@ const CreateTournamentForm = () => {
           {isPending ? <ButtonLoader /> : 'Create'}
         </Button>
       </div>
+      <DiscardChangesModal
+        isModalOpen={discardModal}
+        closeModal={() => setDiscardModal(false)}
+        handleDiscard={resetForm}
+        tournament={true}
+      />
     </div>
   );
 };
