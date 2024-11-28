@@ -16,21 +16,20 @@ import { Input } from '@/components/ui/input';
 import Logo from '@/public/logo.svg';
 import { useResetPassword } from '@/react-query/hooks/auth/updatePassword';
 import { AuthFormProps } from '@/types';
+import { validatePassword } from '@/utils/validatePassword';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 const formSchema = z.object({
   newPassword: z
     .string()
-    .regex(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,12}$/,
-      'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
-    ),
+    .refine((val) => validatePassword(val, false), {
+      message: 'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
+    }),
   confirmPassword: z
     .string()
-    .regex(
-      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,12}$/,
-      'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
-    )
+    .refine((val) => validatePassword(val, false), {
+      message: 'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
+    })
 }).refine((data) => data.newPassword === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"]
