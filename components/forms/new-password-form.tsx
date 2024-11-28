@@ -21,21 +21,21 @@ import ButtonLoader from '../loaders/ButtonLoader';
 import toast from 'react-hot-toast';
 import { useEffect } from 'react';
 
-const formSchema = z.object({
-  newPassword: z
-    .string()
-    .refine((val) => validatePassword(val, false), {
-      message: 'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
+const formSchema = z
+  .object({
+    newPassword: z.string().refine((val) => validatePassword(val, false), {
+      message:
+        'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
     }),
-  confirmPassword: z
-    .string()
-    .refine((val) => validatePassword(val, false), {
-      message: 'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
+    confirmPassword: z.string().refine((val) => validatePassword(val, false), {
+      message:
+        'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
     })
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ["confirmPassword"]
-});
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword']
+  });
 
 type UserFormValue = z.infer<typeof formSchema>;
 
@@ -67,7 +67,6 @@ export default function NewPasswordForm({ onNext }: AuthFormProps) {
     } catch (error: any) {
       const errorMessage =
         error.response?.data?.message || 'An unexpected error occurred.';
-      console.error('Error during mutation:', errorMessage);
       toast.error(errorMessage);
     }
   };
