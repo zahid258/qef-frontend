@@ -70,6 +70,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
   const permissions = user?.permissions;
+  const role = user?.role;
 
   const { tournamentId } = useTournament();
 
@@ -189,10 +190,25 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const onAccept = async () => {
     if (selectedUserIds.size === 1) {
       const userId = Array.from(selectedUserIds)[0];
+      const userDetails = usersToDisplay.find((user) => user.userId === userId);
+      if (userDetails?.hasProtectedAccess && role !== "Super Admin") {
+        setActionModalOpen(true);
+        return;
+      }
+
       await handleAcceptUser(userId);
       setAcceptModalOpen(false);
     } else if (selectedUserIds.size > 1) {
       for (const userId of Array.from(selectedUserIds)) {
+        const userDetails = usersToDisplay.find(
+          (user) => user.userId === userId
+        );
+
+        if (userDetails?.hasProtectedAccess && role !== "Super Admin") {
+          setActionModalOpen(true);
+          return;
+        }
+
         await handleAcceptUser(userId);
       }
       toast.success('Users approved successfully.');
@@ -203,11 +219,26 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const onReject = async () => {
     if (selectedUserIds.size === 1) {
       const userId = Array.from(selectedUserIds)[0];
+      const userDetails = usersToDisplay.find((user) => user.userId === userId);
+      if (userDetails?.hasProtectedAccess && role !== "Super Admin") {
+        setActionModalOpen(true);
+        return;
+      }
+
       await handleRejectUser(userId);
       setRejActionModalOpen(false);
       setRejectModalOpen(false);
     } else if (selectedUserIds.size > 1) {
       for (const userId of Array.from(selectedUserIds)) {
+        const userDetails = usersToDisplay.find(
+          (user) => user.userId === userId
+        );
+
+        if (userDetails?.hasProtectedAccess && role !== "Super Admin") {
+          setActionModalOpen(true);
+          return;
+        }
+
         await handleRejectUser(userId);
       }
       toast.success('Users rejected successfully.');
@@ -496,6 +527,8 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         isModalOpen={isActionModalOpen}
         closeModal={() => {
           setActionModalOpen(false);
+          setRejActionModalOpen(false);
+          setRejectModalOpen(false);
           setAcceptModalOpen(false);
         }}
         onConfirm={onAccept}
