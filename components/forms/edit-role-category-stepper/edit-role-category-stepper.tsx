@@ -58,8 +58,8 @@ import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/us
 import 'react-phone-input-2/lib/style.css';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
-import tick from '../../../public/tick-circle.svg';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
+import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
   subRoleCategoryId: string;
@@ -1044,6 +1044,7 @@ export const EditRoleCategory: React.FC = () => {
                                   }}
                                   onBlur={(e) => {
                                     const value = parseInt(e.target.value, 10);
+
                                     if (isNaN(value) || value < 0) {
                                       field.onChange(0);
                                     }

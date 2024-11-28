@@ -7,8 +7,8 @@ import { usePathname } from 'next/navigation';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
 import { DashboardSidebarSM } from '@/components/pages/dashboard/dashboard-sidebar';
-import HeaderProfileDropdown from './HeaderProfileDropdown';
 import { CustomUser } from '@/auth.config';
+import HeaderProfileDropdown from './HeaderProfileDropdown';
 
 interface HeaderProps {
   pageTitle: string;

@@ -4,6 +4,8 @@ import { Lock } from 'lucide-react';
 import Image from 'next/image';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import toast from 'react-hot-toast';
+import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -18,8 +20,6 @@ import { useResetPassword } from '@/react-query/hooks/auth/updatePassword';
 import { AuthFormProps } from '@/types';
 import { validatePassword } from '@/utils/validatePassword';
 import ButtonLoader from '../loaders/ButtonLoader';
-import toast from 'react-hot-toast';
-import { useEffect } from 'react';
 
 const formSchema = z
   .object({

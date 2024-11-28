@@ -30,8 +30,8 @@ import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { formatDate } from '@/utils/formateDate';
 import { Table, TableHeaders } from '@/components/ui/table';
-import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
 import { useTournament } from '@/context/TournamentContext';
+import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
 
 interface AdminTableProps {
   onInviteClick: () => void;

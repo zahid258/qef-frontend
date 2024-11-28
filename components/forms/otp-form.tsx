@@ -2,12 +2,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import Logo from '@/public/logo.svg';
 import { useVerifyOtp } from '@/react-query/hooks/auth/verifyOtp';
 import { AuthFormProps } from '@/types';
 import ButtonLoader from '../loaders/ButtonLoader';
-import toast from 'react-hot-toast';
 
 export default function OTPForm({ onNext }: AuthFormProps) {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);

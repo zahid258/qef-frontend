@@ -200,6 +200,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     if (selectedUserIds.size === 1) {
       const userId = Array.from(selectedUserIds)[0];
       const userDetails = usersToDisplay.find((user) => user.userId === userId);
+
       if (userDetails?.hasProtectedAccess && role !== "Super Admin") {
         setActionModalOpen(true);
         return;
@@ -229,6 +230,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     if (selectedUserIds.size === 1) {
       const userId = Array.from(selectedUserIds)[0];
       const userDetails = usersToDisplay.find((user) => user.userId === userId);
+
       if (userDetails?.hasProtectedAccess && role !== "Super Admin") {
         setActionModalOpen(true);
         return;
