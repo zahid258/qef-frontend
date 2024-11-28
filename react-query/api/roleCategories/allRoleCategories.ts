@@ -19,7 +19,8 @@ export interface IRoleCategoriesResponse {
 
 export const getRoleCategories = async (
   token: string,
-  tournamentId: string
+  tournamentId: string,
+  status?: boolean
 ): Promise<IRoleCategoriesResponse> => {
   try {
     if (!tournamentId) {
@@ -31,6 +32,9 @@ export const getRoleCategories = async (
       {
         headers: {
           Authorization: `Bearer ${token}`
+        },
+        params: {
+          status: status
         }
       }
     );

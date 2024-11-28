@@ -59,6 +59,7 @@ import 'react-phone-input-2/lib/style.css';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import tick from '../../../public/tick-circle.svg';
+import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 
 interface SubRoleCategory {
   subRoleCategoryId: string;
@@ -237,6 +238,12 @@ export const EditRoleCategory: React.FC = () => {
     isError: subRoleEditError
   } = useEditSubRoleCategory();
 
+  const {
+    mutateAsync: createSubRole,
+    isError: subRoleCategoryFail,
+    isSuccess: subRoleCategorySuccess
+  } = useCreateSubRoleCategory();
+
   const { data: FormFields } = useGetFormFields();
 
   const {
@@ -340,16 +347,28 @@ export const EditRoleCategory: React.FC = () => {
 
       try {
         for (const subRole of subRoleData) {
-          await editSubRoleCategory({
-            token,
-            subRoleCategoryId: String(subRole.subRoleCategoryId),
-            roleCategoryId: categoryId,
-            engName: subRole.engName,
-            arbName: subRole.arbName,
-            maxUsers: subRole.maxUsers,
-            supervisor: subRole.supervisor,
-            accessZones: subRole.accessZones
-          });
+          if (subRole.subRoleCategoryId) {
+            await editSubRoleCategory({
+              token,
+              subRoleCategoryId: String(subRole.subRoleCategoryId),
+              roleCategoryId: categoryId,
+              engName: subRole.engName,
+              arbName: subRole.arbName,
+              maxUsers: subRole.maxUsers,
+              supervisor: subRole.supervisor,
+              accessZones: subRole.accessZones
+            });
+          } else {
+            await createSubRole({
+              token,
+              roleCategoryId: Number(categoryId),
+              engName: subRole.engName,
+              arbName: subRole.arbName,
+              maxUsers: subRole.maxUsers,
+              supervisor: subRole.supervisor,
+              accessZones: subRole.accessZones
+            });
+          }
         }
 
         setCurrentStep(currentStep + 1);
@@ -386,6 +405,15 @@ export const EditRoleCategory: React.FC = () => {
       toast.error('Failed to update sub role category.');
     }
   }, [subRoleEditError, subRoleEditSuccess]);
+  useEffect(() => {
+    if (subRoleCategorySuccess) {
+      toast.success('Sub role category created successfully.');
+    }
+
+    if (subRoleCategoryFail) {
+      toast.error('Failed to create sub role category.');
+    }
+  }, [subRoleCategoryFail, subRoleCategorySuccess]);
 
   // Simulating crop confirmation (for now, just using the original image URL)
   const createCroppedImage = async () => {

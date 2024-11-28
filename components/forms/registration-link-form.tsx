@@ -32,7 +32,8 @@ export default function RegistrationForm() {
     mutate: registerUser,
     isPending,
     isError: registrationError,
-    isSuccess: registrationSuccess
+    isSuccess: registrationSuccess,
+    error
   } = useRegisterUser();
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
@@ -93,6 +94,7 @@ export default function RegistrationForm() {
       subRoleCategoryId: formData.subRoleCategory || '',
       profileImage: profileImage || undefined,
       status: false,
+      tournamentName
     };
 
     registerUser(registrationData);
@@ -105,7 +107,12 @@ export default function RegistrationForm() {
     }
 
     if (registrationError) {
-      toast.error('Failed to register user.');
+      const newError: any = error;
+      if (newError?.status == 429 && newError?.response?.data?.message) {
+        toast.error(`${newError?.response?.data?.message}`);
+      } else {
+        toast.error('Failed to register user.');
+      }
     }
   }, [registrationError, registrationSuccess]);
 
