@@ -433,7 +433,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       />
       <RequestUser
         title="Reject User into the Tournament?"
-        desc="Cursus est id enim ullamcorper nisi. Iaculis non quis in ultrices rutrum proin volutpat diam."
+        desc="Are you sure you want to reject this user from the tournament? This action will prevent them from participating in the competition."
         btnName="Reject User"
         isModalOpen={isRejectModalOpen}
         closeModal={() => {
@@ -448,7 +448,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
 
       <RequestUser
         title="Accept User into the Tournament?"
-        desc="Mollis donec at amet lectus id eget. Ullamcorper nisl pellentesque vitae sit."
+        desc="Are you sure you want to accept this user into the tournament? By accepting, they will be included in the competition and can begin participating."
         btnName="Accept User"
         isModalOpen={isAcceptModalOpen}
         closeModal={() => {

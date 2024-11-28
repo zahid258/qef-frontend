@@ -67,16 +67,16 @@ const AdminProfile = () => {
   }, [isSuccess, isError]);
 
   const handleSavePassword = () => {
-    if(!currentPassword?.trim()){
+    if (!currentPassword?.trim()) {
       toast.error('Please enter current password');
-    }else if (
+    } else if (
       newPassword === confirmPassword &&
       validation.hasUpperCase &&
       validation.hasLowerCase &&
       validation.hasNumberOrSpecialChar &&
       validation.isValidLength
     ) {
-      updatePassword({ email, newPassword,currentPassword });
+      updatePassword({ email, newPassword, currentPassword });
     } else {
       toast.error('Password does not meet all criteria or does not match');
     }
@@ -94,7 +94,7 @@ const AdminProfile = () => {
 
   return (
     <>
-      <BaseLayout title="Admin Profile">
+      <BaseLayout title="Supervisor Profile">
         <div className="flex-none md:w-1/2">
           {/* General Information Section */}
           <div className="rounded-xl bg-white p-4 shadow-lg">
@@ -211,21 +211,19 @@ const AdminProfile = () => {
                 />
                 <div className="mt-2 flex justify-between text-xs text-gray-500">
                   <div
-                    className={`flex items-center ${
-                      validation.hasUpperCase
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                    }`}
+                    className={`flex items-center ${validation.hasUpperCase
+                      ? 'text-green-600'
+                      : 'text-red-500'
+                      }`}
                   >
                     {validation.hasUpperCase ? '✔' : '✘'} Must contain at least
                     one upper case letter
                   </div>
                   <div
-                    className={`flex items-center ${
-                      validation.hasNumberOrSpecialChar
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                    }`}
+                    className={`flex items-center ${validation.hasNumberOrSpecialChar
+                      ? 'text-green-600'
+                      : 'text-red-500'
+                      }`}
                   >
                     {validation.hasNumberOrSpecialChar ? '✔' : '✘'} Must
                     contain at least one number or special character
@@ -233,21 +231,19 @@ const AdminProfile = () => {
                 </div>
                 <div className="mt-1 flex justify-between text-xs text-gray-500">
                   <div
-                    className={`flex items-center ${
-                      validation.hasLowerCase
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                    }`}
+                    className={`flex items-center ${validation.hasLowerCase
+                      ? 'text-green-600'
+                      : 'text-red-500'
+                      }`}
                   >
                     {validation.hasLowerCase ? '✔' : '✘'} Must contain at least
                     one lower case letter
                   </div>
                   <div
-                    className={`flex items-center ${
-                      validation.isValidLength
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                    }`}
+                    className={`flex items-center ${validation.isValidLength
+                      ? 'text-green-600'
+                      : 'text-red-500'
+                      }`}
                   >
                     {validation.isValidLength ? '✔' : '✘'} Must be at least 8
                     characters long
