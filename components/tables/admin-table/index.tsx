@@ -23,14 +23,20 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import ThreeDotsButton from '@/components/ui/three-dots-button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
+import { Table, TableHeaders } from '@/components/ui/table';
+import ThreeDot from '@/components/ui/ThreeDot';
+import { useTournament } from '@/context/TournamentContext';
 import { IAdminUser } from '@/interface/admin/getAllAdmins';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { formatDate } from '@/utils/formateDate';
-import { Table, TableHeaders } from '@/components/ui/table';
-import { useTournament } from '@/context/TournamentContext';
 import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
 
 interface AdminTableProps {
@@ -224,40 +230,6 @@ const AdminTable = ({
     }
   }, [inviteSuccess, inviteError]);
 
-  const [dropdownStates, setDropdownStates] = useState<{
-    [key: number]: boolean;
-  }>({});
-  const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
-
-  const toggleDropdown = (id: number) => {
-    setDropdownStates((prev) => ({
-      ...prev,
-      [id]: !prev[id]
-    }));
-  };
-
-  const closeAllDropdowns = () => {
-    setDropdownStates({});
-  };
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      Object.keys(dropdownRefs.current).forEach((key) => {
-        const ref = dropdownRefs.current[parseInt(key)];
-
-        if (ref && !ref.contains(event.target as Node)) {
-          setDropdownStates((prev) => ({ ...prev, [parseInt(key)]: false }));
-        }
-      });
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
-
   const handleDeleteAdmin = () => {
     deleteUser({ token, userId: selectedUserId });
   };
@@ -378,27 +350,27 @@ const AdminTable = ({
                       : ''
                   }`}
                 >
-                  <td className="p-4"
-                    onClick={() => onDetailClick(admin)}
-
-                  >
+                  <td className="p-4" onClick={() => onDetailClick(admin)}>
                     <Checkbox />
                   </td>
-                  <td className="p-4 text-black"
+                  <td
+                    className="p-4 text-black"
                     onClick={() => onDetailClick(admin)}
-
                   >{`${admin.first_name} ${admin.last_name}`}</td>
-                  <td className="p-4 text-black"
+                  <td
+                    className="p-4 text-black"
                     onClick={() => onDetailClick(admin)}
-
-                  >{admin.email}</td>
-                  <td className="p-4 text-black"
+                  >
+                    {admin.email}
+                  </td>
+                  <td
+                    className="p-4 text-black"
                     onClick={() => onDetailClick(admin)}
-
                   >
                     {admin.roleCategories.length}
                   </td>
-                  <td className="p-4 text-black"
+                  <td
+                    className="p-4 text-black"
                     onClick={() => onDetailClick(admin)}
                   >
                     {formatDate(admin.created_at)}
@@ -415,98 +387,76 @@ const AdminTable = ({
                     </Badge>
                   </td>
                   <td className="relative p-4 text-right">
-                    <div
-                      ref={(ref) => (dropdownRefs.current[admin.user_id] = ref)}
-                    >
-                      <ThreeDotsButton
-                        onClick={(e: any) => {
-                          e.stopPropagation();
-                          toggleDropdown(admin.user_id);
-                        }}
-                      />
-                      {dropdownStates[admin.user_id] && (
-                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
-                          <ul className="flex flex-col">
-                          {admin.status != 'invited' && (
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    onEditClick(admin);
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Edit className="h-4 w-4" />
-                                  <span>Edit</span>
-                                </button>
-                              </li>
-                            )}
-                            {admin.status != 'invited' && (
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleEnableAdmin(admin.user_id);
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <CheckCircle className="h-4 w-4" />
-                                  <span>Enable Admin</span>
-                                </button>
-                              </li>
-                            )}
-                            {admin.status != 'invited' && (
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleDisableAdmin(admin.user_id);
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <BanIcon className="h-4 w-4" />
-                                  <span>Disable Admin</span>
-                                </button>
-                              </li>
-                            )}
-                            {admin.status != 'approved' && (
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleResendInvite(
-                                      admin.email,
-                                      `${admin.first_name} ${admin.last_name}`,
-                                      token
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Mail className="h-4 w-4" />
-                                  <span>Resend Invite</span>
-                                </button>
-                              </li>
-                            )}
+                    <DropdownMenu>
+                      <DropdownMenuTrigger className="outline-none">
+                        <ThreeDot />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="w-48">
+                        {admin.status !== 'invited' && (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onEditClick(admin);
+                            }}
+                            className="flex items-center space-x-2"
+                          >
+                            <Edit className="h-4 w-4" />
+                            <span>Edit</span>
+                          </DropdownMenuItem>
+                        )}
+                        {admin.status !== 'invited' && (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEnableAdmin(admin.user_id);
+                            }}
+                            className="flex items-center space-x-2"
+                          >
+                            <CheckCircle className="h-4 w-4" />
+                            <span>Enable Admin</span>
+                          </DropdownMenuItem>
+                        )}
+                        {admin.status !== 'invited' && (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDisableAdmin(admin.user_id);
+                            }}
+                            className="flex items-center space-x-2"
+                          >
+                            <BanIcon className="h-4 w-4" />
+                            <span>Disable Admin</span>
+                          </DropdownMenuItem>
+                        )}
+                        {admin.status !== 'approved' && (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleResendInvite(
+                                admin.email,
+                                `${admin.first_name} ${admin.last_name}`,
+                                token
+                              );
+                            }}
+                            className="flex items-center space-x-2"
+                          >
+                            <Mail className="h-4 w-4" />
+                            <span>Resend Invite</span>
+                          </DropdownMenuItem>
+                        )}
 
-                            <li className="rounded-2xl hover:bg-gray-100">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openVerifyIdentityModal(admin.user_id);
-                                  closeAllDropdowns();
-                                }}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Trash className="h-4 w-4" />
-                                <span>Delete</span>
-                              </button>
-                            </li>
-                          </ul>
-                        </div>
-                      )}
-                    </div>
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openVerifyIdentityModal(admin.user_id);
+                          }}
+                          className="flex items-center space-x-2"
+                        >
+                          <Trash className="h-4 w-4" />
+                          <span>Delete</span>
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </td>
                 </tr>
               ))
