@@ -155,6 +155,7 @@ const SupervisorAddSubRoleCategories: React.FC<
   const handleCancel = () => {
     setIsDiscardChanges(true);
   };
+
   const handleSave = () => {
     const newErrors: { [key: number]: { name?: string; last?: string; email?: string } } = {};
     let hasError = false;
@@ -177,6 +178,7 @@ const SupervisorAddSubRoleCategories: React.FC<
         hasError = true;
         return;
       }
+
       if (!validateEmail(user.email.trim())) {
         hasError = true;
       }
@@ -209,6 +211,7 @@ const SupervisorAddSubRoleCategories: React.FC<
           : [...prev, index]
     );
   };
+
   const handleDiscard = () => {
     setUserBox([{
       id: Math.random().toString(),
