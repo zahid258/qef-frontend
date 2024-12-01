@@ -75,7 +75,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
             page: 1,
             limit: 10,
             search: debouncedSearchText,
-            adminId:user?.user_id
+            adminId: user?.user_id
           }
         : {
             token,
@@ -176,9 +176,21 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   };
 
   const copyToClipboard = (link: string) => {
+    if (!link) {
+      toast.error('Please create a registration form for this role category.');
+      return;
+    }
+
     const fullLink = `${window.location.origin}/registration${link}`;
-    navigator.clipboard.writeText(fullLink);
-    toast.success('Link copied to clipboard!');
+    navigator.clipboard
+      .writeText(fullLink)
+      .then(() => {
+        toast.success('Link copied to clipboard!');
+      })
+      .catch((error) => {
+        toast.error('Failed to copy the link. Please try again!');
+        console.error('Clipboard copy failed', error);
+      });
   };
 
   useEffect(() => {
@@ -393,7 +405,11 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                   <td className="p-4 text-center text-black">
                     <Copy
                       onClick={() => copyToClipboard(category.form_link)}
-                      className="mx-auto size-5 cursor-pointer text-gray-600"
+                      className={`mx-auto size-5 cursor-pointer text-gray-600 ${
+                        !category.form_link
+                          ? 'cursor-not-allowed text-gray-400'
+                          : ''
+                      }`}
                     />
                   </td>
                   <td className="w-32 p-4 text-center">

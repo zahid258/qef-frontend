@@ -57,6 +57,7 @@ import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/use
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import 'react-phone-input-2/lib/style.css';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -338,26 +339,29 @@ export const CreateRoleCategory: React.FC = () => {
           return;
         }
 
-        if (!subRole.supervisorName) {
-          toast.error(
-            'Supervisor name is required for all sub-role categories'
-          );
-          return;
-        }
+        // if (!subRole.supervisorName) {
+        //   toast.error(
+        //     'Supervisor name is required for all sub-role categories'
+        //   );
+        //   return;
+        // }
 
-        if (!subRole.supervisorEmail) {
-          toast.error(
-            'Supervisor email is required for all sub-role categories'
-          );
-          return;
-        }
-        const emailPattern = /^[a-z0-9@.]+$/;
+        // if (!subRole.supervisorEmail) {
+        //   toast.error(
+        //     'Supervisor email is required for all sub-role categories'
+        //   );
+        //   return;
+        // }
 
-        if (!emailPattern.test(subRole.supervisorEmail)) {
-          toast.error(
-            'Supervisor email must only contain lowercase letters, numbers, "@" or ".", and must not include spaces or other special characters.'
-          );
-          return;
+        if (subRole.supervisorEmail) {
+          const emailPattern = /^[a-z0-9@.]+$/;
+
+          if (!emailPattern.test(subRole.supervisorEmail)) {
+            toast.error(
+              'Supervisor email must only contain lowercase letters, numbers, "@", or ".", and must not include spaces or other special characters.'
+            );
+            return;
+          }
         }
       }
 
@@ -1386,7 +1390,11 @@ export const CreateRoleCategory: React.FC = () => {
               <div>
                 <Button
                   className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
-                  onClick={currentStep === 0 ? () => setIsDiscardModalOpen(true) : prevStep}
+                  onClick={
+                    currentStep === 0
+                      ? () => setIsDiscardModalOpen(true)
+                      : prevStep
+                  }
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
                 </Button>
@@ -1414,13 +1422,17 @@ export const CreateRoleCategory: React.FC = () => {
                       onClick={nextStep}
                       disabled={isPending || isCreatingSubRole}
                     >
-                      Next
+                      {isCreatingSubRole ? <ButtonLoader /> : 'Next'}
                     </Button>
                   </>
                 )}
                 {currentStep === 0 && (
-                  <Button className="bg-maroon text-white" onClick={nextStep}>
-                    Next
+                  <Button
+                    className="bg-maroon text-white"
+                    onClick={nextStep}
+                    disabled={isPending}
+                  >
+                    {isPending ? <ButtonLoader /> : 'Next'}
                   </Button>
                 )}
               </div>

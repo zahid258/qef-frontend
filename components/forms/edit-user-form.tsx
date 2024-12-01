@@ -72,21 +72,27 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
 
     setFormData((prevData: any) => {
       const updatedData = { ...prevData };
+
       if (fieldNames.includes('First Name')) {
         updatedData.firstName = '';
       }
+
       if (fieldNames.includes('Email Address')) {
         updatedData.email = '';
       }
+
       if (fieldNames.includes('Last Name')) {
         updatedData.lastName = '';
       }
+
       if (fieldNames.includes('Sub Role')) {
         updatedData.subRole = '';
       }
+
       if (fieldNames.includes('QID/Passport Number')) {
         updatedData.phoneNumber = '';
       }
+
       if (fieldNames.includes('Designation')) {
         updatedData.designation = '';
       }
