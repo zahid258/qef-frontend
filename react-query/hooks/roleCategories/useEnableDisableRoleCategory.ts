@@ -9,10 +9,11 @@ interface UseUpdateRoleCategoryStatusOptions {
   token: string;
   roleCategoryId: string;
   status: boolean;
+  adminId?: string;
 }
 
 export const useUpdateRoleCategoryStatus = (): UseMutationResult<
-  { roleCategoryId: string; status: boolean },
+  { roleCategoryId: string; status: boolean; adminId?: string },
   Error,
   UseUpdateRoleCategoryStatusOptions
 > => {
@@ -23,9 +24,10 @@ export const useUpdateRoleCategoryStatus = (): UseMutationResult<
     mutationFn: ({
       token,
       roleCategoryId,
-      status
+      status,
+      adminId
     }: UseUpdateRoleCategoryStatusOptions) =>
-      updateRoleCategoryStatus(token, roleCategoryId, status),
+      updateRoleCategoryStatus(token, roleCategoryId, status, adminId),
     onSuccess: (data) => {
       queryClient.refetchQueries({
         queryKey: ['roleCategories']
