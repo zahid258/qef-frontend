@@ -69,6 +69,7 @@ const SupervisorProfile = () => {
     setStatus(false);
     setIsUserPreview(true);
   };
+
   //  preview edit user section
   const previewEditUser = (editDetails: any) => {
     setIsEditUserDetail(editDetails);

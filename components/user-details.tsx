@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import toast from 'react-hot-toast';
+import { useState } from 'react';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
@@ -12,7 +13,6 @@ import PreviewBadges from '@/public/personalcard.svg';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { CustomUser } from '@/auth.config';
 import { Badge } from './ui/badge';
-import { useState } from 'react';
 import DisableBadgeModal from './modal/disable-badge-modal';
 
 interface UserDetailsProps {

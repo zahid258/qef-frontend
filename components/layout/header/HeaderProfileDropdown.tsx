@@ -66,7 +66,7 @@ const HeaderProfileDropdown = ({ toggleLogoutModal }: HeaderProfileProps) => {
           </DropdownMenuItem>
         )}
 
-        {getProfileRoute() && (
+        {getProfileRoute() && role !== "User" && (
           <DropdownMenuItem onClick={() => router.push(getProfileRoute())}>
             <Image src={ProfileIcon} alt="Profile" className="mr-2 size-5" />
             <span className="text-black">Profile</span>
