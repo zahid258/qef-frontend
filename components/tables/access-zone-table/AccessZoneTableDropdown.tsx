@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BanIcon, Edit } from 'lucide-react';
+import { BanIcon, Edit, Delete } from 'lucide-react';
 import Image from 'next/image';
 import {
   DropdownMenu,
@@ -49,7 +49,7 @@ const AccessZoneTableDropdown = ({
         </DropdownMenuItem>
         {showDelete && (
           <DropdownMenuItem onClick={openVerifyIdentityModal}>
-            <BanIcon className="h-4 w-4" />
+            <Delete className="h-4 w-4" />
             <span>Delete</span>
           </DropdownMenuItem>
         )}
