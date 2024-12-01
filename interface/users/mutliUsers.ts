@@ -32,6 +32,7 @@ export interface IUserResponse {
   collected: boolean;
   createdAt: Date;
   accessZones?: IAccessZone[];
+  hasProtectedAccess?: boolean,
   badge?: any;
 }
 

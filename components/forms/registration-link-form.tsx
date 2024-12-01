@@ -108,6 +108,7 @@ export default function RegistrationForm() {
 
     if (registrationError) {
       const newError: any = error;
+
       if (newError?.status == 429 && newError?.response?.data?.message) {
         toast.error(`${newError?.response?.data?.message}`);
       } else {

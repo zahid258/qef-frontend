@@ -3,12 +3,14 @@ import { IAdminUsersResponse } from '@/interface/admin/getAllAdmins';
 
 export const getAllAdmins = async (
   token: string,
+  tournamentId?: number,
   page: number = 1,
   limit: number = 10,
   search?: string
 ): Promise<IAdminUsersResponse> => {
   try {
     const requestPayload = {
+      tournamentId,
       page,
       limit,
       search

@@ -22,8 +22,13 @@ export const createBadgeTemplate = async (
     }
 
     return response.data;
-  } catch (error) {
-    console.error('Error creating badge template:', error);
+  } catch (error: any) {
+    if (error.response && error.response.data) {
+      throw new Error(
+        error.response.data.message || 'Failed to create badge template'
+      );
+    }
+
     throw new Error('Failed to create badge template');
   }
 };

@@ -31,7 +31,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
   const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
   useEffect(() => {
-    if (templates && templates?.templates.length === 4) {
+    if (templates && templates?.templates.length >= 4) {
       setShowPreview(true);
       setIsCreated(true);
     }
