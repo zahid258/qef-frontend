@@ -72,6 +72,11 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
       return;
     }
 
+    if (assignedRoles.length === 0) {
+      toast.error('Please select at least one role category.');
+      return;
+    }
+
     setInviteModalOpen(true);
   };
 
@@ -80,7 +85,6 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     setFullName('');
     setEmail('');
     setAssignedRoles([]);
-
   };
 
   const handleRoleToggle = (roleId: number) => {

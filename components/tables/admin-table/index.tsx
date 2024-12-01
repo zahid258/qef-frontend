@@ -30,6 +30,7 @@ import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { formatDate } from '@/utils/formateDate';
 import { Table, TableHeaders } from '@/components/ui/table';
+import { useTournament } from '@/context/TournamentContext';
 import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
 
 interface AdminTableProps {
@@ -58,6 +59,8 @@ const AdminTable = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
+  const { tournamentId } = useTournament();
+
   const {
     mutate: deleteUser,
     isError: deleteError,
@@ -66,6 +69,7 @@ const AdminTable = ({
 
   const { data: adminsNew, error } = useGetAllAdmins({
     token,
+    tournamentId: Number(tournamentId),
     page: currentPage,
     limit,
     search: debouncedSearchText
@@ -285,10 +289,11 @@ const AdminTable = ({
           )}
           <button
             onClick={toggleSearch}
-            className={`rounded-lg p-1.5 ${searchActive
-              ? 'bg-maroon text-white'
-              : 'bg-transparent text-gray-500'
-              }`}
+            className={`rounded-lg p-1.5 ${
+              searchActive
+                ? 'bg-maroon text-white'
+                : 'bg-transparent text-gray-500'
+            }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
@@ -307,16 +312,18 @@ const AdminTable = ({
               <button
                 onClick={goToFirstPage}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === 1 ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronFirst className="size-5" />
               </button>
               <button
                 onClick={goToPreviousPage}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === 1 ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronLeft className="size-5" />
               </button>
@@ -326,16 +333,18 @@ const AdminTable = ({
               <button
                 onClick={goToNextPage}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === totalPages ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronRight className="size-5" />
               </button>
               <button
                 onClick={goToLastPage}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === totalPages ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronLast className="size-5" />
               </button>
@@ -363,7 +372,11 @@ const AdminTable = ({
               sortedAdmins?.map((admin) => (
                 <tr
                   key={admin.user_id}
-                  className={`border-t border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${selectedAdmin?.user_id === admin?.user_id ? "bg-gray-100" : ""}`}
+                  className={`border-t border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${
+                    selectedAdmin?.user_id === admin?.user_id
+                      ? 'bg-gray-100'
+                      : ''
+                  }`}
                 >
                   <td className="p-4"
                     onClick={() => onDetailClick(admin)}

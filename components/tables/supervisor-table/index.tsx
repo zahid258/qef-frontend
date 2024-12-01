@@ -28,6 +28,7 @@ type SupervisorTableProps = {
   setMultiplePrintBadgeModal?: any;
   categoryDetails: any;
   tournamentId: any;
+  previewUser?: any;
 };
 
 const SupervisorTable = ({
@@ -38,7 +39,10 @@ const SupervisorTable = ({
   setMultiplePrintBadgeModal,
   multiplePrintBadgeModal,
   categoryDetails,
-  tournamentId
+  tournamentId,
+  previewUser,
+
+
 }: SupervisorTableProps) => {
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -143,7 +147,6 @@ const SupervisorTable = ({
           {totalPages && tournamentsToDisplay?.length > 0
             ? tournamentsToDisplay?.length
             : activeUser?.length}{' '}
-          {/* {activeUser && }{' '} */}
           of {totalPages || 0}
         </p>
       </div>
@@ -184,6 +187,7 @@ const SupervisorTable = ({
               newUserModalOpen={newUserModalOpen}
               categoryDetails={categoryDetails}
               tournamentId={tournamentId}
+              previewUser={previewUser}
             />
           ) : activeTab === 'print' ? (
             activeUser?.map((users: any) => {
@@ -224,7 +228,6 @@ const SupervisorTable = ({
           ) : (
             tournamentsToDisplay?.map((tournament) => {
               const isSelected = selectedRow === tournament.tournament_id;
-
               return (
                 <tr
 

@@ -12,9 +12,11 @@ import PreviewBadges from '@/public/personalcard.svg';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { CustomUser } from '@/auth.config';
 import { Badge } from './ui/badge';
+import { useState } from 'react';
+import DisableBadgeModal from './modal/disable-badge-modal';
 
 interface UserDetailsProps {
-  user: IUser;
+  user: any;
   requestUser?: boolean;
   onClose: () => void;
   onUpdate: (updatedUser: IUser) => void;
@@ -27,7 +29,7 @@ const UserDetails = ({
   requestUser,
   onEditUser
 }: UserDetailsProps) => {
-
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const { data: session } = useSession();
   const currentUser = session?.user as CustomUser;
   const token = currentUser?.token;
@@ -35,9 +37,11 @@ const UserDetails = ({
   const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
 
   const handleDisableUser = (userId: Key | string | number) => {
-    updateAdminStatus({ userId: typeof userId === 'number' ? userId : +userId, status: 'pending'});
+    updateAdminStatus({ userId: typeof userId === 'number' ? userId : +userId, status: 'pending' });
     toast.success('User disabled successfully.');
+    setIsModalOpen(false);
   };
+
 
   return (
     <div className="no-scrollbar h-auto w-full overflow-auto">
@@ -54,15 +58,14 @@ const UserDetails = ({
           <div className="flex gap-x-10">
             <span>Registration Status</span>
             <Badge
-              className={`flex min-w-[100px] items-center justify-center border py-1 ${
-                user.status === 'pending' ? 'golden-style' : 'red-style'
-              }`}
+              className={`flex min-w-[100px] items-center justify-center border py-1 ${user.status === 'pending' ? 'golden-style' : 'red-style'
+                }`}
             >
               {user.status === 'approved'
                 ? 'Rejected'
                 : user.status === 'pending'
-                ? 'Pending'
-                : 'Rejected'}
+                  ? 'Pending'
+                  : 'Rejected'}
             </Badge>
           </div>
           {user.status !== 'pending' && (
@@ -76,9 +79,8 @@ const UserDetails = ({
       {/* Profile Section with Icons */}
       <div className="h-full w-full rounded-lg bg-charcoal p-3">
         <div
-          className={`mb-6 flex ${
-            requestUser ? ' items-start justify-start ' : 'items-center'
-          }   gap-x-2`}
+          className={`mb-6 flex ${requestUser ? ' items-start justify-start ' : 'items-center'
+            }   gap-x-2`}
         >
           {/* Profile Image */}
           <Image
@@ -86,11 +88,10 @@ const UserDetails = ({
             height={64}
             src={user.profileImage || '/user.jpeg'}
             alt={`${user?.firstName} ${user?.lastName}`}
-            className={`${
-              requestUser
-                ? 'h-[120px] w-[120px] !rounded'
-                : 'h-16 w-16 rounded-full '
-            } `}
+            className={`${requestUser
+              ? 'h-[120px] w-[120px] !rounded'
+              : 'h-16 w-16 rounded-full '
+              } `}
           />
 
           {/* User Info */}
@@ -131,9 +132,9 @@ const UserDetails = ({
                     className="h-5 w-5"
                   />
                 </Link>
-                <button 
+                <button
                   className="hover:text-gray-700"
-                  onClick={() => handleDisableUser(user.userId)}
+                  onClick={() => setIsModalOpen(true)}
                 >
                   <Image src={Disable} alt="Disable" className="h-5 w-5" />
                 </button>
@@ -208,6 +209,8 @@ const UserDetails = ({
           </div>
         </div>
       </div>
+
+      <DisableBadgeModal closeModal={() => setIsModalOpen(false)} onConfirm={() => handleDisableUser(user.id)} isModalOpen={isModalOpen} />
     </div>
   );
 };

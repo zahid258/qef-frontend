@@ -23,12 +23,7 @@ export const useResetPassword = (
       return await resetPassword(token, newPassword, confirmPassword);
     },
     onSuccess: () => {
-      console.log('Password reset successful');
       onNext();
     },
-    onError: (error: Error) => {
-      console.error('Error resetting password:', error);
-      alert('Failed to reset password, please try again.');
-    }
   });
 };

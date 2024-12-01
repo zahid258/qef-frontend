@@ -55,6 +55,7 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     roleCategoryName: '',
     subRoleName: '',
     badge: {} as any,
+    hasProtectedAccess: false,
     createdAt: new Date()
   };
 

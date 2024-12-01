@@ -33,6 +33,7 @@ export interface IUser {
   collected: boolean;
   createdAt: Date;
   accessZones?: any[];
+  hasProtectedAccess?: boolean;
   badge?: any;
 }
 

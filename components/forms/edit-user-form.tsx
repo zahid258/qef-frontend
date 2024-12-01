@@ -18,7 +18,7 @@ import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 interface EditUserFormProps {
-  user: IUser;
+  user: any;
   onClose: () => void;
   onUpdate: (updatedUser: IUser) => void;
 }
@@ -52,7 +52,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
 
   const handleInputChange = (field: keyof IUser, value: any) => {
     if (field === 'email' && !validateEmail(value)) {
-      return; // Do not update state if email validation fails
+      return;
     }
     setFormData((prevData) => ({ ...prevData, [field]: value }));
   };
@@ -62,13 +62,39 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   };
 
   const handleDiscardClick = () => {
-    setIsDiscardModalOpen(true);
+    if (!isFormEmpty()) {
+      setIsDiscardModalOpen(true);
+    }
   };
 
   const handleDiscard = () => {
     setIsDiscardModalOpen(false);
-    setFormData(user);
+
+    setFormData((prevData: any) => {
+      const updatedData = { ...prevData };
+      if (fieldNames.includes('First Name')) {
+        updatedData.firstName = '';
+      }
+      if (fieldNames.includes('Email Address')) {
+        updatedData.email = '';
+      }
+      if (fieldNames.includes('Last Name')) {
+        updatedData.lastName = '';
+      }
+      if (fieldNames.includes('Sub Role')) {
+        updatedData.subRole = '';
+      }
+      if (fieldNames.includes('QID/Passport Number')) {
+        updatedData.phoneNumber = '';
+      }
+      if (fieldNames.includes('Designation')) {
+        updatedData.designation = '';
+      }
+
+      return updatedData;
+    });
   };
+
 
   const handleSave = async () => {
     setIsSubmitting(true);
@@ -99,6 +125,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     setProfileImage(file);
   };
 
+  const isFormEmpty = (): boolean => {
+    const { firstName, lastName, email, phoneNumber, designation, passportNumber, affiliation } = formData;
+    return !firstName && !lastName && !email && !phoneNumber && !designation && !passportNumber && !affiliation;
+  };
+
   return (
     <>
       {/* Header */}
@@ -111,7 +142,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
         </button>
       </div>
 
-      {/* Form Section in bg-charcoal */}
       <div className="rounded-lgshadow-lg">
         <form className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -304,6 +334,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
       <div className="mt-6 flex items-center justify-end space-x-2 pt-4">
         <Button
           onClick={handleDiscardClick}
+          disabled={isFormEmpty()}
           className="bg-slate-300 font-medium text-gray-600 hover:bg-slate-400 hover:text-gray-800"
         >
           Discard

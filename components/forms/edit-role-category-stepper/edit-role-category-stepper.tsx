@@ -152,6 +152,7 @@ export const EditRoleCategory: React.FC = () => {
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const role = user?.role;
 
   const { data: roleCategoryDetails } = useGetRoleCategoryDetails({
     token,
@@ -311,6 +312,11 @@ export const EditRoleCategory: React.FC = () => {
     if (currentStep === 0) {
       const { englishRoleName, arabicRoleName, assignedAdmins } =
         form.getValues();
+
+      if (role === 'Admin') {
+        setCurrentStep(currentStep + 1);
+        return;
+      }
 
       try {
         await editRoleCategory({
@@ -767,6 +773,7 @@ export const EditRoleCategory: React.FC = () => {
                         className="mt-1"
                         label="English Role Category Name"
                         placeholder="IT Support"
+                        readOnly={role === 'Admin'}
                         {...field}
                       />
                     </FormControl>
@@ -787,6 +794,7 @@ export const EditRoleCategory: React.FC = () => {
                         className="mt-1"
                         label="Arabic Role Category Name"
                         placeholder="دعم تكنولوجيا المعلومات"
+                        readOnly={role === 'Admin'}
                         {...field}
                       />
                     </FormControl>
@@ -893,6 +901,7 @@ export const EditRoleCategory: React.FC = () => {
                           <button
                             className="absolute right-0 z-50 inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700 "
                             onClick={toggleDropdown}
+                            disabled={role === 'Admin'}
                           >
                             {isOpen ? (
                               <ChevronUp className="ml-2 h-6 w-6" />
@@ -1027,6 +1036,19 @@ export const EditRoleCategory: React.FC = () => {
                                   label="Maximum Number of Individuals with this Sub-Role"
                                   placeholder="10"
                                   {...field}
+                                  onChange={(e) => {
+                                    const value = parseInt(e.target.value, 10);
+                                    field.onChange(
+                                      isNaN(value) || value < 0 ? 0 : value
+                                    );
+                                  }}
+                                  onBlur={(e) => {
+                                    const value = parseInt(e.target.value, 10);
+
+                                    if (isNaN(value) || value < 0) {
+                                      field.onChange(0);
+                                    }
+                                  }}
                                 />
                               </FormControl>
                               <FormMessage>
