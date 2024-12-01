@@ -44,7 +44,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
   const [qidPassport, setQidPassport] = useState<string>('');
   const [affiliation, setAffiliation] = useState<string>('');
-    const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
+  const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -126,11 +126,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         roleCategoryId: selectedRoleCategory,
         profileImage: profileImage || undefined,
         status: true,
-        tournamentId:String(tournamentId)
+        tournamentId: String(tournamentId)
       });
       onClose();
     } catch (error) {
-      console.log('error')
+      console.log('error');
     }
   };
 
@@ -208,7 +208,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       {currentStep === 0 && (
         <div className="flex min-h-[520px] flex-col py-4">
           <p className="mb-3 text-sm text-gray-600">
-            Choose how you would like to create the new user. You can either create a user manually or import user data from a file.
+            Choose how you would like to create the new user. You can either
+            create a user manually or import user data from a file.
           </p>
 
           <div className="flex h-full flex-1 flex-col gap-y-3">
@@ -246,7 +247,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       {currentStep === 1 && (
         <div className="flex min-h-[520px] flex-col">
           <p className="mb-3 text-sm text-gray-600">
-            Select the appropriate role categories for this user. Role categories determine the user&apos;s permissions and access levels within the system.
+            Select the appropriate role categories for this user. Role
+            categories determine the user&apos;s permissions and access levels
+            within the system.
           </p>
 
           <div className="flex-grow">
@@ -320,167 +323,179 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       {currentStep === 2 && (
         <div className="flex h-[520px] flex-col overflow-hidden">
           <div className="no-scrollbar flex-grow overflow-y-auto">
-            <p className="mb-3 text-sm text-gray-600">
-              Please fill in the user&apos;s personal information accurately. Ensure all required fields are completed with the correct details.
-            </p>
+            {/* Check if there are any fields to display */}
+            {fieldNames.length > 0 ? (
+              <>
+                <p className="mb-3 text-sm text-gray-600">
+                  Please fill in the user&apos;s personal information
+                  accurately. Ensure all required fields are completed with the
+                  correct details.
+                </p>
 
-            {/* Form Fields */}
-            {fieldNames.includes('First Name') && (
-              <div className="mb-2">
-                <Input
-                  label="English First Name"
-                  type="text"
-                  placeholder="Demetria"
-                  className="w-full rounded-lg border border-gray-300 text-gray-700"
-                  onChange={(e) => setFirstName(e.target.value)}
-                />
-                <p className="text-xs text-gray-800">As per QID/Passport</p>
-              </div>
-            )}
+                {/* Form Fields */}
+                {fieldNames.includes('First Name') && (
+                  <div className="mb-2">
+                    <Input
+                      label="English First Name"
+                      type="text"
+                      placeholder="Demetria"
+                      className="w-full rounded-lg border border-gray-300 text-gray-700"
+                      onChange={(e) => setFirstName(e.target.value)}
+                    />
+                    <p className="text-xs text-gray-800">As per QID/Passport</p>
+                  </div>
+                )}
 
-            {fieldNames.includes('Last Name') && (
-              <div className="mb-2">
-                <Input
-                  label="English Last Name"
-                  type="text"
-                  placeholder="Virgoe"
-                  className="w-full rounded-lg border border-gray-300 text-gray-700"
-                  onChange={(e) => setLastName(e.target.value)}
-                />
-                <p className="text-xs text-gray-800">As per QID/Passport</p>
-              </div>
-            )}
+                {fieldNames.includes('Last Name') && (
+                  <div className="mb-2">
+                    <Input
+                      label="English Last Name"
+                      type="text"
+                      placeholder="Virgoe"
+                      className="w-full rounded-lg border border-gray-300 text-gray-700"
+                      onChange={(e) => setLastName(e.target.value)}
+                    />
+                    <p className="text-xs text-gray-800">As per QID/Passport</p>
+                  </div>
+                )}
 
-            {fieldNames.includes('Email Address') && (
-              <div className="mb-2">
-                <Input
-                  label="Email Address"
-                  type="email"
-                  value={email}
-                  className="border-gray w-full rounded-lg border text-gray-700"
-                  readOnly
-                />
-              </div>
-            )}
+                {fieldNames.includes('Email Address') && (
+                  <div className="mb-2">
+                    <Input
+                      label="Email Address"
+                      type="email"
+                      value={email}
+                      className="border-gray w-full rounded-lg border text-gray-700"
+                      readOnly
+                    />
+                  </div>
+                )}
 
-            {fieldNames.includes('Phone Number') && (
-              <div className="mb-2">
-                <PhoneInput
-                  country="qa"
-                  placeholder="Phone Number"
-                  excludeCountries={['il']}
-                  onChange={(value) => setPhoneNumber(value)}
-                  inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
-                  buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"
-                  containerClass="phone-input-container !rounded-lg"
-                  dropdownStyle={{
-                    backgroundColor: 'white',
-                    color: 'black'
-                  }}
-                />
-              </div>
-            )}
+                {fieldNames.includes('Phone Number') && (
+                  <div className="mb-2">
+                    <PhoneInput
+                      country="qa"
+                      placeholder="Phone Number"
+                      excludeCountries={['il']}
+                      onChange={(value) => setPhoneNumber(value)}
+                      inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
+                      buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"
+                      containerClass="phone-input-container !rounded-lg"
+                      dropdownStyle={{
+                        backgroundColor: 'white',
+                        color: 'black'
+                      }}
+                    />
+                  </div>
+                )}
 
-            {fieldNames.includes('Designation') && (
-              <div className="mb-2">
-                <Input
-                  label="Designation"
-                  type="text"
-                  placeholder="Senior IT Technician"
-                  className="w-full rounded-lg border border-gray-300 text-gray-700"
-                  onChange={(e) => setDesignation(e.target.value)}
-                />
-              </div>
-            )}
+                {fieldNames.includes('Designation') && (
+                  <div className="mb-2">
+                    <Input
+                      label="Designation"
+                      type="text"
+                      placeholder="Senior IT Technician"
+                      className="w-full rounded-lg border border-gray-300 text-gray-700"
+                      onChange={(e) => setDesignation(e.target.value)}
+                    />
+                  </div>
+                )}
 
-            {fieldNames.includes('Sub Role') && (
-              <div className="mb-2 rounded-lg bg-white px-3 py-2">
-                <label className="block text-sm text-gray-500">
-                  Sub-Role Category
-                </label>
-                <select
-                  className="w-full rounded-lg border border-none bg-white text-gray-700"
-                  value={subRoleCategory}
-                  onChange={handleSubRoleCategoryChange}
-                >
-                  <option value="">Select a sub-role category</option>
-                  {subroleCategories?.data?.map((subrole) => (
-                    <option
-                      key={subrole.sub_role_category_id}
-                      value={subrole.sub_role_category_id}
+                {fieldNames.includes('Sub Role') && (
+                  <div className="mb-2 rounded-lg bg-white px-3 py-2">
+                    <label className="block text-sm text-gray-500">
+                      Sub-Role Category
+                    </label>
+                    <select
+                      className="w-full rounded-lg border border-none bg-white text-gray-700"
+                      value={subRoleCategory}
+                      onChange={handleSubRoleCategoryChange}
                     >
-                      {subrole.eng_name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
+                      <option value="">Select a sub-role category</option>
+                      {subroleCategories?.data?.map((subrole) => (
+                        <option
+                          key={subrole.sub_role_category_id}
+                          value={subrole.sub_role_category_id}
+                        >
+                          {subrole.eng_name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
-            {fieldNames.includes('QID/Passport Number') && (
-              <div className="mb-2">
-                <Input
-                  label="QID/Passport No."
-                  type="text"
-                  placeholder="G61E74U52"
-                  className="w-full rounded-lg border border-gray-300 text-gray-700"
-                  onChange={(e) => setQidPassport(e.target.value)}
-                />
-              </div>
-            )}
+                {fieldNames.includes('QID/Passport Number') && (
+                  <div className="mb-2">
+                    <Input
+                      label="QID/Passport No."
+                      type="text"
+                      placeholder="G61E74U52"
+                      className="w-full rounded-lg border border-gray-300 text-gray-700"
+                      onChange={(e) => setQidPassport(e.target.value)}
+                    />
+                  </div>
+                )}
 
-            {fieldNames.includes('Affiliation') && (
-              <div className="mb-2">
-                <Input
-                  label="Affiliation"
-                  type="text"
-                  placeholder="NovaLabs"
-                  className="w-full rounded-lg border border-gray-300 text-gray-700"
-                  onChange={(e) => setAffiliation(e.target.value)}
-                />
-              </div>
+                {fieldNames.includes('Affiliation') && (
+                  <div className="mb-2">
+                    <Input
+                      label="Affiliation"
+                      type="text"
+                      placeholder="NovaLabs"
+                      className="w-full rounded-lg border border-gray-300 text-gray-700"
+                      onChange={(e) => setAffiliation(e.target.value)}
+                    />
+                  </div>
+                )}
+
+                {fieldNames.includes('Profile Image') && (
+                  <div className="mt-4">
+                    <label className="block text-sm font-semibold text-gray-700">
+                      Upload Photo
+                    </label>
+                    <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                      <div className="text-center">
+                        <p className="text-gray-400">
+                          Drag your .jpg or .png file here
+                        </p>
+                        <p className="text-red-500">
+                          or{' '}
+                          <a
+                            className="cursor-pointer underline"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              document.getElementById('fileInput')?.click();
+                            }}
+                          >
+                            click to upload
+                          </a>
+                          <input
+                            type="file"
+                            id="fileInput"
+                            accept="image/*"
+                            className="sr-only"
+                            onChange={handleFileChange}
+                          />
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Show file name if a file is selected */}
+                    {profileImage && (
+                      <div className="mt-2 text-sm text-gray-600">
+                        <p>File Selected: {profileImage.name}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            ) : (
+              <p className="text-center text-gray-600">
+                Please create a registration form this role category. Then you
+                are able to create user in this role category.
+              </p>
             )}
           </div>
-
-          {fieldNames.includes('Profile Image') && (
-            <div className="mt-4">
-              <label className="block text-sm font-semibold text-gray-700">
-                Upload Photo
-              </label>
-              <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
-                <div className="text-center">
-                  <p className="text-gray-400">
-                    Drag your .jpg or .png file here
-                  </p>
-                  <p className="text-red-500">
-                    or{' '}
-                    <a
-                      className="cursor-pointer underline"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        document.getElementById('fileInput')?.click();
-                      }}
-                    >
-                      click to upload
-                    </a>
-                    <input
-                      type="file"
-                      id="fileInput"
-                      accept="image/*"
-                      className="sr-only"
-                      onChange={handleFileChange}
-                    />
-                  </p>
-                </div>
-              </div>
-
-              {/* Show file name if a file is selected */}
-              {profileImage && (
-                <div className="mt-2 text-sm text-gray-600">
-                  <p>File Selected: {profileImage.name}</p>
-                </div>
-              )}
-            </div>
-          )}
 
           {/* Action Buttons */}
           <div className="mt-4 flex justify-between">
