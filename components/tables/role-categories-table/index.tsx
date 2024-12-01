@@ -12,24 +12,30 @@ import {
   X
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
 import DisableRoleCategoryModal from '@/components/modal/disable-role-catergory-modal';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import Spinner from '@/components/spinner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import ThreeDotsButton from '@/components/ui/three-dots-button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu';
+import { Table, TableHeaders } from '@/components/ui/table';
+import ThreeDot from '@/components/ui/ThreeDot';
 import { useTournament } from '@/context/TournamentContext';
+import enableDisable from '@/public/enable-Disable.svg';
 import { useDeleteRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteRoleCategory';
 import { useUpdateRoleCategoryStatus } from '@/react-query/hooks/roleCategories/useEnableDisableRoleCategory';
 import { useGetRoleCategoriesByTournament } from '@/react-query/hooks/roleCategories/useGetAllRoleCategoriesForTournament';
 import { hasPermission } from '@/utils/hasPermission';
-import { Table, TableHeaders } from '@/components/ui/table';
-import enableDisable from '@/public/enable-Disable.svg';
-import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 
 type RoleCategoryTableProps = {
   onCreateClick: () => void;
@@ -38,9 +44,6 @@ type RoleCategoryTableProps = {
 };
 
 const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
-  const [dropdownStates, setDropdownStates] = useState<{
-    [key: number]: boolean;
-  }>({});
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState('');
@@ -56,7 +59,6 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
 
   const itemsPerPage = 10;
 
-  const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const { data: session } = useSession();
@@ -89,7 +91,8 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   const {
     mutate: updateRoleCategoryStatus,
     isError: updateRoleError,
-    isSuccess: updateRoleSuccess
+    isSuccess: updateRoleSuccess,
+    error
   } = useUpdateRoleCategoryStatus();
 
   const {
@@ -113,14 +116,6 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
     if (currentPage < totalPages) setCurrentPage(currentPage + 1);
   };
 
-  const toggleDropdown = (id: number) => {
-    setDropdownStates((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const closeAllDropdowns = () => {
-    setDropdownStates({});
-  };
-
   const toggleSearch = () => {
     setSearchActive((prev) => !prev);
     setSearchText('');
@@ -140,23 +135,38 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
     setIsDisableModalOpen(false);
 
     if (selectedRoleCategoryId !== null) {
-      updateRoleCategoryStatus({
-        token,
-        roleCategoryId: selectedRoleCategoryId!,
-        status: false
-      });
+      if (user?.role === 'Admin') {
+        updateRoleCategoryStatus({
+          token,
+          roleCategoryId: selectedRoleCategoryId!,
+          status: false,
+          adminId: String(user?.user_id)
+        });
+      } else {
+        updateRoleCategoryStatus({
+          token,
+          roleCategoryId: selectedRoleCategoryId!,
+          status: false
+        });
+      }
     }
   };
 
   const handleEnable = (roleCategoryId: string) => {
-    updateRoleCategoryStatus({
-      token,
-
-      roleCategoryId,
-
-      status: true
-    });
-    toast.success('The Role Category was successfully enabled.');
+    if (user?.role == 'Admin') {
+      updateRoleCategoryStatus({
+        token,
+        roleCategoryId,
+        status: true,
+        adminId: String(user?.user_id)
+      });
+    } else {
+      updateRoleCategoryStatus({
+        token,
+        roleCategoryId,
+        status: true
+      });
+    }
   };
 
   const copyToClipboard = (link: string) => {
@@ -188,24 +198,6 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   }, [searchText]);
 
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      Object.keys(dropdownRefs.current).forEach((key) => {
-        const ref = dropdownRefs.current[parseInt(key)];
-
-        if (ref && !ref.contains(event.target as Node)) {
-          setDropdownStates((prev) => ({ ...prev, [parseInt(key)]: false }));
-        }
-      });
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
-
-  useEffect(() => {
     if (isError) {
       toast.error('Failed to load role categories');
     }
@@ -217,7 +209,11 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
 
   useEffect(() => {
     if (updateRoleError) {
-      toast.error('Failed to update role category status.');
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Failed to update role category status.'
+      );
     }
 
     if (updateRoleSuccess) {
@@ -245,6 +241,19 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   const openVerifyIdentityModal = (categoryId: number) => {
     setSelectedCategoryId(categoryId);
     setIsVerifyModalOpen(true);
+  };
+
+  const canChangeRoleCategoryStatus = (category: any) => {
+    let canChange = false;
+
+    if (category?.roleCategoryAdmins?.length > 0) {
+      canChange = category?.roleCategoryAdmins?.some(
+        (roleCategoryAdmin: any) => {
+          return roleCategoryAdmin.user_id == user?.user_id;
+        }
+      );
+    }
+    return canChange;
   };
 
   return (
@@ -357,7 +366,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                 </td>
               </tr>
             ) : (
-              sortedRoleCategories.map((category, index) => (
+              sortedRoleCategories.map((category) => (
                 <tr
                   key={category.role_category_id}
                   className="border-t border-gray-300"
@@ -389,84 +398,62 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                     'Create Subrole Categories'
                   ]) && (
                     <td className="relative p-4 text-right">
-                      <div ref={(ref) => (dropdownRefs.current[index] = ref)}>
-                        <ThreeDotsButton
-                          onClick={() => toggleDropdown(index)}
-                        />
-
-                        {dropdownStates[index] && (
-                          <div className="absolute right-0 z-10 mt-2 w-48 rounded-2xl border border-gray-300 bg-white shadow-md">
-                            <ul className="flex flex-col">
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    onEditClick(
-                                      String(category.role_category_id)
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Edit className="h-4 w-4" />
-                                  <span>Edit</span>
-                                </button>
-                              </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    setSelectedRoleCategoryId(
-                                      String(category.role_category_id)
-                                    );
-                                    openDisableModal();
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <BanIcon className="h-4 w-4" />
-                                  <span>Disable</span>
-                                </button>
-                              </li>
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    handleEnable(
-                                      String(category.role_category_id)
-                                    );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  {/* <BanIcon className="h-4 w-4" /> */}
-                                  <Image
-                                    src={enableDisable}
-                                    alt=""
-                                    className="h-4 w-4"
-                                  />
-
-                                  <span>Enable</span>
-                                </button>
-                              </li>
-                              <li className="rounded-2xl hover:bg-gray-100">
-                                <button
-                                  onClick={() => {
-                                    openVerifyIdentityModal(
-                                      category.role_category_id
-                                    );
-                                    // handleDeleteRoleCategory(
-                                    //   String(category.role_category_id)
-                                    // );
-                                    closeAllDropdowns();
-                                  }}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <BanIcon className="h-4 w-4" />
-                                  <span>Delete</span>
-                                </button>
-                              </li>
-                            </ul>
-                          </div>
-                        )}
-                      </div>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger className="outline-none">
+                          <ThreeDot />
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-48">
+                          <DropdownMenuItem
+                            onClick={() => {
+                              onEditClick(String(category.role_category_id));
+                            }}
+                            className="flex items-center space-x-2"
+                          >
+                            <Edit className="h-4 w-4" />
+                            <span>Edit</span>
+                          </DropdownMenuItem>
+                          {canChangeRoleCategoryStatus(category) && (
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setSelectedRoleCategoryId(
+                                  String(category.role_category_id)
+                                );
+                                openDisableModal();
+                              }}
+                              className="flex items-center space-x-2"
+                            >
+                              <BanIcon className="h-4 w-4" />
+                              <span>Disable</span>
+                            </DropdownMenuItem>
+                          )}
+                          {canChangeRoleCategoryStatus(category) && (
+                            <DropdownMenuItem
+                              onClick={() => {
+                                handleEnable(String(category.role_category_id));
+                              }}
+                              className="flex items-center space-x-2"
+                            >
+                              <Image
+                                src={enableDisable}
+                                alt=""
+                                className="h-4 w-4"
+                              />
+                              <span>Enable</span>
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem
+                            onClick={() => {
+                              openVerifyIdentityModal(
+                                category.role_category_id
+                              );
+                            }}
+                            className="flex items-center space-x-2"
+                          >
+                            <BanIcon className="h-4 w-4" />
+                            <span>Delete</span>
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </td>
                   )}
                 </tr>

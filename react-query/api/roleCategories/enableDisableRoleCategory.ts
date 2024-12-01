@@ -5,6 +5,7 @@ interface UpdateRoleCategoryStatusResponse {
   data: {
     roleCategoryId: string;
     status: boolean;
+    adminId?: string;
   };
   ok: boolean;
 }
@@ -12,12 +13,13 @@ interface UpdateRoleCategoryStatusResponse {
 export const updateRoleCategoryStatus = async (
   token: string,
   roleCategoryId: string,
-  status: boolean
-): Promise<{ roleCategoryId: string; status: boolean }> => {
+  status: boolean,
+  adminId?: string
+): Promise<{ roleCategoryId: string; status: boolean; adminId?: string }> => {
   try {
     const response = await fetcher.patch<UpdateRoleCategoryStatusResponse>(
       `/api/v1/role-categories/${roleCategoryId}/status`,
-      { status },
+      { status, adminId },
       {
         headers: {
           Authorization: `Bearer ${token}`
@@ -33,8 +35,12 @@ export const updateRoleCategoryStatus = async (
       roleCategoryId: response.data.data.roleCategoryId,
       status: response.data.data.status
     };
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating role category status:', error);
-    throw new Error('Failed to update role category status');
+    if (error?.status == 403 && error?.response?.data?.message) {
+      throw new Error(`${error?.response?.data?.message}`);
+    } else {
+      throw new Error('Failed to update role category status');
+    }
   }
 };

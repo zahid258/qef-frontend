@@ -78,7 +78,7 @@ const SuperAdminTable = ({
         setFilteredUsers([...tempFilteredUsers]);
       }
     }
-  }, [superAdmins]);
+  }, [superAdmins,searchText]);
 
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
@@ -312,7 +312,7 @@ const SuperAdminTable = ({
   return (
     <div className="w-full">
       <div className="my-6 flex flex-row justify-between md:flex-row md:items-center">
-        <p className="text-xl font-normal text-black">Super Admins</p>
+        <p className="text-xl font-normal text-black">Super Admins1</p>
         <div className="flex items-center space-x-4">
           {searchActive && (
             <input
