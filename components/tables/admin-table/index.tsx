@@ -394,10 +394,7 @@ const AdminTable = ({
                       <DropdownMenuContent align="end" className="w-48">
                         {admin.status !== 'invited' && (
                           <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onEditClick(admin);
-                            }}
+                            onClick={() => onEditClick(admin)}
                             className="flex items-center space-x-2"
                           >
                             <Edit className="h-4 w-4" />
@@ -406,10 +403,7 @@ const AdminTable = ({
                         )}
                         {admin.status !== 'invited' && (
                           <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleEnableAdmin(admin.user_id);
-                            }}
+                            onClick={() => handleEnableAdmin(admin.user_id)}
                             className="flex items-center space-x-2"
                           >
                             <CheckCircle className="h-4 w-4" />
@@ -418,10 +412,7 @@ const AdminTable = ({
                         )}
                         {admin.status !== 'invited' && (
                           <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleDisableAdmin(admin.user_id);
-                            }}
+                            onClick={() => handleDisableAdmin(admin.user_id)}
                             className="flex items-center space-x-2"
                           >
                             <BanIcon className="h-4 w-4" />
@@ -430,14 +421,7 @@ const AdminTable = ({
                         )}
                         {admin.status !== 'approved' && (
                           <DropdownMenuItem
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleResendInvite(
-                                admin.email,
-                                `${admin.first_name} ${admin.last_name}`,
-                                token
-                              );
-                            }}
+                            onClick={() => handleResendInvite(admin.email, `${admin.first_name} ${admin.last_name}`, token)}
                             className="flex items-center space-x-2"
                           >
                             <Mail className="h-4 w-4" />
@@ -446,10 +430,7 @@ const AdminTable = ({
                         )}
 
                         <DropdownMenuItem
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openVerifyIdentityModal(admin.user_id);
-                          }}
+                          onClick={() => openVerifyIdentityModal(admin.user_id)}
                           className="flex items-center space-x-2"
                         >
                           <Trash className="h-4 w-4" />
