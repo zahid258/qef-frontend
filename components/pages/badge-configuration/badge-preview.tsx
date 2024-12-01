@@ -117,7 +117,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                     <p
                       className="ml-1 text-xs text-gray-500"
                       style={{ fontSize: '0.75rem' }}
-                    ></p>
+                     />
                   </span>
                 </div>
               </div>

@@ -5,15 +5,13 @@ import { useReactToPrint } from 'react-to-print';
 import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
-import EditIcon from '@/public/edit.svg';
-import DisableIcon from '@/public/lock-slash.svg';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import BadgePreview, {
   badgeDimensions
 } from '../badge-configuration/badge-preview';
 
-interface UserFullDetailsProps {
+export interface UserFullDetailsProps {
   redirect?: boolean;
   user: IUser;
   onClose: () => void;
@@ -24,7 +22,6 @@ const UserFullDetails = ({
   user,
   onClose,
   redirect,
-  onEditClick
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
@@ -40,7 +37,6 @@ const UserFullDetails = ({
     contentRef: badgeRef,
     documentTitle: `${user.first_name}_${user.last_name}_Badge`,
     onAfterPrint: () => {
-      // Increment the print count after printing
       incrementPrint({
         userId: Number(user.userId),
         subRoleCategoryId: Number(user.subRoleCategoryId)
@@ -87,17 +83,7 @@ const UserFullDetails = ({
                 <p className="text-gray-600">{user.subRoleCategory}</p>
                 <p className="text-gray-400">{user.roleCategory}</p>
               </div>
-              <div className="flex space-x-3">
-                <button className="text-gray-500 hover:text-gray-700">
-                  <Image src={DisableIcon} alt="Disable" className="h-5 w-5" />
-                </button>
-                <button
-                  className="text-gray-500 hover:text-gray-700"
-                  onClick={onEditClick}
-                >
-                  <Image src={EditIcon} alt="Edit" className="h-5 w-5" />
-                </button>
-              </div>
+
             </div>
 
             <div className=" rounded-lg bg-white p-4 shadow-sm">

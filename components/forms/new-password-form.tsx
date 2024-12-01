@@ -4,6 +4,8 @@ import { Lock } from 'lucide-react';
 import Image from 'next/image';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import toast from 'react-hot-toast';
+import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -16,16 +18,24 @@ import { Input } from '@/components/ui/input';
 import Logo from '@/public/logo.svg';
 import { useResetPassword } from '@/react-query/hooks/auth/updatePassword';
 import { AuthFormProps } from '@/types';
+import { validatePassword } from '@/utils/validatePassword';
 import ButtonLoader from '../loaders/ButtonLoader';
 
-const formSchema = z.object({
-  newPassword: z
-    .string()
-    .min(6, { message: 'Password must be at least 6 characters' }),
-  confirmPassword: z
-    .string()
-    .min(6, { message: 'Password must be at least 6 characters' })
-});
+const formSchema = z
+  .object({
+    newPassword: z.string().refine((val) => validatePassword(val, false), {
+      message:
+        'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
+    }),
+    confirmPassword: z.string().refine((val) => validatePassword(val, false), {
+      message:
+        'Password must be 8-12 characters and include at least one uppercase letter, lowercase letter, number, and special character'
+    })
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword']
+  });
 
 type UserFormValue = z.infer<typeof formSchema>;
 
@@ -48,16 +58,24 @@ export default function NewPasswordForm({ onNext }: AuthFormProps) {
     const token = localStorage.getItem('reset-token');
 
     if (!token) {
-      alert('No token found. Please request a new OTP.');
+      toast.error('Token is not provided.');
       return;
     }
 
     try {
       await mutation.mutateAsync({ token, newPassword, confirmPassword });
-    } catch (error) {
-      console.error('Error during mutation:', error);
+    } catch (error: any) {
+      const errorMessage =
+        error.response?.data?.message || 'An unexpected error occurred.';
+      toast.error(errorMessage);
     }
   };
+
+  useEffect(() => {
+    if (mutation.isSuccess) {
+      toast.success('Password reset successfully.');
+    }
+  }, [mutation.isSuccess]);
 
   return (
     <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-4 rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">

@@ -1,5 +1,5 @@
 'use client';
-import { signOut } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
 import { DashboardSidebarSM } from '@/components/pages/dashboard/dashboard-sidebar';
+import { CustomUser } from '@/auth.config';
 import HeaderProfileDropdown from './HeaderProfileDropdown';
 
 interface HeaderProps {
@@ -17,6 +18,10 @@ const Header = ({ pageTitle }: HeaderProps) => {
   const pathname = usePathname();
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const role = user?.role;
+
   const toggleLogoutModal = () => {
     setIsLogoutModalOpen((prev) => !prev);
   };
@@ -26,6 +31,12 @@ const Header = ({ pageTitle }: HeaderProps) => {
     setIsLogoutModalOpen(false);
   };
 
+  const path = role === "Supervisor" 
+  ? '/supervisor' 
+  : role === "User" 
+  ? '/accreditation-portal' 
+  : '/portal';
+
   return (
     <>
       <div className="flex flex-wrap items-center justify-between md:flex-row">
@@ -33,7 +44,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
         <div className="flex flex-row items-center">
           {pathname.startsWith('/dashboard') && <DashboardSidebarSM />}
 
-          <Link href="/portal">
+          <Link href={path}>
             <Image
               src={Logo}
               alt="Logo"

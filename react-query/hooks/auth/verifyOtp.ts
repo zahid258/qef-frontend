@@ -20,12 +20,7 @@ export const useVerifyOtp = (
     },
     onSuccess: (result) => {
       localStorage.setItem('reset-token', result.token);
-      console.log('OTP verification successful:', result.message);
       onNext();
     },
-    onError: (error: Error) => {
-      console.error('Error verifying OTP:', error.message);
-      alert('Failed to verify OTP, please try again.');
-    }
   });
 };

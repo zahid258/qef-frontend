@@ -51,6 +51,7 @@ export default function UserAuthForm() {
       registrationNumber: ''
     }
   });
+
   const onSubmit = async (data: FieldValues) => {
     setLoading(true);
 

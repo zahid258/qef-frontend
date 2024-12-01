@@ -4,10 +4,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 type DiscardChangesModalProps = {
   isModalOpen: boolean;
   supervisor?: boolean;
+  tournament?: boolean;
   handleDiscard?: any;
   closeModal: () => void;
-  entityName: string;
-  
+  entityName?: string;
 };
 
 const DiscardChangesModal = ({
@@ -15,15 +15,22 @@ const DiscardChangesModal = ({
   isModalOpen,
   closeModal,
   entityName,
+  tournament,
   supervisor
 }: DiscardChangesModalProps) => {
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
       <DialogContent className="bg-white text-black">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-medium text-black">
-            Discard Changes to {entityName}
-          </DialogTitle>
+          {tournament ? (
+            <DialogTitle className="text-2xl font-medium text-black">
+              Discard Tournament
+            </DialogTitle>
+          ) : (
+            <DialogTitle className="text-2xl font-medium text-black">
+              Discard Changes to {entityName}
+            </DialogTitle>
+          )}
         </DialogHeader>
         <div className="text-sm text-gray-700">
           {supervisor ? (
@@ -31,10 +38,15 @@ const DiscardChangesModal = ({
               This action cannot be undone. Are you sure you want to discard
               changes made to this list?
             </p>
+          ) : tournament ? (
+            <p>
+              This action cannot be undone. Are you sure you want to discard
+              this tournament?
+            </p>
           ) : (
             <p>
               This action cannot be undone. Are you sure you want to discard
-              changes made to this {entityName.toLowerCase()}?
+              changes made to this {entityName?.toLowerCase()}?
             </p>
           )}
         </div>
@@ -44,9 +56,7 @@ const DiscardChangesModal = ({
               handleDiscard();
               closeModal();
             }}
-            className={`w-full  ${
-              supervisor && ''
-            }`}
+            className={`w-full  ${supervisor && ''}`}
           >
             Discard changes
           </Button>

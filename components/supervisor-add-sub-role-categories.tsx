@@ -1,26 +1,28 @@
-/* eslint-disable max-lines */
 'use client';
 import { X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
+import { validateEmail } from '@/utils/validateEmail';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import ButtonLoader from './loaders/ButtonLoader';
+import { Checkbox } from './ui/checkbox';
+import DiscardChangesModal from './modal/discard-changes-modal';
+import SaveChangesModal from './modal/save-changes-modal';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
   activeUser: any;
-  addUsers: (users: any[]) => void;
-  cancelUsers: (users: any[]) => void;
+  activeTournament: any;
   categoryDetails: any;
 }
 
 const SupervisorAddSubRoleCategories: React.FC<
   SupervisorAddSubRoleCategoriesProps
-> = ({ onClose, cancelUsers, activeUser, categoryDetails }) => {
+> = ({ onClose, activeUser, categoryDetails }) => {
   const [userBox, setUserBox] = useState<any[]>([
     {
       id: Math.random().toString(),
@@ -28,21 +30,21 @@ const SupervisorAddSubRoleCategories: React.FC<
       firstName: '',
       lastName: '',
       email: '',
-      phoneNumber: '',
-      designation: '',
-      nationalId: '',
+      phoneNumber: '+123123123123',
+      designation: 'super',
+      nationalId: '2',
       affiliation: '',
       nationality: '',
       profileImage: null
     }
   ]);
   const [errors, setErrors] = useState<{
-    [key: number]: { name?: string; email?: string };
+    [key: number]: { name?: string; last?: string, email?: string };
   }>({});
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const MAX_USERS_BEFORE_MODAL = 3; // Threshold for showing modal
+  const [discardChanges, setIsDiscardChanges] = useState(false);
+  const [saveChanges, setIsSaveChanges] = useState(false);
 
   const {
     mutate: registerUser,
@@ -51,7 +53,8 @@ const SupervisorAddSubRoleCategories: React.FC<
     isSuccess: registrationSuccess
   } = useRegisterUser();
 
-  // Add a new user object
+  const MAX_USERS_BEFORE_MODAL = 3;
+
   const addUser = () => {
     if (userBox.length + 1 > MAX_USERS_BEFORE_MODAL) {
       setIsModalOpen(true);
@@ -105,7 +108,7 @@ const SupervisorAddSubRoleCategories: React.FC<
     }));
   };
 
-  // Disable the selected users
+
   const disableUser = () => {
     setUserBox((prev) =>
       prev.filter((_, index) => !selectedUsers.includes(index))
@@ -137,18 +140,56 @@ const SupervisorAddSubRoleCategories: React.FC<
         phone_number: user.phoneNumber,
         occupation: user.designation,
         national_id: user.nationalId,
-        roleCategoryId: categoryDetails.roleCategoryId,
-        subRoleCategoryId: categoryDetails.subRoleCategoryId,
+        roleCategoryId: categoryDetails.roleCategoryId || "3",
+        subRoleCategoryId: categoryDetails.subRoleCategoryId || "2",
         status: false,
       };
+
+
       registerUser(registrationData);
+      handleDiscard();
     });
   };
 
-  // Cancel users
+
   const handleCancel = () => {
-    cancelUsers(userBox);
+    setIsDiscardChanges(true);
   };
+  const handleSave = () => {
+    const newErrors: { [key: number]: { name?: string; last?: string; email?: string } } = {};
+    let hasError = false;
+
+    userBox.forEach((user, index) => {
+      newErrors[index] = {};
+
+      if (!user.firstName.trim()) {
+        newErrors[index].name = "First name is required";
+        hasError = true;
+      }
+
+      if (!user.lastName.trim()) {
+        newErrors[index].last = "Last name is required";
+        hasError = true;
+      }
+
+      if (!user.email.trim()) {
+        newErrors[index].email = "Email is required";
+        hasError = true;
+        return;
+      }
+      if (!validateEmail(user.email.trim())) {
+        hasError = true;
+      }
+    });
+
+
+    if (hasError) {
+      setErrors(newErrors);
+    } else {
+      setIsSaveChanges(true);
+    }
+  };
+
 
   useEffect(() => {
     if (registrationSuccess) {
@@ -159,6 +200,36 @@ const SupervisorAddSubRoleCategories: React.FC<
       toast.error('Failed registered users.');
     }
   }, [registrationSuccess, registrationError]);
+
+  const toggleSelectUser = (index: number) => {
+    setSelectedUsers(
+      (prev) =>
+        prev.includes(index)
+          ? prev.filter((i) => i !== index)
+          : [...prev, index]
+    );
+  };
+  const handleDiscard = () => {
+    setUserBox([{
+      id: Math.random().toString(),
+      subRoleCategoryId: '',
+      firstName: '',
+      lastName: '',
+      email: '',
+      phoneNumber: '',
+      designation: '',
+      nationalId: '',
+      affiliation: '',
+      nationality: '',
+      profileImage: null
+    }]);
+    setErrors({});
+  }
+  const isEmpty = !userBox.some(
+    (user) =>
+      user.firstName || user.lastName || user.email
+  );
+
 
   return (
     <>
@@ -174,6 +245,7 @@ const SupervisorAddSubRoleCategories: React.FC<
       <div className="flex items-center justify-end gap-x-2 self-end">
         <Button
           className="bg-black50 text-white hover:bg-gray-300"
+          disabled={selectedUsers.length === 0}
           onClick={disableUser}
         >
           - Disable
@@ -186,59 +258,112 @@ const SupervisorAddSubRoleCategories: React.FC<
       <div className="flex h-auto w-full flex-col items-center justify-between gap-4 pt-4">
         {/* Dynamic User Boxes */}
         <div className="selectscroll flex max-h-screen w-full flex-col gap-y-4 overflow-y-auto py-4">
-          {userBox.map((user, index) => (
-            <div key={user.id} className="flex flex-col space-y-4">
-              <Input
-                placeholder="First Name"
-                value={user.firstName || ''}
-                onChange={(e) =>
-                  handleInputChange(index, 'firstName', e.target.value)
-                }
-              />
+          {userBox.map((user, index) => {
+            const selected = selectedUsers.includes(index);
+            return (
+              <div
+                key={index}
+                className=" relative w-full rounded-2xl border border-dashed border-black60 p-4"
+              >
+                <div className="absolute -top-3 flex items-center justify-center gap-x-2 rounded-xl bg-black60 px-2 py-1">
+                  <Checkbox
+                    checked={selected}
+                    onClick={() => toggleSelectUser(index)}
+                    className={`rounded-md border-2 border-white p-2 ${selected && '!bg-gold'
+                      }`}
+                  />
+                  <span className="text-white">User {index + 1}</span>
+                </div>
+                <div className="mt-4 flex flex-col gap-y-4">
+                  <Input
+                    label="Full Name"
+                    required
+                    type="text"
+                    placeholder="Full Name"
+                    className="text-gray-800"
+                    value={user.firstName || ''}
+                    onChange={(e) =>
+                      handleInputChange(index, 'firstName', e.target.value)
+                    }
+                  />
+                  {errors[index]?.name && (
+                    <p className="text-red-500">{errors[index].name}</p>
+                  )}
 
-              <Input
-                placeholder="Last Name"
-                value={user.lastName || ''}
-                onChange={(e) =>
-                  handleInputChange(index, 'lastName', e.target.value)
-                }
-              />
+                  <Input
+                    label="Last Name"
+                    required
+                    type="text"
+                    placeholder="Last Name"
+                    className="text-gray-800"
+                    value={user.lastName}
+                    onChange={(e) =>
+                      handleInputChange(index, 'lastName', e.target.value)
+                    }
+                  />
+                  {errors[index]?.name && (
+                    <p className="text-red-500">{errors[index].last}</p>
+                  )}
 
-              <Input
-                placeholder="Email"
-                value={user.email || ''}
-                onChange={(e) =>
-                  handleInputChange(index, 'email', e.target.value)
-                }
-              />
-              {errors[index]?.email && (
-                <p className="text-sm text-red-500">{errors[index].email}</p>
-              )}
-            </div>
-          ))}
+                  <Input
+                    label="Email"
+                    required
+                    type="email"
+                    placeholder="Email Address"
+                    className="text-gray-800"
+                    value={user.email || ''}
+                    onChange={(e) =>
+                      handleInputChange(index, 'email', e.target.value)
+                    }
+                  />
+                  {errors[index]?.email && (
+                    <p className="text-red-500">{errors[index].email}</p>
+                  )}
+
+                </div>
+              </div>
+            )
+          })}
         </div>
 
         {/* Action Buttons */}
         <div className="flex w-full items-center justify-end gap-x-2">
           <Button
             className="bg-black50 text-white hover:bg-gray-300"
+            disabled={isEmpty}
             onClick={handleCancel}
           >
             Cancel
           </Button>
-          <Button className="bg-maroon text-white" onClick={handleSubmit}>
+          <Button className="bg-maroon text-white" onClick={handleSave}>
             {isPending ? <ButtonLoader /> : 'Save'}
           </Button>
         </div>
       </div>
 
-      {/* Modal */}
+      {/*   Users to Sub- Role Category  */}
       {isModalOpen && (
         <CloseSubRoleCategoryModal
           isModalOpen={isModalOpen}
           closeModal={() => setIsModalOpen(false)}
         />
       )}
+      {/* Discard Modal */}
+      <DiscardChangesModal
+        supervisor={true}
+        entityName="User List ?"
+        isModalOpen={discardChanges}
+        closeModal={() => setIsDiscardChanges(false)}
+        handleDiscard={handleDiscard}
+      />
+
+      <SaveChangesModal
+        supervisor={true}
+        entityName="User List ?"
+        isModalOpen={saveChanges}
+        closeModal={() => setIsSaveChanges(false)}
+        handleSave={handleSubmit}
+      />
     </>
   );
 };

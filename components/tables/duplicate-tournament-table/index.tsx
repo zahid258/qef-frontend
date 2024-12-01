@@ -78,41 +78,51 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
             filteredTournaments.map((row, rowIndex) => (
               <tr
                 key={rowIndex}
-                onClick={() => handleRowClick(row)}
-                className={` cursor-pointer  gap-4 border-b p-4  hover:bg-gray-100 ${
-                  selectedRow === row.tournament_id ? 'bg-gray-100' : ''
-                }`}
+                className={`cursor-pointer gap-4 border-b p-4 hover:bg-gray-100 ${selectedRow === row.tournament_id ? 'bg-gray-100' : ''
+                  }`}
               >
-                <td className=" p-3  text-left text-[16px] font-normal leading-normal text-black">
+                <td
+                  onClick={() => handleRowClick(row)}
+                  className="p-3 text-left text-[16px] font-normal leading-normal text-black "
+                >
                   {row.official_full_name}
                 </td>
-                <td className=" p-3  text-center text-[16px] font-normal leading-normal text-black">
+                <td
+                  onClick={() => handleRowClick(row)}
+                  className="p-3 text-center text-[16px] font-normal leading-normal text-black "
+                >
                   {formatDate(row.start_date)}
                 </td>
-                <td className=" p-3  text-center text-[16px] font-normal leading-normal text-black">
+                <td
+                  onClick={() => handleRowClick(row)}
+                  className="p-3 text-center text-[16px] font-normal leading-normal text-black "
+                >
                   {formatDate(row.end_date)}
                 </td>
-                <td className=" p-3  text-center text-[16px] font-normal leading-normal text-black">
+                <td
+                  onClick={() => handleRowClick(row)}
+                  className="p-3 text-center text-[16px] font-normal leading-normal text-black "
+                >
                   {row.location}
                 </td>
 
                 <td className="p-3">
                   <Badge
-                    className={`mx-auto flex max-w-[100px] items-center justify-center rounded-lg border p-1 text-center text-[16px] font-normal leading-normal hover:!bg-none ${
-                      row.status === 'disabled'
-                        ? 'border-black  bg-gray-400 text-black'
-                        : row.status === 'active'
+                    className={`mx-auto flex max-w-[100px] items-center justify-center rounded-lg border p-1 text-center text-[16px] font-normal leading-normal hover:!bg-none ${row.status === 'disabled'
+                      ? 'border-black bg-gray-400 text-black'
+                      : row.status === 'active'
                         ? 'border-[#3EAA9C] bg-[#4DD4C340] text-[#3EAA9C]'
                         : row.status === ''
-                        ? 'border-gold bg-[#CF951740] text-gold'
-                        : null
-                    }`}
+                          ? 'border-gold bg-[#CF951740] text-gold'
+                          : null
+                      }`}
                   >
                     {row.status}
                   </Badge>
                 </td>
-                <td className=" max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black" />
+                <td className="max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black" />
               </tr>
+
             ))
           ) : (
             <tr>

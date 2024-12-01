@@ -11,7 +11,6 @@ import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
 import DuplicateRoleCategoryForm from '../duplicate-role-category-form';
 import DuplicateTournamentForm from '../duplicate-tournament-form';
-// import { useUserPermissions } from '@/context/UserPermissionsContext';
 
 interface TableRowData {
   name: string;
@@ -26,7 +25,8 @@ export const CreateDuplicateCategory: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [tableRowData, setIsTableRowData] = useState<TableRowData>();
   const [checkValidation, setcheckValidation] = useState(false);
-  const [discardField, setDiscardField] = useState(false);
+  const [discardModal, setDiscardModal] = useState(false);
+  const [disable, setIsDisable] = useState(true);
 
   const nextStep = async () => {
     if (tableRowData) {
@@ -65,13 +65,12 @@ export const CreateDuplicateCategory: React.FC = () => {
   return (
     <div className="mx-auto flex w-full flex-col  ">
       {/* Stepper */}
-      <div className="mb-4 flex items-center justify-between sm:flex-wrap lg:flex-nowrap">
+      <div className="mb-4 flex flex-wrap items-center justify-between lg:flex-nowrap">
         <p className="font-poppins mr-3 w-full min-w-[412px] max-w-[412px] text-[28px] font-normal leading-normal text-[#212529]">
           Duplicate New Tournament
         </p>
         <div className="flex w-full  items-center justify-start">
           {duplicateSteps.map((step, index) => (
-            // <div key={index} className="flex w-full items-center gap-[12px]">
             <>
               {step.step === 'Select a tournament' && currentStep === 0 && (
                 <div
@@ -213,7 +212,6 @@ export const CreateDuplicateCategory: React.FC = () => {
                     )}
                   </div>
                 )}
-              {/* </div> */}
             </>
           ))}
         </div>
@@ -227,9 +225,10 @@ export const CreateDuplicateCategory: React.FC = () => {
           modelOpen={isModalOpen}
           setIsModalOpen={setIsModalOpen}
           checkValidation={checkValidation}
-          discardField={discardField}
-          setDiscardField={setDiscardField}
+          discardModal={discardModal}
+          setDiscardModal={setDiscardModal}
           setcheckValidation={setcheckValidation}
+          setIsDisable={setIsDisable}
         />
       ) : currentStep === 2 ? (
         <DuplicateRoleCategoryForm />
@@ -242,8 +241,8 @@ export const CreateDuplicateCategory: React.FC = () => {
         {currentStep > 0 && (
           <Button
             className="bg-black40 text-black hover:bg-black50"
-            onClick={() => setDiscardField(true)}
-            disabled={currentStep === 0}
+            onClick={() => setDiscardModal(true)}
+            disabled={currentStep === 0 || disable}
           >
             Discard
           </Button>

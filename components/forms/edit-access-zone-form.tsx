@@ -6,10 +6,10 @@ import toast from 'react-hot-toast';
 import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '../loaders/ButtonLoader';
+import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveAccessZoneModal from '../modal/save-access-zone-modal';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
-import DiscardChangesModal from '../modal/discard-changes-modal';
 
 interface EditAccessZoneFormProps {
   onClose: () => void;
@@ -221,7 +221,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
           <label className="block text-sm font-medium text-gray-700">
             Access Zone Color
           </label>
-          <div className="mt-2 grid grid-cols-6 gap-2">
+          <div className="mt-2 grid grid-cols-6 gap-3">
             {[
               '#FF0000',
               '#00FF00',
@@ -243,7 +243,9 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
                   setCustomColor('');
                 }}
                 className={`h-8 w-8 cursor-pointer rounded-full border ${
-                  zoneColor === color ? 'border-2 border-black shadow-lg' : ''
+                  zoneColor === color
+                    ? 'border-2 border-black shadow-[0_0_10px_rgba(0,0,0,0.5)]'
+                    : 'border-gray-300'
                 }`}
                 style={{ backgroundColor: color }}
               />
@@ -261,7 +263,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
                   setCustomColor(e.target.value);
                   setZoneColor('');
                 }}
-                className="mr-2 h-8 w-8 cursor-pointer rounded-md border shadow-sm"
+                className="mr-2 h-8 w-8 cursor-pointer rounded-md border text-gray-400 shadow-sm"
               />
               <input
                 type="text"
@@ -274,7 +276,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
                   setZoneColor('');
                 }}
                 placeholder="#000000"
-                className="block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                className="block w-full rounded-md border-gray-300 bg-white p-2 text-gray-400 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
               />
             </div>
           </div>

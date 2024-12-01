@@ -65,6 +65,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     if (file) {
       // Check file size again before submission
       const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
+
       if (file.size > maxFileSize) {
         toast.error('Image size exceeds the allowed limit of 5MB. Please upload a smaller file.');
         return;
@@ -89,6 +90,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       // Provide detailed error handling for duplicate name error
       if (error instanceof Error) {
         const errorMessage = error.message.toLowerCase();
+
         if (errorMessage.includes('duplicate') || errorMessage.includes('already exists')) {
           toast.error('An access zone with this name already exists.');
         } else {
@@ -185,7 +187,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             <label className="block text-sm font-medium text-gray-700">
               Access Zone Color
             </label>
-            <div className="mt-2 grid grid-cols-6 gap-2">
+            <div className="mt-2 grid grid-cols-6 gap-3">
               {/* Color options */}
               {[
                 '#FF0000',
@@ -199,15 +201,17 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                 '#00FFFF',
                 '#000000',
                 '#FFFFFF',
-                '#808080'
+                '#808080',
               ].map((color) => (
                 <div
                   key={color}
                   onClick={() => {
                     setZoneColor(color);
-                    setCustomColor('');
+                    setCustomColor(color); // Reset custom color when selecting a predefined color
                   }}
-                  className={`h-8 w-8 cursor-pointer rounded-full border ${zoneColor === color ? 'border-2 border-black shadow-lg' : ''
+                  className={`h-8 w-8 cursor-pointer rounded-full border ${zoneColor === color
+                    ? 'border-2 border-black shadow-[0_0_10px_rgba(0,0,0,0.5)]'
+                    : 'border-gray-300'
                     }`}
                   style={{ backgroundColor: color }}
                 />
@@ -218,31 +222,40 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                 Custom Color
               </label>
               <div className="mt-2 flex items-center">
+                {/* Color Picker */}
                 <input
                   type="color"
-                  value={customColor}
+                  value={customColor || zoneColor}
                   onChange={(e) => {
                     setCustomColor(e.target.value);
-                    setZoneColor('');
+                    setZoneColor(''); // Reset predefined color when choosing a custom color
                   }}
                   className="mr-2 h-8 w-8 cursor-pointer rounded-md border shadow-sm"
                 />
-                <input
-                  type="text"
-                  value={customColor || zoneColor}
-                  onChange={(e) => {
-                    const value = e.target.value
-                      .replace(/[^A-Fa-f0-9]/g, '')
-                      .substring(0, 6);
-                    setCustomColor(`#${value}`);
-                    setZoneColor('');
-                  }}
-                  placeholder="#000000"
-                  className="block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
-                />
+                {/* Hex Code Input */}
+                <div className="relative">
+
+                  <span className="absolute left-2 top-2 text-gray-400">#</span>
+                  <input
+                    type="text"
+                    value={customColor.replace('#', '')} // Show hex value without the leading #
+                    onChange={(e) => {
+                      const value = e.target.value
+                        .replace(/[^A-Fa-f0-9]/gi, '') // Allow only hex characters
+                        .substring(0, 6); // Limit input to 6 characters
+                      setCustomColor(`#${value}`); // Add # prefix automatically
+                      setZoneColor(''); // Clear predefined color when custom hex is entered
+                    }}
+                    placeholder="000000"
+                    maxLength={6} // Enforce input length at the HTML level
+                    className="block w-full rounded-md border-gray-300 bg-white pl-7 p-2  shadow-sm focus:border-indigo-500 text-gray-400 focus:ring-indigo-500"
+                  />
+                </div>
               </div>
             </div>
           </div>
+
+
 
           {/* Upload Photo */}
           <div className="rounded-lg bg-white p-4 shadow-sm">
