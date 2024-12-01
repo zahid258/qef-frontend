@@ -34,6 +34,9 @@ export const useUpdateForm = (): UseMutationResult<
       queryClient.refetchQueries({
         queryKey: ['roleCategories']
       });
+      queryClient.refetchQueries({
+        queryKey: ['formFields']
+      });
     }
   });
 };

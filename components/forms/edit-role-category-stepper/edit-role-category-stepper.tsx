@@ -60,6 +60,7 @@ import { getTextColor } from '@/utils/access-zone-Text-color';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import tick from '../../../public/tick-circle.svg';
+import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 
 interface SubRoleCategory {
   subRoleCategoryId: string;
@@ -256,6 +257,10 @@ export const EditRoleCategory: React.FC = () => {
 
   const { data: FormFields } = useGetFormFields();
 
+  const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
+    roleCategoryId: categoryId || ''
+  });
+
   const {
     mutateAsync: editRoleCategory,
     isPending: isEditingRole,
@@ -451,6 +456,7 @@ export const EditRoleCategory: React.FC = () => {
     setFormData((prevData) => ({ ...prevData, [field]: value }));
   };
 
+  //form field
   useEffect(() => {
     if (FormFields?.data) {
       const requiredFieldIds = FormFields.data
@@ -466,6 +472,21 @@ export const EditRoleCategory: React.FC = () => {
       setSortedFields(formattedFields);
     }
   }, [FormFields]);
+
+  useEffect(() => {
+    if (formFieldsData?.formFields) {
+      const roleCategorySelectedFields = formFieldsData.formFields.map(
+        (field) => field.field_id
+      );
+
+      setSelectedFields((prevSelectedFields) => [
+        ...Array.from(
+          new Set([...prevSelectedFields, ...roleCategorySelectedFields])
+        )
+      ]);
+    }
+  }, [formFieldsData]);
+   //ends
 
   const handleToggleField = (fieldId: number) => {
     setSelectedFields((prev) =>
