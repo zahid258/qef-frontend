@@ -197,10 +197,6 @@ export default function BadgeConfigurationPreview({
       );
       return true;
     } catch (error) {
-      console.error(
-        `Failed to update template ${template.badge_template_id}`,
-        error
-      );
       toast.error(`Failed to update badge template for ${size}.`);
       return false;
     }
@@ -220,7 +216,7 @@ export default function BadgeConfigurationPreview({
       setPreviewImage(previewUrl);
       setSelectedSize(size);
     } else {
-      console.error('No file or template available for preview.');
+      toast.error('No file or template available for preview.');
     }
   };
 
@@ -281,7 +277,6 @@ export default function BadgeConfigurationPreview({
           } catch (error: any) {
             const errorMessage =
               error?.message || 'An unexpected error occurred.';
-            console.error('Error during mutation:', errorMessage);
             toast.error(errorMessage);
           }
         }
@@ -326,7 +321,7 @@ export default function BadgeConfigurationPreview({
         setIsEditing(true);
       }
     } else {
-      console.error('No templates available for update.');
+      toast.error('No templates available for update.');
     }
   };
 
@@ -393,7 +388,7 @@ export default function BadgeConfigurationPreview({
       });
       setPreviewImage(null);
     } else {
-      console.error('No templates to delete.');
+      toast.error('No templates to delete.');
     }
   };
 
@@ -406,7 +401,7 @@ export default function BadgeConfigurationPreview({
         await enableBadgeTemplate({ token, templateId });
       }
     } else {
-      console.error('No templates to enable.');
+      toast.error('No templates to enable.');
     }
   };
 
@@ -419,7 +414,7 @@ export default function BadgeConfigurationPreview({
         await disableBadgeTemplate({ token, templateId });
       }
     } else {
-      console.error('No templates to disable.');
+      toast.error('No templates to disable.');
     }
   };
 
@@ -446,7 +441,6 @@ export default function BadgeConfigurationPreview({
       );
     } catch (error: any) {
       const errorMessage = error?.message || 'An unexpected error occurred.';
-      console.error('Error during mutation:', errorMessage);
       toast.error(errorMessage);
     }
   };
