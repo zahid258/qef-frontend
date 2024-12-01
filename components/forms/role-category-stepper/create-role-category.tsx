@@ -57,8 +57,8 @@ import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/use
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import 'react-phone-input-2/lib/style.css';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
-import tick from '../../../public/tick-circle.svg';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
+import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
   subRoleCategoryName: string;
