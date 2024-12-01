@@ -95,9 +95,8 @@ const AdminProfile = () => {
   return (
     <>
       <BaseLayout title="Supervisor Profile">
-        <div className="grid grid-cols-2 gap-x-4 w-full">
-
-          <div className=" w-full ">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
             {/* General Information Section */}
             <div className="rounded-xl bg-white p-4 shadow-lg">
               <h2 className="mb-4 text-lg font-semibold text-gray-800">
@@ -181,7 +180,7 @@ const AdminProfile = () => {
 
           {/* Change Password Section */}
           {showChangePassword && (
-            <div className="w-full flex-none rounded-xl bg-white p-4 shadow-lg ">
+            <div className="rounded-xl bg-white p-4 shadow-lg">
               <h2 className="mb-4 text-lg font-semibold text-gray-800">
                 Change Password
               </h2>

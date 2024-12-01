@@ -95,8 +95,7 @@ const SupervisorProfile = () => {
   return (
     <>
       <BaseLayout title="Supervisor Profile">
-        <div className="grid grid-cols-2 gap-x-4 w-full">
-
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="w-full">
             {/* General Information Section */}
             <div className="rounded-xl bg-white p-4 shadow-lg">
@@ -158,7 +157,7 @@ const SupervisorProfile = () => {
                 </p>
                 <button
                   onClick={handleChangePasswordClick}
-                  className="rounded-lg bg-maroon text-sm md:text-lg px-2 md:px-4 py-2 text-white transition duration-200 hover:bg-darkmaroon"
+                  className="rounded-lg bg-maroon px-2 py-2 text-sm text-white transition duration-200 hover:bg-darkmaroon md:px-4 md:text-lg"
                 >
                   Change Password
                 </button>
@@ -181,7 +180,7 @@ const SupervisorProfile = () => {
 
           {/* Change Password Section */}
           {showChangePassword && (
-            <div className="rounded-xl bg-white p-4 shadow-lg  w-full">
+            <div className="w-full rounded-xl bg-white p-4  shadow-lg">
               <h2 className="mb-4 text-lg font-semibold text-gray-800">
                 Change Password
               </h2>
@@ -196,7 +195,10 @@ const SupervisorProfile = () => {
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                   />
-                  <Link href="/forgot-password" className="text-sm text-red-500">
+                  <Link
+                    href="/forgot-password"
+                    className="text-sm text-red-500"
+                  >
                     Forgot Password?
                   </Link>
                 </div>
@@ -211,41 +213,45 @@ const SupervisorProfile = () => {
                     value={newPassword}
                     onChange={(e) => handlePasswordChange(e.target.value)}
                   />
-                  <div className="mt-2 flex flex-wrap gap-1 justify-between text-xs text-gray-500">
+                  <div className="mt-2 flex flex-wrap justify-between gap-1 text-xs text-gray-500">
                     <div
-                      className={`flex items-center ${validation.hasUpperCase
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                        }`}
+                      className={`flex items-center ${
+                        validation.hasUpperCase
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
                     >
-                      {validation.hasUpperCase ? '✔' : '✘'} Must contain at least
-                      one upper case letter
+                      {validation.hasUpperCase ? '✔' : '✘'} Must contain at
+                      least one upper case letter
                     </div>
                     <div
-                      className={`flex items-center ${validation.hasNumberOrSpecialChar
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                        }`}
+                      className={`flex items-center ${
+                        validation.hasNumberOrSpecialChar
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
                     >
                       {validation.hasNumberOrSpecialChar ? '✔' : '✘'} Must
                       contain at least one number or special character
                     </div>
                   </div>
-                  <div className="mt-1 flex  flex-wrap gap-1 justify-between text-xs text-gray-500">
+                  <div className="mt-1 flex  flex-wrap justify-between gap-1 text-xs text-gray-500">
                     <div
-                      className={`flex items-center ${validation.hasLowerCase
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                        }`}
+                      className={`flex items-center ${
+                        validation.hasLowerCase
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
                     >
-                      {validation.hasLowerCase ? '✔' : '✘'} Must contain at least
-                      one lower case letter
+                      {validation.hasLowerCase ? '✔' : '✘'} Must contain at
+                      least one lower case letter
                     </div>
                     <div
-                      className={`flex items-center ${validation.isValidLength
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                        }`}
+                      className={`flex items-center ${
+                        validation.isValidLength
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
                     >
                       {validation.isValidLength ? '✔' : '✘'} Must be at least 8
                       characters long
@@ -279,7 +285,6 @@ const SupervisorProfile = () => {
             </div>
           )}
         </div>
-
       </BaseLayout>
 
       {/* Logout Modal */}
