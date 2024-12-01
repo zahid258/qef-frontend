@@ -269,6 +269,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
 
   const canChangeRoleCategoryStatus = (category: any) => {
     let canChange = false;
+
     if (category?.roleCategoryAdmins?.length > 0) {
       canChange = category?.roleCategoryAdmins?.some(
         (roleCategoryAdmin: any) => {
