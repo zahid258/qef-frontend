@@ -1,21 +1,21 @@
 'use client';
 
-import Image from 'next/image';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Dispatch, SetStateAction } from 'react';
-import { useSession } from 'next-auth/react';
-import { NavItem } from '@/types';
-import { cn } from '@/lib/utils';
-import { useSidebar } from '@/hooks/useSidebar';
 import { CustomUser } from '@/auth.config';
-import { hasPermission } from '@/utils/hasPermission';
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger
 } from '@/components/ui/tooltip';
+import { useSidebar } from '@/hooks/useSidebar';
+import { cn } from '@/lib/utils';
+import { NavItem } from '@/types';
+import { hasPermission } from '@/utils/hasPermission';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Dispatch, SetStateAction } from 'react';
 
 interface DashboardNavProps {
   items: NavItem[];
@@ -47,7 +47,7 @@ export const DashboardSidebarMenuItems = ({
   );
 
   return (
-    <nav className="grid items-start gap-2">
+    <nav className="grid items-start gap-2 text-black">
       <TooltipProvider>
         {filteredItems.map(
           (item, index) =>

@@ -131,7 +131,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                             selectedSize === 'A7' ? '4px' : '8px'
                           }; font-size: ${
                             selectedSize === 'A7' ? '0.8rem' : '1rem'
-                          }; background-color: #6b7280; border-radius: 5px; text-align: center; color: black; width: 100%;">
+                          }; background-color: #6b7280; border-radius: 5px; text-align: center; color: black; width: 99%;">
                               ${field.value}
                             </div>`
                         : ''
@@ -243,8 +243,8 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
         // Print the document and increment the print count after printing
         printWindow.onload = () => {
-          printWindow.print();
-          printWindow.close();
+          //printWindow.print();
+          //printWindow.close();
 
           // Increment the print count for the user
           incrementPrint({
@@ -339,7 +339,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                               selectedSize === 'A7' ? '4px' : '8px'
                             }; font-size: ${
                               selectedSize === 'A7' ? '0.8rem' : '1rem'
-                            }; background-color: #6b7280; border-radius: 5px; text-align: center; color: black; width: 100%;">
+                            }; background-color: #6b7280; border-radius: 5px; text-align: center; color: black; width: 99%;">
                                 ${field.value}
                               </div>`
                           : ''
