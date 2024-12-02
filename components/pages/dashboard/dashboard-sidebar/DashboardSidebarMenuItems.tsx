@@ -1,5 +1,10 @@
 'use client';
 
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Dispatch, SetStateAction } from 'react';
 import { CustomUser } from '@/auth.config';
 import {
   Tooltip,
@@ -11,11 +16,6 @@ import { useSidebar } from '@/hooks/useSidebar';
 import { cn } from '@/lib/utils';
 import { NavItem } from '@/types';
 import { hasPermission } from '@/utils/hasPermission';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Dispatch, SetStateAction } from 'react';
 
 interface DashboardNavProps {
   items: NavItem[];
