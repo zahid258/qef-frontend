@@ -66,6 +66,9 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [printed, setPrinted] = useState<boolean | undefined>(undefined);
+  const [statusFilter, setStatusFilter] = useState<'approved' | 'disabled'>(
+    'approved'
+  );
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -115,7 +118,7 @@ const UserTable: React.FC<UserTableProps> = ({
           roleCategoryId: String(filters.roleCategoryId),
           subRoleCategoryId: String(filters.subRoleCategoryId),
           printed,
-          status: 'approved',
+          status: statusFilter,
           adminId: user?.user_id
         }
       : {
@@ -126,7 +129,7 @@ const UserTable: React.FC<UserTableProps> = ({
           roleCategoryId: String(filters.roleCategoryId),
           subRoleCategoryId: String(filters.subRoleCategoryId),
           printed,
-          status: 'approved'
+          status: statusFilter
         }
   );
 
@@ -157,7 +160,7 @@ const UserTable: React.FC<UserTableProps> = ({
     : [];
 
   const handleDisableUser = (userId: Key) => {
-    updateAdminStatus({ userId: +userId, status: 'pending' });
+    updateAdminStatus({ userId: +userId, status: 'disabled' });
     toast.success('User disabled successfully.');
   };
 
@@ -214,9 +217,20 @@ const UserTable: React.FC<UserTableProps> = ({
     setIsSelectAll(false);
   };
 
+  const toggleApproved = () => {
+    setCurrentPage(1); // Reset to the first page
+    setStatusFilter('approved');
+  };
+
+  const toggleDisabled = () => {
+    setCurrentPage(1); // Reset to the first page
+    setStatusFilter('disabled');
+  };
+
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
+        {/* Pagination Controls */}
         <div className="flex items-center space-x-1">
           <button
             onClick={() => setCurrentPage(1)}
@@ -250,6 +264,24 @@ const UserTable: React.FC<UserTableProps> = ({
             <ChevronLast />
           </button>
         </div>
+
+        {/* Toggle Buttons */}
+        <div className="flex items-center space-x-4">
+          <button
+            onClick={toggleApproved}
+            className="rounded-lg bg-green-500 px-4 py-2 text-white hover:bg-green-600"
+          >
+            Approved
+          </button>
+          <button
+            onClick={toggleDisabled}
+            className="rounded-lg bg-red-500 px-4 py-2 text-white hover:bg-red-600"
+          >
+            Disabled
+          </button>
+        </div>
+
+        {/* Page Info */}
         <p className="text-black">
           {currentPage}-{totalPages} of {data?.total}
         </p>
@@ -341,25 +373,32 @@ const UserTable: React.FC<UserTableProps> = ({
                     {tdIndex === 3 && (user.subRoleName || 'N/A')}
                     {tdIndex === 4 && (
                       <Badge
-                        className={`flex min-w-[100px] items-center justify-center border ${user.status === 'approved'
+                        className={`flex min-w-[100px] items-center justify-center border ${
+                          user.status === 'approved'
                             ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
                             : user.status === 'pending'
-                              ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
-                              : 'border-red-500 bg-red-100 text-red-500'
-                          }`}
+                            ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
+                            : user.status === 'disabled'
+                            ? 'border-gray-500 bg-gray-100 text-gray-500'
+                            : 'border-red-500 bg-red-100 text-red-500'
+                        }`}
                         variant={
                           user.status === 'approved'
                             ? 'secondary'
                             : user.status === 'pending'
-                              ? 'outline'
-                              : 'outline'
+                            ? 'outline'
+                            : user.status === 'disabled'
+                            ? 'outline'
+                            : 'outline'
                         }
                       >
                         {user.status === 'approved'
                           ? 'Approved'
                           : user.status === 'pending'
-                            ? 'Pending'
-                            : 'Rejected'}
+                          ? 'Pending'
+                          : user.status === 'disabled'
+                          ? 'Disabled'
+                          : 'Rejected'}
                       </Badge>
                     )}
                     {tdIndex === 5 && (

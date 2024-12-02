@@ -16,7 +16,7 @@ export const useEnableDisableAdminUser = ({
   Error,
   {
     userId: number;
-    status: 'rejected' | 'approved' | 'pending';
+    status: 'rejected' | 'approved' | 'pending' | 'disabled';
     rejectedReason?: string;
   }
 > => {
