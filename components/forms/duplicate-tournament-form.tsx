@@ -9,11 +9,11 @@ import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplic
 import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { Input } from '@/components/ui/input';
 import { CustomUser } from '@/auth.config';
+import { formatDate } from '@/utils/formateDate';
 import DateRangeSelector from '../date-range-picker-calander';
 import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
 import DiscardChangesModal from '../modal/discard-changes-modal';
 import { Switch } from '../ui/switch';
-import { formatDate } from '@/utils/formateDate';
 
 const DuplicateTournamentForm = ({
   tableRowData,

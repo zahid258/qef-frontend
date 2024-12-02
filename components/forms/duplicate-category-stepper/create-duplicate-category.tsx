@@ -33,6 +33,7 @@ export const CreateDuplicateCategory: React.FC = () => {
   const [redirectPotal, setRedirectPortal] = useState(false);
   useEffect(() => {
     const tournament = searchParams.get('selectedTournament');
+
     if (tournament) {
       const parsedData = JSON.parse(decodeURIComponent(tournament));
       setIsTableRowData(parsedData);

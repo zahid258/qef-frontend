@@ -8,8 +8,8 @@ import { Input } from '@/components/ui/input';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import 'react-phone-input-2/lib/style.css';
-import ButtonLoader from '../loaders/ButtonLoader';
 import { COUNTRIES, GENDERS } from '@/constants/country';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 interface FormData {
   [key: string]: string;
