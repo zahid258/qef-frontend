@@ -69,7 +69,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
           >
             {/* Overlay Access Zones and Badge Information */}
             <div className="absolute left-0 w-full max-w-[500px] flex-row">
-              <div className="flex items-start space-x-4 px-4 text-black">
+              <div className="flex max-w-[80%] items-start justify-between space-x-4 px-4 text-black">
                 <div className="grid grid-cols-2 gap-2">
                   {user?.accessZones?.map((zone, index) => (
                     <div
@@ -117,7 +117,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                     <p
                       className="ml-1 text-xs text-gray-500"
                       style={{ fontSize: '0.75rem' }}
-                     />
+                    />
                   </span>
                 </div>
               </div>
