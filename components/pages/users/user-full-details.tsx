@@ -16,12 +16,14 @@ export interface UserFullDetailsProps {
   user: IUser;
   onClose: () => void;
   onEditClick?: () => void;
+  accreditation?: boolean
 }
 
 const UserFullDetails = ({
   user,
   onClose,
   redirect,
+  accreditation = false
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
@@ -47,10 +49,11 @@ const UserFullDetails = ({
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
 
   return (
-    <div className="flex h-screen w-full space-x-4 ">
+    <div className={`flex ${accreditation ? "p-4 h-[600px]" : 'h-screen'}    w-full space-x-4 `}>
       {/* Left Side: User Details */}
       {redirect && (
         <div className="flex w-[60%] flex-col">
+
           <div className="  flex items-center justify-between">
             <h2 className="text-xl font-normal text-gray-800">User Details</h2>
             <button
@@ -144,16 +147,19 @@ const UserFullDetails = ({
       {/* Right Side: Badge Preview */}
       <div className={`flex flex-col ${redirect ? 'w-[40%]' : ' w-[100%]'} `}>
         {/* Title for Badge Preview */}
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-600 hover:text-gray-800"
-          >
-            <X />
-          </button>
-        </div>
+        {
+          !accreditation &&
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
+            <button
+              onClick={onClose}
+              className="text-gray-600 hover:text-gray-800"
+            >
+              <X />
+            </button>
+          </div>
 
+        }
         {/* BadgePreview Component */}
         <BadgePreview
           ref={badgeRef}
@@ -163,14 +169,19 @@ const UserFullDetails = ({
           badgeDimensions={badgeDimensions}
           user={user}
           hide={true}
+          accreditation={accreditation}
         />
+        {
+          !accreditation &&
+          <button
+            className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
+            onClick={() => setIsPrintModalOpen(true)}
+          >
+            Print Badge
+          </button>
+        }
 
-        <button
-          className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
-          onClick={() => setIsPrintModalOpen(true)}
-        >
-          Print Badge
-        </button>
+
       </div>
 
       <PrintBadgeModal

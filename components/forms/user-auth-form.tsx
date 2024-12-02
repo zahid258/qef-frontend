@@ -150,6 +150,8 @@ export default function UserAuthForm() {
                             placeholder="Email Address"
                             disabled={loading}
                             {...field}
+                            onChange={(e) => field.onChange(e.target.value.toLowerCase())}
+
                           />
                         </div>
                       </FormControl>

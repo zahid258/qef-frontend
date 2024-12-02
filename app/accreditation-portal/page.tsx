@@ -82,44 +82,50 @@ const AccreditationPortal = () => {
 
   return (
     <BaseLayout title="QEF Accreditation Portal">
-      <Tabs defaultValue={activeModalTab} className="w-full">
-        <TabsList className="!h-auto !bg-transparent ">
-          {accreditationPortalTabs.map((tab: string, index: number) => (
-            <TabsTrigger
-              key={index}
-              onClick={() => {
-                setTournaments([]);
-                setActiveModalTab(tab);
-                setActiveModal(null);
-                setUserDetails(null);
-              }}
-              className={`rounded-xl !bg-transparent  bg-none px-4 py-2 !text-black ${activeModalTab === tab ? '!bg-white' : ''
-                }`}
-              value={tab}
-            >
-              {tab}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {accreditationPortalTabs.map((tab, index) => (
-          <TabsContent key={index} value={tab}>
-            <AccreditationTable
-              onStatusClick={handleModalOpen}
-              tournaments={tournaments}
-            />
-          </TabsContent>
-        ))}
-      </Tabs>
+      <div className={`${activeModal ? "grid grid-cols-[2fr_1fr] gap-5" : "w-full"} `}>
 
-      {activeModal && (
-        <AccreditationStatus
-          activeTab={activeModalTab}
-          onClose={handleModalClose}
-          userDetails={userDetails}
-        />
-      )}
+        <Tabs defaultValue={activeModalTab} className="w-full">
+          <TabsList className="!h-auto !bg-transparent ">
+            {accreditationPortalTabs.map((tab: string, index: number) => (
+              <TabsTrigger
+                key={index}
+                onClick={() => {
+                  setTournaments([]);
+                  setActiveModalTab(tab);
+                  setActiveModal(null);
+                  setUserDetails(null);
+                }}
+                className={`rounded-xl !bg-transparent  bg-none px-4 py-2 !text-black ${activeModalTab === tab ? '!bg-white' : ''
+                  }`}
+                value={tab}
+              >
+                {tab}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {accreditationPortalTabs.map((tab, index) => (
+            <TabsContent key={index} value={tab}>
+              <AccreditationTable
+                activeModal={activeModal}
+                onStatusClick={handleModalOpen}
+                tournaments={tournaments}
+              />
+            </TabsContent>
+          ))}
+        </Tabs>
+
+        {activeModal && (
+          <AccreditationStatus
+            activeTab={activeModalTab}
+            onClose={handleModalClose}
+            userDetails={userDetails}
+          />
+        )}
+      </div>
+
     </BaseLayout>
   );
 };
 
 export default AccreditationPortal;
+

@@ -9,7 +9,7 @@ import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTo
 import { formatDate } from '@/utils/formateDate';
 import { Table, TableHeaders } from '@/components/ui/table';
 
-const DuplicateTournamentTable = ({ onRowClick }: any) => {
+const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
   const [searchText, setSearchText] = useState('');
   const [selectedRow, setSelectedRow] = useState<any>(null);
 
@@ -78,7 +78,7 @@ const DuplicateTournamentTable = ({ onRowClick }: any) => {
             filteredTournaments.map((row, rowIndex) => (
               <tr
                 key={rowIndex}
-                className={`cursor-pointer gap-4 border-b p-4 hover:bg-gray-100 ${selectedRow === row.tournament_id ? 'bg-gray-100' : ''
+                className={`cursor-pointer gap-4 border-b p-4 hover:bg-gray-100 ${selectedRow === row.tournament_id && tableRowData ? 'bg-gray-100' : ''
                   }`}
               >
                 <td

@@ -9,6 +9,7 @@ import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGet
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { COUNTRIES, GENDERS } from '@/constants/country';
 
 interface FormData {
   [key: string]: string;
@@ -83,6 +84,7 @@ export default function RegistrationForm() {
       return;
     }
 
+
     const registrationData = {
       email: formData.email,
       first_name: formData.firstName,
@@ -92,6 +94,8 @@ export default function RegistrationForm() {
       national_id: formData.nationalId,
       roleCategoryId: roleCategoryId || '',
       subRoleCategoryId: formData.subRoleCategory || '',
+      nationality: formData.nationality || '',
+      gender: formData.gender || '',
       profileImage: profileImage || undefined,
       status: false,
       tournamentName
@@ -186,7 +190,7 @@ export default function RegistrationForm() {
             placeholder="Email Address"
             className="peer mt-2 text-gray-800"
             value={formData.email || ''}
-            onChange={(e) => handleInputChange('email', e.target.value)}
+            onChange={(e) => handleInputChange('email', e.target.value.toLowerCase())}
           />
         </div>
       )}
@@ -248,12 +252,42 @@ export default function RegistrationForm() {
       )}
 
       {fieldNames.includes('Nationality') && (
-        <div className="relative">
-          <Input
-            type="text"
-            placeholder="Nationality"
-            className="peer mt-2 text-gray-800"
-          />
+        <div className="relative w-full">
+          <select
+            title="Nationality"
+            className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+            onChange={(e) => handleInputChange('nationality', e.target.value)}
+            value={formData.nationality || ''}
+
+          >
+            <option value="" disabled >
+              Select a Nationality
+            </option>
+            {COUNTRIES.map((country, index) => (
+              <option key={index} value={country.code}>
+                {`${country.name} - ${country.arabicName}`}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {fieldNames.includes("Gender") && (
+        <div className="relative w-full">
+          <select
+            title="Gender"
+            className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+            onChange={(e) => handleInputChange('gender', e.target.value)}
+            value={formData.gender || ''}
+          >
+            <option value="">
+              Select a Gender
+            </option>
+            {GENDERS.map((gender, index) => (
+              <option key={index} value={gender.code}>
+                {`${gender.name} - ${gender.arabicName}`}
+              </option>
+            ))}
+          </select>
         </div>
       )}
 

@@ -13,6 +13,7 @@ import DateRangeSelector from '../date-range-picker-calander';
 import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
 import DiscardChangesModal from '../modal/discard-changes-modal';
 import { Switch } from '../ui/switch';
+import { formatDate } from '@/utils/formateDate';
 
 const DuplicateTournamentForm = ({
   tableRowData,
@@ -270,7 +271,7 @@ const DuplicateTournamentForm = ({
               label="Start Date *"
               placeholder="Oct 2, 2024"
               className="w-full bg-white"
-              value={startInput}
+              value={startInput || formatDate(startDate)}
               onChange={(e) => setStartInput(e.target.value)}
               onBlur={(e) => handleInputBlur(e.target.value, 'start')}
             />
@@ -278,7 +279,7 @@ const DuplicateTournamentForm = ({
               label="End Date *"
               placeholder="Sep 29, 2024"
               className="w-full bg-white"
-              value={endInput}
+              value={endInput || formatDate(endDate)}
               onChange={(e) => setEndInput(e.target.value)}
               onBlur={(e) => handleInputBlur(e.target.value, 'end')}
             />

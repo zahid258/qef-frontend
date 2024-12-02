@@ -1,8 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
 import React from 'react';
-import BadgePreviewDynamic from './badge-preview-dynamic';
-import { badgeDimensions } from './pages/badge-configuration/badge-preview';
+import UserFullDetails from './pages/users/user-full-details';
 
 interface AccreditationStatusProps {
   onClose: () => void;
@@ -15,14 +14,12 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
   activeTab,
   userDetails
 }) => {
-  const previewImage: any = '/images.jpg';
-  const isEditing = false;
 
   const notes =
     'Your registration has been approved. Please proceed to collect your badge at the registration counter during office hours (9 AM - 5 PM).';
 
   return (
-    <div className=" w-full max-w-[450px] ">
+    <div className=" w-full ">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <h2 className="pt-2 text-lg text-black">Registration Status</h2>
@@ -43,21 +40,20 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
 
           {userDetails?.status && (
             <span
-              className={`inline-block rounded-xl px-3 py-1 text-sm font-medium ${
-                userDetails?.status?.toLowerCase() === 'approved' ||
+              className={`inline-block rounded-xl px-3 py-1 text-sm font-medium ${userDetails?.status?.toLowerCase() === 'approved' ||
                 userDetails?.status?.toLowerCase() === 'Collected' ||
                 userDetails?.status?.toLowerCase() === 'printed'
-                  ? 'bg-green-100 text-green-700'
-                  : userDetails?.status?.toLowerCase() === 'pending'
+                ? 'bg-green-100 text-green-700'
+                : userDetails?.status?.toLowerCase() === 'pending'
                   ? 'border border-[#A67712] bg-lightYellow text-gold'
                   : 'bg-red-400 text-red-700'
-              }`}
+                }`}
             >
               {userDetails?.printCount > 0 &&
-              (activeTab == 'Printed' || activeTab == 'Collected')
+                (activeTab == 'Printed' || activeTab == 'Collected')
                 ? activeTab
                 : userDetails?.status?.charAt(0)?.toUpperCase() +
-                  userDetails?.status?.slice(1)}
+                userDetails?.status?.slice(1)}
             </span>
           )}
         </div>
@@ -71,25 +67,22 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
       {((userDetails?.printCount > 0 &&
         (activeTab == 'Collected' || activeTab == 'Printed')) ||
         userDetails?.status?.toLowerCase() === 'approved') && (
-        <div className="relative mt-4  rounded-md bg-white shadow-md">
-          <div className="mt-4 rounded-md p-3 text-white shadow-md">
-            <p className="mb-2 text-xs font-medium uppercase text-gray-500">
-              Badge Preview
-            </p>
-            <div className="h-full bg-black">
-              <BadgePreviewDynamic
-                previewImage={previewImage}
-                isEditing={isEditing}
-                selectedSize={userDetails?.badge?.size ?? 'A5'}
-                badgeDimensions={badgeDimensions}
-                hideTitle={true}
-                accreditionPortal={true}
-                userDetails={userDetails}
-              />
+          <div className="relative mt-4  rounded-md bg-white shadow-md">
+            <div className="mt-4 rounded-md p-3 text-white shadow-md">
+              <p className="mb-2 text-xs font-medium uppercase text-gray-500">
+                Badge Preview
+              </p>
+              <div className="h-full bg-black">
+                <UserFullDetails
+                  redirect={false}
+                  user={userDetails}
+                  onClose={() => { }}
+                  accreditation={true}
+                />
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
       {userDetails?.status?.toLowerCase() === 'pending' && (
         <div className="relative mt-4 h-[65%] rounded-md bg-white p-3 shadow-md">

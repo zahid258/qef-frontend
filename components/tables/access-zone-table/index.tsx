@@ -179,11 +179,10 @@ const AccessZoneTable = ({
           )}
           <button
             onClick={toggleSearch}
-            className={`rounded-lg p-1.5 ${
-              searchActive
-                ? 'bg-maroon text-white'
-                : 'bg-transparent text-gray-500'
-            }`}
+            className={`rounded-lg p-1.5 ${searchActive
+              ? 'bg-maroon text-white'
+              : 'bg-transparent text-gray-500'
+              }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
@@ -201,18 +200,16 @@ const AccessZoneTable = ({
             <button
               onClick={() => setCurrentPage(1)}
               disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                }`}
             >
               <ChevronFirst className="size-5" />
             </button>
             <button
               onClick={handlePrevPage}
               disabled={currentPage === 1}
-              className={`rounded-full text-gray-600 ${
-                currentPage === 1 ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
+                }`}
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -222,18 +219,16 @@ const AccessZoneTable = ({
             <button
               onClick={handleNextPage}
               disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                }`}
             >
               <ChevronRight className="size-5" />
             </button>
             <button
               onClick={() => setCurrentPage(totalPages)}
               disabled={currentPage === totalPages}
-              className={`rounded-full text-gray-600 ${
-                currentPage === totalPages ? 'opacity-50' : ''
-              }`}
+              className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
+                }`}
             >
               <ChevronLast className="size-5" />
             </button>
@@ -265,9 +260,8 @@ const AccessZoneTable = ({
                 .map((zone) => (
                   <tr
                     key={zone.zone_id}
-                    className={`border border-b ${
-                      editingZoneId === zone.zone_id ? 'bg-gray-100 ' : ''
-                    }`}
+                    className={`border border-b ${editingZoneId === zone.zone_id ? 'bg-gray-100 ' : ''
+                      }`}
                   >
                     <td className="h-8 w-8 p-4 text-black">
                       {zone.icon && zone.icon !== 'null' ? (
@@ -276,11 +270,10 @@ const AccessZoneTable = ({
                           alt="Zone Icon"
                           width={50}
                           height={50}
-                          objectFit="cover"
-                          className="rounded-full"
+                          className="rounded-lg w-[50px] h-[50px]"
                         />
                       ) : (
-                        <div className="flex h-[50px] w-[50px] flex-col items-center justify-center gap-1 rounded-lg bg-[#E9ECEF] p-1">
+                        <div className="flex h-[50px] w-[50px] flex-col items-center justify-center gap-1 rounded-lg bg-[#E9ECEF]">
                           <span className="text-sm text-gray-600">
                             {zone.abbreviation}
                           </span>
@@ -312,20 +305,20 @@ const AccessZoneTable = ({
                       'Enable Disable Access Zone',
                       'Update Access Zone'
                     ]) && (
-                      <td className="relative p-4 text-right">
-                        <AccessZoneTableDropdown
-                          showDelete={zone?.status != 'active'}
-                          onEditClick={() => onEditClick(zone)}
-                          openEnableModal={() => openEnableModal(zone.zone_id)}
-                          openDisableModal={() =>
-                            openDisableModal(zone.zone_id)
-                          }
-                          openVerifyIdentityModal={() =>
-                            openVerifyIdentityModal(zone.zone_id)
-                          }
-                        />
-                      </td>
-                    )}
+                        <td className="relative p-4 text-right">
+                          <AccessZoneTableDropdown
+                            showDelete={zone?.status != 'active'}
+                            onEditClick={() => onEditClick(zone)}
+                            openEnableModal={() => openEnableModal(zone.zone_id)}
+                            openDisableModal={() =>
+                              openDisableModal(zone.zone_id)
+                            }
+                            openVerifyIdentityModal={() =>
+                              openVerifyIdentityModal(zone.zone_id)
+                            }
+                          />
+                        </td>
+                      )}
                   </tr>
                 ))
             ) : (

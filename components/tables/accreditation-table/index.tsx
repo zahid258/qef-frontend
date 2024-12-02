@@ -12,11 +12,13 @@ import { formatDate } from '@/utils/formateDate';
 type AccreditationTableProps = {
   onStatusClick: (status: string, id: any) => void;
   tournaments: any;
+  activeModal: string | null
 };
 
 const AccreditationTable = ({
   onStatusClick,
-  tournaments
+  tournaments,
+  activeModal
 }: AccreditationTableProps) => {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
@@ -33,7 +35,7 @@ const AccreditationTable = ({
 
   return (
     <div>
-      <div className=" rounded-xl bg-charcoal p-5">
+      <div className={` rounded-xl ${activeModal && "min-h-screen"}  bg-charcoal p-5`}>
         {/* Pagination Controls */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-1">

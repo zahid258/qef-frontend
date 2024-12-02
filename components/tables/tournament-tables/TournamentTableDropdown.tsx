@@ -9,7 +9,7 @@ import ThreeDot from '@/components/ui/ThreeDot';
 
 type Props = {
   tournament: any;
-  handleDuplicateTournament: () => void;
+  handleDuplicateTournament: (selectedTournament: any) => void;
   openVerifyIdentityModal: (tournamentId: number) => void;
 };
 
@@ -27,7 +27,7 @@ const TournamentTableDropdown = ({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={handleDuplicateTournament}>
+        <DropdownMenuItem onClick={() => handleDuplicateTournament(tournament)}>
           Duplicate
         </DropdownMenuItem>
         <DropdownMenuItem

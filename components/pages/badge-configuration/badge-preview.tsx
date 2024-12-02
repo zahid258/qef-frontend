@@ -24,10 +24,11 @@ interface BadgePreviewProps {
   hide?: boolean;
   onPrint?: () => void;
   user: IUser;
+  accreditation?: boolean;
 }
 
 const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
-  ({ previewImage, isEditing, selectedSize, hide, user }, ref) => {
+  ({ previewImage, isEditing, selectedSize, hide, user, accreditation = false }, ref) => {
     // const handlePrint = () => {
     //   if (ref && typeof ref !== 'function' && ref.current) {
     //     const printContents = ref.current.innerHTML;
@@ -42,19 +43,17 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
     return (
       <div
         ref={ref}
-        className={`relative flex h-full w-full ${
-          selectedSize == 'A4'
-            ? 'scale-100'
-            : selectedSize == 'A5'
+        className={`relative flex h-full w-full ${selectedSize == 'A4'
+          ? 'scale-100'
+          : selectedSize == 'A5'
             ? 'scale-95'
             : selectedSize == 'A6'
-            ? 'scale-75'
-            : selectedSize == 'A7'
-            ? 'scale-50'
-            : null
-        }  mx-auto flex-col items-center justify-center rounded-lg ${
-          isEditing ? 'bg-maroon' : 'bg-black'
-        } text-white`}
+              ? 'scale-75'
+              : selectedSize == 'A7'
+                ? 'scale-50'
+                : null
+          }  mx-auto flex-col items-center justify-center rounded-lg ${isEditing ? 'bg-maroon' : 'bg-black'
+          } text-white`}
       >
         {previewImage || isEditing ? (
           <div
@@ -68,7 +67,8 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
             }}
           >
             {/* Overlay Access Zones and Badge Information */}
-            <div className="absolute left-0 w-full max-w-[500px] flex-row">
+            <div className={`w-full max-w-[500px] ${accreditation ? "absolute left-1/2 transform -translate-x-1/2 flex flex-col justify-center items-center" : "absolute left-0"}`}>
+
               <div className="flex items-start space-x-4 px-4 text-black">
                 <div className="grid grid-cols-2 gap-2">
                   {user?.accessZones?.map((zone, index) => (
@@ -117,7 +117,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                     <p
                       className="ml-1 text-xs text-gray-500"
                       style={{ fontSize: '0.75rem' }}
-                     />
+                    />
                   </span>
                 </div>
               </div>
@@ -133,13 +133,13 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                     field.value && (
                       <div
                         key={index}
-                        className="w-full rounded-md bg-gray-500 text-center"
+                        className={`w-full rounded-md ${accreditation ? " bg-none text-white" : "bg-gray-500 text-black"}  text-center`}
                         style={{
                           padding: selectedSize === 'A7' ? '4px' : '8px',
                           fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'
                         }}
                       >
-                        <p className="font-bold">{field.value}</p>
+                        <p className={`font-bold ${accreditation && field.label === "FULL NAME" && "text-3xl"}`}>{field.value}</p>
                       </div>
                     )
                 )}

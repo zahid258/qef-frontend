@@ -183,8 +183,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 index < currentStep
                   ? 'bg-maroon text-white'
                   : currentStep === index
-                  ? 'bg-maroon text-white'
-                  : 'border border-gray-300 bg-white text-black'
+                    ? 'bg-maroon text-white'
+                    : 'border border-gray-300 bg-white text-black'
               )}
             >
               {index < currentStep ? (
@@ -281,7 +281,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 placeholder="dvirgoe@novalabs-qa.com"
                 value={email}
                 className="border-gray w-full rounded-lg border text-gray-700"
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => setEmail(e.target.value.toLowerCase())}
               />
             </div>
           </div>
@@ -364,7 +364,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <Input
                       label="Email Address"
                       type="email"
-                      value={email}
+                      value={email.toLowerCase()}
                       className="border-gray w-full rounded-lg border text-gray-700"
                       readOnly
                     />

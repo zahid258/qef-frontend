@@ -215,7 +215,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
                 type="email"
                 placeholder="Email Address"
                 value={formData.email || ''}
-                onChange={(e) => handleInputChange('email', e.target.value)}
+                onChange={(e) => handleInputChange('email', e.target.value.toLowerCase())}
                 className="text-gray-800"
               />
             </div>

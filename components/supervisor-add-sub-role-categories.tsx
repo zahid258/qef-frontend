@@ -316,7 +316,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                     className="text-gray-800"
                     value={user.email || ''}
                     onChange={(e) =>
-                      handleInputChange(index, 'email', e.target.value)
+                      handleInputChange(index, 'email', e.target.value.toLowerCase())
                     }
                   />
                   {errors[index]?.email && (

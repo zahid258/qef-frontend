@@ -35,6 +35,7 @@ interface Filters {
   subRoleCategory: string;
   subRoleCategoryId?: string | number;
   badgeStatus: string;
+
 }
 
 interface UserTableProps {
@@ -47,6 +48,7 @@ interface UserTableProps {
   filters: Filters;
   setBadgeOpen: any;
   setBadge: any;
+  activeTab?: any
 }
 
 const UserTable: React.FC<UserTableProps> = ({
@@ -55,7 +57,8 @@ const UserTable: React.FC<UserTableProps> = ({
   onEditUser,
   setBadgeOpen,
   setBadge,
-  filters
+  filters,
+  activeTab
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
@@ -66,6 +69,7 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [printed, setPrinted] = useState<boolean | undefined>(undefined);
+  const [dataStatus, setDataStatus] = useState('');
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -86,6 +90,7 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   }, [filters]);
 
+
   const { mutate: deleteUser } = useDeleteAdminUser();
 
   const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
@@ -104,30 +109,42 @@ const UserTable: React.FC<UserTableProps> = ({
     setIsFloatingMenuVisible(selectedUserIds.size > 0);
   }, [selectedUserIds]);
 
+  useEffect(() => {
+    // Update data status based on the activeTab value
+    if (activeTab === 'Active') {
+      setDataStatus('approved');
+    } else {
+      setDataStatus('pending');
+    }
+  }, [activeTab]);
+
+  if (dataStatus) {
+    console.log(dataStatus);
+  }
   // Fetch users using the custom hook
   const { data } = useGetAllUsers(
     user?.role == 'Admin'
       ? {
-          token,
-          page: currentPage,
-          search: debouncedSearchText,
-          tournamentId: String(tournamentId),
-          roleCategoryId: String(filters.roleCategoryId),
-          subRoleCategoryId: String(filters.subRoleCategoryId),
-          printed,
-          status: 'approved',
-          adminId: user?.user_id
-        }
+        token,
+        page: currentPage,
+        search: debouncedSearchText,
+        tournamentId: String(tournamentId),
+        roleCategoryId: String(filters.roleCategoryId),
+        subRoleCategoryId: String(filters.subRoleCategoryId),
+        printed,
+        status: dataStatus,
+        adminId: user?.user_id
+      }
       : {
-          token,
-          page: currentPage,
-          search: debouncedSearchText,
-          tournamentId: String(tournamentId),
-          roleCategoryId: String(filters.roleCategoryId),
-          subRoleCategoryId: String(filters.subRoleCategoryId),
-          printed,
-          status: 'approved'
-        }
+        token,
+        page: currentPage,
+        search: debouncedSearchText,
+        tournamentId: String(tournamentId),
+        roleCategoryId: String(filters.roleCategoryId),
+        subRoleCategoryId: String(filters.subRoleCategoryId),
+        printed,
+        status: dataStatus
+      }
   );
 
   // Handle pagination
@@ -148,12 +165,12 @@ const UserTable: React.FC<UserTableProps> = ({
 
   const usersToDisplay = data
     ? data.data
-        .slice()
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        )
-        .slice((currentPage - 1) * 10, currentPage * 10)
+      .slice()
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      )
+      .slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
   const handleDisableUser = (userId: Key) => {
@@ -265,9 +282,8 @@ const UserTable: React.FC<UserTableProps> = ({
                     checked={isSelectAll}
                     onCheckedChange={handleSelectAllChange}
                     aria-label="Select All Users"
-                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
-                      isSelectAll ? '!bg-gold' : 'bg-none'
-                    }`}
+                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${isSelectAll ? '!bg-gold' : 'bg-none'
+                      }`}
                   />
                 </div>
               ),
@@ -295,16 +311,14 @@ const UserTable: React.FC<UserTableProps> = ({
             usersToDisplay.map((user, index) => (
               <tr
                 key={String(user.userId)}
-                className={`border-t border-gray-300 hover:bg-gray-100 ${
-                  index > 8 ? '' : 'border-b'
-                }`}
+                className={`border-t border-gray-300 hover:bg-gray-100 ${index > 8 ? '' : 'border-b'
+                  }`}
               >
                 {Array.from({ length: 7 }, (_, tdIndex) => (
                   <td
                     key={tdIndex}
-                    className={`p-3 ${
-                      tdIndex >= 1 ? 'cursor-pointer' : ''
-                    } text-gray-800`}
+                    className={`p-3 ${tdIndex >= 1 ? 'cursor-pointer' : ''
+                      } text-gray-800`}
                     onClick={() => {
                       setBadge(user);
                       setBadgeOpen(true);
@@ -313,11 +327,10 @@ const UserTable: React.FC<UserTableProps> = ({
                     {tdIndex === 0 && (
                       <div onClick={(e) => e.stopPropagation()}>
                         <Checkbox
-                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${
-                            selectedUserIds.has(user.userId)
-                              ? '!bg-gold'
-                              : 'bg-none'
-                          }`}
+                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${selectedUserIds.has(user.userId)
+                            ? '!bg-gold'
+                            : 'bg-none'
+                            }`}
                           checked={selectedUserIds.has(user.userId)}
                           onCheckedChange={(checked) =>
                             handleIndividualCheckboxChange(
@@ -342,10 +355,10 @@ const UserTable: React.FC<UserTableProps> = ({
                     {tdIndex === 4 && (
                       <Badge
                         className={`flex min-w-[100px] items-center justify-center border ${user.status === 'approved'
-                            ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
-                            : user.status === 'pending'
-                              ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
-                              : 'border-red-500 bg-red-100 text-red-500'
+                          ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
+                          : user.status === 'pending'
+                            ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
+                            : 'border-red-500 bg-red-100 text-red-500'
                           }`}
                         variant={
                           user.status === 'approved'
@@ -384,10 +397,9 @@ const UserTable: React.FC<UserTableProps> = ({
                 <td className="p-3 text-center">
                   <Checkbox
                     checked={user.collected}
-                    onCheckedChange={() => {}}
-                    className={`h-[24px] w-[24px] rounded border border-gray-300 ${
-                      user.collected ? '!bg-gold' : 'bg-none'
-                    }`}
+                    onCheckedChange={() => { }}
+                    className={`h-[24px] w-[24px] rounded border border-gray-300 ${user.collected ? '!bg-gold' : 'bg-none'
+                      }`}
                   />
                 </td>
                 <td className="p-3 text-center text-black">

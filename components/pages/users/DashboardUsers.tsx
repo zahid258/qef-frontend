@@ -6,6 +6,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@radix-ui/react-dropdown-menu';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
@@ -37,6 +38,7 @@ interface Filters {
 
 const DashboardUsers = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeTab, setActiveTab] = useState('Active');
   const [searchText, setSearchText] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
@@ -65,7 +67,7 @@ const DashboardUsers = () => {
   const user = session?.user as CustomUser;
   const token = user?.token;
   const permissions = user?.permissions;
-
+  const tabs = ['Active', "Inactive"]
   const { data } = useGetUserById({
     token,
     userId: badge?.userId,
@@ -220,179 +222,201 @@ const DashboardUsers = () => {
   return (
     <div className="grid w-full grid-cols-12 gap-6">
       <div
-        className={`${
-          isRightSideOpen ? 'col-span-12 lg:col-span-7' : 'col-span-12'
-        }`}
+        className={`${isRightSideOpen ? 'col-span-12 lg:col-span-7' : 'col-span-12'
+          }`}
       >
-        <div className="items-center justify-between md:flex">
-          <div className="mb-6 flex space-x-6 text-lg text-black">Users</div>
+        <Tabs defaultValue={activeTab} className="w-full">
+          <TabsList className="!h-auto !bg-transparent w-full flex justify-between ">
+            <div>
 
-          <div className="mb-6 flex items-center space-x-4">
-            {/* Filter Dropdown */}
-            <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="flex items-center space-x-2 rounded-lg border-2 border-gray-800 px-4 py-2 text-gray-800"
+              {tabs.map((tab: string, index: number) => (
+                <TabsTrigger
+                  key={index}
+                  onClick={() => {
+                    setActiveTab(tab);
+                  }}
+                  className={`rounded-xl !bg-transparent  bg-none px-4 py-2 !text-black ${activeTab === tab ? '!bg-white' : ''
+                    }`}
+                  value={tab}
                 >
-                  <Image src={Filter} alt="Filter" />
-                  <span>Filter</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                align="start"
-                className="w-64 rounded-lg border border-gray-300 bg-white p-4 shadow-lg"
-              >
-                <div className="space-y-4">
-                  {/* Role Category Filter */}
-                  <div className="flex flex-col space-y-1">
-                    <label className="text-sm font-medium  text-gray-700">
-                      Role Category
-                    </label>
-                    <select
-                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
-                      value={filters.roleCategory}
-                      onChange={handleRoleCategoryChange}
-                    >
-                      <option>All</option>
-                      {roleCategories?.data.map((category) => (
-                        <option key={category.role_category_id}>
-                          {category.eng_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Sub-Role Category Filter */}
-                  <div className="flex flex-col space-y-1">
-                    <label className="text-sm font-medium text-gray-700">
-                      Sub-Role Category
-                    </label>
-                    <select
-                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
-                      value={filters.subRoleCategory}
-                      onChange={(e) => {
-                        const selectedSubRoleCategory = e.target.value;
-
-                        const selectedSubRoleData = subRoleOptions.find(
-                          (subRole) =>
-                            subRole.eng_name === selectedSubRoleCategory
-                        );
-
-                        setFilters((prevFilters) => ({
-                          ...prevFilters,
-                          subRoleCategory: selectedSubRoleCategory,
-                          subRoleCategoryId:
-                            selectedSubRoleData?.sub_role_category_id ||
-                            undefined
-                        }));
-                      }}
-                      disabled={!subRoleOptions.length}
-                    >
-                      <option>All</option>
-                      {subRoleOptions.map((subCategory) => (
-                        <option key={subCategory.sub_role_category_id}>
-                          {subCategory.eng_name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Badge Status Filter */}
-                  <div className="flex flex-col space-y-1">
-                    <label className="text-sm font-medium text-gray-700">
-                      Badge Status
-                    </label>
-                    <select
-                      className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
-                      value={filters.badgeStatus}
-                      onChange={(e) =>
-                        setFilters({ ...filters, badgeStatus: e.target.value })
-                      }
-                    >
-                      <option>All</option>
-                      <option>Printed</option>
-                      <option>Not Printed</option>
-                    </select>
-                  </div>
-
-                  {/* Filter Actions */}
-                  <div className="flex justify-between space-x-2 text-black">
-                    <Button
-                      variant="outline"
-                      onClick={handleResetFilters}
-                      className="w-full"
-                    >
-                      Reset
-                    </Button>
-                    <Button
-                      onClick={handleApplyFilters}
-                      className="w-full bg-maroon text-xs text-white"
-                    >
-                      Apply Filters
-                    </Button>
-                  </div>
-                </div>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            {/* Search Bar */}
-            <div className="relative flex items-center">
-              <Search className="absolute left-3 text-gray-300" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Search"
-                className="w-32 rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-8 text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-maroon"
-              />
-              {searchText && (
-                <button
-                  onClick={() => setSearchText('')}
-                  className="absolute right-3 text-gray-500"
-                >
-                  <X />
-                </button>
-              )}
+                  {tab}
+                </TabsTrigger>
+              ))}
             </div>
 
-            {hasPermission(permissions, ['Create Users']) && (
-              <>
-                {/* export New Button */}
-                <Button
-                  className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100"
-                  onClick={() => {
-                    setShouldFetch(true);
-                  }}
-                >
-                  Export
-                </Button>
+            <div className="items-center justify-between md:flex">
+              <div className="mb-6 flex items-center space-x-4">
 
-                {/* Create New Button */}
-                <Button
-                  onClick={handleShowNewUserModal}
-                  className="bg-maroon text-white"
-                >
-                  Create New
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
+                {/* Filter Dropdown */}
+                <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="flex items-center space-x-2 rounded-lg border-2 border-gray-800 px-4 py-2 text-gray-800"
+                    >
+                      <Image src={Filter} alt="Filter" />
+                      <span>Filter</span>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="start"
+                    className="w-64 rounded-lg border border-gray-300 bg-white p-4 shadow-lg"
+                  >
+                    <div className="space-y-4">
+                      {/* Role Category Filter */}
+                      <div className="flex flex-col space-y-1">
+                        <label className="text-sm font-medium  text-gray-700">
+                          Role Category
+                        </label>
+                        <select
+                          className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
+                          value={filters.roleCategory}
+                          onChange={handleRoleCategoryChange}
+                        >
+                          <option>All</option>
+                          {roleCategories?.data.map((category) => (
+                            <option key={category.role_category_id}>
+                              {category.eng_name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
 
-        {/* User Table */}
-        <UserTable
-          searchText={searchText}
-          setBadge={setBadge}
-          setBadgeOpen={setBadgeOpen}
-          onRowClick={handleRowClick}
-          onEditUser={handleEditUser}
-          filters={filters}
-          selectedUser={selectedUser}
-          editingUser={editingUser} // Pass the editingUser state
-          newUserModalOpen={showNewUserModal}
-        />
+                      {/* Sub-Role Category Filter */}
+                      <div className="flex flex-col space-y-1">
+                        <label className="text-sm font-medium text-gray-700">
+                          Sub-Role Category
+                        </label>
+                        <select
+                          className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
+                          value={filters.subRoleCategory}
+                          onChange={(e) => {
+                            const selectedSubRoleCategory = e.target.value;
+
+                            const selectedSubRoleData = subRoleOptions.find(
+                              (subRole) =>
+                                subRole.eng_name === selectedSubRoleCategory
+                            );
+
+                            setFilters((prevFilters) => ({
+                              ...prevFilters,
+                              subRoleCategory: selectedSubRoleCategory,
+                              subRoleCategoryId:
+                                selectedSubRoleData?.sub_role_category_id ||
+                                undefined
+                            }));
+                          }}
+                          disabled={!subRoleOptions.length}
+                        >
+                          <option>All</option>
+                          {subRoleOptions.map((subCategory) => (
+                            <option key={subCategory.sub_role_category_id}>
+                              {subCategory.eng_name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Badge Status Filter */}
+                      <div className="flex flex-col space-y-1">
+                        <label className="text-sm font-medium text-gray-700">
+                          Badge Status
+                        </label>
+                        <select
+                          className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
+                          value={filters.badgeStatus}
+                          onChange={(e) =>
+                            setFilters({ ...filters, badgeStatus: e.target.value })
+                          }
+                        >
+                          <option>All</option>
+                          <option>Printed</option>
+                          <option>Not Printed</option>
+                        </select>
+                      </div>
+
+                      {/* Filter Actions */}
+                      <div className="flex justify-between space-x-2 text-black">
+                        <Button
+                          variant="outline"
+                          onClick={handleResetFilters}
+                          className="w-full"
+                        >
+                          Reset
+                        </Button>
+                        <Button
+                          onClick={handleApplyFilters}
+                          className="w-full bg-maroon text-xs text-white"
+                        >
+                          Apply Filters
+                        </Button>
+                      </div>
+                    </div>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                {/* Search Bar */}
+                <div className="relative flex items-center">
+                  <Search className="absolute left-3 text-gray-300" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    placeholder="Search"
+                    className="w-32 rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-8 text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-maroon"
+                  />
+                  {searchText && (
+                    <button
+                      onClick={() => setSearchText('')}
+                      className="absolute right-3 text-gray-500"
+                    >
+                      <X />
+                    </button>
+                  )}
+                </div>
+
+                {hasPermission(permissions, ['Create Users']) && (
+                  <>
+                    {/* export New Button */}
+                    <Button
+                      className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100"
+                      onClick={() => {
+                        setShouldFetch(true);
+                      }}
+                    >
+                      Export
+                    </Button>
+
+                    {/* Create New Button */}
+                    <Button
+                      onClick={handleShowNewUserModal}
+                      className="bg-maroon text-white"
+                    >
+                      Create New
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          </TabsList>
+          {tabs.map((tab, index) => (
+            <TabsContent key={index} value={tab}>
+              <UserTable
+                activeTab={activeTab}
+                searchText={searchText}
+                setBadge={setBadge}
+                setBadgeOpen={setBadgeOpen}
+                onRowClick={handleRowClick}
+                onEditUser={handleEditUser}
+                filters={filters}
+                selectedUser={selectedUser}
+                editingUser={editingUser}
+                newUserModalOpen={showNewUserModal}
+              />
+            </TabsContent>
+          ))}
+        </Tabs>
       </div>
 
       {/* Right Side: User Details, Edit Form, or Create User */}
@@ -408,8 +432,6 @@ const DashboardUsers = () => {
           ) : selectedUser && openBadge === false ? (
             <UserDetails
               user={selectedUser}
-              // setBadge={setBadge}
-              // setBadgeOpen={setBadgeOpen}
               onClose={() => setSelectedUser(null)}
               onUpdate={handleUserUpdate}
               onEditUser={handleEditUser}

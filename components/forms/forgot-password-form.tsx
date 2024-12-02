@@ -89,7 +89,7 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
                       type="email"
                       placeholder="Email Address"
                       {...field}
-                    />
+                      onChange={(e) => field.onChange(e.target.value.toLowerCase())} />
                   </div>
                 </FormControl>
                 <FormMessage />
