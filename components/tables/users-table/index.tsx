@@ -27,9 +27,9 @@ import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnab
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
-import UsersTableDropdown from './UsersTableDropdown';
 import DisableUserModal from '@/components/modal/disable-user-model';
 import EnableUserModal from '@/components/modal/enable-user-modal';
+import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
   roleCategory: string;
