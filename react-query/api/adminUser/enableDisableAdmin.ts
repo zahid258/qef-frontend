@@ -2,7 +2,7 @@ import fetcher from '@/lib/axios/axiosFetcher';
 
 interface IEnableDisableAdminRequest {
   userId: number;
-  status: 'rejected' | 'approved' | 'pending';
+  status: 'rejected' | 'approved' | 'pending' | 'disabled';
   rejectedReason?: string;
 }
 

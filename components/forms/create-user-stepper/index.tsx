@@ -308,6 +308,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
               onClick={() => {
                 const validate = validateEmail(email);
 
+                if (!selectedRoleCategory) {
+                  toast.error('Please select a role category before proceeding next.');
+                  return;
+                }
+
                 if (validate) {
                   setCurrentStep(2);
                 }

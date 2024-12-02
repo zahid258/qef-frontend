@@ -59,6 +59,7 @@ import 'react-phone-input-2/lib/style.css';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
+import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -256,6 +257,10 @@ export const EditRoleCategory: React.FC = () => {
 
   const { data: FormFields } = useGetFormFields();
 
+  const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
+    roleCategoryId: categoryId || ''
+  });
+
   const {
     mutateAsync: editRoleCategory,
     isPending: isEditingRole,
@@ -451,6 +456,7 @@ export const EditRoleCategory: React.FC = () => {
     setFormData((prevData) => ({ ...prevData, [field]: value }));
   };
 
+  //form field
   useEffect(() => {
     if (FormFields?.data) {
       const requiredFieldIds = FormFields.data
@@ -466,6 +472,21 @@ export const EditRoleCategory: React.FC = () => {
       setSortedFields(formattedFields);
     }
   }, [FormFields]);
+
+  useEffect(() => {
+    if (formFieldsData?.formFields) {
+      const roleCategorySelectedFields = formFieldsData.formFields.map(
+        (field) => field.field_id
+      );
+
+      setSelectedFields((prevSelectedFields) => [
+        ...Array.from(
+          new Set([...prevSelectedFields, ...roleCategorySelectedFields])
+        )
+      ]);
+    }
+  }, [formFieldsData]);
+   //ends
 
   const handleToggleField = (fieldId: number) => {
     setSelectedFields((prev) =>
@@ -1421,9 +1442,6 @@ export const EditRoleCategory: React.FC = () => {
                           <th className="px-2 py-2 text-sm text-gray-600">
                             INPUT TYPE
                           </th>
-                          <th className="px-2 py-2 text-sm text-gray-600">
-                            WEIGHT
-                          </th>
                           <th className="px-2 py-2 text-sm text-gray-600" />
                         </tr>
                       </thead>
@@ -1814,7 +1832,6 @@ const SortableRow: React.FC<SortableRowProps> = ({
         </div>
       </td>
       <td className="px-2 py-2">{field.input_type}</td>
-      <td className="px-2 py-2">{field.font_weight}</td>
       <td className="flex items-center px-2 py-2">
         <button
           onClick={() => handleToggleField(field.field_id)}
