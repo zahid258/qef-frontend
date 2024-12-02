@@ -1,15 +1,12 @@
 'use client';
+import Image from 'next/image';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail } from 'lucide-react';
-import Image from 'next/image';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import * as z from 'zod';
-import { AuthFormProps } from '@/types';
-import { useForgotPassword } from '@/react-query/hooks/auth/forgotPassword';
-import Logo from '@/public/logo.svg';
-import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
@@ -17,7 +14,10 @@ import {
   FormItem,
   FormMessage
 } from '@/components/ui/form';
-import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import Logo from '@/public/logo.svg';
+import { useForgotPassword } from '@/react-query/hooks/auth/forgotPassword';
+import { AuthFormProps } from '@/types';
 import { validateEmail } from '@/utils/validateEmail';
 import ButtonLoader from '../loaders/ButtonLoader';
 
@@ -89,7 +89,10 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
                       type="email"
                       placeholder="Email Address"
                       {...field}
-                      onChange={(e) => field.onChange(e.target.value.toLowerCase())} />
+                      onChange={(e) =>
+                        field.onChange(e.target.value.toLowerCase())
+                      }
+                    />
                   </div>
                 </FormControl>
                 <FormMessage />

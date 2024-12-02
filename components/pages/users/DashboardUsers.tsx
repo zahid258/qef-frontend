@@ -11,10 +11,13 @@ import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CustomUser } from '@/auth.config';
+import CreateUserStepper from '@/components/forms/create-user-stepper';
 import EditUserForm from '@/components/forms/edit-user-form';
+import UserTable from '@/components/tables/users-table';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import UserDetails from '@/components/user-details';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Filter from '@/public/filter.svg';
@@ -23,9 +26,6 @@ import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUse
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { hasPermission } from '@/utils/hasPermission';
-import UserTable from '@/components/tables/users-table';
-import UserDetails from '@/components/user-details';
-import CreateUserStepper from '@/components/forms/create-user-stepper';
 import UserFullDetails from './user-full-details';
 
 interface Filters {
@@ -67,7 +67,7 @@ const DashboardUsers = () => {
   const user = session?.user as CustomUser;
   const token = user?.token;
   const permissions = user?.permissions;
-  const tabs = ['Active', "Inactive"]
+  const tabs = ['Active', 'Inactive'];
   const { data } = useGetUserById({
     token,
     userId: badge?.userId,
@@ -222,21 +222,25 @@ const DashboardUsers = () => {
   return (
     <div className="grid w-full grid-cols-12 gap-6">
       <div
-        className={`${isRightSideOpen ? 'col-span-12 lg:col-span-7' : 'col-span-12'
-          }`}
+        className={`${
+          isRightSideOpen ? 'col-span-12 lg:col-span-7' : 'col-span-12'
+        }`}
       >
-        <Tabs defaultValue={activeTab} className="w-full">
-          <TabsList className="!h-auto !bg-transparent w-full flex justify-between ">
+        <Tabs defaultValue={activeTab}>
+          <div className=" flex space-x-6 pl-2 text-lg leading-[18px] text-black">
+            Users
+          </div>
+          <TabsList className="flex !h-auto w-full flex-row justify-between !bg-transparent ">
             <div>
-
               {tabs.map((tab: string, index: number) => (
                 <TabsTrigger
                   key={index}
                   onClick={() => {
                     setActiveTab(tab);
                   }}
-                  className={`rounded-xl !bg-transparent  bg-none px-4 py-2 !text-black ${activeTab === tab ? '!bg-white' : ''
-                    }`}
+                  className={`rounded-xl !bg-transparent  bg-none  py-2 !text-black ${
+                    activeTab === tab ? '!bg-white' : ''
+                  }`}
                   value={tab}
                 >
                   {tab}
@@ -245,10 +249,12 @@ const DashboardUsers = () => {
             </div>
 
             <div className="items-center justify-between md:flex">
-              <div className="mb-6 flex items-center space-x-4">
-
+              <div className=" flex items-center space-x-4">
                 {/* Filter Dropdown */}
-                <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
+                <DropdownMenu
+                  open={isFilterOpen}
+                  onOpenChange={setIsFilterOpen}
+                >
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="outline"
@@ -326,7 +332,10 @@ const DashboardUsers = () => {
                           className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
                           value={filters.badgeStatus}
                           onChange={(e) =>
-                            setFilters({ ...filters, badgeStatus: e.target.value })
+                            setFilters({
+                              ...filters,
+                              badgeStatus: e.target.value
+                            })
                           }
                         >
                           <option>All</option>

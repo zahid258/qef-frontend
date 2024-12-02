@@ -1,5 +1,15 @@
 /* eslint-disable max-lines */
 'use client';
+import { CustomUser } from '@/auth.config';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
+import Spinner from '@/components/spinner';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableHeaders } from '@/components/ui/table';
+import { useTournament } from '@/context/TournamentContext';
+import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
+import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
+import { formatDate } from '@/utils/formateDate';
+import { hasPermission } from '@/utils/hasPermission';
 import {
   ChevronFirst,
   ChevronLast,
@@ -10,16 +20,6 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { CustomUser } from '@/auth.config';
-import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
-import Spinner from '@/components/spinner';
-import { Badge } from '@/components/ui/badge';
-import { useTournament } from '@/context/TournamentContext';
-import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
-import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
-import { formatDate } from '@/utils/formateDate';
-import { hasPermission } from '@/utils/hasPermission';
-import { Table, TableHeaders } from '@/components/ui/table';
 import TournamentTableDropdown from './TournamentTableDropdown';
 
 const TournamentTable = ({
@@ -82,11 +82,9 @@ const TournamentTable = ({
   };
 
   const handleDuplicateTournament = (selectedTournament: any) => {
-
     const query = encodeURIComponent(JSON.stringify(selectedTournament));
     router.push(`/duplicate?selectedTournament=${query}`);
   };
-
 
   const sortedTournaments =
     data?.tournaments.sort(
@@ -133,16 +131,18 @@ const TournamentTable = ({
           <button
             onClick={() => setCurrentPage(1)}
             disabled={currentPage === 1}
-            className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
-              }`}
+            className={`rounded-full text-gray-600 ${
+              currentPage === 1 ? 'opacity-50' : ''
+            }`}
           >
             <ChevronFirst className="size-5" />
           </button>
           <button
             onClick={handlePrevPage}
             disabled={currentPage === 1}
-            className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
-              }`}
+            className={`rounded-full text-gray-600 ${
+              currentPage === 1 ? 'opacity-50' : ''
+            }`}
           >
             <ChevronLeft className="size-5" />
           </button>
@@ -152,16 +152,18 @@ const TournamentTable = ({
           <button
             onClick={handleNextPage}
             disabled={currentPage === totalPages}
-            className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
-              }`}
+            className={`rounded-full text-gray-600 ${
+              currentPage === totalPages ? 'opacity-50' : ''
+            }`}
           >
             <ChevronRight className="size-5" />
           </button>
           <button
             onClick={() => setCurrentPage(totalPages)}
             disabled={currentPage === totalPages}
-            className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
-              }`}
+            className={`rounded-full text-gray-600 ${
+              currentPage === totalPages ? 'opacity-50' : ''
+            }`}
           >
             <ChevronLast className="size-5" />
           </button>
@@ -176,28 +178,28 @@ const TournamentTable = ({
           headers={
             activeTab === 'current'
               ? [
-                { title: '#', className: 'text-left w-[5%]' },
-                {
-                  title: 'Name of Tournament',
-                  className: 'text-left w-[30%]'
-                },
-                { title: 'Start Date', className: 'text-left w-[20%]' },
-                { title: 'End Date', className: 'text-left w-[20%]' },
-                { title: 'Location', className: 'text-left w-[20%]' },
-                { title: 'Status', className: 'text-center w-[10%]' },
-                { title: '', className: 'text-right w-[5%]' }
-              ]
+                  { title: '#', className: 'text-left w-[5%]' },
+                  {
+                    title: 'Name of Tournament',
+                    className: 'text-left w-[30%]'
+                  },
+                  { title: 'Start Date', className: 'text-left w-[20%]' },
+                  { title: 'End Date', className: 'text-left w-[20%]' },
+                  { title: 'Location', className: 'text-left w-[20%]' },
+                  { title: 'Status', className: 'text-center w-[10%]' },
+                  { title: '', className: 'text-right w-[5%]' }
+                ]
               : [
-                { title: '#', className: 'text-left w-[5%]' },
-                {
-                  title: 'Name of Tournament',
-                  className: 'text-left w-[30%]'
-                },
-                { title: 'Start Date', className: 'text-left w-[20%]' },
-                { title: 'End Date', className: 'text-left w-[20%]' },
-                { title: 'Location', className: 'text-left w-[20%]' },
-                { title: '', className: 'text-right w-[5%]' }
-              ]
+                  { title: '#', className: 'text-left w-[5%]' },
+                  {
+                    title: 'Name of Tournament',
+                    className: 'text-left w-[30%]'
+                  },
+                  { title: 'Start Date', className: 'text-left w-[20%]' },
+                  { title: 'End Date', className: 'text-left w-[20%]' },
+                  { title: 'Location', className: 'text-left w-[20%]' },
+                  { title: '', className: 'text-right w-[5%]' }
+                ]
           }
         />
         <tbody>
@@ -225,25 +227,26 @@ const TournamentTable = ({
               .map((tournament, index) => (
                 <tr
                   key={tournament.tournament_id}
-                  className={`border-t border-gray-300 ${tournamentsToDisplay.length === 10 ||
+                  className={`border-t border-gray-300 ${
+                    tournamentsToDisplay.length === 10 ||
                     index !== tournamentsToDisplay.length - 1
-                    ? ''
-                    : 'border-b'
-                    }`}
+                      ? ''
+                      : 'border-b'
+                  }`}
                 >
-                  <td className={`p-3 text-gray-400 cursor-pointer `}
+                  <td
+                    className={`cursor-pointer p-3 text-gray-400 `}
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
                         tournament.official_full_name
                       )
-
-                    }>
+                    }
+                  >
                     {index + 1 + (currentPage - 1) * 10}
                   </td>
                   <td
                     className="cursor-pointer p-3 text-gray-800 hover:text-blue-500"
-
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
@@ -253,32 +256,37 @@ const TournamentTable = ({
                   >
                     {tournament.official_full_name}
                   </td>
-                  <td className="p-3 text-left cursor-pointer text-gray-800"
+                  <td
+                    className="cursor-pointer p-3 text-left text-gray-800"
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
                         tournament.official_full_name
                       )
-                    }>
+                    }
+                  >
                     {formatDate(tournament.start_date)}
                   </td>
-                  <td className="p-3 text-left cursor-pointer text-gray-800"
-
+                  <td
+                    className="cursor-pointer p-3 text-left text-gray-800"
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
                         tournament.official_full_name
                       )
-                    }>
+                    }
+                  >
                     {formatDate(tournament.end_date)}
                   </td>
-                  <td className="p-3 text-left cursor-pointer text-gray-800"
+                  <td
+                    className="cursor-pointer p-3 text-left text-gray-800"
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
                         tournament.official_full_name
                       )
-                    }>
+                    }
+                  >
                     {tournament.location}
                   </td>
                   {activeTab === 'current' && (
@@ -296,14 +304,14 @@ const TournamentTable = ({
                     'Delete Tournaments',
                     'Duplicate Tournaments'
                   ]) && (
-                      <td className="relative p-4 text-right">
-                        <TournamentTableDropdown
-                          tournament={tournament}
-                          handleDuplicateTournament={handleDuplicateTournament}
-                          openVerifyIdentityModal={openVerifyIdentityModal}
-                        />
-                      </td>
-                    )}
+                    <td className="relative p-4 text-right">
+                      <TournamentTableDropdown
+                        tournament={tournament}
+                        handleDuplicateTournament={handleDuplicateTournament}
+                        openVerifyIdentityModal={openVerifyIdentityModal}
+                      />
+                    </td>
+                  )}
                 </tr>
               ))
           )}

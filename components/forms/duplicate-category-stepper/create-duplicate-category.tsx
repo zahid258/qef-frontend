@@ -1,8 +1,8 @@
 /* eslint-disable max-lines */
 'use client';
 import Image from 'next/image';
-import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import DuplicateTournamentTable from '@/components/tables/duplicate-tournament-table';
 import { Button } from '@/components/ui/button';
@@ -76,7 +76,6 @@ export const CreateDuplicateCategory: React.FC = () => {
     router.push('/portal');
   };
 
-
   // If the user does not have the required permission, redirect them
   // if (!hasPermission('Duplicate Tournaments')) {
   //   router.push('/portal');
@@ -109,14 +108,14 @@ export const CreateDuplicateCategory: React.FC = () => {
                   </div>
                   {(currentStep === index ||
                     (currentStep === 0 && index === 0)) && (
-                      <span className=" text-nowrap text-[16px] text-black">
-                        {step.step}
-                      </span>
-                    )}
+                    <span className=" text-nowrap text-[16px] text-black">
+                      {step.step}
+                    </span>
+                  )}
                   {(currentStep === index ||
                     (currentStep === 0 && index === 0)) && (
-                      <div className="h-[3px] w-full bg-white" />
-                    )}
+                    <div className="h-[3px] w-full bg-white" />
+                  )}
                   <div
                     className={cn(
                       'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -129,8 +128,8 @@ export const CreateDuplicateCategory: React.FC = () => {
                   </div>
                   {(currentStep === index ||
                     (currentStep === 0 && index === 0)) && (
-                      <div className="h-[3px] w-full bg-white" />
-                    )}
+                    <div className="h-[3px] w-full bg-white" />
+                  )}
                 </div>
               )}
               {step.step ===
@@ -152,8 +151,8 @@ export const CreateDuplicateCategory: React.FC = () => {
                     </div>
                     {(currentStep === index ||
                       (currentStep === 1 && index === 0)) && (
-                        <div className="h-[3px] w-full bg-[#881439]" />
-                      )}
+                      <div className="h-[3px] w-full bg-[#881439]" />
+                    )}
                     <div
                       className={cn(
                         'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -166,14 +165,14 @@ export const CreateDuplicateCategory: React.FC = () => {
                     </div>
                     {(currentStep === index ||
                       (currentStep === 1 && index === 0)) && (
-                        <span className=" text-nowrap  text-[16px] font-normal text-black">
-                          {step.step}
-                        </span>
-                      )}
+                      <span className=" text-nowrap  text-[16px] font-normal text-black">
+                        {step.step}
+                      </span>
+                    )}
                     {(currentStep === index ||
                       (currentStep === 1 && index === 0)) && (
-                        <div className="h-[3px] w-full bg-white" />
-                      )}
+                      <div className="h-[3px] w-full bg-white" />
+                    )}
                   </div>
                 )}
               {step.step === 'Role Categories & Sub Role Categories' &&
@@ -194,8 +193,8 @@ export const CreateDuplicateCategory: React.FC = () => {
                     </div>
                     {(currentStep === index ||
                       (currentStep === 2 && index === 0)) && (
-                        <div className="h-[3px] w-full bg-[#881439]" />
-                      )}
+                      <div className="h-[3px] w-full bg-[#881439]" />
+                    )}
                     <div
                       className={cn(
                         'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -208,10 +207,10 @@ export const CreateDuplicateCategory: React.FC = () => {
                     </div>
                     {(currentStep === index ||
                       (currentStep === 2 && index === 0)) && (
-                        <div className="flex w-full items-center  justify-start gap-[12px]">
-                          <div className="h-[3px] w-full bg-[#881439]" />
-                        </div>
-                      )}
+                      <div className="flex w-full items-center  justify-start gap-[12px]">
+                        <div className="h-[3px] w-full bg-[#881439]" />
+                      </div>
+                    )}
                     <div
                       className={cn(
                         'flex size-8 min-w-8 items-center justify-center rounded-full',
@@ -224,12 +223,12 @@ export const CreateDuplicateCategory: React.FC = () => {
                     </div>
                     {(currentStep === index ||
                       (currentStep === 2 && index === 0)) && (
-                        <div className="flex w-full items-center  justify-start gap-[12px]">
-                          <span className="text-nowrap  text-[16px] font-normal text-black">
-                            {step.step}
-                          </span>
-                        </div>
-                      )}
+                      <div className="flex w-full items-center  justify-start gap-[12px]">
+                        <span className="text-nowrap  text-[16px] font-normal text-black">
+                          {step.step}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 )}
             </>
@@ -238,7 +237,10 @@ export const CreateDuplicateCategory: React.FC = () => {
       </div>
 
       {currentStep === 0 ? (
-        <DuplicateTournamentTable onRowClick={onRowData} tableRowData={tableRowData} />
+        <DuplicateTournamentTable
+          onRowClick={onRowData}
+          tableRowData={tableRowData}
+        />
       ) : tableRowData && currentStep === 1 ? (
         <DuplicateTournamentForm
           tableRowData={tableRowData}
@@ -254,8 +256,9 @@ export const CreateDuplicateCategory: React.FC = () => {
         <DuplicateRoleCategoryForm />
       ) : null}
       <div
-        className={`mt-8 flex ${currentStep == 0 ? 'items-end justify-end' : 'justify-between'
-          } `}
+        className={`mt-8 flex ${
+          currentStep == 0 ? 'items-end justify-end' : 'justify-between'
+        } `}
       >
         {currentStep > 0 && (
           <Button
@@ -271,7 +274,13 @@ export const CreateDuplicateCategory: React.FC = () => {
           <div className="flex gap-5">
             <Button
               className="bg-black40 text-black hover:bg-black50"
-              onClick={redirectPotal ? goBack : tableRowData && currentStep === 0 ? () => setIsTableRowData(undefined) : prevStep}
+              onClick={
+                redirectPotal
+                  ? goBack
+                  : tableRowData && currentStep === 0
+                  ? () => setIsTableRowData(undefined)
+                  : prevStep
+              }
               disabled={tableRowData ? false : true}
             >
               {currentStep ? 'Back' : 'Discard'}
@@ -285,7 +294,6 @@ export const CreateDuplicateCategory: React.FC = () => {
           </div>
         )}
       </div>
-
     </div>
   );
 };

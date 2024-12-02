@@ -1,15 +1,15 @@
 /* eslint-disable max-lines */
 'use client';
-import { signOut, useSession } from 'next-auth/react';
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { toast } from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import BaseLayout from '@/components/layout/BaseLayout';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
 import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
 import { formatDate } from '@/utils/formateDate';
+import { signOut, useSession } from 'next-auth/react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 
 const AdminProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -95,7 +95,7 @@ const AdminProfile = () => {
   return (
     <>
       <BaseLayout title="Supervisor Profile">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             {/* General Information Section */}
             <div className="rounded-xl bg-white p-4 shadow-lg">
@@ -151,13 +151,13 @@ const AdminProfile = () => {
               <h2 className="mb-3 text-lg font-semibold text-gray-800">
                 Password
               </h2>
-              <div className="flex gap-2 items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-sm text-gray-600">
                   Set a unique password to protect your account
                 </p>
                 <button
                   onClick={handleChangePasswordClick}
-                  className="rounded-lg bg-maroon text-sm md:text-lg px-2 md:px-4 py-2 text-white transition duration-200 hover:bg-darkmaroon"
+                  className="rounded-lg bg-maroon px-2 py-2 text-sm text-white transition duration-200 hover:bg-darkmaroon md:px-4 md:text-lg"
                 >
                   Change Password
                 </button>
@@ -195,7 +195,10 @@ const AdminProfile = () => {
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
                   />
-                  <Link href="/forgot-password" className="text-sm text-red-500">
+                  <Link
+                    href="/forgot-password"
+                    className="text-sm text-red-500"
+                  >
                     Forgot Password?
                   </Link>
                 </div>
@@ -210,41 +213,45 @@ const AdminProfile = () => {
                     value={newPassword}
                     onChange={(e) => handlePasswordChange(e.target.value)}
                   />
-                  <div className="mt-2 flex flex-wrap gap-1  justify-between text-xs text-gray-500">
+                  <div className="mt-2 flex flex-wrap justify-between  gap-1 text-xs text-gray-500">
                     <div
-                      className={`flex items-center ${validation.hasUpperCase
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                        }`}
+                      className={`flex items-center ${
+                        validation.hasUpperCase
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
                     >
-                      {validation.hasUpperCase ? '✔' : '✘'} Must contain at least
-                      one upper case letter
+                      {validation.hasUpperCase ? '✔' : '✘'} Must contain at
+                      least one upper case letter
                     </div>
                     <div
-                      className={`flex items-center ${validation.hasNumberOrSpecialChar
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                        }`}
+                      className={`flex items-center ${
+                        validation.hasNumberOrSpecialChar
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
                     >
                       {validation.hasNumberOrSpecialChar ? '✔' : '✘'} Must
                       contain at least one number or special character
                     </div>
                   </div>
-                  <div className="mt-1 flex flex-wrap gap-1  justify-between text-xs text-gray-500">
+                  <div className="mt-1 flex flex-wrap justify-between  gap-1 text-xs text-gray-500">
                     <div
-                      className={`flex items-center ${validation.hasLowerCase
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                        }`}
+                      className={`flex items-center ${
+                        validation.hasLowerCase
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
                     >
-                      {validation.hasLowerCase ? '✔' : '✘'} Must contain at least
-                      one lower case letter
+                      {validation.hasLowerCase ? '✔' : '✘'} Must contain at
+                      least one lower case letter
                     </div>
                     <div
-                      className={`flex items-center ${validation.isValidLength
-                        ? 'text-green-600'
-                        : 'text-red-500'
-                        }`}
+                      className={`flex items-center ${
+                        validation.isValidLength
+                          ? 'text-green-600'
+                          : 'text-red-500'
+                      }`}
                     >
                       {validation.isValidLength ? '✔' : '✘'} Must be at least 8
                       characters long
@@ -278,7 +285,6 @@ const AdminProfile = () => {
             </div>
           )}
         </div>
-
       </BaseLayout>
       <LogoutModal
         isLogoutModalOpen={isLogoutModalOpen}

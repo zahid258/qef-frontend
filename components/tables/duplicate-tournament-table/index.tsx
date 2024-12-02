@@ -1,13 +1,13 @@
 'use client';
 
+import { CustomUser } from '@/auth.config';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableHeaders } from '@/components/ui/table';
+import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
+import { formatDate } from '@/utils/formateDate';
 import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRef, useState } from 'react';
-import { CustomUser } from '@/auth.config';
-import { Badge } from '@/components/ui/badge';
-import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
-import { formatDate } from '@/utils/formateDate';
-import { Table, TableHeaders } from '@/components/ui/table';
 
 const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
   const [searchText, setSearchText] = useState('');
@@ -78,8 +78,11 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
             filteredTournaments.map((row, rowIndex) => (
               <tr
                 key={rowIndex}
-                className={`cursor-pointer gap-4 border-b p-4 hover:bg-gray-100 ${selectedRow === row.tournament_id && tableRowData ? 'bg-gray-100' : ''
-                  }`}
+                className={`cursor-pointer gap-4 border-b p-4 hover:bg-gray-100 ${
+                  selectedRow === row.tournament_id && tableRowData
+                    ? 'bg-gray-100'
+                    : ''
+                }`}
               >
                 <td
                   onClick={() => handleRowClick(row)}
@@ -108,21 +111,21 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
 
                 <td className="p-3">
                   <Badge
-                    className={`mx-auto flex max-w-[100px] items-center justify-center rounded-lg border p-1 text-center text-[16px] font-normal leading-normal hover:!bg-none ${row.status === 'disabled'
-                      ? 'border-black bg-gray-400 text-black'
-                      : row.status === 'active'
+                    className={`mx-auto flex max-w-[100px] items-center justify-center rounded-lg border p-1 text-center text-[16px] font-normal leading-normal hover:!bg-none ${
+                      row.status === 'disabled'
+                        ? 'border-black bg-gray-400 text-black'
+                        : row.status === 'active'
                         ? 'border-[#3EAA9C] bg-[#4DD4C340] text-[#3EAA9C]'
                         : row.status === ''
-                          ? 'border-gold bg-[#CF951740] text-gold'
-                          : null
-                      }`}
+                        ? 'border-gold bg-[#CF951740] text-gold'
+                        : null
+                    }`}
                   >
                     {row.status}
                   </Badge>
                 </td>
                 <td className="max-w-[150px] text-ellipsis text-center text-[16px] font-normal leading-normal text-black" />
               </tr>
-
             ))
           ) : (
             <tr>

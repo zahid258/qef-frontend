@@ -1,6 +1,6 @@
-import { Metadata } from 'next';
 import RegistrationForm from '@/components/forms/registration-link-form';
 import AuthLayout from '@/components/layout/AuthLayout';
+import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Signin - QEF',

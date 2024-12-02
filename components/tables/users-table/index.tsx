@@ -15,20 +15,20 @@ import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUser from '@/components/floating-menu-user';
+import DisableUserModal from '@/components/modal/disable-user-model';
+import EnableUserModal from '@/components/modal/enable-user-modal';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableHeaders } from '@/components/ui/table';
 import { useTournament } from '@/context/TournamentContext';
-import NotPrinted from '@/public/notPrint.svg';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import NotPrinted from '@/public/notPrint.svg';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
-import { Table, TableHeaders } from '@/components/ui/table';
-import DisableUserModal from '@/components/modal/disable-user-model';
-import EnableUserModal from '@/components/modal/enable-user-modal';
 import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
@@ -37,7 +37,6 @@ interface Filters {
   subRoleCategory: string;
   subRoleCategoryId?: string | number;
   badgeStatus: string;
-
 }
 
 interface UserTableProps {
@@ -50,7 +49,7 @@ interface UserTableProps {
   filters: Filters;
   setBadgeOpen: any;
   setBadge: any;
-  activeTab?: any
+  activeTab?: any;
 }
 
 const UserTable: React.FC<UserTableProps> = ({
@@ -71,7 +70,6 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [printed, setPrinted] = useState<boolean | undefined>(undefined);
-  const [dataStatus, setDataStatus] = useState('');
   const [statusFilter, setStatusFilter] = useState<'approved' | 'disabled'>(
     'approved'
   );
@@ -98,12 +96,12 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   }, [filters]);
 
-
   const { mutate: deleteUser } = useDeleteAdminUser();
 
-  const { mutateAsync: updateAdminStatus, isPending } = useEnableDisableAdminUser({
-    token
-  });
+  const { mutateAsync: updateAdminStatus, isPending } =
+    useEnableDisableAdminUser({
+      token
+    });
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -120,17 +118,13 @@ const UserTable: React.FC<UserTableProps> = ({
   }, [selectedUserIds]);
 
   useEffect(() => {
-    // Update data status based on the activeTab value
     if (activeTab === 'Active') {
-      setDataStatus('approved');
+      setStatusFilter('approved');
     } else {
-      setDataStatus('pending');
+      setStatusFilter('disabled');
     }
   }, [activeTab]);
 
-  if (dataStatus) {
-    console.log(dataStatus);
-  }
   // Fetch users using the custom hook
   const { data } = useGetAllUsers(
     user?.role == 'Admin'
@@ -175,12 +169,12 @@ const UserTable: React.FC<UserTableProps> = ({
 
   const usersToDisplay = data
     ? data.data
-      .slice()
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      )
-      .slice((currentPage - 1) * 10, currentPage * 10)
+        .slice()
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+        .slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
   const handleConfirmDisableUser = async () => {
@@ -249,16 +243,6 @@ const UserTable: React.FC<UserTableProps> = ({
     setIsSelectAll(false);
   };
 
-  const toggleApproved = () => {
-    setCurrentPage(1); // Reset to the first page
-    setStatusFilter('approved');
-  };
-
-  const toggleDisabled = () => {
-    setCurrentPage(1); // Reset to the first page
-    setStatusFilter('disabled');
-  };
-
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
@@ -297,22 +281,6 @@ const UserTable: React.FC<UserTableProps> = ({
           </button>
         </div>
 
-        {/* Toggle Buttons */}
-        <div className="flex items-center space-x-4">
-          <button
-            onClick={toggleApproved}
-            className="rounded-lg bg-green-500 px-4 py-2 text-white hover:bg-green-600"
-          >
-            Approved
-          </button>
-          <button
-            onClick={toggleDisabled}
-            className="rounded-lg bg-red-500 px-4 py-2 text-white hover:bg-red-600"
-          >
-            Disabled
-          </button>
-        </div>
-
         {/* Page Info */}
         <p className="text-black">
           {currentPage}-{totalPages} of {data?.total}
@@ -329,8 +297,9 @@ const UserTable: React.FC<UserTableProps> = ({
                     checked={isSelectAll}
                     onCheckedChange={handleSelectAllChange}
                     aria-label="Select All Users"
-                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${isSelectAll ? '!bg-gold' : 'bg-none'
-                      }`}
+                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                      isSelectAll ? '!bg-gold' : 'bg-none'
+                    }`}
                   />
                 </div>
               ),
@@ -358,14 +327,16 @@ const UserTable: React.FC<UserTableProps> = ({
             usersToDisplay.map((user, index) => (
               <tr
                 key={String(user.userId)}
-                className={`border-t border-gray-300 hover:bg-gray-100 ${index > 8 ? '' : 'border-b'
-                  }`}
+                className={`border-t border-gray-300 hover:bg-gray-100 ${
+                  index > 8 ? '' : 'border-b'
+                }`}
               >
                 {Array.from({ length: 7 }, (_, tdIndex) => (
                   <td
                     key={tdIndex}
-                    className={`p-3 ${tdIndex >= 1 ? 'cursor-pointer' : ''
-                      } text-gray-800`}
+                    className={`p-3 ${
+                      tdIndex >= 1 ? 'cursor-pointer' : ''
+                    } text-gray-800`}
                     onClick={() => {
                       setBadge(user);
                       setBadgeOpen(true);
@@ -374,10 +345,11 @@ const UserTable: React.FC<UserTableProps> = ({
                     {tdIndex === 0 && (
                       <div onClick={(e) => e.stopPropagation()}>
                         <Checkbox
-                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${selectedUserIds.has(user.userId)
-                            ? '!bg-gold'
-                            : 'bg-none'
-                            }`}
+                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                            selectedUserIds.has(user.userId)
+                              ? '!bg-gold'
+                              : 'bg-none'
+                          }`}
                           checked={selectedUserIds.has(user.userId)}
                           onCheckedChange={(checked) =>
                             handleIndividualCheckboxChange(
@@ -451,9 +423,10 @@ const UserTable: React.FC<UserTableProps> = ({
                 <td className="p-3 text-center">
                   <Checkbox
                     checked={user.collected}
-                    onCheckedChange={() => { }}
-                    className={`h-[24px] w-[24px] rounded border border-gray-300 ${user.collected ? '!bg-gold' : 'bg-none'
-                      }`}
+                    onCheckedChange={() => {}}
+                    className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                      user.collected ? '!bg-gold' : 'bg-none'
+                    }`}
                   />
                 </td>
                 <td className="p-3 text-center text-black">
