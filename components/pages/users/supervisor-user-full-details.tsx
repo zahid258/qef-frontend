@@ -135,7 +135,7 @@ const SupervisorUserFullDetails = ({
       )}
 
       {/* Right Side: Badge Preview */}
-      <div className={`'} flex  w-[100%] flex-col `}>
+      <div className={` flex  w-[100%] flex-col `}>
         {/* Title for Badge Preview */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
