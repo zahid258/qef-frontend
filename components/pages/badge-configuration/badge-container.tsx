@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import React, { useRef } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { IUserResponse } from '@/interface/users/mutliUsers';
@@ -52,6 +53,10 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   //handle print badge for single user
   const handlePrintSingle = () => {
     if (user) {
+      if (user?.status !== 'approved') {
+        toast.error('Badge cannot be printed. User status is not approved.');
+        return;
+      }
       const scale =
         selectedSize === 'A4'
           ? 1
