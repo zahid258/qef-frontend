@@ -91,7 +91,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       if (newError?.status == 429 && newError?.response?.data?.message) {
         toast.error(`${newError?.response?.data?.message}`);
       } else {
-        toast.error('Failed to craete new user.');
+        toast.error('Failed to create new user.');
       }
     }
 
@@ -108,8 +108,12 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   const handleCreateUser = async () => {
     // Required field validations
+    if (!firstName || !lastName) {
+      toast.error('First and last name are required.');
+      return;
+    }
     if (!email || !subRoleCategory) {
-      toast.error('Email and Sub-Role Category are required');
+      toast.error('Email and Sub-Role Category are required.');
       return;
     }
 
@@ -129,8 +133,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         tournamentId: String(tournamentId)
       });
       onClose();
-    } catch (error) {
-      console.log('error');
+    } catch (error: any) {
+      console.log('error', error);
     }
   };
 
@@ -309,7 +313,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 const validate = validateEmail(email);
 
                 if (!selectedRoleCategory) {
-                  toast.error('Please select a role category before proceeding next.');
+                  toast.error(
+                    'Please select a role category before proceeding next.'
+                  );
                   return;
                 }
 

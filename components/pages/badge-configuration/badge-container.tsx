@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
+import toast from 'react-hot-toast';
 
 interface BadgeContainerProps {
   onClose: () => void;
@@ -52,6 +53,10 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   //handle print badge for single user
   const handlePrintSingle = () => {
     if (user) {
+      if (user?.status !== 'approved') {
+        toast.error('Badge cannot be printed. User status is not approved.');
+        return;
+      }
       const scale =
         selectedSize === 'A4'
           ? 1
@@ -260,7 +265,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   const handlePrint = () => {
     const printUserBadges = (index: number): string => {
       const user = users[index];
-
       if (user) {
         const scale =
           selectedSize === 'A4'

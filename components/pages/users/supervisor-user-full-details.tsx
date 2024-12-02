@@ -6,13 +6,16 @@ import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
-import BadgePreview, { badgeDimensions } from '../badge-configuration/badge-preview';
+import BadgePreview, {
+  badgeDimensions
+} from '../badge-configuration/badge-preview';
 import { UserFullDetailsProps } from './user-full-details';
+import toast from 'react-hot-toast';
 
 const SupervisorUserFullDetails = ({
   user,
   onClose,
-  redirect,
+  redirect
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
@@ -38,7 +41,7 @@ const SupervisorUserFullDetails = ({
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
 
   return (
-    <div className="grid grid-cols-2  w-full space-x-4 ">
+    <div className="grid w-full  grid-cols-2 space-x-4 ">
       {/* Left Side: User Details */}
       {redirect && (
         <div className="flex w-[100%] flex-col">
@@ -74,7 +77,6 @@ const SupervisorUserFullDetails = ({
                 <p className="text-gray-600">{user.subRoleCategory}</p>
                 <p className="text-gray-400">{user.roleCategory}</p>
               </div>
-
             </div>
 
             <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
@@ -133,7 +135,7 @@ const SupervisorUserFullDetails = ({
       )}
 
       {/* Right Side: Badge Preview */}
-      <div className={`flex flex-col  w-[100%] '} `}>
+      <div className={`'} flex  w-[100%] flex-col `}>
         {/* Title for Badge Preview */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
@@ -158,7 +160,15 @@ const SupervisorUserFullDetails = ({
 
         <button
           className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
-          onClick={() => setIsPrintModalOpen(true)}
+          onClick={() => {
+            if (user?.status !== 'approved') {
+              toast.error(
+                'Badge cannot be printed. User status is not approved.'
+              );
+              return;
+            }
+            setIsPrintModalOpen(true);
+          }}
         >
           Print Badge
         </button>
