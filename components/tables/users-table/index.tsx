@@ -27,6 +27,8 @@ import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnab
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
+import DisableUserModal from '@/components/modal/disable-user-model';
+import EnableUserModal from '@/components/modal/enable-user-modal';
 import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
@@ -70,6 +72,12 @@ const UserTable: React.FC<UserTableProps> = ({
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [printed, setPrinted] = useState<boolean | undefined>(undefined);
   const [dataStatus, setDataStatus] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'approved' | 'disabled'>(
+    'approved'
+  );
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
+  const [userId, setUserId] = useState<number>();
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -93,7 +101,9 @@ const UserTable: React.FC<UserTableProps> = ({
 
   const { mutate: deleteUser } = useDeleteAdminUser();
 
-  const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
+  const { mutateAsync: updateAdminStatus, isPending } = useEnableDisableAdminUser({
+    token
+  });
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -125,26 +135,26 @@ const UserTable: React.FC<UserTableProps> = ({
   const { data } = useGetAllUsers(
     user?.role == 'Admin'
       ? {
-        token,
-        page: currentPage,
-        search: debouncedSearchText,
-        tournamentId: String(tournamentId),
-        roleCategoryId: String(filters.roleCategoryId),
-        subRoleCategoryId: String(filters.subRoleCategoryId),
-        printed,
-        status: dataStatus,
-        adminId: user?.user_id
-      }
+          token,
+          page: currentPage,
+          search: debouncedSearchText,
+          tournamentId: String(tournamentId),
+          roleCategoryId: String(filters.roleCategoryId),
+          subRoleCategoryId: String(filters.subRoleCategoryId),
+          printed,
+          status: statusFilter,
+          adminId: user?.user_id
+        }
       : {
-        token,
-        page: currentPage,
-        search: debouncedSearchText,
-        tournamentId: String(tournamentId),
-        roleCategoryId: String(filters.roleCategoryId),
-        subRoleCategoryId: String(filters.subRoleCategoryId),
-        printed,
-        status: dataStatus
-      }
+          token,
+          page: currentPage,
+          search: debouncedSearchText,
+          tournamentId: String(tournamentId),
+          roleCategoryId: String(filters.roleCategoryId),
+          subRoleCategoryId: String(filters.subRoleCategoryId),
+          printed,
+          status: statusFilter
+        }
   );
 
   // Handle pagination
@@ -173,14 +183,22 @@ const UserTable: React.FC<UserTableProps> = ({
       .slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
-  const handleDisableUser = (userId: Key) => {
-    updateAdminStatus({ userId: +userId, status: 'pending' });
+  const handleConfirmDisableUser = async () => {
+    if (!userId) {
+      return;
+    }
+    await updateAdminStatus({ userId: +userId, status: 'disabled' });
     toast.success('User disabled successfully.');
+    setIsModalOpen(false);
   };
 
-  const handleDisableAdmin = (userId: number) => {
-    updateAdminStatus({ userId: +userId, status: 'approved' });
+  const handleConfirmDisableAdmin = async () => {
+    if (!userId) {
+      return;
+    }
+    await updateAdminStatus({ userId: +userId, status: 'approved' });
     toast.success('User Enable successfully.');
+    setIsEnableModalOpen(false);
   };
 
   const handlePrintBadges = () => {
@@ -231,9 +249,20 @@ const UserTable: React.FC<UserTableProps> = ({
     setIsSelectAll(false);
   };
 
+  const toggleApproved = () => {
+    setCurrentPage(1); // Reset to the first page
+    setStatusFilter('approved');
+  };
+
+  const toggleDisabled = () => {
+    setCurrentPage(1); // Reset to the first page
+    setStatusFilter('disabled');
+  };
+
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
+        {/* Pagination Controls */}
         <div className="flex items-center space-x-1">
           <button
             onClick={() => setCurrentPage(1)}
@@ -267,6 +296,24 @@ const UserTable: React.FC<UserTableProps> = ({
             <ChevronLast />
           </button>
         </div>
+
+        {/* Toggle Buttons */}
+        <div className="flex items-center space-x-4">
+          <button
+            onClick={toggleApproved}
+            className="rounded-lg bg-green-500 px-4 py-2 text-white hover:bg-green-600"
+          >
+            Approved
+          </button>
+          <button
+            onClick={toggleDisabled}
+            className="rounded-lg bg-red-500 px-4 py-2 text-white hover:bg-red-600"
+          >
+            Disabled
+          </button>
+        </div>
+
+        {/* Page Info */}
         <p className="text-black">
           {currentPage}-{totalPages} of {data?.total}
         </p>
@@ -354,25 +401,32 @@ const UserTable: React.FC<UserTableProps> = ({
                     {tdIndex === 3 && (user.subRoleName || 'N/A')}
                     {tdIndex === 4 && (
                       <Badge
-                        className={`flex min-w-[100px] items-center justify-center border ${user.status === 'approved'
-                          ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
-                          : user.status === 'pending'
+                        className={`flex min-w-[100px] items-center justify-center border ${
+                          user.status === 'approved'
+                            ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
+                            : user.status === 'pending'
                             ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
+                            : user.status === 'disabled'
+                            ? 'border-gray-500 bg-gray-100 text-gray-500'
                             : 'border-red-500 bg-red-100 text-red-500'
-                          }`}
+                        }`}
                         variant={
                           user.status === 'approved'
                             ? 'secondary'
                             : user.status === 'pending'
-                              ? 'outline'
-                              : 'outline'
+                            ? 'outline'
+                            : user.status === 'disabled'
+                            ? 'outline'
+                            : 'outline'
                         }
                       >
                         {user.status === 'approved'
                           ? 'Approved'
                           : user.status === 'pending'
-                            ? 'Pending'
-                            : 'Rejected'}
+                          ? 'Pending'
+                          : user.status === 'disabled'
+                          ? 'Disabled'
+                          : 'Rejected'}
                       </Badge>
                     )}
                     {tdIndex === 5 && (
@@ -421,10 +475,14 @@ const UserTable: React.FC<UserTableProps> = ({
                         openVerifyIdentityModal(String(user.userId))
                       }
                       onEditClick={() => onEditUser(user)}
-                      handleDisableUser={() => handleDisableUser(user.userId)}
-                      handleDisableAdmin={() =>
-                        handleDisableAdmin(+user.userId)
-                      }
+                      handleDisableUser={() => {
+                        setIsModalOpen(true);
+                        setUserId(+user.userId);
+                      }}
+                      handleDisableAdmin={() => {
+                        setIsEnableModalOpen(true);
+                        setUserId(+user.userId);
+                      }}
                     />
                   </td>
                 )}
@@ -457,6 +515,18 @@ const UserTable: React.FC<UserTableProps> = ({
         onClose={() => setIsPrintBadgeModalOpen(false)}
         onPrint={() => toast.success('Badge printed successfully')}
         userId={String(Array.from(selectedUserIds)[0])}
+      />
+      <DisableUserModal
+        isModalOpen={isModalOpen}
+        closeModal={() => setIsModalOpen(false)}
+        onConfirm={handleConfirmDisableUser}
+        isPending={isPending}
+      />
+      <EnableUserModal
+        isModalOpen={isEnableModalOpen}
+        closeModal={() => setIsEnableModalOpen(false)}
+        onConfirm={handleConfirmDisableAdmin}
+        isPending={isPending}
       />
     </div>
   );

@@ -33,15 +33,16 @@ const HeaderProfileDropdown = ({ toggleLogoutModal }: HeaderProfileProps) => {
   const today = new Date();
 
   const getProfileRoute = () => {
-    return role === 'Super Admin'
-      ? '/super-admin-profile'
-      : role === 'Supervisor'
-      ? '/supervisor-profile'
-      : role === 'Admin'
-      ? '/admin-profile'
-      : role !== 'Super Admin' && role !== 'Supervisor' && role !== 'Admin'
-      ? '/profile'
-      : '';
+    switch (role) {
+      case 'Super Admin':
+        return '/super-admin-profile';
+      case 'Supervisor':
+        return '/supervisor-profile';
+      case 'Admin':
+        return '/admin-profile';
+      default:
+        return '';
+    }
   };
 
   return (

@@ -1280,9 +1280,6 @@ export const CreateRoleCategory: React.FC = () => {
                           <th className="px-2 py-2 text-sm text-gray-600">
                             INPUT TYPE
                           </th>
-                          <th className="px-2 py-2 text-sm text-gray-600">
-                            WEIGHT
-                          </th>
                           <th className="px-2 py-2 text-sm text-gray-600" />
                         </tr>
                       </thead>
@@ -1558,7 +1555,6 @@ const SortableRow: React.FC<SortableRowProps> = ({
         </div>
       </td>
       <td className="px-2 py-2">{field.input_type}</td>
-      <td className="px-2 py-2">{field.font_weight}</td>
       <td className="flex items-center px-2 py-2">
         <button
           onClick={() => handleToggleField(field.field_id)}
