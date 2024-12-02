@@ -3,6 +3,7 @@ import { useSession } from 'next-auth/react';
 import { useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import Image from 'next/image';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
@@ -10,7 +11,6 @@ import BadgePreview, {
   badgeDimensions
 } from '../badge-configuration/badge-preview';
 import { UserFullDetailsProps } from './user-full-details';
-import toast from 'react-hot-toast';
 
 const SupervisorUserFullDetails = ({
   user,

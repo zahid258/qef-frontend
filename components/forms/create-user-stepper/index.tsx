@@ -112,6 +112,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       toast.error('First and last name are required.');
       return;
     }
+
     if (!email || !subRoleCategory) {
       toast.error('Email and Sub-Role Category are required.');
       return;

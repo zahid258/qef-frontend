@@ -4,12 +4,12 @@ import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import React, { useRef } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
-import toast from 'react-hot-toast';
 
 interface BadgeContainerProps {
   onClose: () => void;
@@ -265,6 +265,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   const handlePrint = () => {
     const printUserBadges = (index: number): string => {
       const user = users[index];
+
       if (user) {
         const scale =
           selectedSize === 'A4'
