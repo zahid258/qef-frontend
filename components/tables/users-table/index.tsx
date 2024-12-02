@@ -28,6 +28,8 @@ import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
 import { Table, TableHeaders } from '@/components/ui/table';
 import UsersTableDropdown from './UsersTableDropdown';
+import DisableUserModal from '@/components/modal/disable-user-model';
+import EnableUserModal from '@/components/modal/enable-user-modal';
 
 interface Filters {
   roleCategory: string;
@@ -69,6 +71,9 @@ const UserTable: React.FC<UserTableProps> = ({
   const [statusFilter, setStatusFilter] = useState<'approved' | 'disabled'>(
     'approved'
   );
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
+  const [userId, setUserId] = useState<number>();
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -91,7 +96,9 @@ const UserTable: React.FC<UserTableProps> = ({
 
   const { mutate: deleteUser } = useDeleteAdminUser();
 
-  const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
+  const { mutateAsync: updateAdminStatus, isPending } = useEnableDisableAdminUser({
+    token
+  });
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -159,14 +166,22 @@ const UserTable: React.FC<UserTableProps> = ({
         .slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
-  const handleDisableUser = (userId: Key) => {
-    updateAdminStatus({ userId: +userId, status: 'disabled' });
+  const handleConfirmDisableUser = async () => {
+    if (!userId) {
+      return;
+    }
+    await updateAdminStatus({ userId: +userId, status: 'disabled' });
     toast.success('User disabled successfully.');
+    setIsModalOpen(false);
   };
 
-  const handleDisableAdmin = (userId: number) => {
-    updateAdminStatus({ userId: +userId, status: 'approved' });
+  const handleConfirmDisableAdmin = async () => {
+    if (!userId) {
+      return;
+    }
+    await updateAdminStatus({ userId: +userId, status: 'approved' });
     toast.success('User Enable successfully.');
+    setIsEnableModalOpen(false);
   };
 
   const handlePrintBadges = () => {
@@ -448,10 +463,14 @@ const UserTable: React.FC<UserTableProps> = ({
                         openVerifyIdentityModal(String(user.userId))
                       }
                       onEditClick={() => onEditUser(user)}
-                      handleDisableUser={() => handleDisableUser(user.userId)}
-                      handleDisableAdmin={() =>
-                        handleDisableAdmin(+user.userId)
-                      }
+                      handleDisableUser={() => {
+                        setIsModalOpen(true);
+                        setUserId(+user.userId);
+                      }}
+                      handleDisableAdmin={() => {
+                        setIsEnableModalOpen(true);
+                        setUserId(+user.userId);
+                      }}
                     />
                   </td>
                 )}
@@ -484,6 +503,18 @@ const UserTable: React.FC<UserTableProps> = ({
         onClose={() => setIsPrintBadgeModalOpen(false)}
         onPrint={() => toast.success('Badge printed successfully')}
         userId={String(Array.from(selectedUserIds)[0])}
+      />
+      <DisableUserModal
+        isModalOpen={isModalOpen}
+        closeModal={() => setIsModalOpen(false)}
+        onConfirm={handleConfirmDisableUser}
+        isPending={isPending}
+      />
+      <EnableUserModal
+        isModalOpen={isEnableModalOpen}
+        closeModal={() => setIsEnableModalOpen(false)}
+        onConfirm={handleConfirmDisableAdmin}
+        isPending={isPending}
       />
     </div>
   );
