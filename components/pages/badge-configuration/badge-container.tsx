@@ -243,8 +243,8 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
         // Print the document and increment the print count after printing
         printWindow.onload = () => {
-          //printWindow.print();
-          //printWindow.close();
+          printWindow.print();
+          printWindow.close();
 
           // Increment the print count for the user
           incrementPrint({
