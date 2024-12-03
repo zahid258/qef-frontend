@@ -102,9 +102,9 @@ const UserRequestSearchAndFilter = () => {
     setFilters((prevFilters) => ({
       ...prevFilters,
       roleCategory: selectedRoleCategory,
-      roleCategoryId: selectedCategoryData?.role_category_id || undefined, // Set ID or undefined for "All"
-      subRoleCategory: 'All', // Reset sub-role on role category change
-      subRoleCategoryId: undefined // Reset sub-role ID
+      roleCategoryId: selectedCategoryData?.role_category_id || undefined,
+      subRoleCategory: 'All',
+      subRoleCategoryId: undefined
     }));
 
     // Update sub-role options

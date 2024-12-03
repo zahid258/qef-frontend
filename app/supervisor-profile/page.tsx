@@ -5,11 +5,11 @@ import { signOut, useSession } from 'next-auth/react';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { CustomUser } from '@/auth.config'; // Custom imports after external libraries
+import BaseLayout from '@/components/layout/BaseLayout';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
 import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
 import { formatDate } from '@/utils/formateDate';
-import BaseLayout from '@/components/layout/BaseLayout';
 
 const SupervisorProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -109,7 +109,7 @@ const SupervisorProfile = () => {
                     type="text"
                     title="name"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={`${firstName || 'Full'} ${lastName || 'Name'}`}
+                    value={`${firstName || 'Full'} ${lastName || ''}`}
                     readOnly
                   />
                 </div>

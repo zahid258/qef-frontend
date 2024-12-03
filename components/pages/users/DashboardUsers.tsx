@@ -12,8 +12,11 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
 import { CustomUser } from '@/auth.config';
+import CreateUserStepper from '@/components/forms/create-user-stepper';
 import EditUserForm from '@/components/forms/edit-user-form';
+import UserTable from '@/components/tables/users-table';
 import { Button } from '@/components/ui/button';
+import UserDetails from '@/components/user-details';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Filter from '@/public/filter.svg';
@@ -22,9 +25,6 @@ import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUse
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { hasPermission } from '@/utils/hasPermission';
-import UserTable from '@/components/tables/users-table';
-import UserDetails from '@/components/user-details';
-import CreateUserStepper from '@/components/forms/create-user-stepper';
 import UserFullDetails from './user-full-details';
 
 interface Filters {
@@ -72,9 +72,6 @@ const DashboardUsers = () => {
     tournamentId: String(tournamentId)
   });
 
-  if (openBadge) {
-    // TODO
-  }
   const dummyUser: IUser = {
     id: String(user?.id),
     first_name: 'Example',

@@ -1,10 +1,10 @@
 'use client';
-import { useState } from 'react';
 import AdminDetails from '@/components/admin-details';
 import EditAdminForm from '@/components/forms/edit-admin-form';
 import InviteAdminForm from '@/components/forms/invite-admin-form';
 import AdminTable from '@/components/tables/admin-table';
 import { IAdminUser } from '@/interface/admin/getAllAdmins';
+import { useState } from 'react';
 
 type ModalType = 'invite' | 'details' | 'edit' | null;
 
@@ -42,7 +42,7 @@ export default function Admin() {
         />
       </div>
 
-      <div className="col-span-12 mt-10 lg:col-span-4">
+      <div className="col-span-12  lg:col-span-4">
         {activeModal === 'invite' && <InviteAdminForm onClose={closeModal} />}
 
         {activeModal === 'details' && selectedAdmin && (

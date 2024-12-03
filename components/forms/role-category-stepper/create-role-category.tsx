@@ -25,6 +25,8 @@ import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -56,8 +58,6 @@ import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCre
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import 'react-phone-input-2/lib/style.css';
-import DiscardChangesModal from '@/components/modal/discard-changes-modal';
-import ButtonLoader from '@/components/loaders/ButtonLoader';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -133,14 +133,16 @@ export const CreateRoleCategory: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(
     null
-  ); // Tracks open dropdown by index
-  const dropdownRefs = useRef<(HTMLDivElement | null)[]>([]); // Array of refs for dropdowns
+  );
+  const dropdownRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const [selectedSubRole, setSelectedSubRole] = useState<number[]>([]);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [selectedRoleItems, setSelectedRoleItems] = useState<
     Array<{ name: string; color: string; index: number; id: string }>
   >([]);
+  const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
+
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
@@ -183,7 +185,6 @@ export const CreateRoleCategory: React.FC = () => {
       document.removeEventListener('mousedown', handleOutsideClick);
     };
   }, []);
-  // Close the dropdown when clicking outside
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
       if (
@@ -191,7 +192,7 @@ export const CreateRoleCategory: React.FC = () => {
           (ref) => ref && !ref.contains(event.target as Node)
         )
       ) {
-        setOpenDropdownIndex(null); // Close all dropdowns
+        setOpenDropdownIndex(null);
       }
     };
 
@@ -338,20 +339,6 @@ export const CreateRoleCategory: React.FC = () => {
           toast.error('English name is required for all sub-role categories');
           return;
         }
-
-        // if (!subRole.supervisorName) {
-        //   toast.error(
-        //     'Supervisor name is required for all sub-role categories'
-        //   );
-        //   return;
-        // }
-
-        // if (!subRole.supervisorEmail) {
-        //   toast.error(
-        //     'Supervisor email is required for all sub-role categories'
-        //   );
-        //   return;
-        // }
 
         if (subRole.supervisorEmail) {
           const emailPattern = /^[a-z0-9@.]+$/;
@@ -503,11 +490,9 @@ export const CreateRoleCategory: React.FC = () => {
       setSortedFields((prevFields) =>
         prevFields.map((field) => ({
           ...field,
-          value: '' // Reset input value
+          value: ''
         }))
       );
-
-      // Optionally clear form data associated with input fields
       setFormData({});
     }
   };
@@ -518,8 +503,34 @@ export const CreateRoleCategory: React.FC = () => {
     );
   };
 
-  const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
+  const { englishRoleName, arabicRoleName, assignedAdmins } = form.getValues();
 
+  const isEmptyNewRole = !(
+    englishRoleName ||
+    arabicRoleName ||
+    assignedAdmins.length
+  );
+  const { subRoleCategories } = form.getValues();
+
+  const subRoleCate = subRoleCategories[0];
+  const isEmptySubRoles = !(
+    subRoleCate?.arabicSubRoleCategoryName ||
+    subRoleCate?.maxIndividuals > 0 ||
+    subRoleCate?.supervisorName ||
+    subRoleCate?.supervisorEmail ||
+    subRoleCate?.subRoleCategoryName ||
+    subRoleCate?.assignedZones.length
+  );
+
+  const isEmptyForm = !(
+    formData?.Affiliation?.trim() ||
+    formData?.Designation?.trim() ||
+    formData?.['Email Address']?.trim() ||
+    formData?.['First Name']?.trim() ||
+    formData?.['Last Name']?.trim() ||
+    formData?.['QID/Passport Number']?.trim() ||
+    formData?.['Sub Role']?.trim()
+  );
   return (
     <div className="w-full ">
       {/* Stepper */}
@@ -1006,7 +1017,7 @@ export const CreateRoleCategory: React.FC = () => {
                                   <div className="flex w-full justify-between">
                                     <div className="flex gap-x-1">
                                       {selectedRoleItems
-                                        .filter((item) => item.id === fields.id) // Filter items based on fields.id
+                                        .filter((item) => item.id === fields.id)
                                         .map((item, idx) => (
                                           <div
                                             onClick={() => {
@@ -1207,7 +1218,6 @@ export const CreateRoleCategory: React.FC = () => {
                                   required
                                   type="email"
                                   className="mt-1"
-                                  // disabled={index !== 0} // Disable for fields other than the first one
                                   label="Email Address of Supervisor"
                                   placeholder="jstephen@novalabs-qa.com"
                                   {...field}
@@ -1333,7 +1343,7 @@ export const CreateRoleCategory: React.FC = () => {
                         />
                         {field.field_id < 3 && (
                           <p className="text-xs text-gray-400">
-                            As per Passport/ID
+                            As per Passport/IDs
                           </p>
                         )}
                       </div>
@@ -1377,13 +1387,12 @@ export const CreateRoleCategory: React.FC = () => {
               <Button
                 className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
                 onClick={() => setIsDiscardModalOpen(true)}
-                disabled={currentStep === 0}
+                disabled={currentStep === 1 ? isEmptySubRoles : isEmptyForm}
               >
                 Discard
               </Button>
             )}
             <div className="flex items-center justify-between gap-2">
-              {/* {currentStep !== 0 && ( */}
               <div>
                 <Button
                   className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
@@ -1392,6 +1401,7 @@ export const CreateRoleCategory: React.FC = () => {
                       ? () => setIsDiscardModalOpen(true)
                       : prevStep
                   }
+                  disabled={currentStep === 0 ? isEmptyNewRole : false}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
                 </Button>

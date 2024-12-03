@@ -266,13 +266,6 @@ export const CreateDuplicateCategory: React.FC = () => {
           </div>
         )}
       </div>
-      {/* Cropper Dialog */}
-      {/* <CreateDuplicateTournamentModal
-        NextStep={nextStep}
-        isModalOpen={isModalOpen}
-        closeModal={closeModalFunc}
-        onDuplicate={handleDuplicateClick}
-      /> */}
     </div>
   );
 };

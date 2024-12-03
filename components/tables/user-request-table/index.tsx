@@ -2,7 +2,6 @@
 'use client';
 import { Key } from 'readline';
 import {
-  // CheckCircle,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
@@ -14,19 +13,19 @@ import Image from 'next/image';
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
+import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import RequestUser from '@/components/modal/request-accept';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Table } from '@/components/ui/table';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
-import { Table } from '@/components/ui/table';
-import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import RequestUser from '@/components/modal/request-accept';
 
 interface Filters {
   roleCategory: string;
@@ -57,6 +56,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
   }>({});
+
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
@@ -99,24 +99,28 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   }, [selectedUserIds]);
 
   // Fetch users using the custom hook
-  const { data } = useGetAllUsers(user?.role=='Admin'?{
-    token,
-    page: currentPage,
-    search: debouncedSearchText,
-    tournamentId: String(tournamentId),
-    roleCategoryId: String(filters.roleCategoryId),
-    subRoleCategoryId: String(filters.subRoleCategoryId),
-    status: userStatus,
-    adminId:user?.user_id,
-  }:{
-    token,
-    page: currentPage,
-    search: debouncedSearchText,
-    tournamentId: String(tournamentId),
-    roleCategoryId: String(filters.roleCategoryId),
-    subRoleCategoryId: String(filters.subRoleCategoryId),
-    status: userStatus
-  });
+  const { data } = useGetAllUsers(
+    user?.role == 'Admin'
+      ? {
+          token,
+          page: currentPage,
+          search: debouncedSearchText,
+          tournamentId: String(tournamentId),
+          roleCategoryId: String(filters.roleCategoryId),
+          subRoleCategoryId: String(filters.subRoleCategoryId),
+          status: userStatus,
+          adminId: user?.user_id
+        }
+      : {
+          token,
+          page: currentPage,
+          search: debouncedSearchText,
+          tournamentId: String(tournamentId),
+          roleCategoryId: String(filters.roleCategoryId),
+          subRoleCategoryId: String(filters.subRoleCategoryId),
+          status: userStatus
+        }
+  );
 
   const { mutateAsync: updateAdminStatus, isPending } =
     useEnableDisableAdminUser({
@@ -147,12 +151,12 @@ const UserRequestTable: React.FC<UserTableProps> = ({
 
   const usersToDisplay = data
     ? data.data
-      .slice()
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      )
-      .slice((currentPage - 1) * 10, currentPage * 10)
+        .slice()
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        )
+        .slice((currentPage - 1) * 10, currentPage * 10)
     : [];
 
   const onEditClick = (user: IUser) => {
@@ -192,7 +196,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   };
 
   const handleCloseFloatingMenu = () => {
-    setSelectedUserIds(new Set()); // Clear selections
+    setSelectedUserIds(new Set());
     setIsSelectAll(false);
   };
 
@@ -201,7 +205,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       const userId = Array.from(selectedUserIds)[0];
       const userDetails = usersToDisplay.find((user) => user.userId === userId);
 
-      if (userDetails?.hasProtectedAccess && role !== "Super Admin") {
+      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
         setActionModalOpen(true);
         return;
       }
@@ -214,7 +218,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           (user) => user.userId === userId
         );
 
-        if (userDetails?.hasProtectedAccess && role !== "Super Admin") {
+        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
           setActionModalOpen(true);
           return;
         }
@@ -231,7 +235,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       const userId = Array.from(selectedUserIds)[0];
       const userDetails = usersToDisplay.find((user) => user.userId === userId);
 
-      if (userDetails?.hasProtectedAccess && role !== "Super Admin") {
+      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
         setActionModalOpen(true);
         return;
       }
@@ -245,7 +249,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           (user) => user.userId === userId
         );
 
-        if (userDetails?.hasProtectedAccess && role !== "Super Admin") {
+        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
           setActionModalOpen(true);
           return;
         }
@@ -289,9 +293,26 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   };
 
   const handleReasonChange = (reason: string) => {
-    console.log('Parent received selected reason:', reason);
-    setSelectedReason(reason); // Update parent state with the selected reason
+    setSelectedReason(reason);
   };
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      const clickedOutside = !Object.values(dropdownRefs.current).some(
+        (ref) => ref?.contains(event.target as Node)
+      );
+
+      if (clickedOutside) {
+        setDropdownStates({});
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, []);
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
@@ -341,15 +362,20 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                 checked={isSelectAll}
                 onCheckedChange={handleSelectAllChange}
                 aria-label="Select All Users"
-                className={`h-[24px] w-[24px] rounded   border border-gray-300  text-start ${isSelectAll ? '!bg-gold' : 'bg-none'
-                  }`}
+                className={`h-[24px] w-[24px] rounded   border border-gray-300  text-start ${
+                  isSelectAll ? '!bg-gold' : 'bg-none'
+                }`}
               />
             </th>
             <th className="p-3 text-start font-normal !text-black50">
               Registration ID & Name
             </th>
-            <th className="p-3 text-start font-normal !text-black50">Role Category</th>
-            <th className="p-3 text-start font-normal !text-black50 ">Sub-Role Category</th>
+            <th className="p-3 text-start font-normal !text-black50">
+              Role Category
+            </th>
+            <th className="p-3 text-start font-normal !text-black50 ">
+              Sub-Role Category
+            </th>
             <th className="p-3 font-normal !text-black50">Status</th>
             <th className="p-3 font-normal !text-black50" />
           </tr>
@@ -365,24 +391,32 @@ const UserRequestTable: React.FC<UserTableProps> = ({
             usersToDisplay.map((user, index) => (
               <tr
                 key={String(user.userId)}
-                className={`border-t border-gray-300 hover:bg-gray-100 ${selectedUser?.userId === user.userId ? 'bg-gray-100' : ''
-                  } ${index > 8 ? '' : 'border-b'}`}
+                className={`border-t border-gray-300 hover:bg-gray-100 ${
+                  selectedUser?.userId === user.userId ? 'bg-gray-100' : ''
+                } ${index > 8 ? '' : 'border-b'}`}
               >
                 {Array.from({ length: 7 }, (_, tdIndex) => (
                   <td
                     key={tdIndex}
                     onClick={tdIndex <= 3 ? () => onRowClick(user) : undefined}
-                    className={`p-3 ${tdIndex <= 3 ? 'cursor-pointer ' : ''
-                      } text-gray-800`}
+                    className={`p-3 ${
+                      tdIndex <= 3 ? 'cursor-pointer ' : ''
+                    } text-gray-800`}
                   >
                     {tdIndex === 0 && (
                       <div onClick={(e) => e.stopPropagation()}>
                         <Checkbox
-                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${selectedUserIds.has(user.userId) ? '!bg-gold' : 'bg-none'
-                            }`}
+                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                            selectedUserIds.has(user.userId)
+                              ? '!bg-gold'
+                              : 'bg-none'
+                          }`}
                           checked={selectedUserIds.has(user.userId)}
                           onCheckedChange={(checked) =>
-                            handleIndividualCheckboxChange(user.userId, checked as boolean)
+                            handleIndividualCheckboxChange(
+                              user.userId,
+                              checked as boolean
+                            )
                           }
                           aria-label={`Select user ${user.firstName} ${user.lastName}`}
                         />
@@ -400,14 +434,17 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                     {tdIndex === 3 && (user.subRoleName || 'N/A')}
                     {tdIndex === 4 && (
                       <Badge
-                        className={`flex min-w-[100px] items-center justify-center border ${user.status === 'pending' ? 'golden-style' : 'red-style'
-                          }`}
+                        className={`flex min-w-[100px] items-center justify-center border ${
+                          user.status === 'pending'
+                            ? 'golden-style'
+                            : 'red-style'
+                        }`}
                       >
                         {user.status === 'approved'
                           ? 'Rejected'
                           : user.status === 'pending'
-                            ? 'Pending'
-                            : 'Rejected'}
+                          ? 'Pending'
+                          : 'Rejected'}
                       </Badge>
                     )}
                   </td>
@@ -416,7 +453,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                   <td className="relative p-3 text-right">
                     <div
                       ref={(ref) => (dropdownRefs.current[index] = ref)}
-                      onClick={(e) => e.stopPropagation()} // Prevent row click from triggering
+                      onClick={(e) => e.stopPropagation()}
                     >
                       <ThreeDotsButton onClick={() => toggleDropdown(index)} />
                       {dropdownStates[index] && (
@@ -450,7 +487,6 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                   </td>
                 )}
               </tr>
-
             ))
           )}
         </tbody>

@@ -137,6 +137,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
       }))
     );
     setDiscardModalOpen(false);
+    onClose();
   };
 
   return (
@@ -222,7 +223,12 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
         </div>
 
         <div className="flex items-center justify-end space-x-5">
-          <Button variant="faded" onClick={handleDiscard} disabled={isPending}>
+          <Button
+            type="button"
+            variant="faded"
+            onClick={handleDiscard}
+            disabled={isPending}
+          >
             Discard
           </Button>
           <Button type="submit" disabled={isPending}>
