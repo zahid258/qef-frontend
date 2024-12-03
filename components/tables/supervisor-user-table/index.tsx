@@ -23,7 +23,7 @@ import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 
 interface UserTableProps {
   searchText: string;
-  onRowClick: (user: IUser) => void;
+  onRowClick?: (user: IUser) => void;
   onEditUser: (user: IUser) => void;
   selectedUser: IUser | null;
   editingUser: IUser | null;
@@ -35,7 +35,6 @@ interface UserTableProps {
 
 const SupervisorUserTable: React.FC<UserTableProps> = ({
   searchText,
-  onRowClick,
   selectedUser,
   editingUser,
   newUserModalOpen,
@@ -246,7 +245,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                   </td>
                   <td
                     className="cursor-pointer p-3 text-gray-800"
-                    onClick={() => onRowClick(user)}
                   >
                     <div>
                       {user.firstName} {user.lastName}
