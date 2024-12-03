@@ -1,13 +1,13 @@
 'use client';
 
+import { Search, X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useRef, useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableHeaders } from '@/components/ui/table';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
-import { Search, X } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { useRef, useState } from 'react';
 
 const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
   const [searchText, setSearchText] = useState('');
