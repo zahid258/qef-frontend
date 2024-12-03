@@ -10,6 +10,7 @@ import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveAccessZoneModal from '../modal/save-access-zone-modal';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
+import { validateFileSize } from '@/components/pages/badge-configuration/utils';
 
 interface EditAccessZoneFormProps {
   onClose: () => void;
@@ -102,8 +103,14 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   }, [isError, isSuccess]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setFile(e.target.files[0]);
+    const selectedFile = e.target.files?.[0];
+    if (selectedFile) {
+      if (!validateFileSize(selectedFile.size)) {
+        toast.error('Image size must be less than 10MB');
+        e.target.value = '';
+        return;
+      }
+      setFile(selectedFile);
       setRemoveImage(false);
     }
   };

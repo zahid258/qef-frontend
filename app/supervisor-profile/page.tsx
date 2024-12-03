@@ -109,7 +109,11 @@ const SupervisorProfile = () => {
                     type="text"
                     title="name"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={`${firstName || 'Full'} ${lastName || ''}`}
+                    value={
+                      firstName || lastName
+                        ? `${firstName || ''} ${lastName || ''}`
+                        : `Anonymous User`
+                    }
                     readOnly
                   />
                 </div>

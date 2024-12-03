@@ -10,6 +10,7 @@ import PhoneInput from 'react-phone-input-2';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
+import { validateFileSize } from '@/components/pages/badge-configuration/utils';
 import { Input } from '@/components/ui/input';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
@@ -21,7 +22,6 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { validateEmail } from '@/utils/validateEmail';
-import { validateFileSize } from '@/components/pages/badge-configuration/utils';
 import 'react-phone-input-2/lib/style.css';
 
 interface UserDetailsProps {
@@ -507,7 +507,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                               if (!file) return;
 
                               if (!validateFileSize(file.size)) {
-                                toast.error('Image size must be less than 10MB');
+                                toast.error(
+                                  'Image size must be less than 10MB'
+                                );
                                 e.target.value = '';
                                 return;
                               }

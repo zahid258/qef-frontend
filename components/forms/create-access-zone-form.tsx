@@ -11,6 +11,7 @@ import ButtonLoader from '../loaders/ButtonLoader';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
 import DiscardChangesModal from '../modal/discard-changes-modal';
+import { validateFileSize } from '@/components/pages/badge-configuration/utils';
 
 interface CreateAccessZoneFormProps {
   onClose: () => void;
@@ -40,8 +41,13 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
   } = useCreateAccessZone();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const selectedFile = e.target.files[0];
+    const selectedFile = e.target.files?.[0];
+    if (selectedFile) {
+      if (!validateFileSize(selectedFile.size)) {
+        toast.error('Image size must be less than 10MB');
+        e.target.value = '';
+        return;
+      }
       setFile(selectedFile);
     }
   };
@@ -234,7 +240,6 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                 />
                 {/* Hex Code Input */}
                 <div className="relative">
-
                   <span className="absolute left-2 top-2 text-gray-400">#</span>
                   <input
                     type="text"

@@ -8,9 +8,11 @@ import {
   ChevronRight,
   User2
 } from 'lucide-react';
-import { useSession } from 'next-auth/react';
+import {
+  useSession
+} from 'next-auth/react';
 import Image from 'next/image';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
@@ -99,28 +101,34 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   }, [selectedUserIds]);
 
   // Fetch users using the custom hook
-  const { data } = useGetAllUsers(
-    user?.role == 'Admin'
-      ? {
-          token,
-          page: currentPage,
-          search: debouncedSearchText,
-          tournamentId: String(tournamentId),
-          roleCategoryId: String(filters.roleCategoryId),
-          subRoleCategoryId: String(filters.subRoleCategoryId),
-          status: userStatus,
-          adminId: user?.user_id
-        }
-      : {
-          token,
-          page: currentPage,
-          search: debouncedSearchText,
-          tournamentId: String(tournamentId),
-          roleCategoryId: String(filters.roleCategoryId),
-          subRoleCategoryId: String(filters.subRoleCategoryId),
-          status: userStatus
-        }
-  );
+  const userQueryParams = useMemo(() => {
+    const baseParams = {
+      token,
+      page: currentPage,
+      search: debouncedSearchText,
+      tournamentId: String(tournamentId),
+      roleCategoryId: String(filters.roleCategoryId),
+      subRoleCategoryId: String(filters.subRoleCategoryId),
+      status: userStatus,
+    };
+
+    return user?.role === 'Admin'
+      ? { ...baseParams, adminId: user.user_id }
+      : baseParams;
+  }, [
+    token,
+    currentPage,
+    debouncedSearchText,
+    tournamentId,
+    filters.roleCategoryId,
+    filters.subRoleCategoryId,
+    userStatus,
+    user?.role,
+    user?.user_id
+  ]);
+
+  // Fetch users using the custom hook with memoized params
+  const { data } = useGetAllUsers(userQueryParams);
 
   const { mutateAsync: updateAdminStatus, isPending } =
     useEnableDisableAdminUser({
