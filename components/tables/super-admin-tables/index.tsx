@@ -33,7 +33,7 @@ import { IAdminUser } from '@/interface/super-admin/getAllAdminUser';
 import ThreeDotsButton from '../../ui/three-dots-button';
 
 interface SuperAdminTableProps {
-  editingUserId?: any
+  editingUserId?: any;
   onInviteClick: () => void;
   onEditClick: (userId: number) => void;
   onSuperAdminClick: () => void;
@@ -78,7 +78,7 @@ const SuperAdminTable = ({
         setFilteredUsers([...tempFilteredUsers]);
       }
     }
-  }, [superAdmins,searchText]);
+  }, [superAdmins, searchText]);
 
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
@@ -125,14 +125,15 @@ const SuperAdminTable = ({
   }, [error]);
 
   const {
-    mutate: updateAdminStatus,
+    mutateAsync: updateAdminStatus,
+    isPending,
     isError,
     isSuccess
   } = useEnableDisableAdminUser({ token });
 
-  const onConfirmEnable = () => {
+  const onConfirmEnable = async () => {
     if (selectedUserId) {
-      updateAdminStatus({ userId: selectedUserId, status: 'approved' });
+      await updateAdminStatus({ userId: selectedUserId, status: 'approved' });
 
       if (isSuccess) {
         toast.success('Admin enabled successfully.');
@@ -145,9 +146,9 @@ const SuperAdminTable = ({
     }
   };
 
-  const onConfirmDisable = () => {
+  const onConfirmDisable = async () => {
     if (selectedUserId) {
-      updateAdminStatus({ userId: selectedUserId, status: 'pending' });
+      await updateAdminStatus({ userId: selectedUserId, status: 'disabled' });
 
       if (isSuccess) {
         toast.success('Admin disabled successfully.');
@@ -312,7 +313,7 @@ const SuperAdminTable = ({
   return (
     <div className="w-full">
       <div className="my-6 flex flex-row justify-between md:flex-row md:items-center">
-        <p className="text-xl font-normal text-black">Super Admins1</p>
+        <p className="text-xl font-normal text-black">Super Admins</p>
         <div className="flex items-center space-x-4">
           {searchActive && (
             <input
@@ -326,10 +327,11 @@ const SuperAdminTable = ({
           )}
           <button
             onClick={toggleSearch}
-            className={`rounded-lg p-1.5 ${searchActive
-              ? 'bg-maroon text-white'
-              : 'bg-transparent text-gray-500'
-              }`}
+            className={`rounded-lg p-1.5 ${
+              searchActive
+                ? 'bg-maroon text-white'
+                : 'bg-transparent text-gray-500'
+            }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
@@ -348,16 +350,18 @@ const SuperAdminTable = ({
               <button
                 onClick={() => setCurrentPage(1)}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === 1 ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronFirst className="size-5" />
               </button>
               <button
                 onClick={handlePrevPage}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === 1 ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronLeft className="size-5" />
               </button>
@@ -367,16 +371,18 @@ const SuperAdminTable = ({
               <button
                 onClick={handleNextPage}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === totalPages ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronRight className="size-5" />
               </button>
               <button
                 onClick={() => setCurrentPage(totalPages)}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === totalPages ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronLast className="size-5" />
               </button>
@@ -404,7 +410,12 @@ const SuperAdminTable = ({
           <tbody>
             {currentUsers && currentUsers.length > 0 ? (
               currentUsers.map((admin) => (
-                <tr key={admin.user_id} className={`border-t hover:bg-gray-100 border-gray-300 ${admin.user_id === editingUserId ? "bg-gray-100" : ""} `}>
+                <tr
+                  key={admin.user_id}
+                  className={`border-t border-gray-300 hover:bg-gray-100 ${
+                    admin.user_id === editingUserId ? 'bg-gray-100' : ''
+                  } `}
+                >
                   <td className="p-4">
                     <Checkbox />
                   </td>
@@ -414,15 +425,27 @@ const SuperAdminTable = ({
                     {formatDate(admin.created_at)}
                   </td>
                   <td className="w-32 p-4 text-center">
-                    <Badge
-                      variant={
-                        admin.status === 'approved'
-                          ? 'secondary'
-                          : 'destructive'
-                      }
-                    >
-                      {admin?.status?.toUpperCase()}
-                    </Badge>
+                    {admin?.status === 'approved' ? (
+                      <Badge className="tealGreen-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
+                        {admin?.status?.toUpperCase()}
+                      </Badge>
+                    ) : admin?.status === 'invited' ? (
+                      <Badge className="gray-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
+                        {admin?.status?.toUpperCase()}
+                      </Badge>
+                    ) : admin?.status === 'pending' ? (
+                      <Badge className="golden-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#CF951740] ">
+                        {admin?.status?.toUpperCase()}
+                      </Badge>
+                    ) : admin?.status === 'rejected' ? (
+                      <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
+                        {admin?.status?.toUpperCase()}
+                      </Badge>
+                    ) : admin?.status === 'disabled' ? (
+                      <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
+                        {admin?.status?.toUpperCase()}
+                      </Badge>
+                    ) : null}
                   </td>
                   <td className="relative p-4 text-right">
                     <div
@@ -532,11 +555,13 @@ const SuperAdminTable = ({
         isModalOpen={isEnableModalOpen}
         closeModal={closeEnableModal}
         onConfirm={onConfirmEnable}
+        isPending={isPending}
       />
       <DisableSuperAdminModal
         isModalOpen={isDisableModalOpen}
         closeModal={closeDisableModal}
         onConfirm={onConfirmDisable}
+        isPending={isPending}
       />
     </div>
   );
