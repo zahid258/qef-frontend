@@ -1174,7 +1174,8 @@ export const EditRoleCategory: React.FC = () => {
                                                 ),
                                                 display: 'flex',
                                                 alignItems: 'center',
-                                                gap: '4px'
+                                                gap: '4px',
+                                                boxShadow: '0 4px 8px rgba(0, 0, 0, 0.15)'
                                               }}
                                               onClick={() => {
                                                 setSelectedRoleItems(
