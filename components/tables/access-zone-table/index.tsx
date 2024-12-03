@@ -9,9 +9,9 @@ import {
   X
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
 import DisableAccessZoneModal from '@/components/modal/disable-access-zone-modal';
 import EnableAccessZoneModal from '@/components/modal/enable-access-zone-modal';
@@ -19,12 +19,12 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableHeaders } from '@/components/ui/table';
 import { useTournament } from '@/context/TournamentContext';
 import { useDeleteAccessZone } from '@/react-query/hooks/accessZone/useDeleteAccessZone';
 import { useUpdateAccessZoneStatus } from '@/react-query/hooks/accessZone/useEnableDisableAccessZone';
 import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
 import { hasPermission } from '@/utils/hasPermission';
-import { Table, TableHeaders } from '@/components/ui/table';
 import AccessZoneTableDropdown from './AccessZoneTableDropdown';
 
 type AccessZoneTableProps = {
@@ -276,11 +276,10 @@ const AccessZoneTable = ({
                           alt="Zone Icon"
                           width={50}
                           height={50}
-                          objectFit="cover"
-                          className="rounded-full"
+                          className="h-[50px] w-[50px] rounded-lg"
                         />
                       ) : (
-                        <div className="flex h-[50px] w-[50px] flex-col items-center justify-center gap-1 rounded-lg bg-[#E9ECEF] p-1">
+                        <div className="flex h-[50px] w-[50px] flex-col items-center justify-center gap-1 rounded-lg bg-[#E9ECEF]">
                           <span className="text-sm text-gray-600">
                             {zone.abbreviation}
                           </span>
@@ -292,7 +291,7 @@ const AccessZoneTable = ({
                     <td className="w-32 p-4 text-center">
                       <Checkbox
                         checked={zone.is_protected}
-                        onCheckedChange={() => { }}
+                        onCheckedChange={() => {}}
                         disabled={true} //TODO: this should be dynamic
                       />
                     </td>

@@ -101,7 +101,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     });
   };
 
-
   const handleSave = async () => {
     setIsSubmitting(true);
     setIsSaveModalOpen(false);
@@ -132,8 +131,24 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   };
 
   const isFormEmpty = (): boolean => {
-    const { firstName, lastName, email, phoneNumber, designation, passportNumber, affiliation } = formData;
-    return !firstName && !lastName && !email && !phoneNumber && !designation && !passportNumber && !affiliation;
+    const {
+      firstName,
+      lastName,
+      email,
+      phoneNumber,
+      designation,
+      passportNumber,
+      affiliation
+    } = formData;
+    return (
+      !firstName &&
+      !lastName &&
+      !email &&
+      !phoneNumber &&
+      !designation &&
+      !passportNumber &&
+      !affiliation
+    );
   };
 
   return (
@@ -215,7 +230,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
                 type="email"
                 placeholder="Email Address"
                 value={formData.email || ''}
-                onChange={(e) => handleInputChange('email', e.target.value)}
+                onChange={(e) =>
+                  handleInputChange('email', e.target.value.toLowerCase())
+                }
                 className="text-gray-800"
               />
             </div>

@@ -25,6 +25,7 @@ import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -50,16 +51,15 @@ import { cn } from '@/lib/utils';
 import SlashIcon from '@/public/slash.svg';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetAdminUsers } from '@/react-query/hooks/adminUser/useGetAllAdminUsers';
+import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useUpdateForm } from '@/react-query/hooks/form/useUpdateForm';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
+import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
-import 'react-phone-input-2/lib/style.css';
 import { getTextColor } from '@/utils/access-zone-Text-color';
-import DiscardChangesModal from '@/components/modal/discard-changes-modal';
-import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
-import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
+import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -486,7 +486,7 @@ export const EditRoleCategory: React.FC = () => {
       ]);
     }
   }, [formFieldsData]);
-   //ends
+  //ends
 
   const handleToggleField = (fieldId: number) => {
     setSelectedFields((prev) =>

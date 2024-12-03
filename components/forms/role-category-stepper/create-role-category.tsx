@@ -25,6 +25,8 @@ import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -56,8 +58,6 @@ import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCre
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import 'react-phone-input-2/lib/style.css';
-import DiscardChangesModal from '@/components/modal/discard-changes-modal';
-import ButtonLoader from '@/components/loaders/ButtonLoader';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -1211,6 +1211,9 @@ export const CreateRoleCategory: React.FC = () => {
                                   label="Email Address of Supervisor"
                                   placeholder="jstephen@novalabs-qa.com"
                                   {...field}
+                                  onChange={(e) =>
+                                    field.onChange(e.target.value.toLowerCase())
+                                  }
                                 />
                               </FormControl>
                               <FormMessage>

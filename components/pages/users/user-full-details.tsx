@@ -1,12 +1,12 @@
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
+import Image from 'next/image';
 import { useRef, useState } from 'react';
 import { useReactToPrint } from 'react-to-print';
-import Image from 'next/image';
-import { CustomUser } from '@/auth.config';
-import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import { CustomUser } from '@/auth.config';
 import BadgePreview, {
   badgeDimensions
 } from '../badge-configuration/badge-preview';
@@ -16,12 +16,14 @@ export interface UserFullDetailsProps {
   user: IUser;
   onClose: () => void;
   onEditClick?: () => void;
+  accreditation?: boolean;
 }
 
 const UserFullDetails = ({
   user,
   onClose,
   redirect,
+  accreditation = false
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
@@ -47,7 +49,11 @@ const UserFullDetails = ({
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
 
   return (
-    <div className="flex h-screen w-full space-x-4 ">
+    <div
+      className={`flex ${
+        accreditation ? 'h-[600px] p-4' : 'h-screen'
+      }    w-full space-x-4 `}
+    >
       {/* Left Side: User Details */}
       {redirect && (
         <div className="flex w-[60%] flex-col">
@@ -61,12 +67,12 @@ const UserFullDetails = ({
             </button>
           </div>
 
-          <div className="flex-grow flex-col gap-y-2 flex rounded-lg bg-charcoal p-6 shadow-lg">
+          <div className="flex flex-grow flex-col gap-y-2 rounded-lg bg-charcoal p-6 shadow-lg">
             <div className=" flex items-center">
               <Image
                 width={80}
                 height={80}
-                src={user.profileImage || "/user.jpeg"}
+                src={user.profileImage || '/user.jpeg'}
                 alt={user.name}
                 className="mr-4 h-20 w-20 rounded-full"
               />
@@ -83,7 +89,6 @@ const UserFullDetails = ({
                 <p className="text-gray-600">{user.subRoleCategory}</p>
                 <p className="text-gray-400">{user.roleCategory}</p>
               </div>
-
             </div>
 
             <div className=" rounded-lg bg-white p-4 shadow-sm">
@@ -144,16 +149,17 @@ const UserFullDetails = ({
       {/* Right Side: Badge Preview */}
       <div className={`flex flex-col ${redirect ? 'w-[40%]' : ' w-[100%]'} `}>
         {/* Title for Badge Preview */}
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
-          <button
-            onClick={onClose}
-            className="text-gray-600 hover:text-gray-800"
-          >
-            <X />
-          </button>
-        </div>
-
+        {!accreditation && (
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
+            <button
+              onClick={onClose}
+              className="text-gray-600 hover:text-gray-800"
+            >
+              <X />
+            </button>
+          </div>
+        )}
         {/* BadgePreview Component */}
         <BadgePreview
           ref={badgeRef}
@@ -163,14 +169,16 @@ const UserFullDetails = ({
           badgeDimensions={badgeDimensions}
           user={user}
           hide={true}
+          accreditation={accreditation}
         />
-
-        <button
-          className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
-          onClick={() => setIsPrintModalOpen(true)}
-        >
-          Print Badge
-        </button>
+        {!accreditation && (
+          <button
+            className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
+            onClick={() => setIsPrintModalOpen(true)}
+          >
+            Print Badge
+          </button>
+        )}
       </div>
 
       <PrintBadgeModal

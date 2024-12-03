@@ -14,12 +14,12 @@ import { CustomUser } from '@/auth.config';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import Spinner from '@/components/spinner';
 import { Badge } from '@/components/ui/badge';
+import { Table, TableHeaders } from '@/components/ui/table';
 import { useTournament } from '@/context/TournamentContext';
 import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import { hasPermission } from '@/utils/hasPermission';
-import { Table, TableHeaders } from '@/components/ui/table';
 import TournamentTableDropdown from './TournamentTableDropdown';
 
 const TournamentTable = ({
@@ -81,8 +81,9 @@ const TournamentTable = ({
     setIsVerifyModalOpen(true);
   };
 
-  const handleDuplicateTournament = () => {
-    router.push(`/duplicate`);
+  const handleDuplicateTournament = (selectedTournament: any) => {
+    const query = encodeURIComponent(JSON.stringify(selectedTournament));
+    router.push(`/duplicate?selectedTournament=${query}`);
   };
 
   const sortedTournaments =
@@ -233,19 +234,19 @@ const TournamentTable = ({
                       : 'border-b'
                   }`}
                 >
-                  <td className={`p-3 text-gray-400 cursor-pointer `}
+                  <td
+                    className={`cursor-pointer p-3 text-gray-400 `}
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
                         tournament.official_full_name
                       )
-
-                    }>
+                    }
+                  >
                     {index + 1 + (currentPage - 1) * 10}
                   </td>
                   <td
                     className="cursor-pointer p-3 text-gray-800 hover:text-blue-500"
-
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
@@ -255,32 +256,37 @@ const TournamentTable = ({
                   >
                     {tournament.official_full_name}
                   </td>
-                  <td className="p-3 text-left cursor-pointer text-gray-800"
+                  <td
+                    className="cursor-pointer p-3 text-left text-gray-800"
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
                         tournament.official_full_name
                       )
-                    }>
+                    }
+                  >
                     {formatDate(tournament.start_date)}
                   </td>
-                  <td className="p-3 text-left cursor-pointer text-gray-800"
-
+                  <td
+                    className="cursor-pointer p-3 text-left text-gray-800"
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
                         tournament.official_full_name
                       )
-                    }>
+                    }
+                  >
                     {formatDate(tournament.end_date)}
                   </td>
-                  <td className="p-3 text-left cursor-pointer text-gray-800"
+                  <td
+                    className="cursor-pointer p-3 text-left text-gray-800"
                     onClick={() =>
                       handleTournamentClick(
                         tournament.tournament_id,
                         tournament.official_full_name
                       )
-                    }>
+                    }
+                  >
                     {tournament.location}
                   </td>
                   {activeTab === 'current' && (

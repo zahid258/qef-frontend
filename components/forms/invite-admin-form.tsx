@@ -157,7 +157,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
             label="Email Address"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => setEmail(e.target.value.toLowerCase())}
             placeholder="Email Address"
             className="mt-1 w-full rounded-md border-gray-300 bg-white text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
           />

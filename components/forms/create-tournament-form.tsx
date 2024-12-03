@@ -1,10 +1,10 @@
 /* eslint-disable max-lines */
 'use client';
+import { isBefore, parse } from 'date-fns';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { parse, isBefore } from 'date-fns';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,7 +37,11 @@ const CreateTournamentForm = () => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const { mutate: createTournament, isPending, isSuccess } = useCreateTournament();
+  const {
+    mutate: createTournament,
+    isPending,
+    isSuccess
+  } = useCreateTournament();
 
   const resetForm = () => {
     setTournamentName('');
@@ -66,8 +70,8 @@ const CreateTournamentForm = () => {
     }
 
     if (!tournamentShortName.trim()) {
-
-      newErrors.tournamentShortName = ERROR_MESSAGES.required.tournamentShortName;
+      newErrors.tournamentShortName =
+        ERROR_MESSAGES.required.tournamentShortName;
 
       return newErrors;
     }
@@ -80,7 +84,6 @@ const CreateTournamentForm = () => {
     if (!startDate) {
       newErrors.startDate = ERROR_MESSAGES.required.startDate;
       return newErrors;
-
     }
 
     if (!endDate) {
@@ -159,7 +162,6 @@ const CreateTournamentForm = () => {
 
     const parsedDate = parse(value, 'MM/dd/yyyy', new Date());
 
-
     if (!isNaN(parsedDate.getTime())) {
       if (isPastDate(parsedDate)) {
         toast.error('Please select a valid date. Past dates are not allowed.');
@@ -194,11 +196,15 @@ const CreateTournamentForm = () => {
     }
   };
 
-
   const isPastDate = (date: Date) => {
     return isBefore(date, new Date());
   };
-  const isFormEmpty = !tournamentName && !tournamentShortName && !location && !startDate && !endDate;
+  const isFormEmpty =
+    !tournamentName &&
+    !tournamentShortName &&
+    !location &&
+    !startDate &&
+    !endDate;
 
   return (
     <div className="w-full max-w-[715px] py-5" onKeyDown={handleKeyPress}>
@@ -213,8 +219,9 @@ const CreateTournamentForm = () => {
             placeholder="Equestrian - Doha Tournament 2025"
             value={tournamentName}
             onChange={(e) => setTournamentName(e.target.value)}
-            className={`mt-1 w-full bg-white ${errors.tournamentName && 'border-red-500'
-              }`}
+            className={`mt-1 w-full bg-white ${
+              errors.tournamentName && 'border-red-500'
+            }`}
           />
           {errors.tournamentName && (
             <p className="text-sm text-red-500">{errors.tournamentName}</p>
@@ -227,8 +234,9 @@ const CreateTournamentForm = () => {
             placeholder="Doha Tour 2025"
             value={tournamentShortName}
             onChange={(e) => setTournamentShortName(e.target.value)}
-            className={`mt-1 w-full bg-white ${errors.tournamentShortName && 'border-red-500'
-              }`}
+            className={`mt-1 w-full bg-white ${
+              errors.tournamentShortName && 'border-red-500'
+            }`}
           />
           <p className="mt-1 text-sm text-[#b6bdc9] ">
             Generated URL: /
@@ -239,8 +247,9 @@ const CreateTournamentForm = () => {
           <Input
             label="Location"
             placeholder="Doha, Qatar"
-            className={`mt-1 w-full bg-white ${errors.location && 'border-red-500'
-              }`}
+            className={`mt-1 w-full bg-white ${
+              errors.location && 'border-red-500'
+            }`}
             value={location}
             onChange={(e) =>
               setLocation(e.target.value.replace(/[^a-zA-Z,\s]/g, ''))
@@ -277,7 +286,11 @@ const CreateTournamentForm = () => {
         />
       </div>
       <div className="mt-8 flex justify-end space-x-4">
-        <Button variant="faded" disabled={isFormEmpty} onClick={() => setDiscardModal(true)}>
+        <Button
+          variant="faded"
+          disabled={isFormEmpty}
+          onClick={() => setDiscardModal(true)}
+        >
           Discard
         </Button>
         <Button

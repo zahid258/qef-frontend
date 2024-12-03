@@ -17,6 +17,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import { validateEmail } from '@/utils/validateEmail';
 import Logo from '@/public/logo.svg';
 import { SignupSchema } from '@/lib/signup-schema';
 import { Input } from '@/components/ui/input';
@@ -28,7 +29,6 @@ import {
   FormMessage
 } from '@/components/ui/form';
 import { Button } from '@/components/ui/button';
-import { validateEmail } from '@/utils/validateEmail';
 
 type UserFormValue = z.infer<typeof SignupSchema>;
 
@@ -92,6 +92,9 @@ export default function UserSignupForm() {
                       placeholder="Email Address *"
                       disabled={loading}
                       {...field}
+                      onChange={(e) =>
+                        field.onChange(e.target.value.toLowerCase())
+                      }
                     />
                   </div>
                 </FormControl>
