@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
@@ -20,6 +20,7 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { validateEmail } from '@/utils/validateEmail';
+import { validateFileSize } from '@/components/pages/badge-configuration/utils';
 import 'react-phone-input-2/lib/style.css';
 
 interface UserDetailsProps {
@@ -486,7 +487,17 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                             id="fileInput"
                             accept="image/*"
                             className="sr-only"
-                            onChange={handleFileChange}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+
+                              if (!validateFileSize(file.size)) {
+                                toast.error('Image size must be less than 10MB');
+                                e.target.value = '';
+                                return;
+                              }
+                              handleFileChange(e);
+                            }}
                           />
                         </p>
                       </div>
