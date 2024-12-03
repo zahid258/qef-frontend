@@ -146,7 +146,8 @@ export const CreateRoleCategory: React.FC = () => {
   const token = user?.token;
 
   const { data: adminsData } = useGetAdminUsers({
-    token
+    token,
+    tournamentId: String(tournamentId)
   });
   const admins = adminsData?.adminUsers;
 

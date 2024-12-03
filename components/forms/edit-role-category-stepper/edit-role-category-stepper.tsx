@@ -160,7 +160,10 @@ export const EditRoleCategory: React.FC = () => {
     roleCategoryId: categoryId
   });
 
-  const { data: adminsData } = useGetAdminUsers({ token });
+  const { data: adminsData } = useGetAdminUsers({
+    token,
+    tournamentId: String(tournamentId)
+  });
   const admins = adminsData?.adminUsers;
 
   const [sortedFields, setSortedFields] = useState<

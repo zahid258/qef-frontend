@@ -2,13 +2,17 @@ import fetcher from '@/lib/axios/axiosFetcher';
 import { IAdminUserResponse } from '@/interface/super-admin/getAllAdminUser';
 
 export const getAdminUsers = async (
-  token: string
+  token: string,
+  tournamentId: string
 ): Promise<IAdminUserResponse> => {
   try {
     const response = await fetcher.get<IAdminUserResponse>('/api/v1/admin', {
       headers: {
-        Authorization: `Bearer ${token}`
-      }
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        tournamentId, // Add tournamentId as query parameter
+      },
     });
 
     if (response.status !== 200) {
