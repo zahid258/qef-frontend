@@ -70,7 +70,6 @@ export default function UserAuthForm() {
       });
 
       if (result?.error) {
-        console.log(result);
         toast.error('Incorrect email or password. Or your account Status is currently not approved.');
       } else {
         toast.success('Login successful!');
