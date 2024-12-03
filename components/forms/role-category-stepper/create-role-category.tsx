@@ -1,6 +1,28 @@
 /* eslint-disable import/no-unused-modules */
 /* eslint-disable max-lines */
 'use client';
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  PointerSensor,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useFieldArray, useForm } from 'react-hook-form';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
@@ -34,28 +56,6 @@ import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormField
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { getTextColor } from '@/utils/access-zone-Text-color';
-import {
-  closestCenter,
-  DndContext,
-  DragEndEvent,
-  PointerSensor,
-  useSensor,
-  useSensors
-} from '@dnd-kit/core';
-import {
-  arrayMove,
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
