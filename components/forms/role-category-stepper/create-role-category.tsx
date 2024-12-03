@@ -1037,7 +1037,6 @@ export const CreateRoleCategory: React.FC = () => {
                                                 ), // Determine text color based on background
                                                 padding: '4px 8px',
                                                 borderRadius: '4px',
-                                                boxShadow: '0 4px 8px rgba(0, 0, 0, 0.35)' // Dark shadow
                                               }}
                                             >
                                               {item.name}
