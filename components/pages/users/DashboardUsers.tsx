@@ -1,12 +1,16 @@
 /* eslint-disable max-lines */
 'use client';
+import { Key } from 'readline';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@radix-ui/react-dropdown-menu';
-import { Key } from 'readline';
 
+import { Search, X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import React, { useEffect, useRef, useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import CreateUserStepper from '@/components/forms/create-user-stepper';
 import EditUserForm from '@/components/forms/edit-user-form';
@@ -21,10 +25,6 @@ import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUse
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { hasPermission } from '@/utils/hasPermission';
-import { Search, X } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import React, { useEffect, useRef, useState } from 'react';
 import UserFullDetails from './user-full-details';
 
 interface Filters {
