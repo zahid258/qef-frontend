@@ -60,7 +60,13 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
 
         {/* Notes Section */}
         <p className="mb-2 text-sm font-medium text-gray-700">Notes</p>
-        <p className="mb-4 text-sm text-gray-500">{notes}</p>
+        <p className="mb-4 text-sm text-gray-500">
+          {userDetails?.status?.toLowerCase() === 'rejected'
+            ? userDetails?.rejectedReasons
+            : userDetails?.status?.toLowerCase() === 'pending'
+            ? 'Your status is currently pending'
+            : notes || 'No notes available'}
+        </p>
       </div>
 
       {/* Badge Preview Section */}
