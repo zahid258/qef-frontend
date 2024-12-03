@@ -105,7 +105,11 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const { fields, append, remove } = useFieldArray({
+  const {
+    fields,
+    append,
+    remove
+  } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -1043,7 +1047,7 @@ export const CreateRoleCategory: React.FC = () => {
                                                   String(item.color)
                                                 ), // Determine text color based on background
                                                 padding: '4px 8px',
-                                                borderRadius: '4px'
+                                                borderRadius: '4px',
                                               }}
                                             >
                                               {item.name}
@@ -1079,7 +1083,8 @@ export const CreateRoleCategory: React.FC = () => {
                                                 ),
                                                 display: 'flex',
                                                 alignItems: 'center',
-                                                gap: '4px'
+                                                gap: '4px',
+                                                boxShadow: '0 4px 8px rgba(0, 0, 0, 0.15)'
                                               }}
                                               onClick={() => {
                                                 setSelectedRoleItems(

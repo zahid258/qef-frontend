@@ -75,7 +75,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                   : 'absolute left-0 flex-row'
               }`}
             >
-              <div className="flex items-start space-x-4 px-4 text-black">
+              <div className="flex max-w-[80%] items-start justify-between space-x-4 px-4 text-black">
                 <div className="grid grid-cols-2 gap-2">
                   {user?.accessZones?.map((zone, index) => (
                     <div
