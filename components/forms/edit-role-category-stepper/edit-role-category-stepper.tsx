@@ -120,12 +120,10 @@ export const EditRoleCategory: React.FC = () => {
 
   const searchParams = useSearchParams();
   const categoryId = searchParams.get('id') || '';
-
   const [currentStep, setCurrentStep] = useState(0);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
-
   const [, setCroppedImage] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -141,13 +139,11 @@ export const EditRoleCategory: React.FC = () => {
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(
     null
-  ); // Tracks open dropdown by index
-  const dropdownRefs = useRef<(HTMLDivElement | null)[]>([]); // Array of refs for dropdowns
-
+  );
+  const dropdownRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [selectedRoleItems, setSelectedRoleItems] = useState<
     Array<{ name: string; color: string; index: number; id: string }>
   >([]);
-
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
 
   const { data: session } = useSession();
@@ -204,7 +200,7 @@ export const EditRoleCategory: React.FC = () => {
         }))
       });
 
-      setSelectedItems(assignedAdminNames); // Populate with admin names
+      setSelectedItems(assignedAdminNames); 
     }
   }, [roleCategoryDetails, reset]);
 
@@ -212,7 +208,6 @@ export const EditRoleCategory: React.FC = () => {
     if (roleCategoryDetails?.data) {
       const { roleCategory } = roleCategoryDetails.data;
 
-      // Populate initialValuesRef with roleCategory details
       initialValuesRef.current = {
         englishRoleName: roleCategory.eng_name,
         arabicRoleName: roleCategory.arb_name,
@@ -288,10 +283,10 @@ export const EditRoleCategory: React.FC = () => {
             (z: any) => z.zone_id == zoneId
           );
           return {
-            id: String(field.id), // Ensure the id matches the field id
-            name: zone?.name || '', // Use zone name if available
-            color: zone?.access_zone_color || '#FFFFFF', // Use the zone's color
-            index: index + 1 // Include index for tracking
+            id: String(field.id),
+            name: zone?.name || '',
+            color: zone?.access_zone_color || '#FFFFFF',
+            index: index + 1
           };
         })
       );
@@ -435,7 +430,6 @@ export const EditRoleCategory: React.FC = () => {
     }
   }, [subRoleCategoryFail, subRoleCategorySuccess]);
 
-  // Simulating crop confirmation (for now, just using the original image URL)
   const createCroppedImage = async () => {
     if (file) {
       const croppedUrl = URL.createObjectURL(file);
@@ -446,10 +440,10 @@ export const EditRoleCategory: React.FC = () => {
 
   const handleModalClose = () => {
     setIsModalOpen(false);
-    setFile(null); // Clear file when modal is closed
-    setCrop({ x: 0, y: 0 }); // Reset crop state
-    setZoom(1); // Reset zoom
-    setRotation(0); // Reset rotation
+    setFile(null);
+    setCrop({ x: 0, y: 0 });
+    setZoom(1);
+    setRotation(0);
   };
 
   const handleInputChange = (field: string, value: string) => {
@@ -520,28 +514,28 @@ export const EditRoleCategory: React.FC = () => {
   };
 
   const discardField = () => {
+    if (!initialValuesRef.current) {
+      console.error('initialValuesRef is null or undefined');
+      return;
+    }
+
     if (currentStep === 0) {
       form.reset({
-        englishRoleName: '',
-        arabicRoleName: '',
-        assignedAdmins: []
+        englishRoleName: initialValuesRef.current.englishRoleName,
+        arabicRoleName: initialValuesRef.current.arabicRoleName,
+        assignedAdmins: initialValuesRef.current.assignedAdmins
       });
-      setSelectedItems([]);
+      setSelectedItems(
+        roleCategoryDetails?.data?.roleCategory.Admins.map(
+          (admin) => `${admin.first_name} ${admin.last_name}`
+        ) || []
+      );
     } else if (currentStep === 1) {
-      const currentSubRoles = form.getValues('subRoleCategories');
-      const resetSubRoles = currentSubRoles.map((subRole) => ({
-        ...subRole,
-        subRoleCategoryName: '',
-        arabicSubRoleCategoryName: '',
-        maxIndividuals: 0,
-        supervisorName: '',
-        supervisorEmail: '',
-        assignedZones: []
-      }));
-
-      form.setValue('subRoleCategories', resetSubRoles);
+      form.setValue(
+        'subRoleCategories',
+        initialValuesRef.current.subRoleCategories
+      );
       setSelectedSubRole([]);
-      setSelectedRoleItems([]);
     } else if (currentStep === 2) {
       setSortedFields((prevFields) =>
         prevFields.map((field) => ({
@@ -616,6 +610,33 @@ export const EditRoleCategory: React.FC = () => {
       }
     }
   };
+  const { englishRoleName, arabicRoleName, assignedAdmins } = form.getValues();
+
+  const isEmptyNewRole = !(
+    englishRoleName ||
+    arabicRoleName ||
+    assignedAdmins.length
+  );
+  const { subRoleCategories } = form.getValues();
+  const subRoleCate = subRoleCategories[0];
+  const isEmptySubRoles = !(
+    subRoleCate?.arabicSubRoleCategoryName ||
+    subRoleCate?.maxIndividuals > 0 ||
+    subRoleCate?.supervisorName ||
+    subRoleCate?.supervisorEmail ||
+    subRoleCate?.subRoleCategoryName ||
+    subRoleCate?.assignedZones.length
+  );
+
+  const isEmptyForm = !(
+    formData?.Affiliation?.trim() ||
+    formData?.Designation?.trim() ||
+    formData?.['Email Address']?.trim() ||
+    formData?.['First Name']?.trim() ||
+    formData?.['Last Name']?.trim() ||
+    formData?.['QID/Passport Number']?.trim() ||
+    formData?.['Sub Role']?.trim()
+  );
 
   return (
     <div className="mx-auto">
@@ -1268,53 +1289,6 @@ export const EditRoleCategory: React.FC = () => {
                                   </button>
                                 </div>
                               </FormControl>
-                              {/* <FormControl>
-                                <div className="flex flex-wrap gap-2">
-                                  {accessZones?.accessZones?.map((zone) => {
-                                    const isSelected = field.value?.includes(
-                                      String(zone.zone_id)
-                                    );
-                                    return (
-                                      <button
-                                        key={zone.zone_id}
-                                        className={cn(
-                                          'rounded border px-3 py-1 text-xs font-medium',
-                                          isSelected
-                                            ? 'border-black'
-                                            : 'border-transparent'
-                                        )}
-                                        style={{
-                                          backgroundColor:
-                                            zone.access_zone_color || '#FFFFFF',
-                                          color: zone.access_zone_color
-                                            ? '#FFFFFF'
-                                            : '#000000'
-                                        }}
-                                        onClick={() => {
-                                          const zoneId = String(zone.zone_id);
-
-                                          if (isSelected) {
-                                            field.onChange(
-                                              field.value.filter(
-                                                (id) => id !== zoneId
-                                              )
-                                            );
-                                          } else {
-                                            // If zone_id is not selected, add it to the selection
-                                            field.onChange([
-                                              ...(field.value || []),
-                                              zoneId
-                                            ]);
-                                          }
-                                        }}
-                                        type="button"
-                                      >
-                                        {zone.name}
-                                      </button>
-                                    );
-                                  })}
-                                </div>
-                              </FormControl> */}
                               <FormMessage>
                                 {
                                   errors.subRoleCategories?.[index]
@@ -1478,19 +1452,7 @@ export const EditRoleCategory: React.FC = () => {
                           onChange={(e) =>
                             handleInputChange(field.field_name, e.target.value)
                           }
-                          onBlur={(e) => {
-                            const value = e.target.value;
-
-                            if (
-                              field.field_name.toLowerCase().includes('email')
-                            ) {
-                              const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-                              if (!emailPattern.test(value)) {
-                                toast.error('Invalid email format');
-                              }
-                            }
-                          }}
+                          disabled
                           className="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white"
                         />
                         {field.field_id < 3 && (
@@ -1527,91 +1489,6 @@ export const EditRoleCategory: React.FC = () => {
                     </div>
                   </div>
                 )}
-
-                {/* Other static form fields */}
-                {/* <div className="mt-4">
-                  <Input
-                    label="Email Address"
-                    value={formData.email || ''}
-                    onChange={(e) => handleInputChange('email', e.target.value)}
-                  />
-                </div> */}
-                {/* <div className="mt-4">
-                  <div>
-                    <PhoneInput
-                      country={'qa'}
-                      value={formData.phoneNumber || ''}
-                      placeholder="Phone Number"
-                      onChange={(value: string) =>
-                        handleInputChange('phoneNumber', value)
-                      }
-                      inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
-                      buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3"
-                      containerClass="phone-input-container"
-                      dropdownStyle={{
-                        backgroundColor: 'white',
-                        color: 'black'
-                      }}
-                    />
-                  </div>
-                </div> */}
-
-                {/* <div className="mt-4">
-                  <Input
-                    label="Sub-Role Category"
-                    value={formData.subRole || ''}
-                    onChange={(e) =>
-                      handleInputChange('subRole', e.target.value)
-                    }
-                  />
-                </div> */}
-
-                {/* <div className="mt-4">
-                  <label className="block text-sm font-semibold text-gray-700">
-                    Upload Photo
-                  </label>
-                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
-                    <div className="text-center">
-                      {!croppedImage ? (
-                        <>
-                          <p className="text-gray-400">
-                            Drag your .jpg or .png file here
-                          </p>
-                          <p className="text-red-500">
-                            or{' '}
-                            <a
-                              className="underline hover:cursor-pointer"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                document.getElementById('fileInput')?.click();
-                              }}
-                            >
-                              click to upload
-                            </a>
-                            <input
-                              type="file"
-                              id="fileInput"
-                              accept="image/*"
-                              onChange={handleFileChange}
-                              className="sr-only"
-                            />
-                          </p>
-                        </>
-                      ) : (
-                        <Image
-                          src={croppedImage}
-                          alt="Cropped"
-                          width={160}
-                          height={160}
-                          className="h-40 w-40 rounded-lg object-cover"
-                        />
-                      )}
-                    </div>
-                  </div>
-                  {!croppedImage && (
-                    <p className="mt-2 text-gray-500">No file added</p>
-                  )}
-                </div> */}
               </div>
             </div>
           )}
@@ -1625,7 +1502,7 @@ export const EditRoleCategory: React.FC = () => {
               <Button
                 className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
                 onClick={() => setIsDiscardModalOpen(true)}
-                disabled={currentStep === 0}
+                disabled={currentStep === 1 ? isEmptySubRoles : isEmptyForm}
               >
                 Discard
               </Button>
@@ -1640,6 +1517,7 @@ export const EditRoleCategory: React.FC = () => {
                       ? () => setIsDiscardModalOpen(true)
                       : prevStep
                   }
+                  disabled={currentStep === 0 ? isEmptyNewRole : false}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
                 </Button>
@@ -1693,32 +1571,6 @@ export const EditRoleCategory: React.FC = () => {
               )}
             </div>
           </div>
-          {/* <div className="mt-8 flex justify-between">
-            <Button
-              className="bg-gray-300 text-black"
-              onClick={prevStep}
-              disabled={currentStep === 0}
-            >
-              {currentStep === 0 ? 'Discard' : 'Back'}
-            </Button>
-            {currentStep < steps.length - 1 && (
-              <Button
-                className="bg-maroon text-white hover:bg-darkmaroon"
-                onClick={nextStep}
-                disabled={isEditingRole}
-              >
-                Next
-              </Button>
-            )}
-            {currentStep === steps.length - 1 && (
-              <Button
-                className="bg-maroon text-white hover:bg-darkmaroon"
-                onClick={handleCreate}
-              >
-                Save Changes
-              </Button>
-            )}
-          </div> */}
         </form>
       </Form>
       {/* Cropper Dialog */}

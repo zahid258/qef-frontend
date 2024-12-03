@@ -25,8 +25,7 @@ const DisableUserModal = ({
         </DialogHeader>
         <div className="text-sm text-gray-700">
           <p>
-            Are you sure you want to disable this user? This action cannot be
-            undone.
+            Are you sure you want to disable this user?
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">

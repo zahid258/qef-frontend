@@ -23,17 +23,17 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableHeaders } from '@/components/ui/table';
+import { IAdminUser } from '@/interface/super-admin/getAllAdminUser';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
-import { formatDate } from '@/utils/formateDate';
-import { Table, TableHeaders } from '@/components/ui/table';
 import { useGetSuperAdminUsers } from '@/react-query/hooks/superAdminUser/useGetAllSuperAdminUsers';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
-import { IAdminUser } from '@/interface/super-admin/getAllAdminUser';
+import { formatDate } from '@/utils/formateDate';
 import ThreeDotsButton from '../../ui/three-dots-button';
 
 interface SuperAdminTableProps {
-  editingUserId?: any
+  editingUserId?: any;
   onInviteClick: () => void;
   onEditClick: (userId: number) => void;
   onSuperAdminClick: () => void;
@@ -78,7 +78,7 @@ const SuperAdminTable = ({
         setFilteredUsers([...tempFilteredUsers]);
       }
     }
-  }, [superAdmins,searchText]);
+  }, [superAdmins, searchText]);
 
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
@@ -312,7 +312,7 @@ const SuperAdminTable = ({
   return (
     <div className="w-full">
       <div className="my-6 flex flex-row justify-between md:flex-row md:items-center">
-        <p className="text-xl font-normal text-black">Super Admins1</p>
+        <p className="text-xl font-normal text-black">Super Admins</p>
         <div className="flex items-center space-x-4">
           {searchActive && (
             <input
@@ -326,10 +326,11 @@ const SuperAdminTable = ({
           )}
           <button
             onClick={toggleSearch}
-            className={`rounded-lg p-1.5 ${searchActive
-              ? 'bg-maroon text-white'
-              : 'bg-transparent text-gray-500'
-              }`}
+            className={`rounded-lg p-1.5 ${
+              searchActive
+                ? 'bg-maroon text-white'
+                : 'bg-transparent text-gray-500'
+            }`}
           >
             {searchActive ? <X /> : <Search />}
           </button>
@@ -348,16 +349,18 @@ const SuperAdminTable = ({
               <button
                 onClick={() => setCurrentPage(1)}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === 1 ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronFirst className="size-5" />
               </button>
               <button
                 onClick={handlePrevPage}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${currentPage === 1 ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === 1 ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronLeft className="size-5" />
               </button>
@@ -367,16 +370,18 @@ const SuperAdminTable = ({
               <button
                 onClick={handleNextPage}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === totalPages ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronRight className="size-5" />
               </button>
               <button
                 onClick={() => setCurrentPage(totalPages)}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${currentPage === totalPages ? 'opacity-50' : ''
-                  }`}
+                className={`rounded-full text-gray-600 ${
+                  currentPage === totalPages ? 'opacity-50' : ''
+                }`}
               >
                 <ChevronLast className="size-5" />
               </button>
@@ -404,7 +409,12 @@ const SuperAdminTable = ({
           <tbody>
             {currentUsers && currentUsers.length > 0 ? (
               currentUsers.map((admin) => (
-                <tr key={admin.user_id} className={`border-t hover:bg-gray-100 border-gray-300 ${admin.user_id === editingUserId ? "bg-gray-100" : ""} `}>
+                <tr
+                  key={admin.user_id}
+                  className={`border-t border-gray-300 hover:bg-gray-100 ${
+                    admin.user_id === editingUserId ? 'bg-gray-100' : ''
+                  } `}
+                >
                   <td className="p-4">
                     <Checkbox />
                   </td>
