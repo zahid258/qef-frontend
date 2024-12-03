@@ -40,7 +40,7 @@ interface Filters {
   badgeStatus: string;
 }
 
-interface Props {
+interface UserTableProps {
   searchText: string;
   onRowClick: (user: IUser) => void;
   onEditUser: (user: IUser) => void;
@@ -54,7 +54,7 @@ interface Props {
   onTabChange?: (tab: string) => void;
 }
 
-const UserTable: React.FC<Props> = ({
+const UserTable: React.FC<UserTableProps> = ({
   searchText,
   onRowClick,
   onEditUser,
