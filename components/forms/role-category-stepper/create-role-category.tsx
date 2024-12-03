@@ -57,6 +57,7 @@ import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormField
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { getTextColor } from '@/utils/access-zone-Text-color';
+import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
 
@@ -346,12 +347,7 @@ export const CreateRoleCategory: React.FC = () => {
         }
 
         if (subRole.supervisorEmail) {
-          const emailPattern = /^[a-z0-9@.]+$/;
-
-          if (!emailPattern.test(subRole.supervisorEmail)) {
-            toast.error(
-              'Supervisor email must only contain lowercase letters, numbers, "@", or ".", and must not include spaces or other special characters.'
-            );
+          if (!validateEmail(subRole.supervisorEmail)) {
             return;
           }
         }

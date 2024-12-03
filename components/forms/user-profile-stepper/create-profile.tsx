@@ -31,6 +31,8 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { profileSchema, type ProfileFormValues } from '@/lib/form-schema';
 import { cn } from '@/lib/utils';
+import { validateEmail } from '@/utils/validateEmail';
+import toast from 'react-hot-toast'; // Import toast
 
 interface ProfileFormType {
   initialData: any | null;
@@ -249,9 +251,13 @@ export const CreateProfileOne: React.FC<ProfileFormType> = ({
                           disabled={loading}
                           placeholder="johndoe@gmail.com"
                           {...field}
-
-                          onChange={(e) => field.onChange(e.target.value.toLowerCase())}
-
+                          onChange={(e) => {
+                            const value = e.target.value.toLowerCase();
+                            field.onChange(value);
+                            if (value && !validateEmail(value)) {
+                              toast.error('Please enter a valid email address');
+                            }
+                          }}
                         />
                       </FormControl>
                       <FormMessage />
