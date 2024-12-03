@@ -39,6 +39,12 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     token
   });
 
+  //user with status not approved
+  const unapprovedUsers = users.filter((user) => user.status !== 'approved');
+
+   //user with status not approved
+  const approvedUsers = users.filter((user) => user.status === 'approved');
+
   const router = useRouter();
 
   const profileRoute =
@@ -263,8 +269,19 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   };
 
   const handlePrint = () => {
+    if (!approvedUsers.length) {
+      toast.error('Badges cannot be printed. Not a single user status is approved.');
+      return;
+    }
+
+    if (unapprovedUsers.length > 0) {
+      toast.error(
+        `Skipped printing badges for ${unapprovedUsers.length} user(s) as their status is not approved.`
+      );
+    }
+
     const printUserBadges = (index: number): string => {
-      const user = users[index];
+      const user = approvedUsers[index];
 
       if (user) {
         const scale =
@@ -360,7 +377,9 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       return '';
     };
 
-    const allBadges = users.map((_, index) => printUserBadges(index)).join('');
+    const allBadges = approvedUsers
+      .map((_, index) => printUserBadges(index))
+      .join('');
 
     const printWindow = window.open('', '', 'width=800,height=600');
 
@@ -463,7 +482,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
         printWindow.close();
 
         // Increment the print count for each user
-        users.forEach((user) => {
+        approvedUsers.forEach((user) => {
           if (user) {
             incrementPrint({
               userId: Number(user.userId),
