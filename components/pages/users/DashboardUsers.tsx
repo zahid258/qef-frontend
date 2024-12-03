@@ -227,9 +227,6 @@ const DashboardUsers = () => {
         }`}
       >
         <Tabs defaultValue={activeTab}>
-          <div className=" flex space-x-6 pl-2 text-lg leading-[18px] text-black">
-            Users
-          </div>
           <TabsList className="flex !h-auto w-full flex-row justify-between !bg-transparent ">
             <div>
               {tabs.map((tab: string, index: number) => (
