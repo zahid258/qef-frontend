@@ -76,11 +76,6 @@ export const CreateDuplicateCategory: React.FC = () => {
     router.push('/portal');
   };
 
-  // If the user does not have the required permission, redirect them
-  // if (!hasPermission('Duplicate Tournaments')) {
-  //   router.push('/portal');
-  //   return null;
-  // }
   return (
     <div className="mx-auto flex w-full flex-col  ">
       {/* Stepper */}

@@ -1,16 +1,4 @@
 'use client';
-import { Button } from '@/components/ui/button';
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormMessage
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import Logo from '@/public/logo.svg';
-import { validateEmail } from '@/utils/validateEmail';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Key, Lock, Mail } from 'lucide-react';
 import { signIn } from 'next-auth/react';
@@ -20,6 +8,18 @@ import { useEffect, useState } from 'react';
 import { FieldValues, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import * as z from 'zod';
+import { validateEmail } from '@/utils/validateEmail';
+import Logo from '@/public/logo.svg';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage
+} from '@/components/ui/form';
+import { Button } from '@/components/ui/button';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 const adminFormSchema = z.object({
@@ -150,7 +150,8 @@ export default function UserAuthForm() {
                             placeholder="Email Address"
                             disabled={loading}
                             {...field}
-                            onChange={(e) =>field.onChange(e.target.value.toLowerCase())
+                            onChange={(e) =>
+                              field.onChange(e.target.value.toLowerCase())
                             }
                           />
                         </div>

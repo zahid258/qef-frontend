@@ -1,15 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
-import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
-import Spinner from '@/components/spinner';
-import { Badge } from '@/components/ui/badge';
-import { Table, TableHeaders } from '@/components/ui/table';
-import { useTournament } from '@/context/TournamentContext';
-import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
-import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
-import { formatDate } from '@/utils/formateDate';
-import { hasPermission } from '@/utils/hasPermission';
 import {
   ChevronFirst,
   ChevronLast,
@@ -20,6 +10,16 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
+import Spinner from '@/components/spinner';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableHeaders } from '@/components/ui/table';
+import { useTournament } from '@/context/TournamentContext';
+import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
+import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
+import { formatDate } from '@/utils/formateDate';
+import { hasPermission } from '@/utils/hasPermission';
 import TournamentTableDropdown from './TournamentTableDropdown';
 
 const TournamentTable = ({

@@ -1,12 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import { X } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
-import PhoneInput from 'react-phone-input-2';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import { Input } from '@/components/ui/input';
@@ -20,6 +13,13 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { validateEmail } from '@/utils/validateEmail';
+import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import PhoneInput from 'react-phone-input-2';
 import 'react-phone-input-2/lib/style.css';
 
 interface UserDetailsProps {
@@ -91,7 +91,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       if (newError?.status == 429 && newError?.response?.data?.message) {
         toast.error(`${newError?.response?.data?.message}`);
       } else {
-        toast.error('Failed to craete new user.');
+        toast.error('Failed to create new user.');
       }
     }
 
@@ -108,8 +108,13 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   const handleCreateUser = async () => {
     // Required field validations
+    if (!firstName || !lastName) {
+      toast.error('First and last name are required.');
+      return;
+    }
+
     if (!email || !subRoleCategory) {
-      toast.error('Email and Sub-Role Category are required');
+      toast.error('Email and Sub-Role Category are required.');
       return;
     }
 
@@ -129,8 +134,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         tournamentId: String(tournamentId)
       });
       onClose();
-    } catch (error) {
-      console.log('error');
+    } catch (error: any) {
+      console.log('error', error);
     }
   };
 
@@ -183,8 +188,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 index < currentStep
                   ? 'bg-maroon text-white'
                   : currentStep === index
-                    ? 'bg-maroon text-white'
-                    : 'border border-gray-300 bg-white text-black'
+                  ? 'bg-maroon text-white'
+                  : 'border border-gray-300 bg-white text-black'
               )}
             >
               {index < currentStep ? (
@@ -309,7 +314,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 const validate = validateEmail(email);
 
                 if (!selectedRoleCategory) {
-                  toast.error('Please select a role category before proceeding next.');
+                  toast.error(
+                    'Please select a role category before proceeding next.'
+                  );
                   return;
                 }
 

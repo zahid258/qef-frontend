@@ -1,4 +1,11 @@
 'use client';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Lock } from 'lucide-react';
+import Image from 'next/image';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
+import * as z from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -12,13 +19,6 @@ import Logo from '@/public/logo.svg';
 import { useResetPassword } from '@/react-query/hooks/auth/updatePassword';
 import { AuthFormProps } from '@/types';
 import { validatePassword } from '@/utils/validatePassword';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Lock } from 'lucide-react';
-import Image from 'next/image';
-import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
-import * as z from 'zod';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 const formSchema = z

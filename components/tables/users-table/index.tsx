@@ -119,8 +119,10 @@ const UserTable: React.FC<UserTableProps> = ({
 
   useEffect(() => {
     if (activeTab === 'Active') {
+      setCurrentPage(1);
       setStatusFilter('approved');
     } else {
+      setCurrentPage(1);
       setStatusFilter('disabled');
     }
   }, [activeTab]);

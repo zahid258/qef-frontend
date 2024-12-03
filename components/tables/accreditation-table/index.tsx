@@ -1,6 +1,4 @@
 'use client';
-import { Table, TableHeaders } from '@/components/ui/table';
-import { formatDate } from '@/utils/formateDate';
 import {
   ChevronFirst,
   ChevronLast,
@@ -8,6 +6,8 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { useState } from 'react';
+import { Table, TableHeaders } from '@/components/ui/table';
+import { formatDate } from '@/utils/formateDate';
 
 type AccreditationTableProps = {
   onStatusClick: (status: string, id: any) => void;

@@ -39,17 +39,6 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
     },
     ref
   ) => {
-    // const handlePrint = () => {
-    //   if (ref && typeof ref !== 'function' && ref.current) {
-    //     const printContents = ref.current.innerHTML;
-    //     const originalContents = document.body.innerHTML;
-    //     document.body.innerHTML = printContents;
-    //     window.print();
-    //     document.body.innerHTML = originalContents;
-    //     window.location.reload();
-    //   }
-    // };
-
     return (
       <div
         ref={ref}
@@ -83,7 +72,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
               className={`w-full max-w-[500px] ${
                 accreditation
                   ? 'absolute left-1/2 flex -translate-x-1/2 transform flex-col items-center justify-center'
-                  : 'absolute left-0'
+                  : 'absolute left-0 flex-row'
               }`}
             >
               <div className="flex items-start space-x-4 px-4 text-black">
