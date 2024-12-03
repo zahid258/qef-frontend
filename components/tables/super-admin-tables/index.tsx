@@ -1,19 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
-import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
-import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
-import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Table, TableHeaders } from '@/components/ui/table';
-import { IAdminUser } from '@/interface/super-admin/getAllAdminUser';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
-import { useGetSuperAdminUsers } from '@/react-query/hooks/superAdminUser/useGetAllSuperAdminUsers';
-import { formatDate } from '@/utils/formateDate';
 import {
   BanIcon,
   CheckCircle,
@@ -30,6 +16,20 @@ import {
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
+import DisableSuperAdminModal from '@/components/modal/disable-super-admin-modal';
+import EnableSuperAdminModal from '@/components/modal/enable-super-admin-modal';
+import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableHeaders } from '@/components/ui/table';
+import { IAdminUser } from '@/interface/super-admin/getAllAdminUser';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
+import { useGetSuperAdminUsers } from '@/react-query/hooks/superAdminUser/useGetAllSuperAdminUsers';
+import { formatDate } from '@/utils/formateDate';
 import ThreeDotsButton from '../../ui/three-dots-button';
 
 interface SuperAdminTableProps {

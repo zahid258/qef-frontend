@@ -1,15 +1,15 @@
 /* eslint-disable max-lines */
 'use client';
+import { signOut, useSession } from 'next-auth/react';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import BaseLayout from '@/components/layout/BaseLayout';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import LogoutModal from '@/components/modal/logout-modal';
 import { useUpdatePassword } from '@/react-query/hooks/auth/useResetPassword';
 import { formatDate } from '@/utils/formateDate';
-import { signOut, useSession } from 'next-auth/react';
-import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { toast } from 'react-hot-toast';
 
 const AdminProfile = () => {
   const [showChangePassword, setShowChangePassword] = useState(false);
