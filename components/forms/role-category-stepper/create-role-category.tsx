@@ -1334,19 +1334,7 @@ export const CreateRoleCategory: React.FC = () => {
                           onChange={(e) =>
                             handleInputChange(field.field_name, e.target.value)
                           }
-                          onBlur={(e) => {
-                            const value = e.target.value;
-
-                            if (
-                              field.field_name.toLowerCase().includes('email')
-                            ) {
-                              const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-                              if (!emailPattern.test(value)) {
-                                toast.error('Invalid email format');
-                              }
-                            }
-                          }}
+                          disabled
                           className="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white"
                         />
                         {field.field_id < 3 && (
@@ -1451,8 +1439,6 @@ export const CreateRoleCategory: React.FC = () => {
                   </Button>
                 )}
               </div>
-
-              {/* // )} */}
 
               {currentStep === steps.length - 1 && (
                 <Button className="bg-maroon text-white" onClick={handleCreate}>

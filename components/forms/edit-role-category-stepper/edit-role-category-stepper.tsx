@@ -1452,19 +1452,7 @@ export const EditRoleCategory: React.FC = () => {
                           onChange={(e) =>
                             handleInputChange(field.field_name, e.target.value)
                           }
-                          onBlur={(e) => {
-                            const value = e.target.value;
-
-                            if (
-                              field.field_name.toLowerCase().includes('email')
-                            ) {
-                              const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-                              if (!emailPattern.test(value)) {
-                                toast.error('Invalid email format');
-                              }
-                            }
-                          }}
+                          disabled
                           className="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white"
                         />
                         {field.field_id < 3 && (
@@ -1583,32 +1571,6 @@ export const EditRoleCategory: React.FC = () => {
               )}
             </div>
           </div>
-          {/* <div className="mt-8 flex justify-between">
-            <Button
-              className="bg-gray-300 text-black"
-              onClick={prevStep}
-              disabled={currentStep === 0}
-            >
-              {currentStep === 0 ? 'Discard' : 'Back'}
-            </Button>
-            {currentStep < steps.length - 1 && (
-              <Button
-                className="bg-maroon text-white hover:bg-darkmaroon"
-                onClick={nextStep}
-                disabled={isEditingRole}
-              >
-                Next
-              </Button>
-            )}
-            {currentStep === steps.length - 1 && (
-              <Button
-                className="bg-maroon text-white hover:bg-darkmaroon"
-                onClick={handleCreate}
-              >
-                Save Changes
-              </Button>
-            )}
-          </div> */}
         </form>
       </Form>
       {/* Cropper Dialog */}
