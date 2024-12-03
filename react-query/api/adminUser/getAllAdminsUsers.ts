@@ -11,7 +11,7 @@ export const getAdminUsers = async (
         Authorization: `Bearer ${token}`,
       },
       params: {
-        tournamentId, // Add tournamentId as query parameter
+        tournamentId, 
       },
     });
 
