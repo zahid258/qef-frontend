@@ -268,7 +268,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                             <Badge className="tealGreen-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
                               {user.status}
                             </Badge>
-                          ) : user.status === 'Invited' ? (
+                          ) : user.status === 'invited' ? (
                             <Badge className="gray-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
                               {user.status}
                             </Badge>
@@ -280,7 +280,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                             <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
                               {user.status}
                             </Badge>
-                          ) : user.status === 'Inactive' ? (
+                          ) : user.status === 'disabled' ? (
                             <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
                               {user.status}
                             </Badge>
