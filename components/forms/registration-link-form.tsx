@@ -79,11 +79,15 @@ export default function RegistrationForm() {
       return;
     }
 
+    if (!formData.phoneNumber || !/^\d{11,14}$/.test(formData.phoneNumber)) {
+      toast.error('Please enter a valid phone number');
+      return;
+    }
+
     if (!formData.subRoleCategory) {
       toast.error('Sub-role category is required');
       return;
     }
-
 
     const registrationData = {
       email: formData.email,

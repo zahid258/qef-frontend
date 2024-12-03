@@ -22,6 +22,7 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Table, TableHeaders } from '@/components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import NotPrinted from '@/public/notPrint.svg';
@@ -49,7 +50,8 @@ interface UserTableProps {
   filters: Filters;
   setBadgeOpen: any;
   setBadge: any;
-  activeTab?: any;
+  activeTabProp?: string;
+  onTabChange?: (tab: string) => void;
 }
 
 const UserTable: React.FC<UserTableProps> = ({
@@ -59,7 +61,8 @@ const UserTable: React.FC<UserTableProps> = ({
   setBadgeOpen,
   setBadge,
   filters,
-  activeTab
+  activeTabProp,
+  onTabChange
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
@@ -76,6 +79,8 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [userId, setUserId] = useState<number>();
+  const [activeTab, setActiveTab] = useState(activeTabProp || 'Active');
+  const tabs = ['Active', 'Inactive'];
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -121,11 +126,12 @@ const UserTable: React.FC<UserTableProps> = ({
     if (activeTab === 'Active') {
       setCurrentPage(1);
       setStatusFilter('approved');
-    } else {
+    } else if (activeTab === 'Inactive') {
       setCurrentPage(1);
       setStatusFilter('disabled');
     }
-  }, [activeTab]);
+    onTabChange?.(activeTab);
+  }, [activeTab, onTabChange]);
 
   // Fetch users using the custom hook
   const { data } = useGetAllUsers(
@@ -249,38 +255,61 @@ const UserTable: React.FC<UserTableProps> = ({
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
         {/* Pagination Controls */}
-        <div className="flex items-center space-x-1">
-          <button
-            onClick={() => setCurrentPage(1)}
-            disabled={currentPage === 1}
-            className="rounded-full text-gray-600"
-          >
-            <ChevronFirst />
-          </button>
-          <button
-            onClick={handlePrevPage}
-            disabled={currentPage === 1}
-            className="rounded-full text-gray-600"
-          >
-            <ChevronLeft />
-          </button>
-          <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
-            {currentPage}
+        <div className='flex justify-between gap-4'>
+          <div className="flex items-center space-x-1">
+            <button
+              onClick={() => setCurrentPage(1)}
+              disabled={currentPage === 1}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronFirst />
+            </button>
+            <button
+              onClick={handlePrevPage}
+              disabled={currentPage === 1}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronLeft />
+            </button>
+            <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
+              {currentPage}
+            </div>
+            <button
+              onClick={handleNextPage}
+              disabled={currentPage === totalPages}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronRight />
+            </button>
+            <button
+              onClick={() => setCurrentPage(totalPages)}
+              disabled={currentPage === totalPages}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronLast />
+            </button>
           </div>
-          <button
-            onClick={handleNextPage}
-            disabled={currentPage === totalPages}
-            className="rounded-full text-gray-600"
-          >
-            <ChevronRight />
-          </button>
-          <button
-            onClick={() => setCurrentPage(totalPages)}
-            disabled={currentPage === totalPages}
-            className="rounded-full text-gray-600"
-          >
-            <ChevronLast />
-          </button>
+          {/* Tabs */}
+          <Tabs defaultValue={activeTab}>
+            <TabsList className="flex !h-auto w-full flex-row !bg-transparent">
+              <div className="space-x-2">
+                {tabs.map((tab: string, index: number) => (
+                  <TabsTrigger
+                    key={index}
+                    onClick={() => {
+                      setActiveTab(tab);
+                    }}
+                    className={`rounded-xl !bg-transparent bg-none px-4 py-2 !text-black shadow-xl transition-all ${
+                      activeTab === tab ? '!bg-maroon !text-white' : ''
+                    }`}
+                    value={tab}
+                  >
+                    {tab}
+                  </TabsTrigger>
+                ))}
+              </div>
+            </TabsList>
+          </Tabs>
         </div>
 
         {/* Page Info */}

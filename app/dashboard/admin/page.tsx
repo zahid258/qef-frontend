@@ -42,7 +42,7 @@ export default function Admin() {
         />
       </div>
 
-      <div className="col-span-12 mt-10 lg:col-span-4">
+      <div className="col-span-12  lg:col-span-4">
         {activeModal === 'invite' && <InviteAdminForm onClose={closeModal} />}
 
         {activeModal === 'details' && selectedAdmin && (

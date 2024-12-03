@@ -94,7 +94,7 @@ const AdminProfile = () => {
 
   return (
     <>
-      <BaseLayout title="Supervisor Profile">
+      <BaseLayout title="Admin Profile">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             {/* General Information Section */}
@@ -109,7 +109,7 @@ const AdminProfile = () => {
                     type="text"
                     title="name"
                     className="w-full rounded-lg border border-gray-300 bg-gray-100 p-2 text-gray-700 md:flex-1"
-                    value={`${firstName || 'Full'} ${lastName || 'Name'}`}
+                    value={`${firstName || 'Full'} ${lastName || ''}`}
                     readOnly
                   />
                 </div>

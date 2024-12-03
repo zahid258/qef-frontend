@@ -23,13 +23,13 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableHeaders } from '@/components/ui/table';
+import { IAdminUser } from '@/interface/super-admin/getAllAdminUser';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
-import { formatDate } from '@/utils/formateDate';
-import { Table, TableHeaders } from '@/components/ui/table';
 import { useGetSuperAdminUsers } from '@/react-query/hooks/superAdminUser/useGetAllSuperAdminUsers';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
-import { IAdminUser } from '@/interface/super-admin/getAllAdminUser';
+import { formatDate } from '@/utils/formateDate';
 import ThreeDotsButton from '../../ui/three-dots-button';
 
 interface SuperAdminTableProps {

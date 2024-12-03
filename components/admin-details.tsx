@@ -1,12 +1,12 @@
 'use client';
 import { Edit3, Trash2, X } from 'lucide-react';
-import React, { useEffect } from 'react';
 import { useSession } from 'next-auth/react';
+import React, { useEffect } from 'react';
 import toast from 'react-hot-toast';
-import { IAdminUser } from '@/interface/admin/getAllAdmins';
-import { formatDate } from '@/utils/formateDate';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { CustomUser } from '@/auth.config';
+import { IAdminUser } from '@/interface/admin/getAllAdmins';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
+import { formatDate } from '@/utils/formateDate';
 
 interface AdminDetailsProps {
   admin: IAdminUser;

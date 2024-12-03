@@ -2,7 +2,7 @@
 'use client';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import { CustomUser } from '@/auth.config';
@@ -33,7 +33,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
-
+  const [initialUserData, setInitialUserData] = useState<IUser>(user);
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
@@ -51,11 +51,13 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     formFieldsData?.formFields.map((field) => field.field_name) || [];
 
   const handleInputChange = (field: keyof IUser, value: any) => {
-    if (field === 'email' && !validateEmail(value)) {
-      return;
-    }
     setFormData((prevData) => ({ ...prevData, [field]: value }));
   };
+
+  useEffect(() => {
+    setInitialUserData(user);
+    setFormData(user);
+  }, [user]);
 
   const handleSaveClick = () => {
     setIsSaveModalOpen(true);
@@ -69,36 +71,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
 
   const handleDiscard = () => {
     setIsDiscardModalOpen(false);
-
-    setFormData((prevData: any) => {
-      const updatedData = { ...prevData };
-
-      if (fieldNames.includes('First Name')) {
-        updatedData.firstName = '';
-      }
-
-      if (fieldNames.includes('Email Address')) {
-        updatedData.email = '';
-      }
-
-      if (fieldNames.includes('Last Name')) {
-        updatedData.lastName = '';
-      }
-
-      if (fieldNames.includes('Sub Role')) {
-        updatedData.subRole = '';
-      }
-
-      if (fieldNames.includes('QID/Passport Number')) {
-        updatedData.phoneNumber = '';
-      }
-
-      if (fieldNames.includes('Designation')) {
-        updatedData.designation = '';
-      }
-
-      return updatedData;
-    });
+    setFormData(initialUserData);
+    onClose();
   };
 
   const handleSave = async () => {

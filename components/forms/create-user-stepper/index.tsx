@@ -5,10 +5,12 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
+import DiscardChangesModal from '@/components/modal/discard-changes-modal';
+import { validateFileSize } from '@/components/pages/badge-configuration/utils';
 import { Input } from '@/components/ui/input';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
@@ -34,7 +36,7 @@ const steps = [
 ];
 
 const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
-  const [currentStep, setCurrentStep] = useState(1);
+  const [currentStep, setCurrentStep] = useState(0);
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [firstName, setFirstName] = useState<string>('');
@@ -45,7 +47,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [qidPassport, setQidPassport] = useState<string>('');
   const [affiliation, setAffiliation] = useState<string>('');
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
-
+  const [discardModal, setDiscardModal] = useState(false);
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
@@ -151,6 +153,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       // Reset fields relevant to Step 1
       setEmail('');
       setSelectedRoleCategory('');
+      setCurrentStep(0);
     } else if (currentStep === 2) {
       // Reset fields relevant to Step 2
       setFirstName('');
@@ -160,6 +163,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       setSubRoleCategory('');
       setQidPassport('');
       setAffiliation('');
+      setCurrentStep(1);
     }
   };
 
@@ -167,6 +171,17 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     const file = e.target.files ? e.target.files[0] : undefined;
     setProfileImage(file);
   };
+
+  const subRoleEmpty = !(email.trim() || selectedRoleCategory.trim());
+  const userInfoEmpty = !(
+    firstName.trim() ||
+    lastName.trim() ||
+    phoneNumber.trim() ||
+    designation.trim() ||
+    subRoleCategory.trim() ||
+    qidPassport.trim() ||
+    affiliation.trim()
+  );
 
   return (
     <div className="w-full">
@@ -296,9 +311,10 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
             <button
               className="w-1/3 rounded-lg border border-gray-300 bg-gray-100 py-2 text-gray-600"
               onClick={(e) => {
-                e.preventDefault(); // Prevent any unintended form submission
-                handleDiscardFields(); // Reset fields
+                e.preventDefault();
+                setDiscardModal(true);
               }}
+              disabled={subRoleEmpty}
             >
               Discard
             </button>
@@ -486,7 +502,19 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                             id="fileInput"
                             accept="image/*"
                             className="sr-only"
-                            onChange={handleFileChange}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+
+                              if (!validateFileSize(file.size)) {
+                                toast.error(
+                                  'Image size must be less than 10MB'
+                                );
+                                e.target.value = '';
+                                return;
+                              }
+                              handleFileChange(e);
+                            }}
                           />
                         </p>
                       </div>
@@ -513,7 +541,10 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
           <div className="mt-4 flex justify-between">
             <button
               className="w-1/3 rounded-lg border border-gray-300 bg-gray-100 py-2 text-gray-600"
-              onClick={onClose}
+              disabled={userInfoEmpty}
+              onClick={() => {
+                setDiscardModal(true);
+              }}
             >
               Discard
             </button>
@@ -533,6 +564,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
           </div>
         </div>
       )}
+      <DiscardChangesModal
+        closeModal={() => setDiscardModal(false)}
+        isModalOpen={discardModal}
+        handleDiscard={handleDiscardFields}
+      />
     </div>
   );
 };

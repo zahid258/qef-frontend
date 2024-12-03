@@ -18,8 +18,8 @@ interface InviteAdminFormProps {
 }
 
 const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
-  const [fullName, setFullName] = useState('Tiffany Dibbert');
-  const [email, setEmail] = useState('tiffany_dibbert@gmail.com');
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
   const [assignedRoles, setAssignedRoles] = useState<number[]>([]);
   const [isInviteModalOpen, setInviteModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
@@ -80,13 +80,6 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     setInviteModalOpen(true);
   };
 
-  const handleDiscard = (e: any) => {
-    e.preventDefault();
-    setFullName('');
-    setEmail('');
-    setAssignedRoles([]);
-  };
-
   const handleRoleToggle = (roleId: number) => {
     setAssignedRoles((prevRoles) => {
       if (prevRoles.includes(roleId)) {
@@ -125,6 +118,9 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     setDiscardModalOpen(false);
     onClose();
   };
+  const isDiscardDisabled =
+    !fullName.trim() && !email.trim() && assignedRoles.length === 0;
+
   return (
     <>
       <div className="mb-4 flex items-center justify-between">
@@ -191,7 +187,12 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
         </div>
 
         <div className="mt-6 flex items-center justify-end space-x-4">
-          <Button variant="faded" onClick={handleDiscard}>
+          <Button
+            type="button"
+            variant="faded"
+            disabled={isDiscardDisabled}
+            onClick={() => setDiscardModalOpen(true)}
+          >
             Discard
           </Button>
           <Button
