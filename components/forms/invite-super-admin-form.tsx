@@ -3,9 +3,9 @@ import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { validateEmail } from '@/utils/validateEmail';
 import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
 import { CustomUser } from '@/auth.config';
-import { validateEmail } from '@/utils/validateEmail';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardInviteModal from '../modal/discard-invite-modal';
 import InviteSuperAdminModal from '../modal/invite-super-admin-modal';
@@ -115,7 +115,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
           <input
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => setEmail(e.target.value.toLowerCase())}
             placeholder="fluscott0@qef.com"
             className="mt-1 block w-full rounded-md border-gray-300 bg-white p-2 text-black shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
           />

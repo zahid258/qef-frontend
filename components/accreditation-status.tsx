@@ -1,8 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
 import React from 'react';
-import BadgePreviewDynamic from './badge-preview-dynamic';
-import { badgeDimensions } from './pages/badge-configuration/badge-preview';
+import UserFullDetails from './pages/users/user-full-details';
 
 interface AccreditationStatusProps {
   onClose: () => void;
@@ -15,14 +14,11 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
   activeTab,
   userDetails
 }) => {
-  const previewImage: any = '/images.jpg';
-  const isEditing = false;
-
   const notes =
     'Your registration has been approved. Please proceed to collect your badge at the registration counter during office hours (9 AM - 5 PM).';
 
   return (
-    <div className=" w-full max-w-[450px] ">
+    <div className=" w-full ">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <h2 className="pt-2 text-lg text-black">Registration Status</h2>
@@ -71,20 +67,17 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
       {((userDetails?.printCount > 0 &&
         (activeTab == 'Collected' || activeTab == 'Printed')) ||
         userDetails?.status?.toLowerCase() === 'approved') && (
-        <div className="relative mt-4  rounded-md bg-white shadow-md">
+        <div className="relative mt-4  rounded-lg  bg-white shadow-md">
           <div className="mt-4 rounded-md p-3 text-white shadow-md">
             <p className="mb-2 text-xs font-medium uppercase text-gray-500">
               Badge Preview
             </p>
             <div className="h-full bg-black">
-              <BadgePreviewDynamic
-                previewImage={previewImage}
-                isEditing={isEditing}
-                selectedSize={userDetails?.badge?.size ?? 'A5'}
-                badgeDimensions={badgeDimensions}
-                hideTitle={true}
-                accreditionPortal={true}
-                userDetails={userDetails}
+              <UserFullDetails
+                redirect={false}
+                user={userDetails}
+                onClose={() => {}}
+                accreditation={true}
               />
             </div>
           </div>

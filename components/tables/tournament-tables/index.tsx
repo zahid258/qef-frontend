@@ -81,8 +81,9 @@ const TournamentTable = ({
     setIsVerifyModalOpen(true);
   };
 
-  const handleDuplicateTournament = () => {
-    router.push(`/duplicate`);
+  const handleDuplicateTournament = (selectedTournament: any) => {
+    const query = encodeURIComponent(JSON.stringify(selectedTournament));
+    router.push(`/duplicate?selectedTournament=${query}`);
   };
 
   const sortedTournaments =

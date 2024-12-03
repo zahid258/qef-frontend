@@ -1,7 +1,8 @@
 /* eslint-disable max-lines */
 'use client';
 import Image from 'next/image';
-import React, { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import DuplicateTournamentTable from '@/components/tables/duplicate-tournament-table';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import { duplicateSteps } from '@/constants/steps';
 import { cn } from '@/lib/utils';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
+
 import DuplicateRoleCategoryForm from '../duplicate-role-category-form';
 import DuplicateTournamentForm from '../duplicate-tournament-form';
 
@@ -27,6 +29,18 @@ export const CreateDuplicateCategory: React.FC = () => {
   const [checkValidation, setcheckValidation] = useState(false);
   const [discardModal, setDiscardModal] = useState(false);
   const [disable, setIsDisable] = useState(true);
+  const searchParams = useSearchParams();
+  const [redirectPotal, setRedirectPortal] = useState(false);
+  useEffect(() => {
+    const tournament = searchParams.get('selectedTournament');
+
+    if (tournament) {
+      const parsedData = JSON.parse(decodeURIComponent(tournament));
+      setIsTableRowData(parsedData);
+      setCurrentStep(1);
+      setRedirectPortal(true);
+    }
+  }, [searchParams]);
 
   const nextStep = async () => {
     if (tableRowData) {
@@ -56,12 +70,12 @@ export const CreateDuplicateCategory: React.FC = () => {
   const onRowData = (tableRowData: any) => {
     setIsTableRowData(tableRowData);
   };
+  const router = useRouter();
 
-  // If the user does not have the required permission, redirect them
-  // if (!hasPermission('Duplicate Tournaments')) {
-  //   router.push('/portal');
-  //   return null;
-  // }
+  const goBack = () => {
+    router.push('/portal');
+  };
+
   return (
     <div className="mx-auto flex w-full flex-col  ">
       {/* Stepper */}
@@ -218,8 +232,11 @@ export const CreateDuplicateCategory: React.FC = () => {
       </div>
 
       {currentStep === 0 ? (
-        <DuplicateTournamentTable onRowClick={onRowData} />
-      ) : currentStep === 1 ? (
+        <DuplicateTournamentTable
+          onRowClick={onRowData}
+          tableRowData={tableRowData}
+        />
+      ) : tableRowData && currentStep === 1 ? (
         <DuplicateTournamentForm
           tableRowData={tableRowData}
           modelOpen={isModalOpen}
@@ -252,8 +269,14 @@ export const CreateDuplicateCategory: React.FC = () => {
           <div className="flex gap-5">
             <Button
               className="bg-black40 text-black hover:bg-black50"
-              onClick={prevStep}
-              disabled={currentStep === 0}
+              onClick={
+                redirectPotal
+                  ? goBack
+                  : tableRowData && currentStep === 0
+                  ? () => setIsTableRowData(undefined)
+                  : prevStep
+              }
+              disabled={tableRowData ? false : true}
             >
               {currentStep ? 'Back' : 'Discard'}
             </Button>

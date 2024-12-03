@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 'use client';
 import { X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -5,13 +6,13 @@ import toast from 'react-hot-toast';
 import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { validateEmail } from '@/utils/validateEmail';
-import { Button } from './ui/button';
-import { Input } from './ui/input';
-import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import ButtonLoader from './loaders/ButtonLoader';
-import { Checkbox } from './ui/checkbox';
+import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import DiscardChangesModal from './modal/discard-changes-modal';
 import SaveChangesModal from './modal/save-changes-modal';
+import { Button } from './ui/button';
+import { Checkbox } from './ui/checkbox';
+import { Input } from './ui/input';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
@@ -39,7 +40,7 @@ const SupervisorAddSubRoleCategories: React.FC<
     }
   ]);
   const [errors, setErrors] = useState<{
-    [key: number]: { name?: string; last?: string, email?: string };
+    [key: number]: { name?: string; last?: string; email?: string };
   }>({});
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -108,7 +109,6 @@ const SupervisorAddSubRoleCategories: React.FC<
     }));
   };
 
-
   const disableUser = () => {
     setUserBox((prev) =>
       prev.filter((_, index) => !selectedUsers.includes(index))
@@ -140,41 +140,41 @@ const SupervisorAddSubRoleCategories: React.FC<
         phone_number: user.phoneNumber,
         occupation: user.designation,
         national_id: user.nationalId,
-        roleCategoryId: categoryDetails.roleCategoryId || "3",
-        subRoleCategoryId: categoryDetails.subRoleCategoryId || "2",
-        status: false,
+        roleCategoryId: categoryDetails.roleCategoryId || '3',
+        subRoleCategoryId: categoryDetails.subRoleCategoryId || '2',
+        status: false
       };
-
 
       registerUser(registrationData);
       handleDiscard();
     });
   };
 
-
   const handleCancel = () => {
     setIsDiscardChanges(true);
   };
 
   const handleSave = () => {
-    const newErrors: { [key: number]: { name?: string; last?: string; email?: string } } = {};
+    const newErrors: {
+      [key: number]: { name?: string; last?: string; email?: string };
+    } = {};
     let hasError = false;
 
     userBox.forEach((user, index) => {
       newErrors[index] = {};
 
       if (!user.firstName.trim()) {
-        newErrors[index].name = "First name is required";
+        newErrors[index].name = 'First name is required';
         hasError = true;
       }
 
       if (!user.lastName.trim()) {
-        newErrors[index].last = "Last name is required";
+        newErrors[index].last = 'Last name is required';
         hasError = true;
       }
 
       if (!user.email.trim()) {
-        newErrors[index].email = "Email is required";
+        newErrors[index].email = 'Email is required';
         hasError = true;
         return;
       }
@@ -184,14 +184,12 @@ const SupervisorAddSubRoleCategories: React.FC<
       }
     });
 
-
     if (hasError) {
       setErrors(newErrors);
     } else {
       setIsSaveChanges(true);
     }
   };
-
 
   useEffect(() => {
     if (registrationSuccess) {
@@ -204,35 +202,32 @@ const SupervisorAddSubRoleCategories: React.FC<
   }, [registrationSuccess, registrationError]);
 
   const toggleSelectUser = (index: number) => {
-    setSelectedUsers(
-      (prev) =>
-        prev.includes(index)
-          ? prev.filter((i) => i !== index)
-          : [...prev, index]
+    setSelectedUsers((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
     );
   };
 
   const handleDiscard = () => {
-    setUserBox([{
-      id: Math.random().toString(),
-      subRoleCategoryId: '',
-      firstName: '',
-      lastName: '',
-      email: '',
-      phoneNumber: '',
-      designation: '',
-      nationalId: '',
-      affiliation: '',
-      nationality: '',
-      profileImage: null
-    }]);
+    setUserBox([
+      {
+        id: Math.random().toString(),
+        subRoleCategoryId: '',
+        firstName: '',
+        lastName: '',
+        email: '',
+        phoneNumber: '',
+        designation: '',
+        nationalId: '',
+        affiliation: '',
+        nationality: '',
+        profileImage: null
+      }
+    ]);
     setErrors({});
-  }
+  };
   const isEmpty = !userBox.some(
-    (user) =>
-      user.firstName || user.lastName || user.email
+    (user) => user.firstName || user.lastName || user.email
   );
-
 
   return (
     <>
@@ -272,8 +267,9 @@ const SupervisorAddSubRoleCategories: React.FC<
                   <Checkbox
                     checked={selected}
                     onClick={() => toggleSelectUser(index)}
-                    className={`rounded-md border-2 border-white p-2 ${selected && '!bg-gold'
-                      }`}
+                    className={`rounded-md border-2 border-white p-2 ${
+                      selected && '!bg-gold'
+                    }`}
                   />
                   <span className="text-white">User {index + 1}</span>
                 </div>
@@ -316,16 +312,19 @@ const SupervisorAddSubRoleCategories: React.FC<
                     className="text-gray-800"
                     value={user.email || ''}
                     onChange={(e) =>
-                      handleInputChange(index, 'email', e.target.value)
+                      handleInputChange(
+                        index,
+                        'email',
+                        e.target.value.toLowerCase()
+                      )
                     }
                   />
                   {errors[index]?.email && (
                     <p className="text-red-500">{errors[index].email}</p>
                   )}
-
                 </div>
               </div>
-            )
+            );
           })}
         </div>
 

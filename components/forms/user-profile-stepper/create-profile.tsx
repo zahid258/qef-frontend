@@ -249,6 +249,9 @@ export const CreateProfileOne: React.FC<ProfileFormType> = ({
                           disabled={loading}
                           placeholder="johndoe@gmail.com"
                           {...field}
+
+                          onChange={(e) => field.onChange(e.target.value.toLowerCase())}
+
                         />
                       </FormControl>
                       <FormMessage />

@@ -15,20 +15,20 @@ import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUser from '@/components/floating-menu-user';
+import DisableUserModal from '@/components/modal/disable-user-model';
+import EnableUserModal from '@/components/modal/enable-user-modal';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableHeaders } from '@/components/ui/table';
 import { useTournament } from '@/context/TournamentContext';
-import NotPrinted from '@/public/notPrint.svg';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import NotPrinted from '@/public/notPrint.svg';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
-import { Table, TableHeaders } from '@/components/ui/table';
-import DisableUserModal from '@/components/modal/disable-user-model';
-import EnableUserModal from '@/components/modal/enable-user-modal';
 import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
@@ -49,6 +49,7 @@ interface UserTableProps {
   filters: Filters;
   setBadgeOpen: any;
   setBadge: any;
+  activeTab?: any;
 }
 
 const UserTable: React.FC<UserTableProps> = ({
@@ -57,7 +58,8 @@ const UserTable: React.FC<UserTableProps> = ({
   onEditUser,
   setBadgeOpen,
   setBadge,
-  filters
+  filters,
+  activeTab
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
@@ -96,9 +98,10 @@ const UserTable: React.FC<UserTableProps> = ({
 
   const { mutate: deleteUser } = useDeleteAdminUser();
 
-  const { mutateAsync: updateAdminStatus, isPending } = useEnableDisableAdminUser({
-    token
-  });
+  const { mutateAsync: updateAdminStatus, isPending } =
+    useEnableDisableAdminUser({
+      token
+    });
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -113,6 +116,16 @@ const UserTable: React.FC<UserTableProps> = ({
   useEffect(() => {
     setIsFloatingMenuVisible(selectedUserIds.size > 0);
   }, [selectedUserIds]);
+
+  useEffect(() => {
+    if (activeTab === 'Active') {
+      setCurrentPage(1);
+      setStatusFilter('approved');
+    } else {
+      setCurrentPage(1);
+      setStatusFilter('disabled');
+    }
+  }, [activeTab]);
 
   // Fetch users using the custom hook
   const { data } = useGetAllUsers(
@@ -232,16 +245,6 @@ const UserTable: React.FC<UserTableProps> = ({
     setIsSelectAll(false);
   };
 
-  const toggleApproved = () => {
-    setCurrentPage(1); // Reset to the first page
-    setStatusFilter('approved');
-  };
-
-  const toggleDisabled = () => {
-    setCurrentPage(1); // Reset to the first page
-    setStatusFilter('disabled');
-  };
-
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
@@ -277,22 +280,6 @@ const UserTable: React.FC<UserTableProps> = ({
             className="rounded-full text-gray-600"
           >
             <ChevronLast />
-          </button>
-        </div>
-
-        {/* Toggle Buttons */}
-        <div className="flex items-center space-x-4">
-          <button
-            onClick={toggleApproved}
-            className="rounded-lg bg-green-500 px-4 py-2 text-white hover:bg-green-600"
-          >
-            Approved
-          </button>
-          <button
-            onClick={toggleDisabled}
-            className="rounded-lg bg-red-500 px-4 py-2 text-white hover:bg-red-600"
-          >
-            Disabled
           </button>
         </div>
 

@@ -1221,6 +1221,9 @@ export const CreateRoleCategory: React.FC = () => {
                                   label="Email Address of Supervisor"
                                   placeholder="jstephen@novalabs-qa.com"
                                   {...field}
+                                  onChange={(e) =>
+                                    field.onChange(e.target.value.toLowerCase())
+                                  }
                                 />
                               </FormControl>
                               <FormMessage>

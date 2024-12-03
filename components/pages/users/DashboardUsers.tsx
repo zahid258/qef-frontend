@@ -72,6 +72,9 @@ const DashboardUsers = () => {
     tournamentId: String(tournamentId)
   });
 
+  if (openBadge) {
+    // TODO
+  }
   const dummyUser: IUser = {
     id: String(user?.id),
     first_name: 'Example',
@@ -223,7 +226,6 @@ const DashboardUsers = () => {
       >
         <div className="items-center justify-between md:flex">
           <div className="mb-6 flex space-x-6 text-lg text-black">Users</div>
-
           <div className="mb-6 flex items-center space-x-4">
             {/* Filter Dropdown */}
             <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
@@ -387,7 +389,7 @@ const DashboardUsers = () => {
           onEditUser={handleEditUser}
           filters={filters}
           selectedUser={selectedUser}
-          editingUser={editingUser} // Pass the editingUser state
+          editingUser={editingUser}
           newUserModalOpen={showNewUserModal}
         />
       </div>
@@ -405,8 +407,6 @@ const DashboardUsers = () => {
           ) : selectedUser && openBadge === false ? (
             <UserDetails
               user={selectedUser}
-              // setBadge={setBadge}
-              // setBadgeOpen={setBadgeOpen}
               onClose={() => setSelectedUser(null)}
               onUpdate={handleUserUpdate}
               onEditUser={handleEditUser}

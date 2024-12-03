@@ -5,10 +5,11 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
-import { ERROR_MESSAGES } from '@/constants/errorMessage';
-import { Input } from '@/components/ui/input';
 import { CustomUser } from '@/auth.config';
+import { Input } from '@/components/ui/input';
+import { ERROR_MESSAGES } from '@/constants/errorMessage';
+import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
+import { formatDate } from '@/utils/formateDate';
 import DateRangeSelector from '../date-range-picker-calander';
 import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
 import DiscardChangesModal from '../modal/discard-changes-modal';
@@ -270,7 +271,7 @@ const DuplicateTournamentForm = ({
               label="Start Date *"
               placeholder="Oct 2, 2024"
               className="w-full bg-white"
-              value={startInput}
+              value={startInput || formatDate(startDate)}
               onChange={(e) => setStartInput(e.target.value)}
               onBlur={(e) => handleInputBlur(e.target.value, 'start')}
             />
@@ -278,7 +279,7 @@ const DuplicateTournamentForm = ({
               label="End Date *"
               placeholder="Sep 29, 2024"
               className="w-full bg-white"
-              value={endInput}
+              value={endInput || formatDate(endDate)}
               onChange={(e) => setEndInput(e.target.value)}
               onBlur={(e) => handleInputBlur(e.target.value, 'end')}
             />

@@ -62,6 +62,7 @@ interface ProductFormProps {
   categories: any;
 }
 
+// eslint-disable-next-line import/no-unused-modules
 export const EmployeeForm: React.FC<ProductFormProps> = ({
   initialData,
   categories
