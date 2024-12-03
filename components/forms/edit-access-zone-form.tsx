@@ -5,12 +5,12 @@ import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useEditAccessZone } from '@/react-query/hooks/accessZone/useEditAccessZone';
 import { CustomUser } from '@/auth.config';
+import { validateFileSize } from '@/components/pages/badge-configuration/utils';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveAccessZoneModal from '../modal/save-access-zone-modal';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
-import { validateFileSize } from '@/components/pages/badge-configuration/utils';
 
 interface EditAccessZoneFormProps {
   onClose: () => void;
@@ -104,6 +104,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
+
     if (selectedFile) {
       if (!validateFileSize(selectedFile.size)) {
         toast.error('Image size must be less than 10MB');

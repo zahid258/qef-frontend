@@ -7,11 +7,11 @@ import toast from 'react-hot-toast';
 import { useCreateAccessZone } from '@/react-query/hooks/accessZone/useCreateAccessZone';
 import { useTournament } from '@/context/TournamentContext';
 import { CustomUser } from '@/auth.config';
+import { validateFileSize } from '@/components/pages/badge-configuration/utils';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
 import DiscardChangesModal from '../modal/discard-changes-modal';
-import { validateFileSize } from '@/components/pages/badge-configuration/utils';
 
 interface CreateAccessZoneFormProps {
   onClose: () => void;
@@ -42,6 +42,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
+
     if (selectedFile) {
       if (!validateFileSize(selectedFile.size)) {
         toast.error('Image size must be less than 10MB');
