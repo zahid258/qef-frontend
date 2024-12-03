@@ -125,14 +125,15 @@ const SuperAdminTable = ({
   }, [error]);
 
   const {
-    mutate: updateAdminStatus,
+    mutateAsync: updateAdminStatus,
+    isPending,
     isError,
     isSuccess
   } = useEnableDisableAdminUser({ token });
 
-  const onConfirmEnable = () => {
+  const onConfirmEnable = async () => {
     if (selectedUserId) {
-      updateAdminStatus({ userId: selectedUserId, status: 'approved' });
+      await updateAdminStatus({ userId: selectedUserId, status: 'approved' });
 
       if (isSuccess) {
         toast.success('Admin enabled successfully.');
@@ -145,9 +146,9 @@ const SuperAdminTable = ({
     }
   };
 
-  const onConfirmDisable = () => {
+  const onConfirmDisable = async () => {
     if (selectedUserId) {
-      updateAdminStatus({ userId: selectedUserId, status: 'pending' });
+      await updateAdminStatus({ userId: selectedUserId, status: 'disabled' });
 
       if (isSuccess) {
         toast.success('Admin disabled successfully.');
@@ -424,15 +425,27 @@ const SuperAdminTable = ({
                     {formatDate(admin.created_at)}
                   </td>
                   <td className="w-32 p-4 text-center">
-                    <Badge
-                      variant={
-                        admin.status === 'approved'
-                          ? 'secondary'
-                          : 'destructive'
-                      }
-                    >
-                      {admin?.status?.toUpperCase()}
-                    </Badge>
+                    {admin?.status === 'approved' ? (
+                      <Badge className="tealGreen-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
+                        {admin?.status?.toUpperCase()}
+                      </Badge>
+                    ) : admin?.status === 'invited' ? (
+                      <Badge className="gray-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
+                        {admin?.status?.toUpperCase()}
+                      </Badge>
+                    ) : admin?.status === 'pending' ? (
+                      <Badge className="golden-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#CF951740] ">
+                        {admin?.status?.toUpperCase()}
+                      </Badge>
+                    ) : admin?.status === 'rejected' ? (
+                      <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
+                        {admin?.status?.toUpperCase()}
+                      </Badge>
+                    ) : admin?.status === 'disabled' ? (
+                      <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
+                        {admin?.status?.toUpperCase()}
+                      </Badge>
+                    ) : null}
                   </td>
                   <td className="relative p-4 text-right">
                     <div
@@ -542,11 +555,13 @@ const SuperAdminTable = ({
         isModalOpen={isEnableModalOpen}
         closeModal={closeEnableModal}
         onConfirm={onConfirmEnable}
+        isPending={isPending}
       />
       <DisableSuperAdminModal
         isModalOpen={isDisableModalOpen}
         closeModal={closeDisableModal}
         onConfirm={onConfirmDisable}
+        isPending={isPending}
       />
     </div>
   );

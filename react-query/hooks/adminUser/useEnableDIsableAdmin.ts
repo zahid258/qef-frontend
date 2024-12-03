@@ -28,6 +28,7 @@ export const useEnableDisableAdminUser = ({
     onSuccess: () => {
       queryClient.refetchQueries({ queryKey: ['adminUsers'] });
       queryClient.refetchQueries({ queryKey: ['users'] });
+      queryClient.refetchQueries({ queryKey: ['superAdminUsers'] });
     }
   });
 };

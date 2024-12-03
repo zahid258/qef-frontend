@@ -4,14 +4,16 @@ import { IAdminUserResponse } from '@/interface/super-admin/getAllAdminUser';
 
 interface UseGetAdminUsersOptions {
   token: string;
+  tournamentId: string; 
 }
 
 export const useGetAdminUsers = ({
-  token
+  token,
+  tournamentId
 }: UseGetAdminUsersOptions): UseQueryResult<IAdminUserResponse, Error> => {
   return useQuery({
-    queryKey: ['adminUsers'],
-    queryFn: () => getAdminUsers(token),
-    enabled: !!token
+    queryKey: ['adminUsers', tournamentId], 
+    queryFn: () => getAdminUsers(token, tournamentId),
+    enabled: !!token && !!tournamentId, 
   });
 };

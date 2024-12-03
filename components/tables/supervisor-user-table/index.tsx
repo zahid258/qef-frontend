@@ -23,7 +23,7 @@ import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 
 interface UserTableProps {
   searchText: string;
-  onRowClick: (user: IUser) => void;
+  onRowClick?: (user: IUser) => void;
   onEditUser: (user: IUser) => void;
   selectedUser: IUser | null;
   editingUser: IUser | null;
@@ -35,7 +35,6 @@ interface UserTableProps {
 
 const SupervisorUserTable: React.FC<UserTableProps> = ({
   searchText,
-  onRowClick,
   selectedUser,
   editingUser,
   newUserModalOpen,
@@ -246,7 +245,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                   </td>
                   <td
                     className="cursor-pointer p-3 text-gray-800"
-                    onClick={() => onRowClick(user)}
                   >
                     <div>
                       {user.firstName} {user.lastName}
@@ -268,7 +266,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                             <Badge className="tealGreen-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
                               {user.status}
                             </Badge>
-                          ) : user.status === 'Invited' ? (
+                          ) : user.status === 'invited' ? (
                             <Badge className="gray-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
                               {user.status}
                             </Badge>
@@ -280,7 +278,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                             <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
                               {user.status}
                             </Badge>
-                          ) : user.status === 'Inactive' ? (
+                          ) : user.status === 'disabled' ? (
                             <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
                               {user.status}
                             </Badge>

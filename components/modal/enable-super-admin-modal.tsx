@@ -1,3 +1,4 @@
+import ButtonLoader from '../loaders/ButtonLoader';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
@@ -5,12 +6,14 @@ type VerifyIdentityModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
   onConfirm: () => void;
+  isPending?: boolean;
 };
 
 const EnableSuperAdminModal = ({
   isModalOpen,
   closeModal,
-  onConfirm
+  onConfirm,
+  isPending
 }: VerifyIdentityModalProps) => {
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
@@ -31,8 +34,8 @@ const EnableSuperAdminModal = ({
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Button onClick={onConfirm} className="w-full">
-            Enable Super Admin
+          <Button onClick={onConfirm} className="w-full" disabled={isPending}>
+            {isPending ? <ButtonLoader /> : 'Enable Super Admin'}
           </Button>
           <Button variant="faded" onClick={closeModal} className="w-full">
             Cancel
