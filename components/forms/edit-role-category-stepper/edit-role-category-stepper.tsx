@@ -1,31 +1,9 @@
 /* eslint-disable import/no-unused-modules */
 /* eslint-disable max-lines */
 'use client';
-import {
-  closestCenter,
-  DndContext,
-  DragEndEvent,
-  PointerSensor,
-  useSensor,
-  useSensors
-} from '@dnd-kit/core';
-import {
-  arrayMove,
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
+import SaveChangesModal from '@/components/modal/save-changes-modal';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -60,6 +38,29 @@ import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEd
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import { validateEmail } from '@/utils/validateEmail';
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  PointerSensor,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
 
@@ -146,6 +147,7 @@ export const EditRoleCategory: React.FC = () => {
     Array<{ name: string; color: string; index: number; id: string }>
   >([]);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
+  const [handleSaveModal, setHandleSaveModal] = useState(false);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -204,7 +206,7 @@ export const EditRoleCategory: React.FC = () => {
         }))
       });
 
-      setSelectedItems(assignedAdminNames); 
+      setSelectedItems(assignedAdminNames);
     }
   }, [roleCategoryDetails, reset]);
 
@@ -350,7 +352,10 @@ export const EditRoleCategory: React.FC = () => {
       const subRoleData = subRoleCategories.map((subRole) => {
         const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
 
-        if (subRole.supervisorEmail && !validateEmail(subRole.supervisorEmail)) {
+        if (
+          subRole.supervisorEmail &&
+          !validateEmail(subRole.supervisorEmail)
+        ) {
           return;
         }
 
@@ -1208,7 +1213,8 @@ export const EditRoleCategory: React.FC = () => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '4px',
-                                                boxShadow: '0 4px 8px rgba(0, 0, 0, 0.15)'
+                                                boxShadow:
+                                                  '0 4px 8px rgba(0, 0, 0, 0.15)'
                                               }}
                                               onClick={() => {
                                                 setSelectedRoleItems(
@@ -1353,7 +1359,9 @@ export const EditRoleCategory: React.FC = () => {
                                     field.onChange(value);
 
                                     if (value && !validateEmail(value)) {
-                                      toast.error('Please enter a valid email address');
+                                      toast.error(
+                                        'Please enter a valid email address'
+                                      );
                                     }
                                   }}
                                 />
@@ -1462,12 +1470,20 @@ export const EditRoleCategory: React.FC = () => {
                   FORM PREVIEW
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
-                  {sortedFields.map((field) =>
-                    selectedFields.includes(field.field_id) &&
-                    field.field_id !== 9 ? (
+                  {sortedFields.map((field) => {
+                    const isArabicName = ['First Name', 'Last Name'].includes(
+                      field.field_name
+                    );
+                    const displayFieldName = isArabicName
+                      ? `Arabic ${field.field_name}`
+                      : field.field_name;
+                    const isSelectedField =
+                      selectedFields.includes(field.field_id) &&
+                      field.field_id !== 9;
+                    return isSelectedField ? (
                       <div key={field.field_id}>
                         <Input
-                          label={field.field_name}
+                          label={displayFieldName}
                           value={formData[field.field_name] || ''}
                           onChange={(e) =>
                             handleInputChange(field.field_name, e.target.value)
@@ -1481,8 +1497,8 @@ export const EditRoleCategory: React.FC = () => {
                           </p>
                         )}
                       </div>
-                    ) : null
-                  )}
+                    ) : null;
+                  })}
                 </div>
 
                 {selectedFields?.includes(9) && (
@@ -1585,8 +1601,11 @@ export const EditRoleCategory: React.FC = () => {
               {/* // )} */}
 
               {currentStep === steps.length - 1 && (
-                <Button className="bg-maroon text-white" onClick={handleCreate}>
-                  Create
+                <Button
+                  className="bg-maroon text-white"
+                  onClick={() => setHandleSaveModal(true)}
+                >
+                  Save
                 </Button>
               )}
             </div>
@@ -1660,6 +1679,12 @@ export const EditRoleCategory: React.FC = () => {
         handleDiscard={discardField}
         entityName="Role Category"
       />
+      <SaveChangesModal
+        entityName="Role Category"
+        isModalOpen={handleSaveModal}
+        handleSave={handleCreate}
+        closeModal={() => setHandleSaveModal(false)}
+      />
     </div>
   );
 };
@@ -1685,6 +1710,10 @@ const SortableRow: React.FC<SortableRowProps> = ({
     opacity: isDragging ? 0.5 : 1,
     cursor: 'grab'
   };
+  const isArabicName = ['First Name', 'Last Name'].includes(field.field_name);
+  const displayFieldName = isArabicName
+    ? `Arabic ${field.field_name}`
+    : field.field_name;
 
   return (
     <tr
@@ -1698,7 +1727,7 @@ const SortableRow: React.FC<SortableRowProps> = ({
         {/* Drag handle */}
         <span className="mr-2 cursor-move">&#x2630;</span>
         <div>
-          <p>{field.field_name}</p>
+          <p>{displayFieldName}</p>
           {field.field_id < 3 && (
             <span className="text-xs text-gray-400">As per Passport/ID</span>
           )}

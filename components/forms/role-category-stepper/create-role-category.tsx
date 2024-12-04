@@ -106,11 +106,7 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const {
-    fields,
-    append,
-    remove
-  } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -1044,7 +1040,7 @@ export const CreateRoleCategory: React.FC = () => {
                                                   String(item.color)
                                                 ), // Determine text color based on background
                                                 padding: '4px 8px',
-                                                borderRadius: '4px',
+                                                borderRadius: '4px'
                                               }}
                                             >
                                               {item.name}
@@ -1081,7 +1077,8 @@ export const CreateRoleCategory: React.FC = () => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '4px',
-                                                boxShadow: '0 4px 8px rgba(0, 0, 0, 0.15)'
+                                                boxShadow:
+                                                  '0 4px 8px rgba(0, 0, 0, 0.15)'
                                               }}
                                               onClick={() => {
                                                 setSelectedRoleItems(
@@ -1321,12 +1318,21 @@ export const CreateRoleCategory: React.FC = () => {
                   FORM PREVIEW
                 </h3>
                 <div className="grid grid-cols-2 gap-4">
-                  {sortedFields.map((field) =>
-                    selectedFields.includes(field.field_id) &&
-                    field.field_id !== 9 ? (
+                  {sortedFields.map((field) => {
+                    const isArabicName = ['First Name', 'Last Name'].includes(
+                      field.field_name
+                    );
+                    const displayFieldName = isArabicName
+                    ? `Arabic ${field.field_name}`
+                    : field.field_name;
+                    const isSelectedField =
+                      selectedFields.includes(field.field_id) &&
+                      field.field_id !== 9;
+
+                    return isSelectedField ? (
                       <div key={field.field_id}>
                         <Input
-                          label={field.field_name}
+                          label={displayFieldName}
                           value={formData[field.field_name] || ''}
                           onChange={(e) =>
                             handleInputChange(field.field_name, e.target.value)
@@ -1341,9 +1347,8 @@ export const CreateRoleCategory: React.FC = () => {
                         )}
                       </div>
                     ) : null
-                  )}
+                  })}
                 </div>
-
                 {selectedFields?.includes(9) && (
                   <div className="mt-4">
                     <label className="block text-sm font-semibold text-gray-700">
@@ -1538,6 +1543,10 @@ const SortableRow: React.FC<SortableRowProps> = ({
     opacity: isDragging ? 0.5 : 1,
     cursor: 'grab'
   };
+  const isArabicName = ['First Name', 'Last Name'].includes(field.field_name);
+  const displayFieldName = isArabicName
+    ? `Arabic ${field.field_name}`
+    : field.field_name;
 
   return (
     <tr
@@ -1551,7 +1560,7 @@ const SortableRow: React.FC<SortableRowProps> = ({
         {/* Drag handle */}
         <span className="mr-2 cursor-move">&#x2630;</span>
         <div>
-          <p>{field.field_name}</p>
+          <p>{displayFieldName}</p>
           {field.field_id < 3 && (
             <span className="text-xs text-gray-400">As per Passport/ID</span>
           )}
