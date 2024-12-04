@@ -57,6 +57,7 @@ import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormField
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { getTextColor } from '@/utils/access-zone-Text-color';
+import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
 
@@ -246,14 +247,12 @@ export const CreateRoleCategory: React.FC = () => {
   const {
     mutateAsync: createRoleCategory,
     isPending,
-    isSuccess,
-    isError
+    isSuccess
   } = useCreateRoleCategory();
 
   const {
     mutateAsync: createSubRole,
     isPending: isCreatingSubRole,
-    isError: subRoleCategoryFail,
     isSuccess: subRoleCategorySuccess
   } = useCreateSubRoleCategory();
 
@@ -280,21 +279,13 @@ export const CreateRoleCategory: React.FC = () => {
     if (isSuccess) {
       toast.success('Role category created successfully.');
     }
-
-    if (isError) {
-      toast.error('Failed to create role category.');
-    }
-  }, [isError, isSuccess]);
+  }, [isSuccess]);
 
   useEffect(() => {
     if (subRoleCategorySuccess) {
       toast.success('Sub role categories created successfully.');
     }
-
-    if (subRoleCategoryFail) {
-      toast.error('Failed to create sub role categories.');
-    }
-  }, [subRoleCategoryFail, subRoleCategorySuccess]);
+  }, [subRoleCategorySuccess]);
 
   const steps = RoleSteps;
 
@@ -324,8 +315,10 @@ export const CreateRoleCategory: React.FC = () => {
         setRoleCategoryId(response.data.roleCategoryId);
 
         setCurrentStep(currentStep + 1);
-      } catch (err) {
-        toast.error('Error creating role category');
+      } catch (err: any) {
+        const errorMessage =
+          err instanceof Error ? err.message : 'Error creating role category';
+        toast.error(errorMessage);
       }
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues();
@@ -342,12 +335,7 @@ export const CreateRoleCategory: React.FC = () => {
         }
 
         if (subRole.supervisorEmail) {
-          const emailPattern = /^[a-z0-9@.]+$/;
-
-          if (!emailPattern.test(subRole.supervisorEmail)) {
-            toast.error(
-              'Supervisor email must only contain lowercase letters, numbers, "@", or ".", and must not include spaces or other special characters.'
-            );
+          if (!validateEmail(subRole.supervisorEmail)) {
             return;
           }
         }
@@ -387,7 +375,11 @@ export const CreateRoleCategory: React.FC = () => {
 
         setCurrentStep(currentStep + 1);
       } catch (err) {
-        toast.error('Error create role category');
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : 'Error creating sub role category';
+        toast.error(errorMessage);
       }
     } else if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
@@ -1258,14 +1250,22 @@ export const CreateRoleCategory: React.FC = () => {
                     >
                       + Add
                     </Button>
+
                     <Button
                       className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
                       onClick={() => {
-                        if (fields.length > 0) {
-                          remove(fields.length - 1);
-                        }
+                        selectedSubRole.forEach((index) => {
+                          remove(index);
+                        });
+
+                        setSelectedSubRole([]);
+
+                        const updatedFields = fields.filter(
+                          (_, index) => !selectedSubRole.includes(index)
+                        );
+                        form.setValue('subRoleCategories', updatedFields);
                       }}
-                      disabled={fields.length === 0}
+                      disabled={selectedSubRole.length === 0}
                     >
                       - Remove
                     </Button>

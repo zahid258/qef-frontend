@@ -60,7 +60,10 @@ import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditR
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
 import { getTextColor } from '@/utils/access-zone-Text-color';
+import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
+import { useDeleteSubRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteSubRoleCategory';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -351,6 +354,13 @@ export const EditRoleCategory: React.FC = () => {
       const subRoleData = subRoleCategories.map((subRole) => {
         const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
 
+        if (
+          subRole.supervisorEmail &&
+          !validateEmail(subRole.supervisorEmail)
+        ) {
+          return;
+        }
+
         return {
           subRoleCategoryId: subRole.subRoleCategoryId,
           engName: subRole.subRoleCategoryName,
@@ -367,6 +377,10 @@ export const EditRoleCategory: React.FC = () => {
 
       try {
         for (const subRole of subRoleData) {
+          if (!subRole) {
+            continue;
+          }
+
           if (subRole.subRoleCategoryId) {
             await editSubRoleCategory({
               token,
@@ -643,6 +657,44 @@ export const EditRoleCategory: React.FC = () => {
     formData?.['Sub Role']?.trim()
   );
 
+  const { mutateAsync: deleteSubRoleCategory, isPending: isLoadingDelete } =
+    useDeleteSubRoleCategory();
+
+  const handleBulkDeleteSubRoles = async () => {
+    if (selectedSubRole.length === 0) {
+      toast.error('No sub-role categories selected for deletion.');
+      return;
+    }
+
+    try {
+      const deletePromises = selectedSubRole.map((index) => {
+        const subRoleCategoryId = fields[index]?.subRoleCategoryId;
+
+        if (!subRoleCategoryId) {
+          toast.error('Missing sub-role category ID for deletion.');
+          return Promise.resolve();
+        }
+
+        return deleteSubRoleCategory(
+          { token, subRoleCategoryId },
+          {
+            onSuccess: () => {
+              remove(index);
+            }
+          }
+        );
+      });
+
+      await Promise.all(deletePromises);
+
+      toast.success('Selected sub-role categories deleted successfully.');
+      setSelectedSubRole([]);
+    } catch (error) {
+      console.error('Error during bulk deletion:', error);
+      toast.error('Failed to delete some sub-role categories.');
+    }
+  };
+
   return (
     <div className="mx-auto">
       {/* Stepper */}
@@ -812,7 +864,7 @@ export const EditRoleCategory: React.FC = () => {
         <form
           onSubmit={form.handleSubmit(() => {})}
           className={`"  space-y-8 ${
-            currentStep === 0 && 'relative max-w-[50%]'
+            currentStep === 0 ? 'relative max-w-[50%]' : ''
           }`}
         >
           {/* General Information Step */}
@@ -1342,6 +1394,16 @@ export const EditRoleCategory: React.FC = () => {
                                   label="Email Address of Supervisor"
                                   placeholder="jstephen@novalabs-qa.com"
                                   {...field}
+                                  onChange={(e) => {
+                                    const value = e.target.value.toLowerCase();
+                                    field.onChange(value);
+
+                                    if (value && !validateEmail(value)) {
+                                      toast.error(
+                                        'Please enter a valid email address'
+                                      );
+                                    }
+                                  }}
                                 />
                               </FormControl>
                               <FormMessage>
@@ -1385,15 +1447,29 @@ export const EditRoleCategory: React.FC = () => {
                       + Add
                     </Button>
                     <Button
-                      className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
+                      className="bg-black40 text-black70 hover:bg-black50"
                       onClick={() => {
-                        if (fields.length > 0) {
-                          remove(fields.length - 1);
-                        }
+                        selectedSubRole.forEach((index) => {
+                          remove(index);
+                        });
+
+                        setSelectedSubRole([]);
+
+                        const updatedFields = fields.filter(
+                          (_, index) => !selectedSubRole.includes(index)
+                        );
+                        form.setValue('subRoleCategories', updatedFields);
                       }}
                       disabled={fields.length === 0}
                     >
                       - Remove
+                    </Button>
+                    <Button
+                      className="bg-red-600 text-white hover:bg-red-700"
+                      onClick={handleBulkDeleteSubRoles}
+                      disabled={selectedSubRole.length === 0 || isLoadingDelete}
+                    >
+                      {isLoadingDelete ? <ButtonLoader /> : 'Delete Selected'}
                     </Button>
                   </div>
                 </div>
