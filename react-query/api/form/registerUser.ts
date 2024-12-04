@@ -15,11 +15,15 @@ interface RegisterUserPayload {
   status?: boolean;
   tournamentId?: string;
   tournamentName?: string;
+  affiliation?: string; 
+  nationality?: string; 
+  gender?: string;      
 }
 
 export const registerUser = async (data: RegisterUserPayload) => {
   try {
     const formData = new FormData();
+
     // Append regular fields
     formData.append('email', data.email);
     formData.append('first_name', data.first_name);
@@ -29,10 +33,14 @@ export const registerUser = async (data: RegisterUserPayload) => {
     formData.append('phone_number', data.phone_number || '');
     formData.append('occupation', data.occupation || '');
     formData.append('national_id', data.national_id || '');
+    formData.append('roleCategoryId', data.roleCategoryId);
     formData.append('subRoleCategoryId', data.subRoleCategoryId);
     formData.append('status', data.status ? 'true' : 'false');
     formData.append('tournamentId', data?.tournamentId || '');
-    formData.append('tournamentName', data?.tournamentName || '')
+    formData.append('tournamentName', data?.tournamentName || '');
+    formData.append('affiliation', data.affiliation || '');
+    formData.append('nationality', data.nationality || '');
+    formData.append('gender', data.gender || '');
 
     // Append image file (if provided)
     if (data.profileImage) {
@@ -44,17 +52,14 @@ export const registerUser = async (data: RegisterUserPayload) => {
       formData,
       {
         headers: {
-          'Content-Type': 'multipart/form-data'
-        }
+          'Content-Type': 'multipart/form-data',
+        },
       }
     );
 
     return response.data;
   } catch (error: any) {
-    if (error?.status == 429 && error?.response?.data?.message) {
-      throw error
-    } else {
-      throw new Error('Failed to create User');
-    }
+    const errorMessage = error?.response?.data?.message || 'Failed to create User';
+    throw new Error(errorMessage);
   }
 };

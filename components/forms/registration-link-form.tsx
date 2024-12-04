@@ -98,6 +98,7 @@ export default function RegistrationForm() {
       national_id: formData.nationalId,
       roleCategoryId: roleCategoryId || '',
       subRoleCategoryId: formData.subRoleCategory || '',
+      affiliation: formData.affiliation || '',
       nationality: formData.nationality || '',
       gender: formData.gender || '',
       profileImage: profileImage || undefined,
@@ -171,7 +172,7 @@ export default function RegistrationForm() {
           <PhoneInput
             country="qa"
             value={formData.phoneNumber || ''}
-            excludeCountries={["il"]}
+            excludeCountries={['il']}
             placeholder="Phone Number"
             onChange={(value: string) =>
               handleInputChange('phoneNumber', value)
@@ -194,7 +195,9 @@ export default function RegistrationForm() {
             placeholder="Email Address"
             className="peer mt-2 text-gray-800"
             value={formData.email || ''}
-            onChange={(e) => handleInputChange('email', e.target.value.toLowerCase())}
+            onChange={(e) =>
+              handleInputChange('email', e.target.value.toLowerCase())
+            }
           />
         </div>
       )}
@@ -251,6 +254,8 @@ export default function RegistrationForm() {
             type="text"
             placeholder="Affiliation"
             className="peer mt-2 text-gray-800"
+            onChange={(e) => handleInputChange('affiliation', e.target.value)}
+            value={formData.affiliation || ''}
           />
         </div>
       )}
@@ -262,9 +267,8 @@ export default function RegistrationForm() {
             className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
             onChange={(e) => handleInputChange('nationality', e.target.value)}
             value={formData.nationality || ''}
-
           >
-            <option value="" disabled >
+            <option value="" disabled>
               Select a Nationality
             </option>
             {COUNTRIES.map((country, index) => (
@@ -275,7 +279,8 @@ export default function RegistrationForm() {
           </select>
         </div>
       )}
-      {fieldNames.includes("Gender") && (
+      
+      {fieldNames.includes('Gender') && (
         <div className="relative w-full">
           <select
             title="Gender"
@@ -283,9 +288,7 @@ export default function RegistrationForm() {
             onChange={(e) => handleInputChange('gender', e.target.value)}
             value={formData.gender || ''}
           >
-            <option value="">
-              Select a Gender
-            </option>
+            <option value="">Select a Gender</option>
             {GENDERS.map((gender, index) => (
               <option key={index} value={gender.code}>
                 {`${gender.name} - ${gender.arabicName}`}
