@@ -60,9 +60,9 @@ import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEd
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import 'react-phone-input-2/lib/style.css';
-import tick from '../../../public/tick-circle.svg';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import { useDeleteSubRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteSubRoleCategory';
+import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
   subRoleCategoryId: string;
