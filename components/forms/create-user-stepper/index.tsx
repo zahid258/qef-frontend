@@ -79,29 +79,13 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     router.push('/dashboard/users/import');
   };
 
-  const {
-    mutateAsync: registerUser,
-    isPending,
-    isError,
-    isSuccess,
-    error
-  } = useRegisterUser();
+  const { mutateAsync: registerUser, isPending, isSuccess } = useRegisterUser();
 
   useEffect(() => {
-    if (isError) {
-      const newError: any = error;
-
-      if (newError?.status == 429 && newError?.response?.data?.message) {
-        toast.error(`${newError?.response?.data?.message}`);
-      } else {
-        toast.error('Failed to create new user.');
-      }
-    }
-
     if (isSuccess) {
       toast.success('User created successfully.');
     }
-  }, [isSuccess, isError]);
+  }, [isSuccess]);
 
   const handleRoleCategoryChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -118,11 +102,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
     if (!email || !subRoleCategory) {
       toast.error('Email and Sub-Role Category are required.');
-      return;
-    }
-
-    if (!profileImage) {
-      toast.error('Profile image is required.');
       return;
     }
 
@@ -143,7 +122,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       });
       onClose();
     } catch (error: any) {
-      console.log('error', error);
+      toast.error(error?.message);
     }
   };
 

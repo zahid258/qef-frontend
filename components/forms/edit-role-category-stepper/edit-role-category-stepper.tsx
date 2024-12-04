@@ -1397,12 +1397,6 @@ export const EditRoleCategory: React.FC = () => {
                                   onChange={(e) => {
                                     const value = e.target.value.toLowerCase();
                                     field.onChange(value);
-
-                                    if (value && !validateEmail(value)) {
-                                      toast.error(
-                                        'Please enter a valid email address'
-                                      );
-                                    }
                                   }}
                                 />
                               </FormControl>
