@@ -9,6 +9,7 @@ import { useTournament } from '@/context/TournamentContext';
 import { IAdminUser } from '@/interface/admin/getAllAdmins';
 import { useEditAdminUser } from '@/react-query/hooks/admin/useEditAdminDetails';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { validateEmail } from '@/utils/validateEmail';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardChangesModal from '../modal/discard-changes-modal';
 import SaveChangesModal from '../modal/save-changes-modal';
@@ -52,10 +53,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
       return;
     }
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailPattern.test(email)) {
-      toast.error('Please enter a valid email address');
+    if (!validateEmail(email)) {
       return;
     }
 
