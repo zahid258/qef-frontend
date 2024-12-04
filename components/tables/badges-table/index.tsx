@@ -1,14 +1,14 @@
 'use client';
 
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
+import BadgeConfigurationPreview from '@/components/pages/badge-configuration/configure-badges';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
-import { CustomUser } from '@/auth.config';
-import BadgeConfigurationPreview from '@/components/pages/badge-configuration/configure-badges';
 
 interface BadgeConfigurationTableProps {
   onCreateClick: () => void;
@@ -25,6 +25,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const role = user?.role;
 
   const { tournamentId } = useTournament();
 
@@ -69,7 +70,9 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
               </a>{' '}
               to download the Badge Guidelines.
             </p>
-            <Button onClick={handleCreateNewClick}>Create New</Button>
+            {role !== 'Admin' && (
+              <Button onClick={handleCreateNewClick}>Create New</Button>
+            )}
           </div>
         )}
       </div>
