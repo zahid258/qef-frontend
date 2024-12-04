@@ -11,12 +11,14 @@ type Props = {
   tournament: any;
   handleDuplicateTournament: (selectedTournament: any) => void;
   openVerifyIdentityModal: (tournamentId: number) => void;
+  handleTournamentStatusUpdate: (data: any, status: string) => void;
 };
 
 const TournamentTableDropdown = ({
   tournament,
   handleDuplicateTournament,
-  openVerifyIdentityModal
+  openVerifyIdentityModal,
+  handleTournamentStatusUpdate
 }: Props) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
@@ -35,6 +37,24 @@ const TournamentTableDropdown = ({
         >
           Delete
         </DropdownMenuItem>
+        {tournament?.status == 'disabled' && (
+          <DropdownMenuItem
+            onClick={() =>
+              handleTournamentStatusUpdate(tournament, tournament?.status)
+            }
+          >
+            Enable
+          </DropdownMenuItem>
+        )}
+        {tournament?.status == 'active' && (
+          <DropdownMenuItem
+            onClick={() =>
+              handleTournamentStatusUpdate(tournament, tournament?.status)
+            }
+          >
+            Disable
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
