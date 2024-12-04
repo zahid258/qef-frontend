@@ -245,6 +245,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
 
   const canChangeRoleCategoryStatus = (category: any) => {
     let canChange = false;
+
     if (user?.role == 'Super Admin') {
       canChange = true;
     } else if (category?.roleCategoryAdmins?.length > 0) {
