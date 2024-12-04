@@ -49,10 +49,11 @@ export const createRoleCategory = async (
     }
 
     return response.data;
-  } catch (error) {
-    console.error('Error creating role category:', error);
-    throw new Error(
-      error instanceof Error ? error.message : 'Failed to create role category'
-    );
+  } catch (error: any) {
+    if (error.response?.data?.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    throw new Error('Failed to create role category');
   }
 };
