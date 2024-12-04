@@ -61,6 +61,8 @@ import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/us
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
+import { useDeleteSubRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteSubRoleCategory';
 
 interface SubRoleCategory {
   subRoleCategoryId: string;
@@ -203,7 +205,7 @@ export const EditRoleCategory: React.FC = () => {
         }))
       });
 
-      setSelectedItems(assignedAdminNames); 
+      setSelectedItems(assignedAdminNames);
     }
   }, [roleCategoryDetails, reset]);
 
@@ -640,6 +642,44 @@ export const EditRoleCategory: React.FC = () => {
     formData?.['QID/Passport Number']?.trim() ||
     formData?.['Sub Role']?.trim()
   );
+
+  const { mutateAsync: deleteSubRoleCategory, isPending: isLoadingDelete } =
+    useDeleteSubRoleCategory();
+
+  const handleBulkDeleteSubRoles = async () => {
+    if (selectedSubRole.length === 0) {
+      toast.error('No sub-role categories selected for deletion.');
+      return;
+    }
+
+    try {
+      const deletePromises = selectedSubRole.map((index) => {
+        const subRoleCategoryId = fields[index]?.subRoleCategoryId;
+
+        if (!subRoleCategoryId) {
+          toast.error('Missing sub-role category ID for deletion.');
+          return Promise.resolve();
+        }
+
+        return deleteSubRoleCategory(
+          { token, subRoleCategoryId },
+          {
+            onSuccess: () => {
+              remove(index);
+            }
+          }
+        );
+      });
+
+      await Promise.all(deletePromises);
+
+      toast.success('Selected sub-role categories deleted successfully.');
+      setSelectedSubRole([]);
+    } catch (error) {
+      console.error('Error during bulk deletion:', error);
+      toast.error('Failed to delete some sub-role categories.');
+    }
+  };
 
   return (
     <div className="mx-auto">
@@ -1199,7 +1239,8 @@ export const EditRoleCategory: React.FC = () => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '4px',
-                                                boxShadow: '0 4px 8px rgba(0, 0, 0, 0.15)'
+                                                boxShadow:
+                                                  '0 4px 8px rgba(0, 0, 0, 0.15)'
                                               }}
                                               onClick={() => {
                                                 setSelectedRoleItems(
@@ -1382,7 +1423,7 @@ export const EditRoleCategory: React.FC = () => {
                       + Add
                     </Button>
                     <Button
-                      className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
+                      className="bg-black40 text-black70 hover:bg-black50"
                       onClick={() => {
                         if (fields.length > 0) {
                           remove(fields.length - 1);
@@ -1391,6 +1432,13 @@ export const EditRoleCategory: React.FC = () => {
                       disabled={fields.length === 0}
                     >
                       - Remove
+                    </Button>
+                    <Button
+                      className="bg-red-600 text-white hover:bg-red-700"
+                      onClick={handleBulkDeleteSubRoles}
+                      disabled={selectedSubRole.length === 0 || isLoadingDelete}
+                    >
+                      {isLoadingDelete ? <ButtonLoader /> : 'Delete Selected'}
                     </Button>
                   </div>
                 </div>
