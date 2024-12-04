@@ -9,7 +9,7 @@ export const profileSchema = z.object({
     .min(3, { message: 'Product Name must be at least 3 characters' }),
   email: z
     .string()
-    .email({ message: 'Product Name must be at least 3 characters' }),
+    .email({ message: 'Please enter a valid email address' }),
   contactno: z.coerce.number(),
   country: z.string().min(1, { message: 'Please select a category' }),
   city: z.string().min(1, { message: 'Please select a category' }),

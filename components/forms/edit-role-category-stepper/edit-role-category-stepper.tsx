@@ -23,6 +23,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
@@ -59,7 +60,7 @@ import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditR
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
 import { getTextColor } from '@/utils/access-zone-Text-color';
-import toast from 'react-hot-toast';
+import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
 
@@ -351,6 +352,13 @@ export const EditRoleCategory: React.FC = () => {
       const subRoleData = subRoleCategories.map((subRole) => {
         const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
 
+        if (
+          subRole.supervisorEmail &&
+          !validateEmail(subRole.supervisorEmail)
+        ) {
+          return;
+        }
+
         return {
           subRoleCategoryId: subRole.subRoleCategoryId,
           engName: subRole.subRoleCategoryName,
@@ -367,6 +375,10 @@ export const EditRoleCategory: React.FC = () => {
 
       try {
         for (const subRole of subRoleData) {
+          if (!subRole) {
+            continue;
+          }
+
           if (subRole.subRoleCategoryId) {
             await editSubRoleCategory({
               token,
@@ -812,7 +824,7 @@ export const EditRoleCategory: React.FC = () => {
         <form
           onSubmit={form.handleSubmit(() => {})}
           className={`"  space-y-8 ${
-            currentStep === 0 && 'relative max-w-[50%]'
+            currentStep === 0 ? 'relative max-w-[50%]' : ''
           }`}
         >
           {/* General Information Step */}
@@ -1342,6 +1354,16 @@ export const EditRoleCategory: React.FC = () => {
                                   label="Email Address of Supervisor"
                                   placeholder="jstephen@novalabs-qa.com"
                                   {...field}
+                                  onChange={(e) => {
+                                    const value = e.target.value.toLowerCase();
+                                    field.onChange(value);
+
+                                    if (value && !validateEmail(value)) {
+                                      toast.error(
+                                        'Please enter a valid email address'
+                                      );
+                                    }
+                                  }}
                                 />
                               </FormControl>
                               <FormMessage>

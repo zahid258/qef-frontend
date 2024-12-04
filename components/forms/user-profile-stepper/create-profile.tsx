@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangleIcon, Trash, Trash2Icon } from 'lucide-react';
 import React, { useState } from 'react';
 import { SubmitHandler, useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast'; // Import toast
 import {
   Accordion,
   AccordionContent,
@@ -31,6 +32,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { profileSchema, type ProfileFormValues } from '@/lib/form-schema';
 import { cn } from '@/lib/utils';
+import { validateEmail } from '@/utils/validateEmail';
 
 interface ProfileFormType {
   initialData: any | null;
@@ -249,9 +251,14 @@ export const CreateProfileOne: React.FC<ProfileFormType> = ({
                           disabled={loading}
                           placeholder="johndoe@gmail.com"
                           {...field}
+                          onChange={(e) => {
+                            const value = e.target.value.toLowerCase();
+                            field.onChange(value);
 
-                          onChange={(e) => field.onChange(e.target.value.toLowerCase())}
-
+                            if (value && !validateEmail(value)) {
+                              toast.error('Please enter a valid email address');
+                            }
+                          }}
                         />
                       </FormControl>
                       <FormMessage />

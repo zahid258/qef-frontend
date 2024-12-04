@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { COUNTRIES, GENDERS } from '@/constants/country';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
+import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
 
@@ -74,7 +75,7 @@ export default function RegistrationForm() {
       return;
     }
 
-    if (!formData.email || !/\S+@\S+\.\S+/.test(formData.email)) {
+    if (!validateEmail(formData.email)) {
       toast.error('A valid email is required');
       return;
     }
