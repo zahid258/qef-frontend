@@ -128,7 +128,7 @@ const DashboardUsers = () => {
     setEditingUser(null);
   };
 
-  const handleRowClick = (user: IUser) => {
+  const handleRowClick = (user: IUser | null) => {
     setSelectedUser(user);
     setEditingUser(null);
     setShowNewUserModal(false);
@@ -151,7 +151,7 @@ const DashboardUsers = () => {
     setEditingUser(null);
   };
 
-  const handleEditUser = (user: IUser) => {
+  const handleEditUser = (user: IUser | null) => {
     scrollToElement();
     setEditingUser(user);
     setSelectedUser(null);
