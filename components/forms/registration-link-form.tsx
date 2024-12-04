@@ -5,10 +5,10 @@ import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { COUNTRIES, GENDERS } from '@/constants/country';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import 'react-phone-input-2/lib/style.css';
-import { COUNTRIES, GENDERS } from '@/constants/country';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 interface FormData {
@@ -143,7 +143,7 @@ export default function RegistrationForm() {
           <div className="relative">
             <Input
               type="text"
-              placeholder="First Name"
+              placeholder="Arabic First Name"
               value={formData.firstName || ''}
               onChange={(e) => handleInputChange('firstName', e.target.value)}
               className="peer mt-2 text-gray-800"
@@ -156,7 +156,7 @@ export default function RegistrationForm() {
           <div className="relative">
             <Input
               type="text"
-              placeholder="Last Name"
+              placeholder="Arabic Last Name"
               value={formData.lastName || ''}
               onChange={(e) => handleInputChange('lastName', e.target.value)}
               className="peer mt-2 text-gray-800"
@@ -171,7 +171,7 @@ export default function RegistrationForm() {
           <PhoneInput
             country="qa"
             value={formData.phoneNumber || ''}
-            excludeCountries={["il"]}
+            excludeCountries={['il']}
             placeholder="Phone Number"
             onChange={(value: string) =>
               handleInputChange('phoneNumber', value)
@@ -194,7 +194,9 @@ export default function RegistrationForm() {
             placeholder="Email Address"
             className="peer mt-2 text-gray-800"
             value={formData.email || ''}
-            onChange={(e) => handleInputChange('email', e.target.value.toLowerCase())}
+            onChange={(e) =>
+              handleInputChange('email', e.target.value.toLowerCase())
+            }
           />
         </div>
       )}
@@ -262,9 +264,8 @@ export default function RegistrationForm() {
             className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
             onChange={(e) => handleInputChange('nationality', e.target.value)}
             value={formData.nationality || ''}
-
           >
-            <option value="" disabled >
+            <option value="" disabled>
               Select a Nationality
             </option>
             {COUNTRIES.map((country, index) => (
@@ -275,7 +276,7 @@ export default function RegistrationForm() {
           </select>
         </div>
       )}
-      {fieldNames.includes("Gender") && (
+      {fieldNames.includes('Gender') && (
         <div className="relative w-full">
           <select
             title="Gender"
@@ -283,9 +284,7 @@ export default function RegistrationForm() {
             onChange={(e) => handleInputChange('gender', e.target.value)}
             value={formData.gender || ''}
           >
-            <option value="">
-              Select a Gender
-            </option>
+            <option value="">Select a Gender</option>
             {GENDERS.map((gender, index) => (
               <option key={index} value={gender.code}>
                 {`${gender.name} - ${gender.arabicName}`}
