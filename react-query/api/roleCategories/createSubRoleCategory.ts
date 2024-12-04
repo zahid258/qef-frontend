@@ -40,12 +40,11 @@ export const createSubRoleCategory = async (
     }
 
     return response.data;
-  } catch (error) {
-    console.error('Error creating sub-role category:', error);
-    throw new Error(
-      error instanceof Error
-        ? error.message
-        : 'Failed to create sub-role category'
-    );
+  } catch (error: any) {
+    if (error.response?.data?.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    throw new Error('Failed to create role category');
   }
 };
