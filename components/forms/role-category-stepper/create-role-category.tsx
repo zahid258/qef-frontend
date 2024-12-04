@@ -105,11 +105,7 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const {
-    fields,
-    append,
-    remove
-  } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -1048,7 +1044,7 @@ export const CreateRoleCategory: React.FC = () => {
                                                   String(item.color)
                                                 ), // Determine text color based on background
                                                 padding: '4px 8px',
-                                                borderRadius: '4px',
+                                                borderRadius: '4px'
                                               }}
                                             >
                                               {item.name}
@@ -1085,7 +1081,8 @@ export const CreateRoleCategory: React.FC = () => {
                                                 display: 'flex',
                                                 alignItems: 'center',
                                                 gap: '4px',
-                                                boxShadow: '0 4px 8px rgba(0, 0, 0, 0.15)'
+                                                boxShadow:
+                                                  '0 4px 8px rgba(0, 0, 0, 0.15)'
                                               }}
                                               onClick={() => {
                                                 setSelectedRoleItems(
@@ -1261,14 +1258,22 @@ export const CreateRoleCategory: React.FC = () => {
                     >
                       + Add
                     </Button>
+
                     <Button
                       className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
                       onClick={() => {
-                        if (fields.length > 0) {
-                          remove(fields.length - 1);
-                        }
+                        selectedSubRole.forEach((index) => {
+                          remove(index);
+                        });
+
+                        setSelectedSubRole([]);
+
+                        const updatedFields = fields.filter(
+                          (_, index) => !selectedSubRole.includes(index)
+                        );
+                        form.setValue('subRoleCategories', updatedFields);
                       }}
-                      disabled={fields.length === 0}
+                      disabled={selectedSubRole.length === 0}
                     >
                       - Remove
                     </Button>
