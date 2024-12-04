@@ -16,6 +16,7 @@ type Props = {
   openEnableModal: () => void;
   openDisableModal: (zone: any) => void;
   openVerifyIdentityModal: (zone: any) => void;
+  zone: any;
 };
 
 const AccessZoneTableDropdown = ({
@@ -23,10 +24,10 @@ const AccessZoneTableDropdown = ({
   onEditClick,
   openEnableModal,
   openDisableModal,
-  openVerifyIdentityModal
+  openVerifyIdentityModal,
+  zone
 }: Props) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
   return (
     <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
       <DropdownMenuTrigger className="outline-none">
@@ -38,15 +39,19 @@ const AccessZoneTableDropdown = ({
           <Edit className="h-4 w-4" />
           <span>Edit</span>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={openEnableModal}>
-          <Image src={enableDisable} alt="" className="h-4 w-4" />
-          <span>Enable</span>
-        </DropdownMenuItem>
+        {zone?.status != 'active' && (
+          <DropdownMenuItem onClick={openEnableModal}>
+            <Image src={enableDisable} alt="" className="h-4 w-4" />
+            <span>Enable</span>
+          </DropdownMenuItem>
+        )}
 
-        <DropdownMenuItem onClick={openDisableModal}>
-          <BanIcon className="h-4 w-4" />
-          <span>Disable</span>
-        </DropdownMenuItem>
+        {zone?.status != 'in-active' && (
+          <DropdownMenuItem onClick={openDisableModal}>
+            <BanIcon className="h-4 w-4" />
+            <span>Disable</span>
+          </DropdownMenuItem>
+        )}
         {showDelete && (
           <DropdownMenuItem onClick={openVerifyIdentityModal}>
             <Delete className="h-4 w-4" />

@@ -20,6 +20,8 @@ import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTou
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import { hasPermission } from '@/utils/hasPermission';
+import { useUpdateTournament } from '@/react-query/hooks/tournament/useUpdateTournament';
+import { IUpdateTournamentRequest } from '@/interface/createTournament';
 import TournamentTableDropdown from './TournamentTableDropdown';
 
 const TournamentTable = ({
@@ -45,6 +47,11 @@ const TournamentTable = ({
   const userId = user?.user_id;
 
   const { data, isLoading } = useGetAllTournaments(token, userId, role);
+
+  const {
+    mutate: updateTourment,
+    isSuccess
+  } = useUpdateTournament();
 
   const {
     mutate: deleteTournament,
@@ -85,6 +92,26 @@ const TournamentTable = ({
     const query = encodeURIComponent(JSON.stringify(selectedTournament));
     router.push(`/duplicate?selectedTournament=${query}`);
   };
+
+  const handleTournamentStatusUpdate = (
+    selectedTournament: IUpdateTournamentRequest,
+    status: string
+  ) => {
+    if (selectedTournament?.tournament_id && status) {
+      if (status == 'active') {
+        selectedTournament.status = 'disabled';
+      } else if (status == 'disabled') {
+        selectedTournament.status = 'active';
+      }
+      updateTourment({ ...selectedTournament, token });
+    }
+  };
+
+  useEffect(()=>{
+    if(isSuccess){
+      toast.success('Tournament status updated successfully')
+    }
+  },[isSuccess])
 
   const sortedTournaments =
     data?.tournaments.sort(
@@ -309,6 +336,9 @@ const TournamentTable = ({
                         tournament={tournament}
                         handleDuplicateTournament={handleDuplicateTournament}
                         openVerifyIdentityModal={openVerifyIdentityModal}
+                        handleTournamentStatusUpdate={
+                          handleTournamentStatusUpdate
+                        }
                       />
                     </td>
                   )}
