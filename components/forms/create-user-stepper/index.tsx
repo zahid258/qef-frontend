@@ -51,6 +51,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
+  const role = person?.role;
 
   const { tournamentId } = useTournament();
 
@@ -132,7 +133,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         affiliation,
         roleCategoryId: selectedRoleCategory,
         profileImage: profileImage || undefined,
-        status: true,
+        status: role === "Super Admin" ? true :  false,
         tournamentId: String(tournamentId)
       });
       onClose();
