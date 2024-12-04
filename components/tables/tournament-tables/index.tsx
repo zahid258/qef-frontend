@@ -20,9 +20,9 @@ import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTou
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
 import { hasPermission } from '@/utils/hasPermission';
-import TournamentTableDropdown from './TournamentTableDropdown';
 import { useUpdateTournament } from '@/react-query/hooks/tournament/useUpdateTournament';
 import { IUpdateTournamentRequest } from '@/interface/createTournament';
+import TournamentTableDropdown from './TournamentTableDropdown';
 
 const TournamentTable = ({
   activeTab,
