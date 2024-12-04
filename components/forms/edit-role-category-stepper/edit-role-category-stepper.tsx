@@ -1449,9 +1449,16 @@ export const EditRoleCategory: React.FC = () => {
                     <Button
                       className="bg-black40 text-black70 hover:bg-black50"
                       onClick={() => {
-                        if (fields.length > 0) {
-                          remove(fields.length - 1);
-                        }
+                        selectedSubRole.forEach((index) => {
+                          remove(index);
+                        });
+
+                        setSelectedSubRole([]);
+
+                        const updatedFields = fields.filter(
+                          (_, index) => !selectedSubRole.includes(index)
+                        );
+                        form.setValue('subRoleCategories', updatedFields);
                       }}
                       disabled={fields.length === 0}
                     >

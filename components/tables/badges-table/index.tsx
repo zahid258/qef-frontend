@@ -1,14 +1,14 @@
 'use client';
 
-import Image from 'next/image';
-import React, { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
+import BadgeConfigurationPreview from '@/components/pages/badge-configuration/configure-badges';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
-import { CustomUser } from '@/auth.config';
-import BadgeConfigurationPreview from '@/components/pages/badge-configuration/configure-badges';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import React, { useEffect, useState } from 'react';
 
 interface BadgeConfigurationTableProps {
   onCreateClick: () => void;
@@ -25,6 +25,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const role = user?.role;
 
   const { tournamentId } = useTournament();
 
@@ -36,6 +37,15 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
       setIsCreated(true);
     }
   }, [templates]);
+
+  const handleDownload = () => {
+    const pdfUrl = '/files/QEF Badge Guidelines.pdf';
+    const a = document.createElement('a');
+    a.href = pdfUrl;
+    a.download = 'QEF Badge Guidelines.pdf';
+    a.click();
+  };
+  
 
   return (
     <div className="flex h-full w-full items-center justify-center md:flex">
@@ -64,12 +74,14 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
             </p>
             <p>
               Click{' '}
-              <a href="#" className="text-maroon">
+              <a onClick={handleDownload} href="#" className="text-maroon">
                 here
               </a>{' '}
               to download the Badge Guidelines.
             </p>
-            <Button onClick={handleCreateNewClick}>Create New</Button>
+            {role !== 'Admin' && (
+              <Button onClick={handleCreateNewClick}>Create New</Button>
+            )}
           </div>
         )}
       </div>
