@@ -7,6 +7,7 @@ import { CustomUser } from '@/auth.config';
 import { useTournament } from '@/context/TournamentContext';
 import { useInviteAdmin } from '@/react-query/hooks/admin/useInviteAdmin';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { validateEmail } from '@/utils/validateEmail';
 import ButtonLoader from '../loaders/ButtonLoader';
 import DiscardInviteModal from '../modal/discard-invite-modal';
 import InviteAdminModal from '../modal/invite-admin-modal';
@@ -63,11 +64,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
       return;
     }
 
-    // Check for valid email format
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const validCharacters = /^[a-z0-9._@]*$/;
-
-    if (!emailPattern.test(email) || !validCharacters.test(email)) {
+    if (!validateEmail(email)) {
       toast.error('Please enter a valid email address');
       return;
     }
