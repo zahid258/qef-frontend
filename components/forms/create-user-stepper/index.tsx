@@ -51,6 +51,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
+  const role = person?.role;
 
   const { tournamentId } = useTournament();
 
@@ -120,6 +121,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       return;
     }
 
+    if (!profileImage) {
+      toast.error('Profile image is required.');
+      return;
+    }
+
     try {
       await registerUser({
         email,
@@ -132,7 +138,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         affiliation,
         roleCategoryId: selectedRoleCategory,
         profileImage: profileImage || undefined,
-        status: true,
+        status: role === 'Super Admin' ? true : false,
         tournamentId: String(tournamentId)
       });
       onClose();
@@ -476,58 +482,54 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
-                {fieldNames.includes('Profile Image') && (
-                  <div className="mt-4">
-                    <label className="block text-sm font-semibold text-gray-700">
-                      Upload Photo
-                    </label>
-                    <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
-                      <div className="text-center">
-                        <p className="text-gray-400">
-                          Drag your .jpg or .png file here
-                        </p>
-                        <p className="text-red-500">
-                          or{' '}
-                          <a
-                            className="cursor-pointer underline"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              document.getElementById('fileInput')?.click();
-                            }}
-                          >
-                            click to upload
-                          </a>
-                          <input
-                            type="file"
-                            id="fileInput"
-                            accept="image/*"
-                            className="sr-only"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
+                <div className="mt-4">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Upload Photo
+                  </label>
+                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                    <div className="text-center">
+                      <p className="text-gray-400">
+                        Drag your .jpg or .png file here
+                      </p>
+                      <p className="text-red-500">
+                        or{' '}
+                        <a
+                          className="cursor-pointer underline"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            document.getElementById('fileInput')?.click();
+                          }}
+                        >
+                          click to upload
+                        </a>
+                        <input
+                          type="file"
+                          id="fileInput"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
 
-                              if (!validateFileSize(file.size)) {
-                                toast.error(
-                                  'Image size must be less than 10MB'
-                                );
-                                e.target.value = '';
-                                return;
-                              }
-                              handleFileChange(e);
-                            }}
-                          />
-                        </p>
-                      </div>
+                            if (!validateFileSize(file.size)) {
+                              toast.error('Image size must be less than 10MB');
+                              e.target.value = '';
+                              return;
+                            }
+                            handleFileChange(e);
+                          }}
+                        />
+                      </p>
                     </div>
-
-                    {/* Show file name if a file is selected */}
-                    {profileImage && (
-                      <div className="mt-2 text-sm text-gray-600">
-                        <p>File Selected: {profileImage.name}</p>
-                      </div>
-                    )}
                   </div>
-                )}
+
+                  {/* Show file name if a file is selected */}
+                  {profileImage && (
+                    <div className="mt-2 text-sm text-gray-600">
+                      <p>File Selected: {profileImage.name}</p>
+                    </div>
+                  )}
+                </div>
               </>
             ) : (
               <p className="text-center text-gray-600">

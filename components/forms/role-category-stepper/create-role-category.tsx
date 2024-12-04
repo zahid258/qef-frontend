@@ -247,14 +247,12 @@ export const CreateRoleCategory: React.FC = () => {
   const {
     mutateAsync: createRoleCategory,
     isPending,
-    isSuccess,
-    isError
+    isSuccess
   } = useCreateRoleCategory();
 
   const {
     mutateAsync: createSubRole,
     isPending: isCreatingSubRole,
-    isError: subRoleCategoryFail,
     isSuccess: subRoleCategorySuccess
   } = useCreateSubRoleCategory();
 
@@ -281,21 +279,13 @@ export const CreateRoleCategory: React.FC = () => {
     if (isSuccess) {
       toast.success('Role category created successfully.');
     }
-
-    if (isError) {
-      toast.error('Failed to create role category.');
-    }
-  }, [isError, isSuccess]);
+  }, [isSuccess]);
 
   useEffect(() => {
     if (subRoleCategorySuccess) {
       toast.success('Sub role categories created successfully.');
     }
-
-    if (subRoleCategoryFail) {
-      toast.error('Failed to create sub role categories.');
-    }
-  }, [subRoleCategoryFail, subRoleCategorySuccess]);
+  }, [subRoleCategorySuccess]);
 
   const steps = RoleSteps;
 
@@ -325,8 +315,10 @@ export const CreateRoleCategory: React.FC = () => {
         setRoleCategoryId(response.data.roleCategoryId);
 
         setCurrentStep(currentStep + 1);
-      } catch (err) {
-        toast.error('Error creating role category');
+      } catch (err: any) {
+        const errorMessage =
+          err instanceof Error ? err.message : 'Error creating role category';
+        toast.error(errorMessage);
       }
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues();
@@ -383,7 +375,11 @@ export const CreateRoleCategory: React.FC = () => {
 
         setCurrentStep(currentStep + 1);
       } catch (err) {
-        toast.error('Error create role category');
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : 'Error creating sub role category';
+        toast.error(errorMessage);
       }
     } else if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);

@@ -16,6 +16,8 @@ interface UseRegisterUserOptions {
   occupation?: string;
   national_id?: string;
   affiliation?: string;
+  nationality?: string;
+  gender?: string;
   roleCategoryId: string;
   subRoleCategoryId: string;
   profileImage?: File | undefined;
@@ -34,40 +36,10 @@ export const useRegisterUser = (): UseMutationResult<
   UseRegisterUserOptions
 > => {
   const queryClient = useQueryClient();
+
   return useMutation({
     mutationKey: ['registerUser'],
-    mutationFn: ({
-      email,
-      first_name,
-      last_name,
-      arb_first_name,
-      arb_last_name,
-      phone_number,
-      occupation,
-      national_id,
-      roleCategoryId,
-      subRoleCategoryId,
-      profileImage,
-      status,
-      tournamentId,
-      tournamentName
-    }: UseRegisterUserOptions) =>
-      registerUser({
-        email,
-        first_name,
-        last_name,
-        arb_first_name,
-        arb_last_name,
-        phone_number,
-        occupation,
-        national_id,
-        roleCategoryId,
-        subRoleCategoryId,
-        profileImage,
-        status,
-        tournamentId,
-        tournamentName
-      }),
+    mutationFn: (data: UseRegisterUserOptions) => registerUser(data),
     onSuccess: () => {
       queryClient.refetchQueries({
         queryKey: ['users']
