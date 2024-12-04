@@ -231,7 +231,6 @@ const UserTable: React.FC<UserTableProps> = ({
       new Set(checked ? usersToDisplay.map((user) => user.userId) : [])
     );
   };
-  
 
   const handleUnselectAll = () => {
     setSelectedUserIds(new Set());
@@ -266,18 +265,28 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   const handleCheckBadge = (): boolean => {
-    if (templates?.templates && templates.templates.length > 0) {
-      setSelectedTemplate(templates.templates[0]);
+    if (
+      templates?.templates &&
+      Array.isArray(templates.templates) &&
+      templates.templates.length > 0
+    ) {
+      const newTemplate = templates.templates[0];
+      setSelectedTemplate(newTemplate);
+
+      if (!newTemplate.fields.logo) {
+        toast.error('No badges found. Please create a new badge');
+        return false;
+      }
+      return true;
     }
 
     if (!selectedTemplate?.fields.logo) {
-      toast.error('Please upload a background!');
-      handleUnselectAll();
+      toast.error('No badges found. Please create a new badge!');
       return false;
     }
+
     return true;
   };
-
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
@@ -328,7 +337,7 @@ const UserTable: React.FC<UserTableProps> = ({
                       handleUnselectAll();
                       setBadgeOpen(false);
                       onRowClick(null);
-                      onEditUser(null)
+                      onEditUser(null);
                     }}
                     className={`rounded-xl !bg-transparent bg-none px-4 py-2 !text-black shadow-xl transition-all ${
                       activeTab === tab ? '!bg-maroon !text-white' : ''
