@@ -1203,7 +1203,7 @@ export const EditRoleCategory: React.FC = () => {
                                   className="flex w-full justify-end gap-2"
                                 >
                                   <div className="flex w-full justify-between">
-                                    <div className="flex gap-x-1">
+                                    <div className="flex flex-wrap gap-1 max-h-[120px] overflow-y-auto">
                                       {selectedRoleItems
                                         .filter((item) => item.id === fields.id) // Filter items based on fields.id
                                         .map((item, idx) => (
@@ -1237,10 +1237,10 @@ export const EditRoleCategory: React.FC = () => {
                                               }
                                             }}
                                             key={idx}
-                                            className="flex items-center gap-2"
+                                            className="flex items-center"
                                           >
                                             <span
-                                              className="cursor-pointer text-xs"
+                                              className="cursor-pointer text-xs whitespace-nowrap"
                                               style={{
                                                 backgroundColor: item.color,
                                                 color: getTextColor(
@@ -1248,8 +1248,9 @@ export const EditRoleCategory: React.FC = () => {
                                                 ),
                                                 padding: '4px 8px',
                                                 borderRadius: '4px',
+                                                margin: '2px',
                                                 border: '1px solid #ccc',
-                                                display: 'inline-block',
+                                                display: 'inline-block'
                                               }}
                                             >
                                               {item.name}
@@ -1388,7 +1389,6 @@ export const EditRoleCategory: React.FC = () => {
                             <FormItem>
                               <FormControl>
                                 <Input
-                                  required
                                   className="mt-1"
                                   label="Name of Supervisor"
                                   placeholder="Jason Stephen"
@@ -1412,7 +1412,6 @@ export const EditRoleCategory: React.FC = () => {
                             <FormItem>
                               <FormControl>
                                 <Input
-                                  required
                                   type="email"
                                   className="mt-1"
                                   label="Email Address of Supervisor"

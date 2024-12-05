@@ -80,9 +80,11 @@ export default function RegistrationForm() {
       return;
     }
 
-    if (!formData.phoneNumber || !/^\d{11,14}$/.test(formData.phoneNumber)) {
-      toast.error('Please enter a valid phone number');
-      return;
+    if (fieldNames.includes('Phone Number')) {
+      if (!formData.phoneNumber || !/^\d{11,14}$/.test(formData.phoneNumber)) {
+        toast.error('Please enter a valid phone number');
+        return;
+      }
     }
 
     if (!formData.subRoleCategory) {
@@ -145,7 +147,7 @@ export default function RegistrationForm() {
           <div className="relative">
             <Input
               type="text"
-              placeholder="Arabic First Name"
+              placeholder="First Name" //Arabic First Name
               value={formData.firstName || ''}
               onChange={(e) => handleInputChange('firstName', e.target.value)}
               className="peer mt-2 text-gray-800"
@@ -158,7 +160,7 @@ export default function RegistrationForm() {
           <div className="relative">
             <Input
               type="text"
-              placeholder="Arabic Last Name"
+              placeholder="Last Name" //Arabic Last Name
               value={formData.lastName || ''}
               onChange={(e) => handleInputChange('lastName', e.target.value)}
               className="peer mt-2 text-gray-800"

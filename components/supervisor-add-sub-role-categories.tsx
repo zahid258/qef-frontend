@@ -275,10 +275,10 @@ const SupervisorAddSubRoleCategories: React.FC<
                 </div>
                 <div className="mt-4 flex flex-col gap-y-4">
                   <Input
-                    label="Full Name"
+                    label="First Name"
                     required
                     type="text"
-                    placeholder="Full Name"
+                    placeholder="First Name"
                     className="text-gray-800"
                     value={user.firstName || ''}
                     onChange={(e) =>

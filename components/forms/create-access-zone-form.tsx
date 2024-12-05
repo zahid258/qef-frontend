@@ -128,6 +128,34 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     setIsDiscardModalOpen(false);
   };
 
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const droppedFile = e.dataTransfer.files[0];
+    if (droppedFile) {
+      if (!validateFileSize(droppedFile.size)) {
+        toast.error('Image size must be less than 10MB');
+        return;
+      }
+      setFile(droppedFile);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setFile(undefined);
+    // Reset the file input
+    const fileInput = document.getElementById('upload') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  };
+
   return (
     <>
       <>
@@ -268,7 +296,11 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             <label className="block text-sm font-medium text-gray-700">
               Upload Photo
             </label>
-            <div className="mt-2 flex items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-6">
+            <div 
+              className="mt-2 flex items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-6"
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
+            >
               <input
                 type="file"
                 onChange={handleFileChange}
@@ -320,14 +352,14 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                         strokeLinecap="round"
                         strokeLinejoin="round"
                         strokeWidth="2"
-                        d="M16 12h-4m0 0V8m0 4v4m4-10a2 2 0 01-2-2 2 2 0 01-2 2 2 2 0 00-2 2 2 2 0 01-2 2 2 2 0 012 2 2 2 0 002-2 2 2 0 012-2"
+                        d="M16 12h-4m0 0V8m0 4v4m4-10a2 2 0 01-2-2 2 2 0 01-2 2 2 2 0 00-2 2 2 2 0 012 2 2 2 0 002-2 2 2 0 012-2"
                       />
                     </svg>
                   </span>
                   {file.name} (click to change)
                 </p>
                 <button
-                  onClick={() => setFile(undefined)} // Set file to null to remove it
+                  onClick={handleRemoveImage}
                   className="text-sm text-red-500 hover:underline"
                 >
                   Remove Image
