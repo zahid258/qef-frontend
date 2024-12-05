@@ -138,6 +138,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     e.stopPropagation();
     
     const droppedFile = e.dataTransfer.files[0];
+
     if (droppedFile) {
       if (!validateFileSize(droppedFile.size)) {
         toast.error('Image size must be less than 10MB');
@@ -151,6 +152,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     setFile(undefined);
     // Reset the file input
     const fileInput = document.getElementById('upload') as HTMLInputElement;
+
     if (fileInput) {
       fileInput.value = '';
     }
