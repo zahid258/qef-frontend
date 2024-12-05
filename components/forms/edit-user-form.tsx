@@ -62,7 +62,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     });
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
-    roleCategoryId: user.roleCategoryId
+    roleCategoryId: selectedRoleCategory
   });
 
   const fieldNames: string[] =
@@ -78,8 +78,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     setSelectedRoleCategory(user.roleCategoryId);
     setSubRoleCategory(user.subRoleCategoryId);
   }, [user]);
-
-  console.log('user', user);
 
   const handleSaveClick = () => {
     setIsSaveModalOpen(true);
@@ -270,19 +268,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
             </div>
           )}
 
-          {/* Role category */}
-          <div className="relative">
-            <Input
-              label="Role category"
-              type="text"
-              placeholder="Role category"
-              value={formData.roleCategory || ''}
-              className="text-gray-800"
-              readOnly
-            />
-          </div>
-
-          {/* Sub role category */}
+          {/* Sub role category dropdown*/}
           {fieldNames.includes('Sub Role') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
               <label className="block text-sm text-gray-500">
@@ -303,20 +289,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
                   </option>
                 ))}
               </select>
-            </div>
-          )}
-
-          {/* Sub role category */}
-          {fieldNames.includes('Sub Role') && (
-            <div className="relative">
-              <Input
-                label="Sub role category"
-                type="text"
-                placeholder="Subrole Category"
-                value={formData.subRoleCategory || ''}
-                className="text-gray-800"
-                readOnly
-              />
             </div>
           )}
 
