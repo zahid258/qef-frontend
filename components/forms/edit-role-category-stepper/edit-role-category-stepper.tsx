@@ -1,30 +1,8 @@
 /* eslint-disable import/no-unused-modules */
 /* eslint-disable max-lines */
 'use client';
-import {
-  closestCenter,
-  DndContext,
-  DragEndEvent,
-  PointerSensor,
-  useSensor,
-  useSensors
-} from '@dnd-kit/core';
-import {
-  arrayMove,
-  SortableContext,
-  useSortable,
-  verticalListSortingStrategy
-} from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { useRouter, useSearchParams } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
-import Cropper from 'react-easy-crop';
-import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
 import { Button } from '@/components/ui/button';
@@ -56,14 +34,36 @@ import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGet
 import { useUpdateForm } from '@/react-query/hooks/form/useUpdateForm';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
+import { useDeleteSubRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteSubRoleCategory';
 import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import { validateEmail } from '@/utils/validateEmail';
+import {
+  closestCenter,
+  DndContext,
+  DragEndEvent,
+  PointerSensor,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useEffect, useRef, useState } from 'react';
+import Cropper from 'react-easy-crop';
+import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
-import ButtonLoader from '@/components/loaders/ButtonLoader';
-import { useDeleteSubRoleCategory } from '@/react-query/hooks/roleCategories/useDeleteSubRoleCategory';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -926,26 +926,40 @@ export const EditRoleCategory: React.FC = () => {
                         <div className=" flex  justify-between">
                           <div className="flex flex-wrap gap-x-6 gap-y-4">
                             {selectedItems?.map((item, index) => {
+                              const admin = admins?.find(
+                                (admin) => `${admin.first_name} ${admin.last_name}` === item
+                              );
+                              const adminId = admin?.user_id;
+
                               return (
                                 <button
                                   key={index}
                                   className={cn(
                                     'rounded border px-3 py-1 text-xs text-black',
-                                    field.value.includes(String(item))
+                                    adminId && field.value?.includes(String(adminId))
                                       ? 'bg-gray-300'
                                       : 'bg-white'
                                   )}
                                   onClick={() => {
+                                    // First update selectedItems state
                                     setSelectedItems((prev) =>
                                       prev.filter(
-                                        (selectedItem) => selectedItem !== item
+                                        (prevItem) => !(prevItem === item)
                                       )
                                     );
-                                    field.onChange(
-                                      field.value.filter(
-                                        (id) => id !== String(item)
-                                      )
-                                    );
+
+                                    // Then update form field value
+                                    const adminId = admin?.user_id;
+                                    if (adminId) {
+                                      const currentValue = Array.isArray(field.value) 
+                                        ? field.value 
+                                        : [];
+                                      
+                                      const updatedAdmins = currentValue.filter(
+                                        (id) => id !== String(adminId)
+                                      );
+                                      field.onChange(updatedAdmins);
+                                    }
                                   }}
                                   type="button"
                                 >
@@ -1204,6 +1218,22 @@ export const EditRoleCategory: React.FC = () => {
                                                     )
                                                 )
                                               );
+
+                                              const zoneId = accessZones?.accessZones?.find(
+                                                (zone) => zone.name === item.name
+                                              )?.zone_id;
+
+                                              if (zoneId) {
+                                                const currentValue = Array.isArray(field.value) 
+                                                  ? field.value 
+                                                  : [];
+                                                
+                                                const updatedZones = currentValue.filter(
+                                                  (id) => id !== String(zoneId)
+                                                );
+                                                
+                                                field.onChange(updatedZones);
+                                              }
                                             }}
                                             key={idx}
                                             className="flex items-center gap-2"
@@ -1216,7 +1246,9 @@ export const EditRoleCategory: React.FC = () => {
                                                   String(item.color)
                                                 ),
                                                 padding: '4px 8px',
-                                                borderRadius: '4px'
+                                                borderRadius: '4px',
+                                                border: '1px solid #ccc',
+                                                display: 'inline-block',
                                               }}
                                             >
                                               {item.name}
@@ -1248,35 +1280,41 @@ export const EditRoleCategory: React.FC = () => {
                                                   zone.access_zone_color ||
                                                   '#FFFFFF',
                                                 color: getTextColor(
-                                                  String(zone.access_zone_color)
+                                                  String(
+                                                    zone.access_zone_color ||
+                                                    '#FFFFFF'
+                                                  )
                                                 ),
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: '4px',
-                                                boxShadow:
-                                                  '0 4px 8px rgba(0, 0, 0, 0.15)'
+                                                padding: '4px 8px',
+                                                borderRadius: '4px',
+                                                border: '1px solid #ccc',
+                                                display: 'inline-block',
                                               }}
                                               onClick={() => {
-                                                setSelectedRoleItems(
-                                                  (prev: any) => {
-                                                    const exists = prev.some(
-                                                      (item: any) =>
-                                                        item.id === fields.id &&
-                                                        item.name === zone.name
-                                                    );
+                                                const zoneId =
+                                                  String(zone.zone_id);
+                                                const currentValue =
+                                                  Array.isArray(field.value)
+                                                    ? field.value
+                                                    : [];
 
-                                                    if (exists) {
-                                                      return prev.filter(
+                                                    setSelectedRoleItems((prev: any) => {
+                                                  const exists = prev.some(
+                                                    (item: any) =>
+                                                      item.id === fields.id &&
+                                                      item.name === zone.name
+                                                  );
+
+                                                  const updatedItems = exists
+                                                    ? prev.filter(
                                                         (item: any) =>
                                                           !(
                                                             item.id ===
                                                               fields.id &&
-                                                            item.name ===
-                                                              zone.name
+                                                            item.name === zone.name
                                                           )
-                                                      );
-                                                    } else {
-                                                      return [
+                                                      )
+                                                    : [
                                                         ...prev,
                                                         {
                                                           id: String(
@@ -1289,30 +1327,15 @@ export const EditRoleCategory: React.FC = () => {
                                                           index: zoneIndex + 1
                                                         }
                                                       ];
-                                                    }
-                                                  }
-                                                );
+                                                  return updatedItems;
+                                                });
 
-                                                const zoneId = String(
-                                                  zone.zone_id
-                                                );
-
-                                                if (isSelected) {
-                                                  field.onChange(
-                                                    field.value.filter(
+                                                const updatedZones = isSelected
+                                                  ? currentValue.filter(
                                                       (id) => id !== zoneId
                                                     )
-                                                  );
-                                                } else {
-                                                  field.onChange([
-                                                    ...(field.value || []),
-                                                    zoneId
-                                                  ]);
-                                                }
-                                                setOpenDropdowns((prev) => ({
-                                                  ...prev,
-                                                  [index]: false
-                                                }));
+                                                  : [...currentValue, zoneId];
+                                                field.onChange(updatedZones);
                                               }}
                                               type="button"
                                             >
