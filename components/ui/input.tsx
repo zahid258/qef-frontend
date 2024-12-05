@@ -9,6 +9,18 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type, label, required, arabic, ...props }, ref) => {
+    const handleWheel = (e: React.WheelEvent) => {
+      e.preventDefault();
+    };
+
+    const handleFocus = (e: any) => {
+      e.target.addEventListener('wheel', (e: any) => handleWheel(e));
+    };
+
+    const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+      e.target.removeEventListener('wheel', (e: any) => handleWheel(e));
+    };
+
     return (
       <div className="relative w-full">
         <input
@@ -18,6 +30,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             arabic ? 'text-right' : 'text-left',
             className
           )}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
           ref={ref}
           {...props}
         />
