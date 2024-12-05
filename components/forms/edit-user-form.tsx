@@ -15,10 +15,10 @@ import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGet
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
-import ButtonLoader from '../loaders/ButtonLoader';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useTournament } from '@/context/TournamentContext';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 interface EditUserFormProps {
   user: any;
