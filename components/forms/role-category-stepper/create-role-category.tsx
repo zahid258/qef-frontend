@@ -106,11 +106,7 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const {
-    fields,
-    append,
-    remove
-  } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -1012,7 +1008,7 @@ export const CreateRoleCategory: React.FC = () => {
                                   className="flex w-full justify-end gap-2"
                                 >
                                   <div className="flex w-full justify-between">
-                                    <div className="flex flex-wrap gap-1 max-h-[120px] overflow-y-auto">
+                                    <div className="flex max-h-[120px] flex-wrap gap-1 overflow-y-auto">
                                       {selectedRoleItems
                                         .filter((item) => item.id === fields.id)
                                         .map((item, idx) => (
@@ -1033,7 +1029,7 @@ export const CreateRoleCategory: React.FC = () => {
                                             className="flex items-center"
                                           >
                                             <span
-                                              className="cursor-pointer text-xs whitespace-nowrap"
+                                              className="cursor-pointer whitespace-nowrap text-xs"
                                               style={{
                                                 backgroundColor: item.color,
                                                 color: getTextColor(
@@ -1074,7 +1070,10 @@ export const CreateRoleCategory: React.FC = () => {
                                                   zone.access_zone_color ||
                                                   '#FFFFFF',
                                                 color: getTextColor(
-                                                  String(zone.access_zone_color)
+                                                  String(
+                                                    zone.access_zone_color ||
+                                                      '#FFFFFF'
+                                                  )
                                                 ),
                                                 display: 'flex',
                                                 alignItems: 'center',
@@ -1331,8 +1330,8 @@ export const CreateRoleCategory: React.FC = () => {
                       field.field_name
                     );
                     const displayFieldName = isArabicName
-                    ? `Arabic ${field.field_name}`
-                    : field.field_name;
+                      ? `Arabic ${field.field_name}`
+                      : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&
                       field.field_id !== 9;
@@ -1354,7 +1353,7 @@ export const CreateRoleCategory: React.FC = () => {
                           </p>
                         )}
                       </div>
-                    ) : null
+                    ) : null;
                   })}
                 </div>
                 {selectedFields?.includes(9) && (
