@@ -1,12 +1,12 @@
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import { useRef, useState } from 'react';
-import { useReactToPrint } from 'react-to-print';
 import Image from 'next/image';
+import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { CustomUser } from '@/auth.config';
+import { useReactToPrint } from 'react-to-print';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import { CustomUser } from '@/auth.config';
 import BadgePreview, {
   badgeDimensions
 } from '../badge-configuration/badge-preview';
@@ -22,7 +22,7 @@ const SupervisorUserFullDetails = ({
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
-
+  const role = person?.role;
   const { mutate: incrementPrint } = useIncrementPrintCount({
     token
   });
@@ -157,21 +157,22 @@ const SupervisorUserFullDetails = ({
           user={user}
           hide={true}
         />
-
-        <button
-          className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
-          onClick={() => {
-            if (user?.status !== 'approved') {
-              toast.error(
-                'Badge cannot be printed. User status is not approved.'
-              );
-              return;
-            }
-            setIsPrintModalOpen(true);
-          }}
-        >
-          Print Badge
-        </button>
+        {role !== 'Supervisor' && (
+          <button
+            className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
+            onClick={() => {
+              if (user?.status !== 'approved') {
+                toast.error(
+                  'Badge cannot be printed. User status is not approved.'
+                );
+                return;
+              }
+              setIsPrintModalOpen(true);
+            }}
+          >
+            Print Badge
+          </button>
+        )}
       </div>
 
       <PrintBadgeModal
