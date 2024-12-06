@@ -23,7 +23,6 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
@@ -59,6 +58,7 @@ import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/use
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
+import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
 
@@ -744,16 +744,16 @@ export const CreateRoleCategory: React.FC = () => {
                     <FormControl>
                       <div ref={dropdownRef}>
                         <div className=" flex  justify-between">
-                          <div className="flex flex-wrap gap-x-6 gap-y-4">
+                          <div className="selectscroll flex gap-x-6  gap-y-4 overflow-x-auto">
                             {selectedItems?.map((item, index) => {
                               return (
                                 <button
                                   key={index}
                                   className={cn(
-                                    'rounded border px-3 py-1 text-xs text-black',
+                                    '!text-nowrap rounded border px-3 py-1 text-xs text-black',
                                     field.value.includes(String(item))
-                                      ? 'bg-gray-300'
-                                      : 'bg-white'
+                                      ? 'bg-white'
+                                      : 'bg-gray-300'
                                   )}
                                   onClick={() => {
                                     setSelectedItems((prev) =>
@@ -769,7 +769,7 @@ export const CreateRoleCategory: React.FC = () => {
                                   }}
                                   type="button"
                                 >
-                                  {item}
+                                  <TruncatedName name={item} maxLength={20} />
                                 </button>
                               );
                             })}
@@ -1021,7 +1021,7 @@ export const CreateRoleCategory: React.FC = () => {
                                             className="flex items-center"
                                           >
                                             <span
-                                              className="cursor-pointer whitespace-nowrap text-xs shadow-lg"
+                                              className="cursor-pointer whitespace-nowrap border text-xs"
                                               style={{
                                                 backgroundColor: item.color,
                                                 color: getTextColor(

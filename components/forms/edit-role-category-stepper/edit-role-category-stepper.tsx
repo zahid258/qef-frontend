@@ -915,7 +915,7 @@ export const EditRoleCategory: React.FC = () => {
                     <FormControl>
                       <div ref={dropdownRef}>
                         <div className=" flex  justify-between">
-                          <div className="flex flex-wrap gap-x-6 gap-y-4">
+                          <div className="selectscroll flex gap-x-6  gap-y-4 overflow-x-auto">
                             {selectedItems?.map((item, index) => {
                               const admin = admins?.find(
                                 (admin) =>
@@ -928,7 +928,7 @@ export const EditRoleCategory: React.FC = () => {
                                 <button
                                   key={index}
                                   className={cn(
-                                    'rounded border px-3 py-1 text-xs text-black',
+                                    '!text-nowrap rounded border px-3 py-1 text-xs text-black',
                                     adminId &&
                                       field.value?.includes(String(adminId))
                                       ? 'bg-gray-300'
@@ -960,14 +960,14 @@ export const EditRoleCategory: React.FC = () => {
                                   }}
                                   type="button"
                                 >
-                                  {item}
+                                  <TruncatedName name={item} maxLength={20} />
                                 </button>
                               );
                             })}
                           </div>
 
                           {isOpen && (
-                            <div className="absolute left-0 top-[270px] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 ">
+                            <div className="absolute left-0 top-[280px] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 ">
                               {admins?.slice(0).map((admin) => {
                                 const fullName = `${admin.first_name} ${admin.last_name}`;
                                 return (
@@ -1012,14 +1012,14 @@ export const EditRoleCategory: React.FC = () => {
                                     }}
                                     type="button"
                                   >
-                                    {fullName} {/* Display the full name */}
+                                    {fullName}
                                   </button>
                                 );
                               })}
                             </div>
                           )}
                           <button
-                            className="absolute right-0 z-50 inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700 "
+                            className=" z-50 inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700 "
                             onClick={toggleDropdown}
                             disabled={role === 'Admin'}
                           >
@@ -1196,7 +1196,7 @@ export const EditRoleCategory: React.FC = () => {
                                   ref={(el) =>
                                     (dropdownRefs.current[index] = el)
                                   } // Assign ref for each dropdown
-                                  className="flex w-full justify-end gap-2"
+                                  className="flex w-full justify-between gap-2"
                                 >
                                   <div className="flex max-w-full justify-between  overflow-x-auto">
                                     <div className="selectscroll flex gap-2  overflow-x-auto">
