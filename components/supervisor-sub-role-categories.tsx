@@ -2,6 +2,7 @@
 import { X } from 'lucide-react';
 import React from 'react';
 import { getTextColor } from '@/utils/access-zone-Text-color';
+import TruncatedName from '@/utils/truncatedText';
 
 interface SupervisorSubRoleCategoriesProps {
   onClose: () => void;
@@ -57,11 +58,11 @@ const SupervisorSubRoleCategories: React.FC<
                     ASSIGNED ACCESS ZONES
                   </p>
                   {/* Access Zones */}
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <div className="selectscroll mt-2 flex items-center gap-2 overflow-x-auto">
                     {subRole?.AccessZones?.map((zone: any) => (
                       <div
                         key={zone.zone_id}
-                        className="rounded-sm px-2 py-1 text-xs font-normal uppercase "
+                        className="w-[120px] flex-shrink-0 rounded-sm border px-2 py-1 text-center text-xs font-normal uppercase "
                         style={{
                           backgroundColor: zone.access_zone_color || '#FFFFFF',
                           color: getTextColor(
@@ -69,7 +70,7 @@ const SupervisorSubRoleCategories: React.FC<
                           )
                         }}
                       >
-                        {zone.name}
+                        <TruncatedName name={zone.name} />
                       </div>
                     ))}
                   </div>
