@@ -23,6 +23,7 @@ import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
@@ -58,7 +59,6 @@ import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/use
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
-import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
 
@@ -107,7 +107,11 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const { fields, append, remove } = useFieldArray({
+  const {
+    fields,
+    append,
+    remove
+  } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -743,36 +747,58 @@ export const CreateRoleCategory: React.FC = () => {
                     </FormLabel>
                     <FormControl>
                       <div ref={dropdownRef}>
-                        <div className=" flex  justify-between">
-                          <div className="selectscroll flex gap-x-6  gap-y-4 overflow-x-auto">
-                            {selectedItems?.map((item, index) => {
-                              return (
-                                <button
-                                  key={index}
-                                  className={cn(
-                                    '!text-nowrap rounded border px-3 py-1 text-xs text-black',
-                                    field.value.includes(String(item))
-                                      ? 'bg-white'
-                                      : 'bg-gray-300'
-                                  )}
-                                  onClick={() => {
-                                    setSelectedItems((prev) =>
-                                      prev.filter(
-                                        (selectedItem) => selectedItem !== item
-                                      )
-                                    );
-                                    field.onChange(
-                                      field.value.filter(
-                                        (id) => id !== String(item)
-                                      )
-                                    );
-                                  }}
-                                  type="button"
-                                >
-                                  <TruncatedName name={item} maxLength={20} />
-                                </button>
-                              );
-                            })}
+                        <div className="flex justify-between">
+                          <div className="flex max-w-full justify-between overflow-x-auto">
+                            <div 
+                              className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+                              onMouseDown={(e) => {
+                                const ele = e.currentTarget;
+                                const pos = { left: ele.scrollLeft, x: e.clientX };
+
+                                const mouseMoveHandler = (e: MouseEvent) => {
+                                  const dx = e.clientX - pos.x;
+                                  ele.scrollLeft = pos.left - dx;
+                                };
+
+                                const mouseUpHandler = () => {
+                                  document.removeEventListener('mousemove', mouseMoveHandler);
+                                  document.removeEventListener('mouseup', mouseUpHandler);
+                                };
+                                document.addEventListener('mousemove', mouseMoveHandler);
+                                document.addEventListener('mouseup', mouseUpHandler);
+                              }}
+                            >
+                              <div className="inline-flex gap-x-2 pb-2 pr-4">
+                                {selectedItems?.map((item, index) => {
+                                  return (
+                                    <button
+                                      key={index}
+                                      className={cn(
+                                        '!text-nowrap rounded border px-3 py-1 text-xs text-black',
+                                        field.value.includes(String(item))
+                                          ? 'bg-white'
+                                          : 'bg-gray-300'
+                                      )}
+                                      onClick={() => {
+                                        setSelectedItems((prev) =>
+                                          prev.filter(
+                                            (selectedItem) => selectedItem !== item
+                                          )
+                                        );
+                                        field.onChange(
+                                          field.value.filter(
+                                            (id) => id !== String(item)
+                                          )
+                                        );
+                                      }}
+                                      type="button"
+                                    >
+                                      <TruncatedName name={item} maxLength={20} />
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
                           </div>
 
                           {isOpen && (
@@ -1000,44 +1026,84 @@ export const CreateRoleCategory: React.FC = () => {
                                   className=" flex w-full justify-between gap-2 "
                                 >
                                   <div className="flex max-w-full justify-between  overflow-x-auto">
-                                    <div className="selectscroll flex gap-2  overflow-x-auto ">
-                                      {selectedRoleItems
-                                        .filter((item) => item.id === fields.id)
-                                        .map((item, idx) => (
-                                          <div
-                                            onClick={() => {
-                                              setSelectedRoleItems((prev) =>
-                                                prev.filter(
-                                                  (prevItem) =>
-                                                    !(
-                                                      prevItem.name ===
-                                                        item.name &&
-                                                      prevItem.id === fields.id
-                                                    )
-                                                )
-                                              );
-                                            }}
-                                            key={idx}
-                                            className="flex items-center"
-                                          >
-                                            <span
-                                              className="cursor-pointer whitespace-nowrap border text-xs"
-                                              style={{
-                                                backgroundColor: item.color,
-                                                color: getTextColor(
-                                                  String(item.color)
-                                                ),
-                                                padding: '4px 8px',
-                                                borderRadius: '4px',
-                                                margin: '2px',
-                                                display: 'inline-block',
-                                                width: 120
+                                    <div
+                                      className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+                                      onMouseDown={(e) => {
+                                        const ele = e.currentTarget;
+                                        const pos = {
+                                          left: ele.scrollLeft,
+                                          x: e.clientX
+                                        };
+
+                                        const mouseMoveHandler =
+                                          (e: MouseEvent) => {
+                                            const dx =
+                                              e.clientX - pos.x;
+                                            ele.scrollLeft =
+                                              pos.left - dx;
+                                          };
+
+                                        const mouseUpHandler = () => {
+                                          document.removeEventListener(
+                                            'mousemove',
+                                            mouseMoveHandler
+                                          );
+                                          document.removeEventListener(
+                                            'mouseup',
+                                            mouseUpHandler
+                                          );
+                                        };
+
+                                        document.addEventListener(
+                                          'mousemove',
+                                          mouseMoveHandler
+                                        );
+                                        document.addEventListener(
+                                          'mouseup',
+                                          mouseUpHandler
+                                        );
+                                      }}
+                                    >
+                                      <div className="inline-flex gap-x-2 pb-2 pr-4">
+                                        {selectedRoleItems
+                                          .filter((item) => item.id === fields.id)
+                                          .map((item, idx) => (
+                                            <div
+                                              onClick={() => {
+                                                setSelectedRoleItems((prev) =>
+                                                  prev.filter(
+                                                    (prevItem) =>
+                                                      !(
+                                                        prevItem.name ===
+                                                          item.name &&
+                                                        prevItem.id ===
+                                                          fields.id
+                                                      )
+                                                  )
+                                                );
                                               }}
+                                              key={idx}
+                                              className="flex items-center"
                                             >
-                                              <TruncatedName name={item.name} />
-                                            </span>
-                                          </div>
-                                        ))}
+                                              <span
+                                                className="cursor-pointer whitespace-nowrap border text-xs"
+                                                style={{
+                                                  backgroundColor: item.color,
+                                                  color: getTextColor(
+                                                    String(item.color)
+                                                  ),
+                                                  padding: '4px 8px',
+                                                  borderRadius: '4px',
+                                                  margin: '2px',
+                                                  display: 'inline-block',
+                                                  width: 120
+                                                }}
+                                              >
+                                                <TruncatedName name={item.name} />
+                                              </span>
+                                            </div>
+                                          ))}
+                                      </div>
                                     </div>
                                   </div>
                                   {openDropdownIndex === index && (
