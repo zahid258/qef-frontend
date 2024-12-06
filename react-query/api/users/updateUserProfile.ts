@@ -1,35 +1,58 @@
-import {
-  IUpdateUserProfilePayload,
-  IUpdateUserProfileResponse
-} from '@/interface/users/updateUserProfile';
 import fetcher from '@/lib/axios/axiosFetcher';
 
-export const updateUserProfile = async (
-  token: string,
-  userId: number,
-  userData: IUpdateUserProfilePayload
-): Promise<IUpdateUserProfileResponse> => {
+interface UpdateUserPayload {
+  userId: string;
+  token: string;
+  email?: string;
+  first_name?: string;
+  last_name?: string;
+  phone_number?: string;
+  occupation?: string;
+  national_id?: string;
+  arb_first_name?: string;
+  arb_last_name?: string;
+  nationality?: string;
+  gender?: string;
+  affiliation?: string;
+  profileImage?: File | undefined;
+}
+
+export const updateUserProfile = async (data: UpdateUserPayload, token: string) => {
   try {
-    const response = await fetcher.put<IUpdateUserProfileResponse>(
-      `/api/v1/users/${userId}/update-profile`,
-      userData,
+    const formData = new FormData();
+
+    // Append regular fields
+    formData.append('email', data.email || '');
+    formData.append('firstName', data.first_name || '');
+    formData.append('lastName', data.last_name || '');
+    formData.append('phoneNumber', data.phone_number || '');
+    formData.append('occupation', data.occupation || '');
+    formData.append('passportNumber', data.national_id || '');
+    formData.append('arbFirstName', data.arb_first_name || '');
+    formData.append('arbLastName', data.arb_last_name || '');
+    formData.append('nationality', data.nationality || '');
+    formData.append('gender', data.gender || '');
+    formData.append('affiliation', data.affiliation || '');
+
+    // Append image file (if provided)
+    if (data.profileImage) {
+      formData.append('profileImage', data.profileImage);
+    }
+
+    const response = await fetcher.put(
+      `/api/v1/users/${data.userId}/update-profile`,
+      formData,
       {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`, 
+          'Content-Type': 'multipart/form-data',
+        },
       }
     );
 
-    if (response.status !== 200) {
-      throw new Error('Failed to update user profile.');
-    }
-
-    return {
-      message: response.data.message,
-      ok: true
-    };
-  } catch (error) {
-    console.error('Error updating user profile:', error);
-    throw new Error('Failed to update user profile.');
+    return response.data;
+  } catch (error: any) {
+    const errorMessage = error?.response?.data?.message || 'Failed to update user profile';
+    throw new Error(errorMessage);
   }
 };

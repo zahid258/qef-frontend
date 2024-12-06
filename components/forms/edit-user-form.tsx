@@ -23,13 +23,12 @@ import ButtonLoader from '../loaders/ButtonLoader';
 interface EditUserFormProps {
   user: any;
   onClose: () => void;
-  onUpdate: (updatedUser: IUser) => void;
+  onUpdate?: (updatedUser: IUser) => void;
 }
 
 const EditUserForm: React.FC<EditUserFormProps> = ({
   user,
   onClose,
-  onUpdate
 }) => {
   const [formData, setFormData] = useState<IUser>(user);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,9 +56,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   });
 
   const { mutateAsync: updateUserProfile, isPending: isUpdating } =
-    useUpdateUserProfile({
-      token
-    });
+    useUpdateUserProfile(token);
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
     roleCategoryId: selectedRoleCategory
@@ -100,21 +97,34 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     setIsSaveModalOpen(false);
 
     if (!validateEmail(formData.email || '')) {
+      toast.error('Invalid email address.');
       setIsSubmitting(false);
       return;
     }
 
+    const formDataPayload: any = {
+      email: formData.email || '',
+      first_name: formData.firstName || '',
+      last_name: formData.lastName || '',
+      phone_number: formData.phoneNumber || '',
+      occupation: formData.designation || '',
+      national_id: formData.passportNumber || '',
+      affiliation: formData.affiliation || '',
+      roleCategoryId: selectedRoleCategory || '',
+      subRoleCategoryId: subRoleCategory || '',
+      profileImage
+    };
+
     try {
       await updateUserProfile({
-        userId: Number(user.userId),
-        userData: formData
+        userId: user.userId,
+        ...formDataPayload
       });
       toast.success('User updated successfully.');
-      onUpdate(formData);
-      setIsSubmitting(false);
       onClose();
     } catch (error) {
       toast.error('Error updating user. Please try again.');
+    } finally {
       setIsSubmitting(false);
     }
   };
