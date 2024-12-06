@@ -57,8 +57,6 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
     null
   );
 
-  const itemsPerPage = 10;
-
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const { data: session } = useSession();
@@ -74,7 +72,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
         ? {
             token,
             tournamentId: String(tournamentId),
-            page: 1,
+            page: currentPage,
             limit: 10,
             search: debouncedSearchText,
             adminId: user?.user_id
@@ -82,7 +80,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
         : {
             token,
             tournamentId: String(tournamentId),
-            page: 1,
+            page: currentPage,
             limit: 10,
             search: debouncedSearchText
           }
@@ -106,7 +104,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
     deleteRoleCategory({ token, roleCategoryId: String(id) });
   };
 
-  const totalPages = Math.ceil((data?.data?.data.length || 0) / itemsPerPage);
+  const totalPages = data?.data?.totalPages || 0;
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);

@@ -1,12 +1,12 @@
-import React from 'react';
-import Image from 'next/image';
 import { X } from 'lucide-react';
-import EditIcon from '@/public/edit.svg';
-import DisableIcon from '@/public/lock-slash.svg';
+import Image from 'next/image';
+import React from 'react';
 import {
   BedgeStatus,
   status as statusName
 } from '@/constants/StaticText/supervisor';
+import EditIcon from '@/public/edit.svg';
+import DisableIcon from '@/public/lock-slash.svg';
 
 interface SupervisorFullDetailProps {
   user: any;
@@ -155,8 +155,13 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
               CONTACT INFORMATION
             </h3>
             <div className="mt-2 text-sm text-gray-700">
-              <p>Email Address: {email}</p>
-              <p>Phone Number: {phoneNumber || 'N/A'}</p>
+              <p>
+                {email && 'Email Address:'} {email || ''}
+              </p>
+              <p>
+                {' '}
+                {phoneNumber && 'Phone Number:'} {phoneNumber || ''}
+              </p>
             </div>
           </div>
 
@@ -166,12 +171,12 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
               PERSONAL INFORMATION
             </h3>
             <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-              <div>QID/Passport No.</div>
-              <div>{passportNumber || 'N/A'}</div>
-              <div>Nationality</div>
-              <div>{nationality || 'N/A'}</div>
-              <div>Gender</div>
-              <div>{gender || 'N/A'}</div>
+            <div>{passportNumber && 'QID/Passport No.'}</div>
+            <div>{passportNumber ?? ''}</div>
+            <div>{nationality && 'Nationality'}</div>
+            <div>{nationality ?? ''}</div>
+            <div>{gender && 'Gender'}</div>
+            <div>{gender ?? ''}</div>
             </div>
           </div>
         </div>

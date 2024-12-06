@@ -2,6 +2,7 @@
 'use client';
 import { signOut, useSession } from 'next-auth/react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
@@ -18,7 +19,7 @@ const AdminProfile = () => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-
+  const router = useRouter();
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const email = user?.email || '';
@@ -92,6 +93,9 @@ const AdminProfile = () => {
     setIsLogoutModalOpen(false);
   };
 
+  const goBack = () => {
+    router.back();
+  };
   return (
     <>
       <BaseLayout title="Admin Profile">
@@ -168,8 +172,14 @@ const AdminProfile = () => {
             <div className="mt-6 rounded-xl bg-white px-4 py-2 shadow-lg">
               <div className="flex items-center justify-between">
                 <button
+                  onClick={goBack}
+                  className="bg-white px-6 py-3 text-maroon transition duration-200 hover:bg-red-50"
+                >
+                  <span>Back</span>
+                </button>
+                <button
                   onClick={openLogoutModal}
-                  className="flex w-1/4 items-center space-x-2 bg-white px-6 py-3 text-maroon transition duration-200 hover:bg-red-50"
+                  className="flex  items-center space-x-2 bg-white px-6 py-3 text-maroon transition duration-200 hover:bg-red-50"
                 >
                   <span className="text-2xl">&#10162;</span>
                   <span>Logout</span>
