@@ -33,11 +33,9 @@ export default function RegistrationForm() {
   }, []);
 
   const {
-    mutate: registerUser,
+    mutateAsync: registerUser,
     isPending,
-    isError: registrationError,
     isSuccess: registrationSuccess,
-    error
   } = useRegisterUser();
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
@@ -64,7 +62,7 @@ export default function RegistrationForm() {
     setProfileImage(file);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!formData.firstName) {
@@ -111,7 +109,11 @@ export default function RegistrationForm() {
       tournamentName
     };
 
-    registerUser(registrationData);
+    try {
+      await registerUser(registrationData);
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
   };
 
   useEffect(() => {
@@ -119,17 +121,7 @@ export default function RegistrationForm() {
       toast.success('User registered successfully.');
       window.location.href = '/registration-filled';
     }
-
-    if (registrationError) {
-      const newError: any = error;
-
-      if (newError?.status == 429 && newError?.response?.data?.message) {
-        toast.error(`${newError?.response?.data?.message}`);
-      } else {
-        toast.error('Failed to register user.');
-      }
-    }
-  }, [registrationError, registrationSuccess]);
+  }, [registrationSuccess]);
 
   return (
     <form

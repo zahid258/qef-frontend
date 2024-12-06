@@ -54,9 +54,8 @@ const SupervisorAddSubRoleCategories: React.FC<
   const [saveChanges, setIsSaveChanges] = useState(false);
 
   const {
-    mutate: registerUser,
+    mutateAsync: registerUser,
     isPending,
-    isError: registrationError,
     isSuccess: registrationSuccess
   } = useRegisterUser();
 
@@ -123,28 +122,27 @@ const SupervisorAddSubRoleCategories: React.FC<
   };
 
   const handleSubmit = async () => {
-    try {
-      const registrationPromises = userBox.map((user) => {
-        const registrationData = {
-          email: user.email,
-          first_name: user.firstName,
-          last_name: user.lastName,
-          phone_number: user.phoneNumber,
-          occupation: user.designation,
-          national_id: user.nationalId,
-          profileImage: user.profileImage,
-          roleCategoryId: categoryDetails.roleCategoryId,
-          subRoleCategoryId: categoryDetails.subRoleCategoryId,
-          status: false
-        };
-        return registerUser(registrationData);
-      });
-      await Promise.all(registrationPromises);
+    for (const user of userBox) {
+      const registrationData = {
+        email: user.email,
+        first_name: user.firstName,
+        last_name: user.lastName,
+        phone_number: user.phoneNumber,
+        occupation: user.designation,
+        national_id: user.nationalId,
+        roleCategoryId: categoryDetails.roleCategoryId || '3',
+        subRoleCategoryId: categoryDetails.subRoleCategoryId || '2',
+        status: false
+      };
 
-      handleDiscard();
-    } catch (error) {
-      console.error('Error during user registration:', error);
+      try {
+        await registerUser(registrationData);
+      } catch (error: any) {
+        toast.error(error?.message);
+      }
     }
+
+    handleDiscard();
   };
 
   const handleCancel = () => {
@@ -193,11 +191,7 @@ const SupervisorAddSubRoleCategories: React.FC<
     if (registrationSuccess) {
       toast.success('User registered successfully.');
     }
-
-    if (registrationError) {
-      toast.error('Failed registered users.');
-    }
-  }, [registrationSuccess, registrationError]);
+  }, [registrationSuccess]);
 
   const toggleSelectUser = (index: number) => {
     setSelectedUsers((prev) =>

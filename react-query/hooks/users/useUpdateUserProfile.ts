@@ -1,37 +1,47 @@
+// hooks/useUpdateUserProfile.ts
 import {
   useMutation,
   UseMutationResult,
   useQueryClient
 } from '@tanstack/react-query';
-import { updateUserProfile } from '@/react-query/api/users/updateUserProfile';
-import {
-  IUpdateUserProfilePayload,
-  IUpdateUserProfileResponse
-} from '@/interface/users/updateUserProfile';
+import { updateUserProfile } from '@/react-query/api/users/updateUserProfile'; 
 
 interface UseUpdateUserProfileOptions {
+  userId: string;
   token: string;
+  email?: string;
+  first_name?: string;
+  last_name?: string;
+  phone_number?: string;
+  occupation?: string;
+  national_id?: string;
+  arb_first_name?: string;
+  arb_last_name?: string;
+  nationality?: string;
+  gender?: string;
+  affiliation?: string;
+  profileImage?: File | undefined;
 }
 
-export const useUpdateUserProfile = ({
-  token
-}: UseUpdateUserProfileOptions): UseMutationResult<
-  IUpdateUserProfileResponse,
+interface UpdateUserProfileResponse {
+  message: string;
+  data: any; 
+}
+
+export const useUpdateUserProfile = (token: string): UseMutationResult<
+  UpdateUserProfileResponse,
   Error,
-  { userId: number; userData: IUpdateUserProfilePayload }
+  UseUpdateUserProfileOptions
 > => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({
-      userId,
-      userData
-    }: {
-      userId: number;
-      userData: IUpdateUserProfilePayload;
-    }) => updateUserProfile(token, userId, userData),
+    mutationKey: ['updateUserProfile'],
+    mutationFn: (data: UseUpdateUserProfileOptions) => updateUserProfile(data, token),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.refetchQueries({
+        queryKey: ['users'], 
+      });
     }
   });
 };
