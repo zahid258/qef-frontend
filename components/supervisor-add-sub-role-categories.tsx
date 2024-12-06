@@ -31,7 +31,7 @@ const SupervisorAddSubRoleCategories: React.FC<
       firstName: '',
       lastName: '',
       email: '',
-      phoneNumber: '+123123123123',
+      phoneNumber: '',
       designation: '',
       nationalId: '',
       affiliation: '',
