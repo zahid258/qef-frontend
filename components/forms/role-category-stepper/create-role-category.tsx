@@ -1340,7 +1340,7 @@ export const CreateRoleCategory: React.FC = () => {
                       field.field_name
                     );
                     const displayFieldName = isArabicName
-                      ? `Arabic ${field.field_name}`
+                      ? `${field.field_name}`
                       : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&
