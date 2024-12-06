@@ -1,4 +1,6 @@
 'use client';
+import { ChevronLeft } from 'lucide-react';
+import { useState } from 'react';
 import EditUserForm from '@/components/forms/edit-user-form';
 import BaseLayout from '@/components/layout/BaseLayout';
 import SupervisorAddSubRoleCategories from '@/components/supervisor-add-sub-role-categories';
@@ -13,8 +15,6 @@ import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { supervisorTabs } from '@/constants/tabs';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
-import { ChevronLeft } from 'lucide-react';
-import { useState } from 'react';
 
 const SupervisorProfile = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
