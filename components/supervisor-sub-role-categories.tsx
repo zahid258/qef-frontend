@@ -1,6 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
 import React from 'react';
+import { getTextColor } from '@/utils/access-zone-Text-color';
 
 interface SupervisorSubRoleCategoriesProps {
   onClose: () => void;
@@ -60,8 +61,13 @@ const SupervisorSubRoleCategories: React.FC<
                     {subRole?.AccessZones?.map((zone: any) => (
                       <div
                         key={zone.zone_id}
-                        className="rounded-sm px-2 py-1 text-xs font-normal uppercase text-white"
-                        style={{ backgroundColor: zone.access_zone_color }}
+                        className="rounded-sm px-2 py-1 text-xs font-normal uppercase "
+                        style={{
+                          backgroundColor: zone.access_zone_color || '#FFFFFF',
+                          color: getTextColor(
+                            String(zone.access_zone_color || '#FFFFFF')
+                          )
+                        }}
                       >
                         {zone.name}
                       </div>
