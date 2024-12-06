@@ -48,9 +48,8 @@ const SupervisorAddSubRoleCategories: React.FC<
   const [saveChanges, setIsSaveChanges] = useState(false);
 
   const {
-    mutate: registerUser,
+    mutateAsync: registerUser,
     isPending,
-    isError: registrationError,
     isSuccess: registrationSuccess
   } = useRegisterUser();
 
@@ -131,8 +130,8 @@ const SupervisorAddSubRoleCategories: React.FC<
     );
   };
 
-  const handleSubmit = () => {
-    userBox.forEach((user) => {
+  const handleSubmit = async () => {
+    for (const user of userBox) {
       const registrationData = {
         email: user.email,
         first_name: user.firstName,
@@ -145,9 +144,14 @@ const SupervisorAddSubRoleCategories: React.FC<
         status: false
       };
 
-      registerUser(registrationData);
-      handleDiscard();
-    });
+      try {
+        await registerUser(registrationData);
+      } catch (error: any) {
+        toast.error(error?.message);
+      }
+    }
+
+    handleDiscard();
   };
 
   const handleCancel = () => {
@@ -195,11 +199,7 @@ const SupervisorAddSubRoleCategories: React.FC<
     if (registrationSuccess) {
       toast.success('User registered successfully.');
     }
-
-    if (registrationError) {
-      toast.error('Failed registered users.');
-    }
-  }, [registrationSuccess, registrationError]);
+  }, [registrationSuccess]);
 
   const toggleSelectUser = (index: number) => {
     setSelectedUsers((prev) =>
