@@ -11,6 +11,7 @@ import { formatDate } from '@/utils/formateDate';
 
 const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
   const [searchText, setSearchText] = useState('');
+  const [searchActive, setSearchActive] = useState(false);
   const [selectedRow, setSelectedRow] = useState<any>(null);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -41,26 +42,39 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
     row.official_full_name.toLowerCase().includes(searchText.toLowerCase())
   );
 
+  const toggleSearch = () => {
+    setSearchActive((prev) => !prev);
+    setSearchText('');
+
+    if (!searchActive) {
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 0);
+    }
+  };
   return (
-    <div className="min-w-screen flex-col justify-end gap-y-3 rounded-xl bg-charcoal p-4">
-      <div className="ml-auto flex w-full max-w-[393px] items-center gap-2 rounded-[8px] bg-white px-2">
-        <Search className="text-maroon" />
-        <input
-          ref={searchInputRef}
-          type="text"
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          placeholder="Search Tournament Name..."
-          className="w-full max-w-[345px] rounded-lg bg-white py-2 pr-8 text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-maroon"
-        />
-        {searchText && (
-          <button
-            onClick={() => setSearchText('')}
-            className="absolute right-3 text-gray-500"
-          >
-            <X />
-          </button>
+    <div className="min-w-screen flex flex-col  items-end  rounded-xl bg-charcoal p-4">
+      <div className="flex items-center space-x-4">
+        {searchActive && (
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            className="rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-black outline-none md:p-[0.4rem] md:text-sm"
+            placeholder="Search"
+          />
         )}
+        <button
+          onClick={toggleSearch}
+          className={`rounded-lg p-1.5 ${
+            searchActive
+              ? 'bg-maroon text-white'
+              : 'bg-transparent text-gray-500'
+          }`}
+        >
+          {searchActive ? <X /> : <Search />}
+        </button>
       </div>
       <Table>
         <TableHeaders

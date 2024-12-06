@@ -62,6 +62,7 @@ import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditR
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
 import { getTextColor } from '@/utils/access-zone-Text-color';
+import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
@@ -556,13 +557,13 @@ export const EditRoleCategory: React.FC = () => {
       );
       setSelectedSubRole([]);
     } else if (currentStep === 2) {
-      setSortedFields((prevFields) =>
-        prevFields.map((field) => ({
-          ...field,
-          value: ''
-        }))
-      );
-      setFormData({});
+      if (FormFields?.data) {
+        const requiredFieldIds = FormFields.data
+          .filter((field) => field.is_required)
+          .map((field) => field.field_id);
+
+        setSelectedFields(requiredFieldIds);
+      }
     }
   };
 
@@ -645,16 +646,6 @@ export const EditRoleCategory: React.FC = () => {
     subRoleCate?.supervisorEmail ||
     subRoleCate?.subRoleCategoryName ||
     subRoleCate?.assignedZones.length
-  );
-
-  const isEmptyForm = !(
-    formData?.Affiliation?.trim() ||
-    formData?.Designation?.trim() ||
-    formData?.['Email Address']?.trim() ||
-    formData?.['First Name']?.trim() ||
-    formData?.['Last Name']?.trim() ||
-    formData?.['QID/Passport Number']?.trim() ||
-    formData?.['Sub Role']?.trim()
   );
 
   const { mutateAsync: deleteSubRoleCategory, isPending: isLoadingDelete } =
@@ -1207,10 +1198,10 @@ export const EditRoleCategory: React.FC = () => {
                                   } // Assign ref for each dropdown
                                   className="flex w-full justify-end gap-2"
                                 >
-                                  <div className="flex w-full justify-between">
-                                    <div className="flex max-h-[120px] flex-wrap gap-1 overflow-y-auto">
+                                  <div className="flex max-w-full justify-between  overflow-x-auto">
+                                    <div className="selectscroll flex gap-2  overflow-x-auto">
                                       {selectedRoleItems
-                                        .filter((item) => item.id === fields.id) // Filter items based on fields.id
+                                        .filter((item) => item.id === fields.id)
                                         .map((item, idx) => (
                                           <div
                                             onClick={() => {
@@ -1260,17 +1251,18 @@ export const EditRoleCategory: React.FC = () => {
                                                 borderRadius: '4px',
                                                 margin: '2px',
                                                 border: '1px solid #ccc',
-                                                display: 'inline-block'
+                                                display: 'inline-block',
+                                                width: 120
                                               }}
                                             >
-                                              {item.name}
+                                              <TruncatedName name={item.name} />
                                             </span>
                                           </div>
                                         ))}
                                     </div>
                                   </div>
                                   {openDropdownIndex === index && (
-                                    <div className="absolute left-0 top-[75px] z-40 flex w-full flex-col gap-y-4 rounded-xl bg-white p-4">
+                                    <div className="absolute left-0 top-[85px] z-40 flex w-full flex-col gap-y-4  rounded-lg bg-white p-4">
                                       {accessZones?.accessZones?.map(
                                         (zone, zoneIndex) => {
                                           const isSelected =
@@ -1282,7 +1274,7 @@ export const EditRoleCategory: React.FC = () => {
                                             <button
                                               key={zone.zone_id}
                                               className={cn(
-                                                'relative w-fit rounded border px-3 py-1 text-xs font-medium',
+                                                'relative w-full rounded border px-3 py-1 text-xs font-medium',
                                                 isSelected
                                                   ? 'border-black'
                                                   : 'border-transparent'
@@ -1623,7 +1615,13 @@ export const EditRoleCategory: React.FC = () => {
               <Button
                 className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
                 onClick={() => setIsDiscardModalOpen(true)}
-                disabled={currentStep === 1 ? isEmptySubRoles : isEmptyForm}
+                disabled={
+                  currentStep === 1
+                    ? isEmptySubRoles
+                    : selectedFields.length === 4
+                    ? true
+                    : false
+                }
               >
                 Discard
               </Button>

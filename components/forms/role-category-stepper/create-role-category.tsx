@@ -57,6 +57,7 @@ import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormField
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { getTextColor } from '@/utils/access-zone-Text-color';
+import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
@@ -480,13 +481,13 @@ export const CreateRoleCategory: React.FC = () => {
       setSelectedRoleItems([]);
     } else {
       // Reset only input fields for step 2
-      setSortedFields((prevFields) =>
-        prevFields.map((field) => ({
-          ...field,
-          value: ''
-        }))
-      );
-      setFormData({});
+      if (FormFields?.data) {
+        const requiredFieldIds = FormFields.data
+          .filter((field) => field.is_required)
+          .map((field) => field.field_id);
+
+        setSelectedFields(requiredFieldIds);
+      }
     }
   };
 
@@ -515,15 +516,6 @@ export const CreateRoleCategory: React.FC = () => {
     subRoleCate?.assignedZones.length
   );
 
-  const isEmptyForm = !(
-    formData?.Affiliation?.trim() ||
-    formData?.Designation?.trim() ||
-    formData?.['Email Address']?.trim() ||
-    formData?.['First Name']?.trim() ||
-    formData?.['Last Name']?.trim() ||
-    formData?.['QID/Passport Number']?.trim() ||
-    formData?.['Sub Role']?.trim()
-  );
   return (
     <div className="w-full ">
       {/* Stepper */}
@@ -996,7 +988,7 @@ export const CreateRoleCategory: React.FC = () => {
                           control={control}
                           name={`subRoleCategories.${index}.assignedZones`}
                           render={({ field }) => (
-                            <FormItem className="relative flex flex-col items-start rounded-lg bg-white px-3 pb-3 pt-1">
+                            <FormItem className="relative  flex w-full flex-col items-start rounded-lg bg-white px-3 pb-3 pt-1">
                               <FormLabel className="text-left font-normal text-gray-500">
                                 Assigned Access Zones
                               </FormLabel>
@@ -1005,10 +997,10 @@ export const CreateRoleCategory: React.FC = () => {
                                   ref={(el) =>
                                     (dropdownRefs.current[index] = el)
                                   }
-                                  className="flex w-full justify-end gap-2"
+                                  className=" flex w-full justify-between gap-2 "
                                 >
-                                  <div className="flex w-full justify-between">
-                                    <div className="flex max-h-[120px] flex-wrap gap-1 overflow-y-auto">
+                                  <div className="flex max-w-full justify-between  overflow-x-auto">
+                                    <div className="selectscroll flex gap-2  overflow-x-auto ">
                                       {selectedRoleItems
                                         .filter((item) => item.id === fields.id)
                                         .map((item, idx) => (
@@ -1029,7 +1021,7 @@ export const CreateRoleCategory: React.FC = () => {
                                             className="flex items-center"
                                           >
                                             <span
-                                              className="cursor-pointer whitespace-nowrap text-xs"
+                                              className="cursor-pointer whitespace-nowrap text-xs shadow-lg"
                                               style={{
                                                 backgroundColor: item.color,
                                                 color: getTextColor(
@@ -1038,17 +1030,18 @@ export const CreateRoleCategory: React.FC = () => {
                                                 padding: '4px 8px',
                                                 borderRadius: '4px',
                                                 margin: '2px',
-                                                display: 'inline-block'
+                                                display: 'inline-block',
+                                                width: 120
                                               }}
                                             >
-                                              {item.name}
+                                              <TruncatedName name={item.name} />
                                             </span>
                                           </div>
                                         ))}
                                     </div>
                                   </div>
                                   {openDropdownIndex === index && (
-                                    <div className="absolute left-0 top-[70px] z-40 flex w-full flex-col gap-y-4 rounded bg-white p-4">
+                                    <div className="absolute left-0 top-[85px] z-40 flex w-full flex-col gap-y-4  rounded-lg bg-white p-4">
                                       {accessZones?.accessZones?.map(
                                         (zone, zoneIndex) => {
                                           const isSelected =
@@ -1060,7 +1053,7 @@ export const CreateRoleCategory: React.FC = () => {
                                             <button
                                               key={zone.zone_id}
                                               className={cn(
-                                                'relative w-fit rounded border px-3 py-1 text-xs font-medium',
+                                                'relative w-full rounded border px-3 py-1 text-xs font-medium',
                                                 isSelected
                                                   ? 'border-black'
                                                   : 'border-transparent'
@@ -1158,7 +1151,7 @@ export const CreateRoleCategory: React.FC = () => {
                                   )}
 
                                   <button
-                                    className="inline-flex items-center text-lg font-medium text-gray-700"
+                                    className="inline-flex items-center  text-lg font-medium text-gray-700"
                                     onClick={() => {
                                       toggleSubRoleDropdown(index);
                                       toggleDropdowns(index);
@@ -1392,7 +1385,13 @@ export const CreateRoleCategory: React.FC = () => {
               <Button
                 className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
                 onClick={() => setIsDiscardModalOpen(true)}
-                disabled={currentStep === 1 ? isEmptySubRoles : isEmptyForm}
+                disabled={
+                  currentStep === 1
+                    ? isEmptySubRoles
+                    : selectedFields.length === 4
+                    ? true
+                    : false
+                }
               >
                 Discard
               </Button>
