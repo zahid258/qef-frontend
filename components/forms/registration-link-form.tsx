@@ -1,11 +1,13 @@
 /* eslint-disable max-lines */
 'use client';
+import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { COUNTRIES, GENDERS } from '@/constants/country';
+import Logo from '@/public/logo.svg';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { validateEmail } from '@/utils/validateEmail';
@@ -80,9 +82,11 @@ export default function RegistrationForm() {
       return;
     }
 
-    if (!formData.phoneNumber || !/^\d{11,14}$/.test(formData.phoneNumber)) {
-      toast.error('Please enter a valid phone number');
-      return;
+    if (fieldNames.includes('Phone Number')) {
+      if (!formData.phoneNumber || !/^\d{11,14}$/.test(formData.phoneNumber)) {
+        toast.error('Please enter a valid phone number');
+        return;
+      }
     }
 
     if (!formData.subRoleCategory) {
@@ -133,62 +137,44 @@ export default function RegistrationForm() {
       className="mx-auto w-full max-w-lg space-y-6 overflow-y-scroll rounded-lg bg-white/60 p-8 shadow-lg backdrop-blur-lg"
       style={{ maxHeight: '80vh' }}
     >
-      <h1 className="mb-1 text-left text-3xl font-bold text-gray-800">
-        Registration Form
-      </h1>
-
-      <p className="text-center text-lg text-gray-700">{tournamentName}</p>
-      <p className="mb-6 text-center text-sm text-gray-500">{roleCategory}</p>
-
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {fieldNames.includes('First Name') && (
-          <div className="relative">
-            <Input
-              type="text"
-              placeholder="Arabic First Name"
-              value={formData.firstName || ''}
-              onChange={(e) => handleInputChange('firstName', e.target.value)}
-              className="peer mt-2 text-gray-800"
-            />
-            <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
-          </div>
-        )}
-
-        {fieldNames.includes('Last Name') && (
-          <div className="relative">
-            <Input
-              type="text"
-              placeholder="Arabic Last Name"
-              value={formData.lastName || ''}
-              onChange={(e) => handleInputChange('lastName', e.target.value)}
-              className="peer mt-2 text-gray-800"
-            />
-            <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
-          </div>
-        )}
+      <div className="flex items-center justify-start gap-x-4">
+        <Image
+          src={Logo}
+          alt="Logo"
+          className="size-14 md:h-[64px] md:w-[69.814px]"
+        />
+        <h1 className="mb-1 text-left text-[24px] font-normal text-black">
+          Registration Form
+        </h1>
       </div>
-
-      {fieldNames.includes('Phone Number') && (
+      <div className="flex flex-col gap-y-2">
+        <p className="text-center text-lg text-black">{tournamentName}</p>
+        <p className="mb-4 text-center text-sm text-black">{roleCategory}</p>
+      </div>
+      {fieldNames.includes('First Name') && (
         <div className="relative">
-          <PhoneInput
-            country="qa"
-            value={formData.phoneNumber || ''}
-            excludeCountries={['il']}
-            placeholder="Phone Number"
-            onChange={(value: string) =>
-              handleInputChange('phoneNumber', value)
-            }
-            inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
-            buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3"
-            containerClass="phone-input-container"
-            dropdownStyle={{
-              backgroundColor: 'white',
-              color: 'black'
-            }}
+          <Input
+            type="text"
+            placeholder="First Name" //Arabic First Name
+            value={formData.firstName || ''}
+            onChange={(e) => handleInputChange('firstName', e.target.value)}
+            className="peer mt-2 text-gray-800"
           />
+          <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
         </div>
       )}
-
+      {fieldNames.includes('Last Name') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Last Name" //Arabic Last Name
+            value={formData.lastName || ''}
+            onChange={(e) => handleInputChange('lastName', e.target.value)}
+            className="peer mt-2 text-gray-800"
+          />
+          <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
+        </div>
+      )}
       {fieldNames.includes('Email Address') && (
         <div className="relative">
           <Input
@@ -202,7 +188,26 @@ export default function RegistrationForm() {
           />
         </div>
       )}
-
+      {fieldNames.includes('Phone Number') && (
+        <div className="relative">
+          <PhoneInput
+            country="qa"
+            value={formData.phoneNumber || ''}
+            excludeCountries={['il']}
+            placeholder="Phone Number"
+            onChange={(value: string) =>
+              handleInputChange('phoneNumber', value)
+            }
+            inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
+            buttonClass="!bg-white !border-r-2 !border-gray-300 !h-14 !pt-3 !rounded-l-lg"
+            containerClass="phone-input-container"
+            dropdownStyle={{
+              backgroundColor: 'white',
+              color: 'black'
+            }}
+          />
+        </div>
+      )}
       {fieldNames.includes('Designation') && (
         <div className="relative">
           <Input
@@ -214,7 +219,6 @@ export default function RegistrationForm() {
           />
         </div>
       )}
-
       {fieldNames.includes('Sub Role') && (
         <div className="relative">
           <select
@@ -236,7 +240,6 @@ export default function RegistrationForm() {
           </select>
         </div>
       )}
-
       {fieldNames.includes('QID/Passport Number') && (
         <div className="relative">
           <Input
@@ -248,7 +251,6 @@ export default function RegistrationForm() {
           />
         </div>
       )}
-
       {fieldNames.includes('Affiliation') && (
         <div className="relative">
           <Input
@@ -260,7 +262,6 @@ export default function RegistrationForm() {
           />
         </div>
       )}
-
       {fieldNames.includes('Nationality') && (
         <div className="relative w-full">
           <select
@@ -280,7 +281,6 @@ export default function RegistrationForm() {
           </select>
         </div>
       )}
-
       {fieldNames.includes('Gender') && (
         <div className="relative w-full">
           <select
@@ -298,16 +298,13 @@ export default function RegistrationForm() {
           </select>
         </div>
       )}
-
       {fieldNames.includes('Profile Image') && (
-        <div className="mt-4">
-          <label className="block text-sm font-semibold text-gray-700">
-            Upload Photo
-          </label>
-          <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+        <div className="mt-4 rounded-lg bg-white p-2">
+          <label className="block text-sm  text-gray-200">Upload Photo</label>
+          <div className="flex items-center justify-center ">
             <div className="text-center">
-              <p className="text-gray-400">Drag your .jpg or .png file here</p>
-              <p className="text-red-500">
+              <p className="text-black">Drag your .jpg or .png file here</p>
+              <p className="text-maroon">
                 or{' '}
                 <a
                   className="cursor-pointer underline"
@@ -337,7 +334,6 @@ export default function RegistrationForm() {
           )}
         </div>
       )}
-
       {/* {fieldNames.map((fieldName) => {
         const field = staticFields[fieldName.toLowerCase().replace(/ /g, '')];
 
@@ -395,10 +391,9 @@ export default function RegistrationForm() {
           </div>
         );
       })} */}
-
       <Button
         type="submit"
-        className="w-full bg-red-600 py-3 text-white hover:bg-red-700"
+        className="w-full bg-maroon py-3 text-white hover:bg-darkmaroon"
       >
         {isPending ? <ButtonLoader /> : ' Register'}
       </Button>

@@ -1,19 +1,19 @@
 'use client';
 import { Key } from 'readline';
 import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useSession } from 'next-auth/react';
-import toast from 'react-hot-toast';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
+import { CustomUser } from '@/auth.config';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
 import Disable from '@/public/lock-slash.svg';
 import PreviewBadges from '@/public/personalcard.svg';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import { CustomUser } from '@/auth.config';
-import { Badge } from './ui/badge';
 import DisableBadgeModal from './modal/disable-badge-modal';
+import { Badge } from './ui/badge';
 
 interface UserDetailsProps {
   user: any;
@@ -168,7 +168,7 @@ const UserDetails = ({
             <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
               <div>Print Status</div>
               <div>{user.printStatus ? 'Printed' : 'Not Printed'}</div>
-              <div>Print Count</div>
+              <div> Print Count</div>
               <div>{user.printCount}</div>
               <div>Collection Status</div>
               <div>{user.collected ? 'Collected' : 'Not Collected'}</div>
@@ -182,8 +182,13 @@ const UserDetails = ({
             CONTACT INFORMATION
           </h3>
           <div className="mt-2 text-sm text-gray-700">
-            <p>Email Address: {user.email}</p>
-            <p>Phone Number: {user.phoneNumber || 'N/A'}</p>
+            <p>
+              {user.email && 'Email Address:'} {user.email || ''}
+            </p>
+            <p>
+              {' '}
+              {user.phoneNumber && 'Phone Number:'} {user.phoneNumber || ''}
+            </p>
           </div>
         </div>
 
@@ -193,12 +198,12 @@ const UserDetails = ({
             PERSONAL INFORMATION
           </h3>
           <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-            <div>QID/Passport No.</div>
-            <div>{user.passportNumber || 'N/A'}</div>
-            <div>Nationality</div>
-            <div>{user.nationality || 'N/A'}</div>
-            <div>Gender</div>
-            <div>{user.gender || 'N/A'}</div>
+            <div>{user.passportNumber && 'QID/Passport No.'}</div>
+            <div>{user.passportNumber ?? ''}</div>
+            <div>{user.nationality && 'Nationality'}</div>
+            <div>{user.nationality ?? ''}</div>
+            <div>{user.gender && 'Gender'}</div>
+            <div>{user.gender ?? ''}</div>
           </div>
         </div>
 
@@ -208,12 +213,12 @@ const UserDetails = ({
             PROFESSIONAL INFORMATION
           </h3>
           <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-            <div>Supervisor</div>
-            <div>{user.supervisor || 'N/A'}</div>
-            <div>Affiliation</div>
-            <div>{user.affiliation || 'N/A'}</div>
-            <div>Designation</div>
-            <div>{user.designation || 'N/A'}</div>
+            <div>{user.supervisor && 'Supervisor'} </div>
+            <div>{user.supervisor || ''}</div>
+            <div>{user.affiliation && 'Affiliation'}</div>
+            <div>{user.affiliation || ''}</div>
+            <div>{user.designation && 'Designation'}</div>
+            <div>{user.designation || ''}</div>
           </div>
         </div>
       </div>

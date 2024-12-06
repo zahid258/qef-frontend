@@ -16,27 +16,33 @@ import { Input } from './ui/input';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
-  activeUser: any;
   activeTournament: any;
   categoryDetails: any;
 }
 
 const SupervisorAddSubRoleCategories: React.FC<
   SupervisorAddSubRoleCategoriesProps
-> = ({ onClose, activeUser, categoryDetails }) => {
+> = ({ onClose, categoryDetails }) => {
   const [userBox, setUserBox] = useState<any[]>([
     {
       id: Math.random().toString(),
-      subRoleCategoryId: '',
-      firstName: '',
-      lastName: '',
       email: '',
-      phoneNumber: '+123123123123',
-      designation: '',
-      nationalId: '',
+      first_name: '',
+      last_name: '',
+      arb_first_name: '',
+      arb_last_name: '',
+      phone_number: '',
+      occupation: '',
+      national_id: '',
       affiliation: '',
       nationality: '',
-      profileImage: null
+      gender: '',
+      roleCategoryId: '',
+      subRoleCategoryId: '',
+      profileImage: undefined,
+      status: false,
+      tournamentId: '',
+      tournamentName: ''
     }
   ]);
   const [errors, setErrors] = useState<{
@@ -68,38 +74,23 @@ const SupervisorAddSubRoleCategories: React.FC<
       ...prev,
       {
         id: Math.random().toString(),
-        subRoleCategoryId: '',
-        parent_id: activeUser ? activeUser[0] : 1,
-        name: '',
         email: '',
-        status: 0,
-        bedgeStatus: 2,
-        roleCategory: 'ali',
-        phoneNumber: '+123123123123',
-        passportNumber: 'Qeoi24',
-        gender: 'Male',
-        collected: false,
-        printCount: 3,
-        affiliation: 'Company Name',
-        badge: {},
-        badgeStatus: 2,
-        createdAt: new Date().toString(),
-        designation: 'Designation',
-        firstName: '',
-        first_name: 'Example',
-        lastName: '',
-        last_name: 'User',
-        nationality: 'Country',
-        printStatus: true,
-        profileImage: '/default-avatar.png',
-        regNumber: '',
+        first_name: '',
+        last_name: '',
+        arb_first_name: '',
+        arb_last_name: '',
+        phone_number: '',
+        occupation: '',
+        national_id: '',
+        affiliation: '',
+        nationality: '',
+        gender: '',
         roleCategoryId: '',
-        roleCategoryName: '',
-        subRoleCategory: 'Local News',
-        subRoleName: '',
-        supervisor: 'Supervisor Name',
-        userId: '',
-        newField: 'some value'
+        subRoleCategoryId: '',
+        profileImage: undefined,
+        status: false,
+        tournamentId: '',
+        tournamentName: ''
       }
     ]);
 
@@ -131,26 +122,33 @@ const SupervisorAddSubRoleCategories: React.FC<
     );
   };
 
-  const handleSubmit = () => {
-    userBox.forEach((user) => {
-      const registrationData = {
-        email: user.email,
-        first_name: user.firstName,
-        last_name: user.lastName,
-        phone_number: user.phoneNumber,
-        occupation: user.designation,
-        national_id: user.nationalId,
-        roleCategoryId: categoryDetails.roleCategoryId || '3',
-        subRoleCategoryId: categoryDetails.subRoleCategoryId || '2',
-        status: false
-      };
+  const handleSubmit = async () => {
+    try {
+      const registrationPromises = userBox.map((user) => {
+        const registrationData = {
+          email: user.email,
+          first_name: user.firstName,
+          last_name: user.lastName,
+          phone_number: user.phoneNumber,
+          occupation: user.designation,
+          national_id: user.nationalId,
+          profileImage: user.profileImage,
+          roleCategoryId: categoryDetails.roleCategoryId,
+          subRoleCategoryId: categoryDetails.subRoleCategoryId,
+          status: false
+        };
+        return registerUser(registrationData);
+      });
+      await Promise.all(registrationPromises);
 
-      registerUser(registrationData);
       handleDiscard();
-    });
+    } catch (error) {
+      console.error('Error during user registration:', error);
+    }
   };
 
   const handleCancel = () => {
+    onClose();
     setIsDiscardChanges(true);
   };
 
@@ -220,7 +218,7 @@ const SupervisorAddSubRoleCategories: React.FC<
         nationalId: '',
         affiliation: '',
         nationality: '',
-        profileImage: null
+        profileImage:undefined
       }
     ]);
     setErrors({});
@@ -275,10 +273,10 @@ const SupervisorAddSubRoleCategories: React.FC<
                 </div>
                 <div className="mt-4 flex flex-col gap-y-4">
                   <Input
-                    label="Full Name"
+                    label="First Name"
                     required
                     type="text"
-                    placeholder="Full Name"
+                    placeholder="First Name"
                     className="text-gray-800"
                     value={user.firstName || ''}
                     onChange={(e) =>
@@ -322,6 +320,50 @@ const SupervisorAddSubRoleCategories: React.FC<
                   {errors[index]?.email && (
                     <p className="text-red-500">{errors[index].email}</p>
                   )}
+                  <div className="mt-4">
+                    <label className="block text-sm font-semibold text-gray-700">
+                      Upload Photo
+                    </label>
+                    <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                      <div className="text-center">
+                        <p className="text-gray-400">
+                          Drag your .jpg or .png file here
+                        </p>
+                        <p className="text-red-500">
+                          or{' '}
+                          <a
+                            className="cursor-pointer underline"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              document.getElementById('fileInput')?.click();
+                            }}
+                          >
+                            click to upload
+                          </a>
+                          <input
+                            type="file"
+                            id="fileInput"
+                            accept="image/*"
+                            className="sr-only"
+                            onChange={(e) => {
+                              const file = e.target.files?.[index];
+
+                              if (file) {
+                                handleInputChange(index, 'profileImage', file);
+                              }
+                            }}
+                          />
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Show file name if a file is selected */}
+                    {userBox && (
+                      <div className="mt-2 text-sm text-gray-600">
+                        <p>File Selected: {user?.profileImage?.name}</p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             );

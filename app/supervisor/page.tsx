@@ -1,21 +1,19 @@
 'use client';
-import { useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
+import { useState } from 'react';
+import EditUserForm from '@/components/forms/edit-user-form';
+import BaseLayout from '@/components/layout/BaseLayout';
 import SupervisorAddSubRoleCategories from '@/components/supervisor-add-sub-role-categories';
 import SupervisorFullDetail from '@/components/supervisor-full-detail';
 import SupervisorSubRoleCategories from '@/components/supervisor-sub-role-categories';
 import SupervisorTable from '@/components/tables/supervisor-table';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { demoData } from '@/constants/demo';
-import {
-  SupervisorSubRoleText,
-} from '@/constants/StaticText/supervisor';
-import { supervisorTabs } from '@/constants/tabs';
-import BaseLayout from '@/components/layout/BaseLayout';
-import { useTournament } from '@/context/TournamentContext';
 import UserDetails from '@/components/user-details';
-import EditUserForm from '@/components/forms/edit-user-form';
+import { demoData } from '@/constants/demo';
+import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
+import { supervisorTabs } from '@/constants/tabs';
+import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 
 const SupervisorProfile = () => {
@@ -32,7 +30,8 @@ const SupervisorProfile = () => {
   const [userDetail, setIsUserDetail] = useState();
   const [editPreview, setIsEditPreview] = useState(false);
   const [editUserDetail, setIsEditUserDetail] = useState<IUser | null>(null);
-  const { officialFullName } = useTournament(); null
+  const { officialFullName } = useTournament();
+  null;
 
   // subRole Category
   const subRoleCategoryModal = (tournament: any) => {
@@ -62,7 +61,6 @@ const SupervisorProfile = () => {
     setViewTable(true);
   };
 
-
   //  preview user section
   const previewUser = (details: any) => {
     setIsUserDetail(details);
@@ -81,10 +79,18 @@ const SupervisorProfile = () => {
   const isRightSideOpen = status || inviteUser || registrationStatus || userPreview || editPreview;
   return (
     <BaseLayout
-      title={viewTable ? `${officialFullName} - Users List` : 'QEF Accreditation Portal'}
+      title={
+        viewTable
+          ? `${officialFullName} - Users List`
+          : 'QEF Accreditation Portal'
+      }
     >
       <div className="grid w-full grid-cols-12 gap-6">
-        <div className={`col-span-12 ${isRightSideOpen ? "lg:col-span-8" : "lg:col-span-12"} `}>
+        <div
+          className={`col-span-12 ${
+            isRightSideOpen ? 'lg:col-span-8' : 'lg:col-span-12'
+          } `}
+        >
           {viewTable ? (
             <div className="flex flex-col">
               <div className="flex items-center justify-between">
@@ -109,6 +115,7 @@ const SupervisorProfile = () => {
                 </Button>
               </div>
               <SupervisorTable
+                setInviteUser={setInviteUser}
                 activeTab="users"
                 activeUser={activeUser}
                 onStatusClick={subRoleCategoryModal}
@@ -117,7 +124,6 @@ const SupervisorProfile = () => {
                 categoryDetails={categoryDetails}
                 tournamentId={activeTournament?.tournament_id}
                 previewUser={previewUser}
-
               />
             </div>
           ) : (
@@ -127,8 +133,9 @@ const SupervisorProfile = () => {
                   <TabsTrigger
                     key={index}
                     onClick={() => setActiveModalTab(tab)}
-                    className={`rounded-xl !bg-transparent bg-none px-4 py-2 !text-black ${activeModalTab === tab ? '!bg-white' : ''
-                      }`}
+                    className={`rounded-xl !bg-transparent bg-none px-4 py-2 !text-black ${
+                      activeModalTab === tab ? '!bg-white' : ''
+                    }`}
                     value={tab}
                   >
                     {tab}
@@ -150,11 +157,8 @@ const SupervisorProfile = () => {
             </Tabs>
           )}
         </div>
-        {
-          isRightSideOpen &&
-          <div
-            className={`col-span-12 mt-10 lg:col-span-4 lg:mt-0 `}
-          >
+        {isRightSideOpen && (
+          <div className={`col-span-12 mt-10 lg:col-span-4 lg:mt-0 `}>
             {/* Conditional Modal Display */}
             {status && (
               <SupervisorSubRoleCategories
@@ -168,40 +172,42 @@ const SupervisorProfile = () => {
             {/* Add Users to Sub-Role Category */}
             {inviteUser && (
               <SupervisorAddSubRoleCategories
-                activeUser={activeUser}
                 onClose={handleModalClose}
                 activeTournament={activeTournament}
                 categoryDetails={categoryDetails}
               />
             )}
-            {
-              userPreview &&
+            {userPreview && (
               <UserDetails
                 user={userDetail}
-                onClose={() => setIsUserPreview(false)}
-                onUpdate={() => { }}
+                onClose={() => {
+                  setIsUserPreview(false);
+                  setInviteUser(true);
+                }}
+                onUpdate={() => {}}
                 onEditUser={previewEditUser}
               />
-            }
-            {
-              editPreview &&
+            )}
+            {editPreview && (
               <EditUserForm
                 user={editUserDetail}
-                onClose={() => { setIsEditPreview(false); setIsUserPreview(true) }}
-                onUpdate={() => { }}
+                onClose={() => {
+                  setIsEditPreview(false);
+                  setIsUserPreview(true);
+                }}
+                onUpdate={() => {}}
               />
-            }
+            )}
 
             {registrationStatus && (
               <SupervisorFullDetail
                 user={registrationStatus}
                 onClose={() => setRegistrationStatus(undefined)}
-                onEditClick={() => { }}
+                onEditClick={() => {}}
               />
             )}
           </div>
-        }
-
+        )}
       </div>
     </BaseLayout>
   );

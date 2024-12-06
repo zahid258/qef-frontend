@@ -50,9 +50,13 @@ const HeaderProfileDropdown = ({ toggleLogoutModal }: HeaderProfileProps) => {
       <DropdownMenuTrigger asChild>
         <div className="ml-auto flex cursor-pointer justify-center gap-2 self-end">
           <div className="flex flex-col items-end gap-1 text-sm text-gray-600 md:text-center">
-            <p>{`${firstName || 'Full'} ${lastName || 'Name'} (${
-              role || 'User'
-            })`}</p>
+            <p>
+              {firstName || lastName ? (
+                `${firstName || ''} ${lastName || ''} ${role ? `(${role})` : ''}`
+              ) : (
+                role || 'Guest'
+              )}
+            </p>
             <p>{format(today, 'MMM dd, yyyy p')}</p>
           </div>
           <ChevronDown className="size-6 text-black" />

@@ -1,12 +1,12 @@
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import { useRef, useState } from 'react';
-import { useReactToPrint } from 'react-to-print';
 import Image from 'next/image';
+import { useRef, useState } from 'react';
 import toast from 'react-hot-toast';
-import { CustomUser } from '@/auth.config';
+import { useReactToPrint } from 'react-to-print';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import { CustomUser } from '@/auth.config';
 import BadgePreview, {
   badgeDimensions
 } from '../badge-configuration/badge-preview';
@@ -22,7 +22,7 @@ const SupervisorUserFullDetails = ({
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
-
+  const role = person?.role;
   const { mutate: incrementPrint } = useIncrementPrintCount({
     token
   });
@@ -98,8 +98,13 @@ const SupervisorUserFullDetails = ({
                 CONTACT INFORMATION
               </h3>
               <div className="mt-2 text-sm text-gray-700">
-                <p>Email Address: {user.email}</p>
-                <p>Phone Number: {user.phoneNumber || 'N/A'}</p>
+                <p>
+                  {user.email && 'Email Address:'} {user.email || ''}
+                </p>
+                <p>
+                  {' '}
+                  {user.phoneNumber && 'Phone Number:'} {user.phoneNumber || ''}
+                </p>
               </div>
             </div>
 
@@ -108,12 +113,12 @@ const SupervisorUserFullDetails = ({
                 PERSONAL INFORMATION
               </h3>
               <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-                <div>QID/Passport No.</div>
-                <div>{user.passportNumber || 'N/A'}</div>
-                <div>Nationality</div>
-                <div>{user.nationality || 'N/A'}</div>
-                <div>Gender</div>
-                <div>{user.gender || 'N/A'}</div>
+                <div>{user.passportNumber && 'QID/Passport No.'}</div>
+                <div>{user.passportNumber ?? ''}</div>
+                <div>{user.nationality && 'Nationality'}</div>
+                <div>{user.nationality ?? ''}</div>
+                <div>{user.gender && 'Gender'}</div>
+                <div>{user.gender ?? ''}</div>
               </div>
             </div>
 
@@ -122,12 +127,12 @@ const SupervisorUserFullDetails = ({
                 PROFESSIONAL INFORMATION
               </h3>
               <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-                <div>Supervisor</div>
-                <div>{user.supervisor || 'N/A'}</div>
-                <div>Affiliation</div>
-                <div>{user.affiliation || 'N/A'}</div>
-                <div>Designation</div>
-                <div>{user.designation || 'N/A'}</div>
+                <div>{user.supervisor && 'Supervisor'} </div>
+                <div>{user.supervisor || ''}</div>
+                <div>{user.affiliation && 'Affiliation'}</div>
+                <div>{user.affiliation || ''}</div>
+                <div>{user.designation && 'Designation'}</div>
+                <div>{user.designation || ''}</div>
               </div>
             </div>
           </div>
@@ -157,21 +162,22 @@ const SupervisorUserFullDetails = ({
           user={user}
           hide={true}
         />
-
-        <button
-          className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
-          onClick={() => {
-            if (user?.status !== 'approved') {
-              toast.error(
-                'Badge cannot be printed. User status is not approved.'
-              );
-              return;
-            }
-            setIsPrintModalOpen(true);
-          }}
-        >
-          Print Badge
-        </button>
+        {role !== 'Supervisor' && (
+          <button
+            className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
+            onClick={() => {
+              if (user?.status !== 'approved') {
+                toast.error(
+                  'Badge cannot be printed. User status is not approved.'
+                );
+                return;
+              }
+              setIsPrintModalOpen(true);
+            }}
+          >
+            Print Badge
+          </button>
+        )}
       </div>
 
       <PrintBadgeModal

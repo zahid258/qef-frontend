@@ -29,6 +29,7 @@ type SupervisorTableProps = {
   categoryDetails: any;
   tournamentId: any;
   previewUser?: any;
+  setInviteUser?:any
 };
 
 const SupervisorTable = ({
@@ -40,7 +41,8 @@ const SupervisorTable = ({
   multiplePrintBadgeModal,
   categoryDetails,
   tournamentId,
-  previewUser
+  previewUser,
+  setInviteUser
 }: SupervisorTableProps) => {
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -181,6 +183,7 @@ const SupervisorTable = ({
         <tbody>
           {activeTab === 'users' ? (
             <SupervisorUserTable
+            setInviteUser={setInviteUser}
               searchText={searchText}
               onRowClick={handleRowClick}
               onEditUser={handleEditUser}
