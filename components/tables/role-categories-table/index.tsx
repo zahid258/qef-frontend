@@ -395,7 +395,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                     </Badge>
                   </td>
                   {hasPermission(permissions, [
-                    'Create SubRole Categories'
+                    'Create Subrole Categories'
                   ]) && (
                     <td className="relative p-4 text-right">
                       <DropdownMenu>
