@@ -133,40 +133,13 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   };
 
   const handleDiscardFields = () => {
-    // Reset fields based on the current step
-    if (currentStep === 1) {
-      // Reset fields relevant to Step 1
-      setEmail('');
-      setSelectedRoleCategory('');
-      setCurrentStep(0);
-    } else if (currentStep === 2) {
-      // Reset fields relevant to Step 2
-      setFirstName('');
-      setLastName('');
-      setPhoneNumber('');
-      setDesignation('');
-      setSubRoleCategory('');
-      setQidPassport('');
-      setAffiliation('');
-      setCurrentStep(1);
-    }
+    onClose();
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files ? e.target.files[0] : undefined;
     setProfileImage(file);
   };
-
-  const subRoleEmpty = !(email.trim() || selectedRoleCategory.trim());
-  const userInfoEmpty = !(
-    firstName.trim() ||
-    lastName.trim() ||
-    phoneNumber.trim() ||
-    designation.trim() ||
-    subRoleCategory.trim() ||
-    qidPassport.trim() ||
-    affiliation.trim()
-  );
 
   return (
     <div className="w-full">
@@ -299,7 +272,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 e.preventDefault();
                 setDiscardModal(true);
               }}
-              disabled={subRoleEmpty}
             >
               Discard
             </button>
@@ -522,7 +494,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
           <div className="mt-4 flex justify-between">
             <button
               className="w-1/3 rounded-lg border border-gray-300 bg-gray-100 py-2 text-gray-600"
-              disabled={userInfoEmpty}
               onClick={() => {
                 setDiscardModal(true);
               }}
@@ -546,6 +517,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         </div>
       )}
       <DiscardChangesModal
+        entityName="Create Users"
         closeModal={() => setDiscardModal(false)}
         isModalOpen={discardModal}
         handleDiscard={handleDiscardFields}
