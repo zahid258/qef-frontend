@@ -98,8 +98,13 @@ const SupervisorUserFullDetails = ({
                 CONTACT INFORMATION
               </h3>
               <div className="mt-2 text-sm text-gray-700">
-                <p>Email Address: {user.email}</p>
-                <p>Phone Number: {user.phoneNumber || 'N/A'}</p>
+                <p>
+                  {user.email && 'Email Address:'} {user.email || ''}
+                </p>
+                <p>
+                  {' '}
+                  {user.phoneNumber && 'Phone Number:'} {user.phoneNumber || ''}
+                </p>
               </div>
             </div>
 
@@ -108,12 +113,12 @@ const SupervisorUserFullDetails = ({
                 PERSONAL INFORMATION
               </h3>
               <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-                <div>QID/Passport No.</div>
-                <div>{user.passportNumber || 'N/A'}</div>
-                <div>Nationality</div>
-                <div>{user.nationality || 'N/A'}</div>
-                <div>Gender</div>
-                <div>{user.gender || 'N/A'}</div>
+                <div>{user.passportNumber && 'QID/Passport No.'}</div>
+                <div>{user.passportNumber ?? ''}</div>
+                <div>{user.nationality && 'Nationality'}</div>
+                <div>{user.nationality ?? ''}</div>
+                <div>{user.gender && 'Gender'}</div>
+                <div>{user.gender ?? ''}</div>
               </div>
             </div>
 
@@ -122,12 +127,12 @@ const SupervisorUserFullDetails = ({
                 PROFESSIONAL INFORMATION
               </h3>
               <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-                <div>Supervisor</div>
-                <div>{user.supervisor || 'N/A'}</div>
-                <div>Affiliation</div>
-                <div>{user.affiliation || 'N/A'}</div>
-                <div>Designation</div>
-                <div>{user.designation || 'N/A'}</div>
+                <div>{user.supervisor && 'Supervisor'} </div>
+                <div>{user.supervisor || ''}</div>
+                <div>{user.affiliation && 'Affiliation'}</div>
+                <div>{user.affiliation || ''}</div>
+                <div>{user.designation && 'Designation'}</div>
+                <div>{user.designation || ''}</div>
               </div>
             </div>
           </div>
