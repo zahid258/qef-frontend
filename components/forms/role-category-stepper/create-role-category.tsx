@@ -258,8 +258,8 @@ export const CreateRoleCategory: React.FC = () => {
 
   const {
     mutateAsync: generateForm,
+    isPending: generatingForm,
     isSuccess: formSuccess,
-    isError: formError
   } = useGenerateForm();
 
   useEffect(() => {
@@ -269,11 +269,7 @@ export const CreateRoleCategory: React.FC = () => {
         'The role category and sub-role category was successfully created with a generated form.'
       );
     }
-
-    if (formError) {
-      toast.error('Failed to generated registration form.');
-    }
-  }, [formSuccess, formError, router]);
+  }, [formSuccess, router]);
 
   useEffect(() => {
     if (isSuccess) {
@@ -289,40 +285,37 @@ export const CreateRoleCategory: React.FC = () => {
 
   const steps = RoleSteps;
 
-  const handleCreate = () => {
-    handleGenerateForm();
-  };
+  let createdRoleCategoryId: React.SetStateAction<number | null>;
 
-  const nextStep = async () => {
-    if (currentStep === 0) {
-      const { englishRoleName, arabicRoleName, assignedAdmins } =
-        form.getValues();
+  const handleCreate = async () => {
+    const {
+      englishRoleName,
+      arabicRoleName,
+      assignedAdmins,
+      subRoleCategories
+    } = form.getValues();
 
-      if (!englishRoleName) {
-        toast.error('English Role Category Name is required');
-        return;
-      }
+    // Validation for role category
+    if (!englishRoleName) {
+      toast.error('English Role Category Name is required');
+      return;
+    }
 
-      try {
-        const response = await createRoleCategory({
-          token,
-          tournamentId: String(tournamentId),
-          engName: englishRoleName,
-          arbName: arabicRoleName,
-          adminIds: assignedAdmins
-        });
+    try {
+      // Step 1: Create role category
+      const response = await createRoleCategory({
+        token,
+        tournamentId: String(tournamentId),
+        engName: englishRoleName,
+        arbName: arabicRoleName,
+        adminIds: assignedAdmins
+      });
 
-        setRoleCategoryId(response.data.roleCategoryId);
+      createdRoleCategoryId = response.data.roleCategoryId;
 
-        setCurrentStep(currentStep + 1);
-      } catch (err: any) {
-        const errorMessage =
-          err instanceof Error ? err.message : 'Error creating role category';
-        toast.error(errorMessage);
-      }
-    } else if (currentStep === 1) {
-      const { subRoleCategories } = form.getValues();
+      setRoleCategoryId(createdRoleCategoryId);
 
+      // Step 2: Validate sub-role categories
       for (const subRole of subRoleCategories) {
         if (!subRole.maxIndividuals) {
           toast.error('Max individuals not set. Please define it.');
@@ -341,6 +334,7 @@ export const CreateRoleCategory: React.FC = () => {
         }
       }
 
+      // Step 3: Prepare data for sub-role categories
       const subRoleData = subRoleCategories.map((subRole) => {
         const supervisorNameParts = subRole.supervisorName.split(' ');
 
@@ -357,33 +351,45 @@ export const CreateRoleCategory: React.FC = () => {
         };
       });
 
-      try {
-        const roleCategoryIdToUse =
-          roleCategoryId !== null ? roleCategoryId : 0;
+      // Step 4: Create sub-role categories
+      const roleCategoryIdToUse =
+        roleCategoryId !== null ? roleCategoryId : response.data.roleCategoryId;
 
-        for (const subRole of subRoleData) {
-          await createSubRole({
-            token,
-            roleCategoryId: roleCategoryIdToUse,
-            engName: subRole.engName,
-            arbName: subRole.arbName,
-            maxUsers: subRole.maxUsers,
-            supervisor: subRole.supervisor,
-            accessZones: subRole.accessZones
-          });
-        }
-
-        setCurrentStep(currentStep + 1);
-      } catch (err) {
-        const errorMessage =
-          err instanceof Error
-            ? err.message
-            : 'Error creating sub role category';
-        toast.error(errorMessage);
+      for (const subRole of subRoleData) {
+        await createSubRole({
+          token,
+          roleCategoryId: roleCategoryIdToUse,
+          engName: subRole.engName,
+          arbName: subRole.arbName,
+          maxUsers: subRole.maxUsers,
+          supervisor: subRole.supervisor,
+          accessZones: subRole.accessZones
+        });
       }
-    } else if (currentStep < steps.length - 1) {
+
+      await handleGenerateForm();
+
+      // Proceed to the next step
       setCurrentStep(currentStep + 1);
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : 'Error creating role and sub-role categories';
+      toast.error(errorMessage);
     }
+  };
+
+  const handleGenerateForm = async () => {
+    await generateForm({
+      roleCategoryId: String(createdRoleCategoryId),
+      formFields: selectedFields,
+      token
+    });
+  };
+
+  const nextStep = () => {
+    setCurrentStep(currentStep + 1);
   };
 
   const prevStep = () => {
@@ -437,15 +443,6 @@ export const CreateRoleCategory: React.FC = () => {
         ? prev.filter((id) => id !== fieldId)
         : [...prev, fieldId]
     );
-  };
-
-  const handleGenerateForm = async () => {
-    const roleCategoryIdToUse = roleCategoryId !== null ? roleCategoryId : 0;
-    await generateForm({
-      roleCategoryId: String(roleCategoryIdToUse),
-      formFields: selectedFields,
-      token
-    });
   };
 
   const toggleDropdown = () => {
@@ -1327,8 +1324,8 @@ export const CreateRoleCategory: React.FC = () => {
                       field.field_name
                     );
                     const displayFieldName = isArabicName
-                    ? `Arabic ${field.field_name}`
-                    : field.field_name;
+                      ? `Arabic ${field.field_name}`
+                      : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&
                       field.field_id !== 9;
@@ -1350,7 +1347,7 @@ export const CreateRoleCategory: React.FC = () => {
                           </p>
                         )}
                       </div>
-                    ) : null
+                    ) : null;
                   })}
                 </div>
                 {selectedFields?.includes(9) && (
@@ -1447,8 +1444,16 @@ export const CreateRoleCategory: React.FC = () => {
               </div>
 
               {currentStep === steps.length - 1 && (
-                <Button className="bg-maroon text-white" onClick={handleCreate}>
-                  Create
+                <Button
+                  className="bg-maroon text-white"
+                  onClick={handleCreate}
+                  disabled={isCreatingSubRole || isPending || generatingForm}
+                >
+                  {isCreatingSubRole || isPending || generatingForm ? (
+                    <ButtonLoader />
+                  ) : (
+                    'Create'
+                  )}
                 </Button>
               )}
             </div>

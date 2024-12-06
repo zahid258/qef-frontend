@@ -36,8 +36,11 @@ export const generateForm = async (
     }
 
     return response.data;
-  } catch (error) {
-    console.error('Error generating form:', error);
-    throw new Error('Failed to generate form.');
+  } catch (error: any) {
+    if (error.response?.data?.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    throw new Error('Failed to create role category');
   }
 };
