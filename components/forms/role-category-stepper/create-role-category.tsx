@@ -460,39 +460,12 @@ export const CreateRoleCategory: React.FC = () => {
   const toggleSubRoleDropdown = (index: number) => {
     setOpenDropdowns((prev) => ({
       ...prev,
-      [index]: !prev[index] // Toggle specific dropdown
+      [index]: !prev[index]
     }));
   };
 
   const discardField = () => {
-    if (currentStep === 0) {
-      form.reset();
-      setSelectedItems([]);
-    } else if (currentStep === 1) {
-      const currentSubRoles = form.getValues('subRoleCategories');
-      const resetSubRoles = currentSubRoles.map((subRole) => ({
-        ...subRole,
-        subRoleCategoryName: '',
-        arabicSubRoleCategoryName: '',
-        maxIndividuals: 0,
-        supervisorName: '',
-        supervisorEmail: '',
-        assignedZones: []
-      }));
-
-      form.setValue('subRoleCategories', resetSubRoles);
-      setSelectedSubRole([]);
-      setSelectedRoleItems([]);
-    } else {
-      // Reset only input fields for step 2
-      if (FormFields?.data) {
-        const requiredFieldIds = FormFields.data
-          .filter((field) => field.is_required)
-          .map((field) => field.field_id);
-
-        setSelectedFields(requiredFieldIds);
-      }
-    }
+    router.back();
   };
 
   const toggleSelectSubRole = (index: number) => {
@@ -500,25 +473,6 @@ export const CreateRoleCategory: React.FC = () => {
       prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
     );
   };
-
-  const { englishRoleName, arabicRoleName, assignedAdmins } = form.getValues();
-
-  const isEmptyNewRole = !(
-    englishRoleName ||
-    arabicRoleName ||
-    assignedAdmins.length
-  );
-  const { subRoleCategories } = form.getValues();
-
-  const subRoleCate = subRoleCategories[0];
-  const isEmptySubRoles = !(
-    subRoleCate?.arabicSubRoleCategoryName ||
-    subRoleCate?.maxIndividuals > 0 ||
-    subRoleCate?.supervisorName ||
-    subRoleCate?.supervisorEmail ||
-    subRoleCate?.subRoleCategoryName ||
-    subRoleCate?.assignedZones.length
-  );
 
   return (
     <div className="w-full ">
@@ -1451,13 +1405,6 @@ export const CreateRoleCategory: React.FC = () => {
               <Button
                 className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
                 onClick={() => setIsDiscardModalOpen(true)}
-                disabled={
-                  currentStep === 1
-                    ? isEmptySubRoles
-                    : selectedFields.length === 4
-                    ? true
-                    : false
-                }
               >
                 Discard
               </Button>
@@ -1471,7 +1418,6 @@ export const CreateRoleCategory: React.FC = () => {
                       ? () => setIsDiscardModalOpen(true)
                       : prevStep
                   }
-                  disabled={currentStep === 0 ? isEmptyNewRole : false}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
                 </Button>

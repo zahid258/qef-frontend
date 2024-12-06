@@ -534,37 +534,7 @@ export const EditRoleCategory: React.FC = () => {
   };
 
   const discardField = () => {
-    if (!initialValuesRef.current) {
-      console.error('initialValuesRef is null or undefined');
-      return;
-    }
-
-    if (currentStep === 0) {
-      form.reset({
-        englishRoleName: initialValuesRef.current.englishRoleName,
-        arabicRoleName: initialValuesRef.current.arabicRoleName,
-        assignedAdmins: initialValuesRef.current.assignedAdmins
-      });
-      setSelectedItems(
-        roleCategoryDetails?.data?.roleCategory.Admins.map(
-          (admin) => `${admin.first_name} ${admin.last_name}`
-        ) || []
-      );
-    } else if (currentStep === 1) {
-      form.setValue(
-        'subRoleCategories',
-        initialValuesRef.current.subRoleCategories
-      );
-      setSelectedSubRole([]);
-    } else if (currentStep === 2) {
-      if (FormFields?.data) {
-        const requiredFieldIds = FormFields.data
-          .filter((field) => field.is_required)
-          .map((field) => field.field_id);
-
-        setSelectedFields(requiredFieldIds);
-      }
-    }
+    router.back();
   };
 
   useEffect(() => {
@@ -630,23 +600,6 @@ export const EditRoleCategory: React.FC = () => {
       }
     }
   };
-  const { englishRoleName, arabicRoleName, assignedAdmins } = form.getValues();
-
-  const isEmptyNewRole = !(
-    englishRoleName ||
-    arabicRoleName ||
-    assignedAdmins.length
-  );
-  const { subRoleCategories } = form.getValues();
-  const subRoleCate = subRoleCategories[0];
-  const isEmptySubRoles = !(
-    subRoleCate?.arabicSubRoleCategoryName ||
-    subRoleCate?.maxIndividuals > 0 ||
-    subRoleCate?.supervisorName ||
-    subRoleCate?.supervisorEmail ||
-    subRoleCate?.subRoleCategoryName ||
-    subRoleCate?.assignedZones.length
-  );
 
   const { mutateAsync: deleteSubRoleCategory, isPending: isLoadingDelete } =
     useDeleteSubRoleCategory();
@@ -1658,13 +1611,6 @@ export const EditRoleCategory: React.FC = () => {
               <Button
                 className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
                 onClick={() => setIsDiscardModalOpen(true)}
-                disabled={
-                  currentStep === 1
-                    ? isEmptySubRoles
-                    : selectedFields.length === 4
-                    ? true
-                    : false
-                }
               >
                 Discard
               </Button>
@@ -1679,7 +1625,6 @@ export const EditRoleCategory: React.FC = () => {
                       ? () => setIsDiscardModalOpen(true)
                       : prevStep
                   }
-                  disabled={currentStep === 0 ? isEmptyNewRole : false}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
                 </Button>
