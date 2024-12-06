@@ -57,6 +57,7 @@ import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormField
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
 import { getTextColor } from '@/utils/access-zone-Text-color';
+import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
@@ -106,7 +107,11 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const { fields, append, remove } = useFieldArray({
+  const {
+    fields,
+    append,
+    remove
+  } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -247,14 +252,12 @@ export const CreateRoleCategory: React.FC = () => {
   const {
     mutateAsync: createRoleCategory,
     isPending,
-    isSuccess,
-    isError
+    isSuccess
   } = useCreateRoleCategory();
 
   const {
     mutateAsync: createSubRole,
     isPending: isCreatingSubRole,
-    isError: subRoleCategoryFail,
     isSuccess: subRoleCategorySuccess
   } = useCreateSubRoleCategory();
 
@@ -281,21 +284,13 @@ export const CreateRoleCategory: React.FC = () => {
     if (isSuccess) {
       toast.success('Role category created successfully.');
     }
-
-    if (isError) {
-      toast.error('Failed to create role category.');
-    }
-  }, [isError, isSuccess]);
+  }, [isSuccess]);
 
   useEffect(() => {
     if (subRoleCategorySuccess) {
       toast.success('Sub role categories created successfully.');
     }
-
-    if (subRoleCategoryFail) {
-      toast.error('Failed to create sub role categories.');
-    }
-  }, [subRoleCategoryFail, subRoleCategorySuccess]);
+  }, [subRoleCategorySuccess]);
 
   const steps = RoleSteps;
 
@@ -325,8 +320,10 @@ export const CreateRoleCategory: React.FC = () => {
         setRoleCategoryId(response.data.roleCategoryId);
 
         setCurrentStep(currentStep + 1);
-      } catch (err) {
-        toast.error('Error creating role category');
+      } catch (err: any) {
+        const errorMessage =
+          err instanceof Error ? err.message : 'Error creating role category';
+        toast.error(errorMessage);
       }
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues();
@@ -383,7 +380,11 @@ export const CreateRoleCategory: React.FC = () => {
 
         setCurrentStep(currentStep + 1);
       } catch (err) {
-        toast.error('Error create role category');
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : 'Error creating sub role category';
+        toast.error(errorMessage);
       }
     } else if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
@@ -459,39 +460,12 @@ export const CreateRoleCategory: React.FC = () => {
   const toggleSubRoleDropdown = (index: number) => {
     setOpenDropdowns((prev) => ({
       ...prev,
-      [index]: !prev[index] // Toggle specific dropdown
+      [index]: !prev[index]
     }));
   };
 
   const discardField = () => {
-    if (currentStep === 0) {
-      form.reset();
-      setSelectedItems([]);
-    } else if (currentStep === 1) {
-      const currentSubRoles = form.getValues('subRoleCategories');
-      const resetSubRoles = currentSubRoles.map((subRole) => ({
-        ...subRole,
-        subRoleCategoryName: '',
-        arabicSubRoleCategoryName: '',
-        maxIndividuals: 0,
-        supervisorName: '',
-        supervisorEmail: '',
-        assignedZones: []
-      }));
-
-      form.setValue('subRoleCategories', resetSubRoles);
-      setSelectedSubRole([]);
-      setSelectedRoleItems([]);
-    } else {
-      // Reset only input fields for step 2
-      setSortedFields((prevFields) =>
-        prevFields.map((field) => ({
-          ...field,
-          value: ''
-        }))
-      );
-      setFormData({});
-    }
+    router.back();
   };
 
   const toggleSelectSubRole = (index: number) => {
@@ -500,34 +474,6 @@ export const CreateRoleCategory: React.FC = () => {
     );
   };
 
-  const { englishRoleName, arabicRoleName, assignedAdmins } = form.getValues();
-
-  const isEmptyNewRole = !(
-    englishRoleName ||
-    arabicRoleName ||
-    assignedAdmins.length
-  );
-  const { subRoleCategories } = form.getValues();
-
-  const subRoleCate = subRoleCategories[0];
-  const isEmptySubRoles = !(
-    subRoleCate?.arabicSubRoleCategoryName ||
-    subRoleCate?.maxIndividuals > 0 ||
-    subRoleCate?.supervisorName ||
-    subRoleCate?.supervisorEmail ||
-    subRoleCate?.subRoleCategoryName ||
-    subRoleCate?.assignedZones.length
-  );
-
-  const isEmptyForm = !(
-    formData?.Affiliation?.trim() ||
-    formData?.Designation?.trim() ||
-    formData?.['Email Address']?.trim() ||
-    formData?.['First Name']?.trim() ||
-    formData?.['Last Name']?.trim() ||
-    formData?.['QID/Passport Number']?.trim() ||
-    formData?.['Sub Role']?.trim()
-  );
   return (
     <div className="w-full ">
       {/* Stepper */}
@@ -755,36 +701,58 @@ export const CreateRoleCategory: React.FC = () => {
                     </FormLabel>
                     <FormControl>
                       <div ref={dropdownRef}>
-                        <div className=" flex  justify-between">
-                          <div className="flex flex-wrap gap-x-6 gap-y-4">
-                            {selectedItems?.map((item, index) => {
-                              return (
-                                <button
-                                  key={index}
-                                  className={cn(
-                                    'rounded border px-3 py-1 text-xs text-black',
-                                    field.value.includes(String(item))
-                                      ? 'bg-gray-300'
-                                      : 'bg-white'
-                                  )}
-                                  onClick={() => {
-                                    setSelectedItems((prev) =>
-                                      prev.filter(
-                                        (selectedItem) => selectedItem !== item
-                                      )
-                                    );
-                                    field.onChange(
-                                      field.value.filter(
-                                        (id) => id !== String(item)
-                                      )
-                                    );
-                                  }}
-                                  type="button"
-                                >
-                                  {item}
-                                </button>
-                              );
-                            })}
+                        <div className="flex justify-between">
+                          <div className="flex max-w-full justify-between overflow-x-auto">
+                            <div 
+                              className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+                              onMouseDown={(e) => {
+                                const ele = e.currentTarget;
+                                const pos = { left: ele.scrollLeft, x: e.clientX };
+
+                                const mouseMoveHandler = (e: MouseEvent) => {
+                                  const dx = e.clientX - pos.x;
+                                  ele.scrollLeft = pos.left - dx;
+                                };
+
+                                const mouseUpHandler = () => {
+                                  document.removeEventListener('mousemove', mouseMoveHandler);
+                                  document.removeEventListener('mouseup', mouseUpHandler);
+                                };
+                                document.addEventListener('mousemove', mouseMoveHandler);
+                                document.addEventListener('mouseup', mouseUpHandler);
+                              }}
+                            >
+                              <div className="inline-flex gap-x-2 pb-2 pr-4">
+                                {selectedItems?.map((item, index) => {
+                                  return (
+                                    <button
+                                      key={index}
+                                      className={cn(
+                                        '!text-nowrap rounded border px-3 py-1 text-xs text-black',
+                                        field.value.includes(String(item))
+                                          ? 'bg-white'
+                                          : 'bg-gray-300'
+                                      )}
+                                      onClick={() => {
+                                        setSelectedItems((prev) =>
+                                          prev.filter(
+                                            (selectedItem) => selectedItem !== item
+                                          )
+                                        );
+                                        field.onChange(
+                                          field.value.filter(
+                                            (id) => id !== String(item)
+                                          )
+                                        );
+                                      }}
+                                      type="button"
+                                    >
+                                      <TruncatedName name={item} maxLength={20} />
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
                           </div>
 
                           {isOpen && (
@@ -1000,7 +968,7 @@ export const CreateRoleCategory: React.FC = () => {
                           control={control}
                           name={`subRoleCategories.${index}.assignedZones`}
                           render={({ field }) => (
-                            <FormItem className="relative flex flex-col items-start rounded-lg bg-white px-3 pb-3 pt-1">
+                            <FormItem className="relative  flex w-full flex-col items-start rounded-lg bg-white px-3 pb-3 pt-1">
                               <FormLabel className="text-left font-normal text-gray-500">
                                 Assigned Access Zones
                               </FormLabel>
@@ -1009,48 +977,91 @@ export const CreateRoleCategory: React.FC = () => {
                                   ref={(el) =>
                                     (dropdownRefs.current[index] = el)
                                   }
-                                  className="flex w-full justify-end gap-2"
+                                  className=" flex w-full justify-between gap-2 "
                                 >
-                                  <div className="flex w-full justify-between">
-                                    <div className="flex gap-x-1">
-                                      {selectedRoleItems
-                                        .filter((item) => item.id === fields.id)
-                                        .map((item, idx) => (
-                                          <div
-                                            onClick={() => {
-                                              setSelectedRoleItems((prev) =>
-                                                prev.filter(
-                                                  (prevItem) =>
-                                                    !(
-                                                      prevItem.name ===
-                                                        item.name &&
-                                                      prevItem.id === fields.id
-                                                    )
-                                                )
-                                              );
-                                            }}
-                                            key={idx}
-                                            className="flex items-center gap-2"
-                                          >
-                                            <span
-                                              className="cursor-pointer text-xs"
-                                              style={{
-                                                backgroundColor: item.color,
-                                                color: getTextColor(
-                                                  String(item.color)
-                                                ), // Determine text color based on background
-                                                padding: '4px 8px',
-                                                borderRadius: '4px'
+                                  <div className="flex max-w-full justify-between  overflow-x-auto">
+                                    <div
+                                      className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+                                      onMouseDown={(e) => {
+                                        const ele = e.currentTarget;
+                                        const pos = {
+                                          left: ele.scrollLeft,
+                                          x: e.clientX
+                                        };
+
+                                        const mouseMoveHandler =
+                                          (e: MouseEvent) => {
+                                            const dx =
+                                              e.clientX - pos.x;
+                                            ele.scrollLeft =
+                                              pos.left - dx;
+                                          };
+
+                                        const mouseUpHandler = () => {
+                                          document.removeEventListener(
+                                            'mousemove',
+                                            mouseMoveHandler
+                                          );
+                                          document.removeEventListener(
+                                            'mouseup',
+                                            mouseUpHandler
+                                          );
+                                        };
+
+                                        document.addEventListener(
+                                          'mousemove',
+                                          mouseMoveHandler
+                                        );
+                                        document.addEventListener(
+                                          'mouseup',
+                                          mouseUpHandler
+                                        );
+                                      }}
+                                    >
+                                      <div className="inline-flex gap-x-2 pb-2 pr-4">
+                                        {selectedRoleItems
+                                          .filter((item) => item.id === fields.id)
+                                          .map((item, idx) => (
+                                            <div
+                                              onClick={() => {
+                                                setSelectedRoleItems((prev) =>
+                                                  prev.filter(
+                                                    (prevItem) =>
+                                                      !(
+                                                        prevItem.name ===
+                                                          item.name &&
+                                                        prevItem.id ===
+                                                          fields.id
+                                                      )
+                                                  )
+                                                );
                                               }}
+                                              key={idx}
+                                              className="flex items-center"
                                             >
-                                              {item.name}
-                                            </span>
-                                          </div>
-                                        ))}
+                                              <span
+                                                className="cursor-pointer whitespace-nowrap border text-xs"
+                                                style={{
+                                                  backgroundColor: item.color,
+                                                  color: getTextColor(
+                                                    String(item.color)
+                                                  ),
+                                                  padding: '4px 8px',
+                                                  borderRadius: '4px',
+                                                  margin: '2px',
+                                                  display: 'inline-block',
+                                                  width: 120
+                                                }}
+                                              >
+                                                <TruncatedName name={item.name} />
+                                              </span>
+                                            </div>
+                                          ))}
+                                      </div>
                                     </div>
                                   </div>
                                   {openDropdownIndex === index && (
-                                    <div className="absolute left-0 top-[70px] z-40 flex w-full flex-col gap-y-4 rounded bg-white p-4">
+                                    <div className="absolute left-0 top-[85px] z-40 flex w-full flex-col gap-y-4  rounded-lg bg-white p-4">
                                       {accessZones?.accessZones?.map(
                                         (zone, zoneIndex) => {
                                           const isSelected =
@@ -1062,7 +1073,7 @@ export const CreateRoleCategory: React.FC = () => {
                                             <button
                                               key={zone.zone_id}
                                               className={cn(
-                                                'relative w-fit rounded border px-3 py-1 text-xs font-medium',
+                                                'relative w-full rounded border px-3 py-1 text-xs font-medium',
                                                 isSelected
                                                   ? 'border-black'
                                                   : 'border-transparent'
@@ -1072,7 +1083,10 @@ export const CreateRoleCategory: React.FC = () => {
                                                   zone.access_zone_color ||
                                                   '#FFFFFF',
                                                 color: getTextColor(
-                                                  String(zone.access_zone_color)
+                                                  String(
+                                                    zone.access_zone_color ||
+                                                      '#FFFFFF'
+                                                  )
                                                 ),
                                                 display: 'flex',
                                                 alignItems: 'center',
@@ -1157,7 +1171,7 @@ export const CreateRoleCategory: React.FC = () => {
                                   )}
 
                                   <button
-                                    className="inline-flex items-center text-lg font-medium text-gray-700"
+                                    className="inline-flex items-center  text-lg font-medium text-gray-700"
                                     onClick={() => {
                                       toggleSubRoleDropdown(index);
                                       toggleDropdowns(index);
@@ -1189,7 +1203,6 @@ export const CreateRoleCategory: React.FC = () => {
                             <FormItem>
                               <FormControl>
                                 <Input
-                                  required
                                   className="mt-1"
                                   label="Name of Supervisor"
                                   placeholder="Jason Stephen"
@@ -1214,7 +1227,6 @@ export const CreateRoleCategory: React.FC = () => {
                             <FormItem>
                               <FormControl>
                                 <Input
-                                  required
                                   type="email"
                                   className="mt-1"
                                   label="Email Address of Supervisor"
@@ -1254,14 +1266,22 @@ export const CreateRoleCategory: React.FC = () => {
                     >
                       + Add
                     </Button>
+
                     <Button
                       className={` min-w-[100px] bg-black40 text-black70 hover:bg-black50`}
                       onClick={() => {
-                        if (fields.length > 0) {
-                          remove(fields.length - 1);
-                        }
+                        selectedSubRole.forEach((index) => {
+                          remove(index);
+                        });
+
+                        setSelectedSubRole([]);
+
+                        const updatedFields = fields.filter(
+                          (_, index) => !selectedSubRole.includes(index)
+                        );
+                        form.setValue('subRoleCategories', updatedFields);
                       }}
-                      disabled={fields.length === 0}
+                      disabled={selectedSubRole.length === 0}
                     >
                       - Remove
                     </Button>
@@ -1323,8 +1343,8 @@ export const CreateRoleCategory: React.FC = () => {
                       field.field_name
                     );
                     const displayFieldName = isArabicName
-                    ? `Arabic ${field.field_name}`
-                    : field.field_name;
+                      ? `Arabic ${field.field_name}`
+                      : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&
                       field.field_id !== 9;
@@ -1346,7 +1366,7 @@ export const CreateRoleCategory: React.FC = () => {
                           </p>
                         )}
                       </div>
-                    ) : null
+                    ) : null;
                   })}
                 </div>
                 {selectedFields?.includes(9) && (
@@ -1385,7 +1405,6 @@ export const CreateRoleCategory: React.FC = () => {
               <Button
                 className={`mr-2  bg-black40 text-black70 hover:bg-black50 `}
                 onClick={() => setIsDiscardModalOpen(true)}
-                disabled={currentStep === 1 ? isEmptySubRoles : isEmptyForm}
               >
                 Discard
               </Button>
@@ -1399,7 +1418,6 @@ export const CreateRoleCategory: React.FC = () => {
                       ? () => setIsDiscardModalOpen(true)
                       : prevStep
                   }
-                  disabled={currentStep === 0 ? isEmptyNewRole : false}
                 >
                   {currentStep === 0 ? 'Discard' : 'Back'}
                 </Button>

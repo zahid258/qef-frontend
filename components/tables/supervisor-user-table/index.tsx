@@ -31,6 +31,7 @@ interface UserTableProps {
   categoryDetails: any;
   tournamentId: any;
   previewUser: any;
+  setInviteUser?: any;
 }
 
 const SupervisorUserTable: React.FC<UserTableProps> = ({
@@ -41,6 +42,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   categoryDetails,
   tournamentId,
   previewUser,
+  setInviteUser
 }) => {
   const [dropdownStates, setDropdownStates] = useState<{
     [key: number]: boolean;
@@ -190,8 +192,9 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                   <Checkbox
                     checked={isSelectAll}
                     aria-label="Select All Users"
-                    className={`h-[24px] w-[24px]  rounded-sm   border-gray-300 ${isSelectAll ? '!bg-gold' : 'bg-none'
-                      }`}
+                    className={`h-[24px] w-[24px]  rounded-sm   border-gray-300 ${
+                      isSelectAll ? '!bg-gold' : 'bg-none'
+                    }`}
                   />
                 </div>
               </th>
@@ -222,16 +225,18 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
               usersToDisplay.map((user, index) => (
                 <tr
                   key={String(user.userId)}
-                  className={`border-t border-gray-300 hover:bg-gray-100 ${index > 8 ? '' : 'border-b'
-                    } `}
+                  className={`border-t border-gray-300 hover:bg-gray-100 ${
+                    index > 8 ? '' : 'border-b'
+                  } `}
                 >
                   <td className="p-3 text-left">
                     <div onClick={(e) => e.stopPropagation()}>
                       <Checkbox
-                        className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${selectedUserIds.has(user.userId)
-                          ? '!bg-gold'
-                          : 'bg-none'
-                          }`}
+                        className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                          selectedUserIds.has(user.userId)
+                            ? '!bg-gold'
+                            : 'bg-none'
+                        }`}
                         checked={selectedUserIds.has(user.userId)}
                         onCheckedChange={(checked) =>
                           handleIndividualCheckboxChange(
@@ -243,9 +248,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                       />
                     </div>
                   </td>
-                  <td
-                    className="cursor-pointer p-3 text-gray-800"
-                  >
+                  <td className="cursor-pointer p-3 text-gray-800">
                     <div>
                       {user.firstName} {user.lastName}
                     </div>
@@ -256,50 +259,53 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                     newUserModalOpen ||
                     isEditUserOpen
                   ) && (
-                      <>
-                        <td className="p-3 text-gray-800">
-                          {user.email || 'N/A'}
-                        </td>
+                    <>
+                      <td className="p-3 text-gray-800">
+                        {user.email || 'N/A'}
+                      </td>
 
-                        <td className="p-3 text-center">
-                          {user.status === 'approved' ? (
-                            <Badge className="tealGreen-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
-                              {user.status}
-                            </Badge>
-                          ) : user.status === 'invited' ? (
-                            <Badge className="gray-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
-                              {user.status}
-                            </Badge>
-                          ) : user.status === 'pending' ? (
-                            <Badge className="golden-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#CF951740] ">
-                              {user.status}
-                            </Badge>
-                          ) : user.status === 'rejected' ? (
-                            <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
-                              {user.status}
-                            </Badge>
-                          ) : user.status === 'disabled' ? (
-                            <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
-                              {user.status}
-                            </Badge>
-                          ) : null}
-                        </td>
-                        <td className="p-3 text-center">
-                          {user.printStatus ? (
-                            <Badge className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
-                              Printed
-                            </Badge>
-                          ) : (
-                            <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
-                              Not Printed
-                            </Badge>
-                          )}
-
-                        </td>
-                      </>
-                    )}
+                      <td className="p-3 text-center">
+                        {user.status === 'approved' ? (
+                          <Badge className="tealGreen-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
+                            {user.status}
+                          </Badge>
+                        ) : user.status === 'invited' ? (
+                          <Badge className="gray-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
+                            {user.status}
+                          </Badge>
+                        ) : user.status === 'pending' ? (
+                          <Badge className="golden-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#CF951740] ">
+                            {user.status}
+                          </Badge>
+                        ) : user.status === 'rejected' ? (
+                          <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
+                            {user.status}
+                          </Badge>
+                        ) : user.status === 'disabled' ? (
+                          <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed ">
+                            {user.status}
+                          </Badge>
+                        ) : null}
+                      </td>
+                      <td className="p-3 text-center">
+                        {user.printStatus ? (
+                          <Badge className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
+                            Printed
+                          </Badge>
+                        ) : (
+                          <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
+                            Not Printed
+                          </Badge>
+                        )}
+                      </td>
+                    </>
+                  )}
                   <td className="relative flex justify-end p-3  ">
-                    <div ref={(el) => (dropdownRefs.current[Number(user.userId)] = el)}>
+                    <div
+                      ref={(el) =>
+                        (dropdownRefs.current[Number(user.userId)] = el)
+                      }
+                    >
                       <ThreeDotsButton
                         onClick={(e: any) => {
                           e.stopPropagation();
@@ -311,7 +317,11 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                           <ul className="flex flex-col">
                             <li className="hover:bg-gray-100">
                               <button
-                                onClick={() => { previewUser(user); setDropdownStates({}) }}
+                                onClick={() => {
+                                  previewUser(user);
+                                  setDropdownStates({});
+                                  setInviteUser(false);
+                                }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
                                 <Image src={profileCard} alt="profile Card" />
@@ -348,24 +358,22 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
           toast.success('User deleted successfully');
         }}
       />
-      {
-        isFloatingMenuVisible && (
-          <FloatingMenuUser
-            onClose={handleCloseFloatingMenu}
-            onPrint={handlePrintBadges}
-            onSelectAll={() => handleSelectAllChange(true)}
-            onUnselectAll={handleUnselectAll}
-            isAllSelected={isSelectAll}
-          />
-        )
-      }
+      {isFloatingMenuVisible && (
+        <FloatingMenuUser
+          onClose={handleCloseFloatingMenu}
+          onPrint={handlePrintBadges}
+          onSelectAll={() => handleSelectAllChange(true)}
+          onUnselectAll={handleUnselectAll}
+          isAllSelected={isSelectAll}
+        />
+      )}
       <PrintBadgeModal
         isModalOpen={isPrintBadgeModalOpen}
         onClose={() => setIsPrintBadgeModalOpen(false)}
         onPrint={() => toast.success('Badge printed successfully')}
         userId={String(Array.from(selectedUserIds)[0])}
       />
-    </ >
+    </>
   );
 };
 

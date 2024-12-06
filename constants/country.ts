@@ -201,6 +201,6 @@ export const COUNTRIES = [
 ].filter((country) => country.name !== 'Israel');
 
 export const GENDERS = [
-  { code: 'M', name: 'Male', arabicName: 'ذكر' },
-  { code: 'F', name: 'Female', arabicName: 'أنثى' }
+  { code: 'male', name: 'Male', arabicName: 'ذكر' },
+  { code: 'female', name: 'Female', arabicName: 'أنثى' }
 ];

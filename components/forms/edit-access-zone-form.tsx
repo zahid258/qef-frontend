@@ -116,6 +116,37 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
     }
   };
 
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    const droppedFile = e.dataTransfer.files[0];
+
+    if (droppedFile) {
+      if (!validateFileSize(droppedFile.size)) {
+        toast.error('Image size must be less than 10MB');
+        return;
+      }
+      setFile(droppedFile);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setFile(undefined);
+    setRemoveImage(true);
+    // Reset the file input
+    const fileInput = document.getElementById('upload') as HTMLInputElement;
+
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  };
+
   const openConfirmationModal = () => {
     setIsModalOpen(true);
   };
@@ -143,11 +174,6 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       icon: file,
       removeIcon: removeImage
     });
-  };
-
-  const handleRemoveImage = () => {
-    setFile(undefined);
-    setRemoveImage(true);
   };
 
   const handleDiscard = () => {
@@ -294,7 +320,11 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
           <label className="block text-sm font-medium text-gray-700">
             Upload Photo
           </label>
-          <div className="mt-2 flex items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-6">
+          <div 
+            className="mt-2 flex items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-6"
+            onDragOver={handleDragOver}
+            onDrop={handleDrop}
+          >
             <input
               type="file"
               onChange={handleFileChange}

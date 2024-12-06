@@ -24,10 +24,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Table, TableHeaders } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useTournament } from '@/context/TournamentContext';
+import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import NotPrinted from '@/public/notPrint.svg';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
 import UsersTableDropdown from './UsersTableDropdown';
@@ -42,8 +44,8 @@ interface Filters {
 
 interface UserTableProps {
   searchText: string;
-  onRowClick: (user: IUser) => void;
-  onEditUser: (user: IUser) => void;
+  onRowClick: (user: IUser | null) => void;
+  onEditUser: (user: IUser | null) => void;
   selectedUser: IUser | null;
   editingUser: IUser | null;
   newUserModalOpen: boolean;
@@ -81,6 +83,9 @@ const UserTable: React.FC<UserTableProps> = ({
   const [userId, setUserId] = useState<number>();
   const [activeTab, setActiveTab] = useState(activeTabProp || 'Active');
   const tabs = ['Active', 'Inactive'];
+  const [selectedTemplate, setSelectedTemplate] = useState<
+    BadgeTemplate | undefined
+  >();
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -117,6 +122,8 @@ const UserTable: React.FC<UserTableProps> = ({
       clearTimeout(handler);
     };
   }, [searchText]);
+
+  const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
   useEffect(() => {
     setIsFloatingMenuVisible(selectedUserIds.size > 0);
@@ -216,6 +223,9 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   const handleSelectAllChange = (checked: boolean) => {
+    if (!handleCheckBadge()) {
+      return;
+    }
     setIsSelectAll(checked);
     setSelectedUserIds(
       new Set(checked ? usersToDisplay.map((user) => user.userId) : [])
@@ -228,6 +238,9 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   const handleIndividualCheckboxChange = (userId: Key, checked: boolean) => {
+    if (!handleCheckBadge()) {
+      return;
+    }
     setSelectedUserIds((prev) => {
       const newSelected = new Set(prev);
 
@@ -247,15 +260,38 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   const handleCloseFloatingMenu = () => {
-    setSelectedUserIds(new Set()); // Clear selections
+    setSelectedUserIds(new Set());
     setIsSelectAll(false);
   };
 
+  const handleCheckBadge = (): boolean => {
+    if (
+      templates?.templates &&
+      Array.isArray(templates.templates) &&
+      templates.templates.length > 0
+    ) {
+      const newTemplate = templates.templates[0];
+      setSelectedTemplate(newTemplate);
+
+      if (!newTemplate.fields.logo) {
+        toast.error('No badges found. Please create a new badge');
+        return false;
+      }
+      return true;
+    }
+
+    if (!selectedTemplate?.fields.logo) {
+      toast.error('No badges found. Please create a new badge!');
+      return false;
+    }
+
+    return true;
+  };
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
         {/* Pagination Controls */}
-        <div className='flex justify-between gap-4'>
+        <div className="flex justify-between gap-4">
           <div className="flex items-center space-x-1">
             <button
               onClick={() => setCurrentPage(1)}
@@ -298,6 +334,10 @@ const UserTable: React.FC<UserTableProps> = ({
                     key={index}
                     onClick={() => {
                       setActiveTab(tab);
+                      handleUnselectAll();
+                      setBadgeOpen(false);
+                      onRowClick(null);
+                      onEditUser(null);
                     }}
                     className={`rounded-xl !bg-transparent bg-none px-4 py-2 !text-black shadow-xl transition-all ${
                       activeTab === tab ? '!bg-maroon !text-white' : ''
@@ -326,6 +366,7 @@ const UserTable: React.FC<UserTableProps> = ({
                 <div onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={isSelectAll}
+                    disabled={activeTab === 'Inactive'}
                     onCheckedChange={handleSelectAllChange}
                     aria-label="Select All Users"
                     className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
@@ -376,6 +417,7 @@ const UserTable: React.FC<UserTableProps> = ({
                     {tdIndex === 0 && (
                       <div onClick={(e) => e.stopPropagation()}>
                         <Checkbox
+                          disabled={activeTab === 'Inactive'}
                           className={`h-[24px] w-[24px] rounded border border-gray-300 ${
                             selectedUserIds.has(user.userId)
                               ? '!bg-gold'

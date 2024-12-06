@@ -175,6 +175,8 @@ const TournamentReports: React.FC = () => {
         if (reportData?.body?.url) {
           // window.open(reportData?.body?.url, '_blank');
           toast.success('Your report has been downloaded.');
+        } else if (reportData?.body?.message) {
+          toast.success(`${reportData?.body?.message}`);
         } else {
           toast.error('Failed to download report');
         }

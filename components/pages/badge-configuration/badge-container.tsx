@@ -5,10 +5,10 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import React, { useRef } from 'react';
 import toast from 'react-hot-toast';
-import { CustomUser } from '@/auth.config';
-import { Button } from '@/components/ui/button';
-import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
+import { IUserResponse } from '@/interface/users/mutliUsers';
+import { Button } from '@/components/ui/button';
+import { CustomUser } from '@/auth.config';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 
 interface BadgeContainerProps {
@@ -42,7 +42,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   //user with status not approved
   const unapprovedUsers = users.filter((user) => user.status !== 'approved');
 
-   //user with status not approved
+  //user with status not approved
   const approvedUsers = users.filter((user) => user.status === 'approved');
 
   const router = useRouter();
@@ -531,9 +531,11 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             >
               Cancel
             </Button>
-            <Button className="bg-maroon" onClick={handlePrintSingle}>
-              Print Badge
-            </Button>
+            {profileRoute !== '/supervisor' && (
+              <Button className="bg-maroon" onClick={handlePrintSingle}>
+                Print Badge
+              </Button>
+            )}
           </>
         ) : (
           <>
@@ -549,9 +551,11 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             >
               Add More
             </Button>
-            <Button className="bg-maroon" onClick={handlePrint}>
-              Print Badges
-            </Button>
+            {profileRoute !== '/supervisor' && (
+              <Button className="bg-maroon" onClick={handlePrint}>
+                Print Badges
+              </Button>
+            )}
           </>
         )}
       </div>

@@ -322,6 +322,7 @@ const AccessZoneTable = ({
                           openVerifyIdentityModal={() =>
                             openVerifyIdentityModal(zone.zone_id)
                           }
+                          zone={zone}
                         />
                       </td>
                     )}

@@ -1,6 +1,8 @@
 'use client';
 import { X } from 'lucide-react';
 import React from 'react';
+import { getTextColor } from '@/utils/access-zone-Text-color';
+import TruncatedName from '@/utils/truncatedText';
 
 interface SupervisorSubRoleCategoriesProps {
   onClose: () => void;
@@ -56,16 +58,44 @@ const SupervisorSubRoleCategories: React.FC<
                     ASSIGNED ACCESS ZONES
                   </p>
                   {/* Access Zones */}
-                  <div className="mt-2 flex flex-wrap items-center gap-2">
-                    {subRole?.AccessZones?.map((zone: any) => (
-                      <div
-                        key={zone.zone_id}
-                        className="rounded-sm px-2 py-1 text-xs font-normal uppercase text-white"
-                        style={{ backgroundColor: zone.access_zone_color }}
-                      >
-                        {zone.name}
+                  <div className="flex max-w-full justify-between overflow-x-auto">
+                    <div 
+                      className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+                      onMouseDown={(e) => {
+                        const ele = e.currentTarget;
+                        const pos = { left: ele.scrollLeft, x: e.clientX };
+
+                        const mouseMoveHandler = (e: MouseEvent) => {
+                          const dx = e.clientX - pos.x;
+                          ele.scrollLeft = pos.left - dx;
+                        };
+
+                        const mouseUpHandler = () => {
+                          document.removeEventListener('mousemove', mouseMoveHandler);
+                          document.removeEventListener('mouseup', mouseUpHandler);
+                        };
+
+                        document.addEventListener('mousemove', mouseMoveHandler);
+                        document.addEventListener('mouseup', mouseUpHandler);
+                      }}
+                    >
+                      <div className="inline-flex gap-x-2 pb-2 pr-4">
+                        {subRole?.AccessZones?.map((zone: any) => (
+                          <div
+                            key={zone.zone_id}
+                            className="w-[120px] flex-shrink-0 rounded-sm border px-2 py-1 text-center text-xs font-normal uppercase"
+                            style={{
+                              backgroundColor: zone.access_zone_color || '#FFFFFF',
+                              color: getTextColor(
+                                String(zone.access_zone_color || '#FFFFFF')
+                              )
+                            }}
+                          >
+                            <TruncatedName name={zone.name} />
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    </div>
                   </div>
 
                   <p className="pt-2 text-sm font-normal uppercase leading-normal text-black50">

@@ -51,6 +51,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
+  const role = person?.role;
 
   const { tournamentId } = useTournament();
 
@@ -78,29 +79,13 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     router.push('/dashboard/users/import');
   };
 
-  const {
-    mutateAsync: registerUser,
-    isPending,
-    isError,
-    isSuccess,
-    error
-  } = useRegisterUser();
+  const { mutateAsync: registerUser, isPending, isSuccess } = useRegisterUser();
 
   useEffect(() => {
-    if (isError) {
-      const newError: any = error;
-
-      if (newError?.status == 429 && newError?.response?.data?.message) {
-        toast.error(`${newError?.response?.data?.message}`);
-      } else {
-        toast.error('Failed to create new user.');
-      }
-    }
-
     if (isSuccess) {
       toast.success('User created successfully.');
     }
-  }, [isSuccess, isError]);
+  }, [isSuccess]);
 
   const handleRoleCategoryChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -132,12 +117,12 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         affiliation,
         roleCategoryId: selectedRoleCategory,
         profileImage: profileImage || undefined,
-        status: true,
+        status: role === 'Super Admin' ? true : false,
         tournamentId: String(tournamentId)
       });
       onClose();
     } catch (error: any) {
-      console.log('error', error);
+      toast.error(error?.message);
     }
   };
 
@@ -148,40 +133,13 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   };
 
   const handleDiscardFields = () => {
-    // Reset fields based on the current step
-    if (currentStep === 1) {
-      // Reset fields relevant to Step 1
-      setEmail('');
-      setSelectedRoleCategory('');
-      setCurrentStep(0);
-    } else if (currentStep === 2) {
-      // Reset fields relevant to Step 2
-      setFirstName('');
-      setLastName('');
-      setPhoneNumber('');
-      setDesignation('');
-      setSubRoleCategory('');
-      setQidPassport('');
-      setAffiliation('');
-      setCurrentStep(1);
-    }
+    onClose();
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files ? e.target.files[0] : undefined;
     setProfileImage(file);
   };
-
-  const subRoleEmpty = !(email.trim() || selectedRoleCategory.trim());
-  const userInfoEmpty = !(
-    firstName.trim() ||
-    lastName.trim() ||
-    phoneNumber.trim() ||
-    designation.trim() ||
-    subRoleCategory.trim() ||
-    qidPassport.trim() ||
-    affiliation.trim()
-  );
 
   return (
     <div className="w-full">
@@ -314,7 +272,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 e.preventDefault();
                 setDiscardModal(true);
               }}
-              disabled={subRoleEmpty}
             >
               Discard
             </button>
@@ -476,58 +433,54 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
-                {fieldNames.includes('Profile Image') && (
-                  <div className="mt-4">
-                    <label className="block text-sm font-semibold text-gray-700">
-                      Upload Photo
-                    </label>
-                    <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
-                      <div className="text-center">
-                        <p className="text-gray-400">
-                          Drag your .jpg or .png file here
-                        </p>
-                        <p className="text-red-500">
-                          or{' '}
-                          <a
-                            className="cursor-pointer underline"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              document.getElementById('fileInput')?.click();
-                            }}
-                          >
-                            click to upload
-                          </a>
-                          <input
-                            type="file"
-                            id="fileInput"
-                            accept="image/*"
-                            className="sr-only"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
+                <div className="mt-4">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Upload Photo
+                  </label>
+                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                    <div className="text-center">
+                      <p className="text-gray-400">
+                        Drag your .jpg or .png file here
+                      </p>
+                      <p className="text-red-500">
+                        or{' '}
+                        <a
+                          className="cursor-pointer underline"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            document.getElementById('fileInput')?.click();
+                          }}
+                        >
+                          click to upload
+                        </a>
+                        <input
+                          type="file"
+                          id="fileInput"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
 
-                              if (!validateFileSize(file.size)) {
-                                toast.error(
-                                  'Image size must be less than 10MB'
-                                );
-                                e.target.value = '';
-                                return;
-                              }
-                              handleFileChange(e);
-                            }}
-                          />
-                        </p>
-                      </div>
+                            if (!validateFileSize(file.size)) {
+                              toast.error('Image size must be less than 10MB');
+                              e.target.value = '';
+                              return;
+                            }
+                            handleFileChange(e);
+                          }}
+                        />
+                      </p>
                     </div>
-
-                    {/* Show file name if a file is selected */}
-                    {profileImage && (
-                      <div className="mt-2 text-sm text-gray-600">
-                        <p>File Selected: {profileImage.name}</p>
-                      </div>
-                    )}
                   </div>
-                )}
+
+                  {/* Show file name if a file is selected */}
+                  {profileImage && (
+                    <div className="mt-2 text-sm text-gray-600">
+                      <p>File Selected: {profileImage.name}</p>
+                    </div>
+                  )}
+                </div>
               </>
             ) : (
               <p className="text-center text-gray-600">
@@ -541,7 +494,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
           <div className="mt-4 flex justify-between">
             <button
               className="w-1/3 rounded-lg border border-gray-300 bg-gray-100 py-2 text-gray-600"
-              disabled={userInfoEmpty}
               onClick={() => {
                 setDiscardModal(true);
               }}
@@ -565,6 +517,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         </div>
       )}
       <DiscardChangesModal
+        entityName="Create Users"
         closeModal={() => setDiscardModal(false)}
         isModalOpen={discardModal}
         handleDiscard={handleDiscardFields}

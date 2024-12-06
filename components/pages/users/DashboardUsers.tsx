@@ -37,6 +37,7 @@ interface Filters {
 
 const DashboardUsers = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
@@ -72,9 +73,16 @@ const DashboardUsers = () => {
     tournamentId: String(tournamentId)
   });
 
-  if (openBadge) {
-    // TODO
-  }
+  const toggleSearch = () => {
+    setSearchActive((prev) => !prev);
+    setSearchText('');
+
+    if (!searchActive) {
+      setTimeout(() => {
+        searchInputRef.current?.focus();
+      }, 0);
+    }
+  };
   const dummyUser: IUser = {
     id: String(user?.id),
     first_name: 'Example',
@@ -128,7 +136,7 @@ const DashboardUsers = () => {
     setEditingUser(null);
   };
 
-  const handleRowClick = (user: IUser) => {
+  const handleRowClick = (user: IUser | null) => {
     setSelectedUser(user);
     setEditingUser(null);
     setShowNewUserModal(false);
@@ -151,7 +159,7 @@ const DashboardUsers = () => {
     setEditingUser(null);
   };
 
-  const handleEditUser = (user: IUser) => {
+  const handleEditUser = (user: IUser | null) => {
     scrollToElement();
     setEditingUser(user);
     setSelectedUser(null);
@@ -227,6 +235,30 @@ const DashboardUsers = () => {
         <div className="items-center justify-between md:flex">
           <div className="mb-6 flex space-x-6 text-lg text-black">Users</div>
           <div className="mb-6 flex items-center space-x-4">
+            {/* Search Bar */}
+            <div className="flex items-center space-x-4">
+              {searchActive && (
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  className="rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-black outline-none md:p-[0.4rem] md:text-sm"
+                  placeholder="Search"
+                />
+              )}
+              <button
+                onClick={toggleSearch}
+                className={`rounded-lg p-1.5 ${
+                  searchActive
+                    ? 'bg-maroon text-white'
+                    : 'bg-transparent text-gray-500'
+                }`}
+              >
+                {searchActive ? <X /> : <Search />}
+              </button>
+            </div>
+
             {/* Filter Dropdown */}
             <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
               <DropdownMenuTrigger asChild>
@@ -334,28 +366,6 @@ const DashboardUsers = () => {
                 </div>
               </DropdownMenuContent>
             </DropdownMenu>
-
-            {/* Search Bar */}
-            <div className="relative flex items-center">
-              <Search className="absolute left-3 text-gray-300" />
-              <input
-                ref={searchInputRef}
-                type="text"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Search"
-                className="w-32 rounded-lg border border-gray-300 bg-white py-2 pl-10 pr-8 text-sm text-gray-800 placeholder-gray-400 outline-none focus:border-maroon"
-              />
-              {searchText && (
-                <button
-                  onClick={() => setSearchText('')}
-                  className="absolute right-3 text-gray-500"
-                >
-                  <X />
-                </button>
-              )}
-            </div>
-
             {hasPermission(permissions, ['Create Users']) && (
               <>
                 {/* export New Button */}
