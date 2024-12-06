@@ -176,7 +176,7 @@ const UserFullDetails = ({
           hide={true}
           accreditation={accreditation}
         />
-        {!accreditation && (
+        {!accreditation && user?.badge?.logo && (
           <button
             className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
             onClick={() => setIsPrintModalOpen(true)}

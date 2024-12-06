@@ -148,6 +148,7 @@ const SupervisorAddSubRoleCategories: React.FC<
   };
 
   const handleCancel = () => {
+    onClose();
     setIsDiscardChanges(true);
   };
 
