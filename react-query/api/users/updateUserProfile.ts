@@ -14,10 +14,16 @@ interface UpdateUserPayload {
   nationality?: string;
   gender?: string;
   affiliation?: string;
+  roleCategoryId?: string;
+  subRoleCategoryId?: string;
+  perviousSubCategoryId?: string;
   profileImage?: File | undefined;
 }
 
-export const updateUserProfile = async (data: UpdateUserPayload, token: string) => {
+export const updateUserProfile = async (
+  data: UpdateUserPayload,
+  token: string
+) => {
   try {
     const formData = new FormData();
 
@@ -34,6 +40,10 @@ export const updateUserProfile = async (data: UpdateUserPayload, token: string) 
     formData.append('gender', data.gender || '');
     formData.append('affiliation', data.affiliation || '');
 
+    formData.append('roleCategoryId', data.roleCategoryId || '');
+    formData.append('subRoleCategoryId', data.subRoleCategoryId || '');
+    formData.append('perviousSubCategoryId', data.perviousSubCategoryId || '');
+
     // Append image file (if provided)
     if (data.profileImage) {
       formData.append('profileImage', data.profileImage);
@@ -44,15 +54,16 @@ export const updateUserProfile = async (data: UpdateUserPayload, token: string) 
       formData,
       {
         headers: {
-          Authorization: `Bearer ${token}`, 
-          'Content-Type': 'multipart/form-data',
-        },
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data'
+        }
       }
     );
 
     return response.data;
   } catch (error: any) {
-    const errorMessage = error?.response?.data?.message || 'Failed to update user profile';
+    const errorMessage =
+      error?.response?.data?.message || 'Failed to update user profile';
     throw new Error(errorMessage);
   }
 };

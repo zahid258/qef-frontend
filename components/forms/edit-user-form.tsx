@@ -26,10 +26,7 @@ interface EditUserFormProps {
   onUpdate?: (updatedUser: IUser) => void;
 }
 
-const EditUserForm: React.FC<EditUserFormProps> = ({
-  user,
-  onClose,
-}) => {
+const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   const [formData, setFormData] = useState<IUser>(user);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
@@ -112,6 +109,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
       affiliation: formData.affiliation || '',
       roleCategoryId: selectedRoleCategory || '',
       subRoleCategoryId: subRoleCategory || '',
+      perviousSubCategoryId: user.subRoleCategoryId,
       profileImage
     };
 

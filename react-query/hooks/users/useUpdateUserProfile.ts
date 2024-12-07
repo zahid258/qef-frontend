@@ -20,6 +20,9 @@ interface UseUpdateUserProfileOptions {
   nationality?: string;
   gender?: string;
   affiliation?: string;
+  roleCategoryId?: string; 
+  subRoleCategoryId?: string;
+  perviousSubCategoryId?: string; 
   profileImage?: File | undefined;
 }
 
