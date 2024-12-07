@@ -107,11 +107,7 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const {
-    fields,
-    append,
-    remove
-  } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -264,7 +260,7 @@ export const CreateRoleCategory: React.FC = () => {
   const {
     mutateAsync: generateForm,
     isPending: generatingForm,
-    isSuccess: formSuccess,
+    isSuccess: formSuccess
   } = useGenerateForm();
 
   useEffect(() => {
@@ -700,11 +696,14 @@ export const CreateRoleCategory: React.FC = () => {
                       <div ref={dropdownRef}>
                         <div className="flex justify-between">
                           <div className="flex max-w-full justify-between overflow-x-auto">
-                            <div 
-                              className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+                            <div
+                              className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 w-full cursor-grab overflow-x-auto active:cursor-grabbing"
                               onMouseDown={(e) => {
                                 const ele = e.currentTarget;
-                                const pos = { left: ele.scrollLeft, x: e.clientX };
+                                const pos = {
+                                  left: ele.scrollLeft,
+                                  x: e.clientX
+                                };
 
                                 const mouseMoveHandler = (e: MouseEvent) => {
                                   const dx = e.clientX - pos.x;
@@ -712,11 +711,23 @@ export const CreateRoleCategory: React.FC = () => {
                                 };
 
                                 const mouseUpHandler = () => {
-                                  document.removeEventListener('mousemove', mouseMoveHandler);
-                                  document.removeEventListener('mouseup', mouseUpHandler);
+                                  document.removeEventListener(
+                                    'mousemove',
+                                    mouseMoveHandler
+                                  );
+                                  document.removeEventListener(
+                                    'mouseup',
+                                    mouseUpHandler
+                                  );
                                 };
-                                document.addEventListener('mousemove', mouseMoveHandler);
-                                document.addEventListener('mouseup', mouseUpHandler);
+                                document.addEventListener(
+                                  'mousemove',
+                                  mouseMoveHandler
+                                );
+                                document.addEventListener(
+                                  'mouseup',
+                                  mouseUpHandler
+                                );
                               }}
                             >
                               <div className="inline-flex gap-x-2 pb-2 pr-4">
@@ -733,7 +744,8 @@ export const CreateRoleCategory: React.FC = () => {
                                       onClick={() => {
                                         setSelectedItems((prev) =>
                                           prev.filter(
-                                            (selectedItem) => selectedItem !== item
+                                            (selectedItem) =>
+                                              selectedItem !== item
                                           )
                                         );
                                         field.onChange(
@@ -744,7 +756,10 @@ export const CreateRoleCategory: React.FC = () => {
                                       }}
                                       type="button"
                                     >
-                                      <TruncatedName name={item} maxLength={20} />
+                                      <TruncatedName
+                                        name={item}
+                                        maxLength={20}
+                                      />
                                     </button>
                                   );
                                 })}
@@ -978,7 +993,7 @@ export const CreateRoleCategory: React.FC = () => {
                                 >
                                   <div className="flex max-w-full justify-between  overflow-x-auto">
                                     <div
-                                      className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+                                      className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 w-full cursor-grab overflow-x-auto active:cursor-grabbing"
                                       onMouseDown={(e) => {
                                         const ele = e.currentTarget;
                                         const pos = {
@@ -986,13 +1001,12 @@ export const CreateRoleCategory: React.FC = () => {
                                           x: e.clientX
                                         };
 
-                                        const mouseMoveHandler =
-                                          (e: MouseEvent) => {
-                                            const dx =
-                                              e.clientX - pos.x;
-                                            ele.scrollLeft =
-                                              pos.left - dx;
-                                          };
+                                        const mouseMoveHandler = (
+                                          e: MouseEvent
+                                        ) => {
+                                          const dx = e.clientX - pos.x;
+                                          ele.scrollLeft = pos.left - dx;
+                                        };
 
                                         const mouseUpHandler = () => {
                                           document.removeEventListener(
@@ -1017,7 +1031,9 @@ export const CreateRoleCategory: React.FC = () => {
                                     >
                                       <div className="inline-flex gap-x-2 pb-2 pr-4">
                                         {selectedRoleItems
-                                          .filter((item) => item.id === fields.id)
+                                          .filter(
+                                            (item) => item.id === fields.id
+                                          )
                                           .map((item, idx) => (
                                             <div
                                               onClick={() => {
@@ -1050,7 +1066,9 @@ export const CreateRoleCategory: React.FC = () => {
                                                   width: 120
                                                 }}
                                               >
-                                                <TruncatedName name={item.name} />
+                                                <TruncatedName
+                                                  name={item.name}
+                                                />
                                               </span>
                                             </div>
                                           ))}
@@ -1344,7 +1362,7 @@ export const CreateRoleCategory: React.FC = () => {
                       : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&
-                      field.field_id !== 9;
+                      field.field_id !== 5;
 
                     return isSelectedField ? (
                       <div key={field.field_id}>
@@ -1366,30 +1384,29 @@ export const CreateRoleCategory: React.FC = () => {
                     ) : null;
                   })}
                 </div>
-                {selectedFields?.includes(9) && (
-                  <div className="mt-4">
-                    <label className="block text-sm font-semibold text-gray-700">
-                      Upload Photo
-                    </label>
-                    <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
-                      <div className="text-center">
-                        <p className="text-gray-400">
-                          Drag your .jpg or .png file here
-                        </p>
-                        <p className="text-red-500">
-                          or <a className="underline">click to upload</a>
-                          <input
-                            type="file"
-                            id="fileInput"
-                            accept="image/*"
-                            className="sr-only"
-                            readOnly
-                          />
-                        </p>
-                      </div>
+
+                <div className="mt-4">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Upload Photo
+                  </label>
+                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                    <div className="text-center">
+                      <p className="text-gray-400">
+                        Drag your .jpg or .png file here
+                      </p>
+                      <p className="text-red-500">
+                        or <a className="underline">click to upload</a>
+                        <input
+                          type="file"
+                          id="fileInput"
+                          accept="image/*"
+                          className="sr-only"
+                          readOnly
+                        />
+                      </p>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
             </div>
           )}

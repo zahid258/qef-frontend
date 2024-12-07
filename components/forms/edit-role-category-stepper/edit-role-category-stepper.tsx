@@ -869,11 +869,14 @@ export const EditRoleCategory: React.FC = () => {
                       <div ref={dropdownRef}>
                         <div className="flex justify-between">
                           <div className="flex max-w-full justify-between overflow-x-auto">
-                            <div 
-                              className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+                            <div
+                              className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 w-full cursor-grab overflow-x-auto active:cursor-grabbing"
                               onMouseDown={(e) => {
                                 const ele = e.currentTarget;
-                                const pos = { left: ele.scrollLeft, x: e.clientX };
+                                const pos = {
+                                  left: ele.scrollLeft,
+                                  x: e.clientX
+                                };
 
                                 const mouseMoveHandler = (e: MouseEvent) => {
                                   const dx = e.clientX - pos.x;
@@ -881,11 +884,23 @@ export const EditRoleCategory: React.FC = () => {
                                 };
 
                                 const mouseUpHandler = () => {
-                                  document.removeEventListener('mousemove', mouseMoveHandler);
-                                  document.removeEventListener('mouseup', mouseUpHandler);
+                                  document.removeEventListener(
+                                    'mousemove',
+                                    mouseMoveHandler
+                                  );
+                                  document.removeEventListener(
+                                    'mouseup',
+                                    mouseUpHandler
+                                  );
                                 };
-                                document.addEventListener('mousemove', mouseMoveHandler);
-                                document.addEventListener('mouseup', mouseUpHandler);
+                                document.addEventListener(
+                                  'mousemove',
+                                  mouseMoveHandler
+                                );
+                                document.addEventListener(
+                                  'mouseup',
+                                  mouseUpHandler
+                                );
                               }}
                             >
                               <div className="inline-flex gap-x-2 pb-2 pr-4">
@@ -925,15 +940,19 @@ export const EditRoleCategory: React.FC = () => {
                                             ? field.value
                                             : [];
 
-                                          const updatedAdmins = currentValue.filter(
-                                            (id) => id !== String(adminId)
-                                          );
+                                          const updatedAdmins =
+                                            currentValue.filter(
+                                              (id) => id !== String(adminId)
+                                            );
                                           field.onChange(updatedAdmins);
                                         }
                                       }}
                                       type="button"
                                     >
-                                      <TruncatedName name={item} maxLength={20} />
+                                      <TruncatedName
+                                        name={item}
+                                        maxLength={20}
+                                      />
                                     </button>
                                   );
                                 })}
@@ -1174,29 +1193,48 @@ export const EditRoleCategory: React.FC = () => {
                                   className="flex w-full justify-between gap-2"
                                 >
                                   <div className="flex max-w-full justify-between overflow-x-auto">
-                                    <div 
-                                      className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+                                    <div
+                                      className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 w-full cursor-grab overflow-x-auto active:cursor-grabbing"
                                       onMouseDown={(e) => {
                                         const ele = e.currentTarget;
-                                        const pos = { left: ele.scrollLeft, x: e.clientX };
+                                        const pos = {
+                                          left: ele.scrollLeft,
+                                          x: e.clientX
+                                        };
 
-                                        const mouseMoveHandler = (e: MouseEvent) => {
+                                        const mouseMoveHandler = (
+                                          e: MouseEvent
+                                        ) => {
                                           const dx = e.clientX - pos.x;
                                           ele.scrollLeft = pos.left - dx;
                                         };
 
                                         const mouseUpHandler = () => {
-                                          document.removeEventListener('mousemove', mouseMoveHandler);
-                                          document.removeEventListener('mouseup', mouseUpHandler);
+                                          document.removeEventListener(
+                                            'mousemove',
+                                            mouseMoveHandler
+                                          );
+                                          document.removeEventListener(
+                                            'mouseup',
+                                            mouseUpHandler
+                                          );
                                         };
 
-                                        document.addEventListener('mousemove', mouseMoveHandler);
-                                        document.addEventListener('mouseup', mouseUpHandler);
+                                        document.addEventListener(
+                                          'mousemove',
+                                          mouseMoveHandler
+                                        );
+                                        document.addEventListener(
+                                          'mouseup',
+                                          mouseUpHandler
+                                        );
                                       }}
                                     >
                                       <div className="inline-flex gap-x-2 pb-2 pr-4">
                                         {selectedRoleItems
-                                          .filter((item) => item.id === fields.id)
+                                          .filter(
+                                            (item) => item.id === fields.id
+                                          )
                                           .map((item, idx) => (
                                             <div
                                               onClick={() => {
@@ -1206,7 +1244,8 @@ export const EditRoleCategory: React.FC = () => {
                                                       !(
                                                         prevItem.name ===
                                                           item.name &&
-                                                        prevItem.id === fields.id
+                                                        prevItem.id ===
+                                                          fields.id
                                                       )
                                                   )
                                                 );
@@ -1250,7 +1289,9 @@ export const EditRoleCategory: React.FC = () => {
                                                   width: 120
                                                 }}
                                               >
-                                                <TruncatedName name={item.name} />
+                                                <TruncatedName
+                                                  name={item.name}
+                                                />
                                               </span>
                                             </div>
                                           ))}
@@ -1552,7 +1593,7 @@ export const EditRoleCategory: React.FC = () => {
                       : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&
-                      field.field_id !== 9;
+                      field.field_id !== 5;
                     return isSelectedField ? (
                       <div key={field.field_id}>
                         <Input
@@ -1573,31 +1614,28 @@ export const EditRoleCategory: React.FC = () => {
                     ) : null;
                   })}
                 </div>
-
-                {selectedFields?.includes(9) && (
-                  <div className="mt-4">
-                    <label className="block text-sm font-semibold text-gray-700">
-                      Upload Photo
-                    </label>
-                    <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
-                      <div className="text-center">
-                        <p className="text-gray-400">
-                          Drag your .jpg or .png file here
-                        </p>
-                        <p className="text-red-500">
-                          or <a className="underline">click to upload</a>
-                          <input
-                            type="file"
-                            id="fileInput"
-                            accept="image/*"
-                            className="sr-only"
-                            readOnly
-                          />
-                        </p>
-                      </div>
+                <div className="mt-4">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Upload Photo
+                  </label>
+                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                    <div className="text-center">
+                      <p className="text-gray-400">
+                        Drag your .jpg or .png file here
+                      </p>
+                      <p className="text-red-500">
+                        or <a className="underline">click to upload</a>
+                        <input
+                          type="file"
+                          id="fileInput"
+                          accept="image/*"
+                          className="sr-only"
+                          readOnly
+                        />
+                      </p>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
             </div>
           )}
