@@ -48,10 +48,7 @@ const TournamentTable = ({
 
   const { data, isLoading } = useGetAllTournaments(token, userId, role);
 
-  const {
-    mutate: updateTourment,
-    isSuccess
-  } = useUpdateTournament();
+  const { mutateAsync: updateTourment, isSuccess } = useUpdateTournament();
 
   const {
     mutate: deleteTournament,
@@ -93,25 +90,22 @@ const TournamentTable = ({
     router.push(`/duplicate?selectedTournament=${query}`);
   };
 
-  const handleTournamentStatusUpdate = (
+  const handleTournamentStatusUpdate = async (
     selectedTournament: IUpdateTournamentRequest,
     status: string
   ) => {
     if (selectedTournament?.tournament_id && status) {
-      if (status == 'active') {
-        selectedTournament.status = 'disabled';
-      } else if (status == 'disabled') {
-        selectedTournament.status = 'active';
-      }
-      updateTourment({ ...selectedTournament, token });
+      selectedTournament.status = status;
+
+      await updateTourment({ ...selectedTournament, token });
     }
   };
 
-  useEffect(()=>{
-    if(isSuccess){
-      toast.success('Tournament status updated successfully')
+  useEffect(() => {
+    if (isSuccess) {
+      toast.success('Tournament status updated successfully');
     }
-  },[isSuccess])
+  }, [isSuccess]);
 
   const sortedTournaments =
     data?.tournaments.sort(
