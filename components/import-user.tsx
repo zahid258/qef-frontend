@@ -24,6 +24,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
 
   const person = session?.user as CustomUser;
   const token = person?.token;
+  const { role: userRole } = person;
 
   const [file, setFile] = useState<File | null>(null);
 
@@ -44,6 +45,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('tournamentId', tournamentId?.toString() ?? '');
+    formData.append('userRole', userRole ?? '');
 
     try {
       const response = await createUsers(formData);
