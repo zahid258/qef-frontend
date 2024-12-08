@@ -13,7 +13,7 @@ interface UseUpdateUserProfileOptions {
   first_name?: string;
   last_name?: string;
   phone_number?: string;
-  occupation?: string;
+  designation?: string;
   national_id?: string;
   arb_first_name?: string;
   arb_last_name?: string;

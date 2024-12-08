@@ -104,7 +104,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       first_name: formData.firstName || '',
       last_name: formData.lastName || '',
       phone_number: formData.phoneNumber || '',
-      occupation: formData.designation || '',
+      designation: formData.designation || '',
       national_id: formData.passportNumber || '',
       affiliation: formData.affiliation || '',
       roleCategoryId: selectedRoleCategory || '',

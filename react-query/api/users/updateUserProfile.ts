@@ -7,7 +7,7 @@ interface UpdateUserPayload {
   first_name?: string;
   last_name?: string;
   phone_number?: string;
-  occupation?: string;
+  designation?: string;
   national_id?: string;
   arb_first_name?: string;
   arb_last_name?: string;
@@ -32,7 +32,7 @@ export const updateUserProfile = async (
     formData.append('firstName', data.first_name || '');
     formData.append('lastName', data.last_name || '');
     formData.append('phoneNumber', data.phone_number || '');
-    formData.append('occupation', data.occupation || '');
+    formData.append('designation', data.designation  || '');
     formData.append('passportNumber', data.national_id || '');
     formData.append('arbFirstName', data.arb_first_name || '');
     formData.append('arbLastName', data.arb_last_name || '');
