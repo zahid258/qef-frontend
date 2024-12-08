@@ -2,8 +2,8 @@ import fetcher from '@/lib/axios/axiosFetcher';
 
 interface ForgotPasswordResponse {
   message: string;
-  success?: boolean; // Marked optional since it might not always exist
-  token?: string; // Marked optional since it might not always exist
+  success?: boolean; 
+  token?: string; 
 }
 
 export const forgotPassword = async (
