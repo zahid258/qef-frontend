@@ -59,6 +59,7 @@ export default function UserSignupForm() {
     if (!validateEmail(data.email)) {
       return;
     }
+
     if (!validatePhoneNumber(data.phone_number)) {
       return;
     }

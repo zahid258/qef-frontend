@@ -1,8 +1,8 @@
 import { useSession } from 'next-auth/react';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { cssSmallText } from '@/utils/CSS.util';
-import BadgePageListDropdown from './BadgePageListDropdown';
 import { CustomUser } from '@/auth.config';
+import BadgePageListDropdown from './BadgePageListDropdown';
 
 type Props = {
   isActive: boolean;

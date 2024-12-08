@@ -41,7 +41,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({
           className="h-12 w-full rounded-lg border border-gray-300 bg-white px-4 text-gray-800 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           onClick={(e) => e.stopPropagation()}
         />
-        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3"></div>
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3" />
       </div>
 
       {isOpen && (
