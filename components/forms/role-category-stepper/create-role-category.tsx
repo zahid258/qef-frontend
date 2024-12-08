@@ -333,6 +333,13 @@ export const CreateRoleCategory: React.FC = () => {
             return;
           }
         }
+
+        if (!subRole.assignedZones || subRole.assignedZones.length === 0) {
+          toast.error(
+            'At least one access zone is required for each sub-role.'
+          );
+          return;
+        }
       }
 
       // Step 3: Prepare data for sub-role categories
