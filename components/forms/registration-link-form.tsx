@@ -35,7 +35,7 @@ export default function RegistrationForm() {
   const {
     mutateAsync: registerUser,
     isPending,
-    isSuccess: registrationSuccess,
+    isSuccess: registrationSuccess
   } = useRegisterUser();
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
@@ -80,8 +80,8 @@ export default function RegistrationForm() {
       return;
     }
 
-    if (fieldNames.includes('Phone Number')) {
-      if (!formData.phoneNumber || !/^\d{11,14}$/.test(formData.phoneNumber)) {
+    if (fieldNames.includes('Phone Number') && formData.phoneNumber) {
+      if (!/^\d{11,14}$/.test(formData.phoneNumber)) {
         toast.error('Please enter a valid phone number');
         return;
       }
