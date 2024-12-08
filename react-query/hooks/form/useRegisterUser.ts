@@ -6,7 +6,7 @@ import {
 } from '@tanstack/react-query';
 import { registerUser } from '@/react-query/api/form/registerUser';
 
-interface UseRegisterUserOptions {
+export interface UseRegisterUserOptions {
   email: string;
   first_name: string;
   last_name: string;
