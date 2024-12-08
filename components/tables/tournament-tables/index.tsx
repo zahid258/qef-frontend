@@ -113,20 +113,28 @@ const TournamentTable = ({
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     ) || [];
 
+  // Filter for current tournaments: active or disabled but not expired
   const currentTournaments =
-    sortedTournaments.filter(
-      (t) =>
-        t.status === 'active' &&
-        t.official_full_name.toLowerCase().includes(searchText.toLowerCase())
-    ) || [];
+    sortedTournaments.filter((t) => {
+      const isNotExpired = new Date(t.end_date) >= new Date();
+      const isCurrent =
+        ['active', 'disabled'].includes(t.status) &&
+        isNotExpired &&
+        t.official_full_name.toLowerCase().includes(searchText.toLowerCase());
+      return isCurrent;
+    }) || [];
 
+  // Filter for past tournaments: expired tournaments
   const pastTournaments =
-    sortedTournaments.filter(
-      (t) =>
-        t.status === 'disabled' &&
-        t.official_full_name.toLowerCase().includes(searchText.toLowerCase())
-    ) || [];
+    sortedTournaments.filter((t) => {
+      const isExpired = new Date(t.end_date) < new Date();
+      const isPast = t.official_full_name
+        .toLowerCase()
+        .includes(searchText.toLowerCase());
+      return isExpired && isPast;
+    }) || [];
 
+  // Determine which tournaments to display based on activeTab
   const tournamentsToDisplay =
     activeTab === 'current' ? currentTournaments : pastTournaments;
 
@@ -316,7 +324,7 @@ const TournamentTable = ({
                         <Badge variant="active">Active</Badge>
                       ) : (
                         <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700">
-                          Scheduled
+                          Disabled
                         </Badge>
                       )}
                     </td>
