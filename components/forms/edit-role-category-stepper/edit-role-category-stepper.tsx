@@ -351,16 +351,33 @@ export const EditRoleCategory: React.FC = () => {
       }
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues();
+      // Validate sub-role categories
+      for (const subRole of subRoleCategories) {
+        // const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
 
-      const subRoleData = subRoleCategories.map((subRole) => {
-        const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
-
+        // Validate supervisor email
         if (
           subRole.supervisorEmail &&
           !validateEmail(subRole.supervisorEmail)
         ) {
-          return;
+          toast.error(
+            `Invalid email format for supervisor in sub-role: ${subRole.subRoleCategoryName}`
+          );
+          return; // Stop execution on invalid email
         }
+
+        // Validate assigned zones
+        if (!subRole.assignedZones || subRole.assignedZones.length === 0) {
+          toast.error(
+            `Access zones are required for sub-role: ${subRole.subRoleCategoryName}`
+          );
+          return; // Stop execution on missing access zones
+        }
+      }
+
+      // Prepare valid sub-role data
+      const subRoleData = subRoleCategories.map((subRole) => {
+        const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
 
         return {
           subRoleCategoryId: subRole.subRoleCategoryId,
@@ -378,10 +395,6 @@ export const EditRoleCategory: React.FC = () => {
 
       try {
         for (const subRole of subRoleData) {
-          if (!subRole) {
-            continue;
-          }
-
           if (subRole.subRoleCategoryId) {
             await editSubRoleCategory({
               token,
@@ -408,7 +421,7 @@ export const EditRoleCategory: React.FC = () => {
 
         setCurrentStep(currentStep + 1);
       } catch (err) {
-        toast.error('Error editing sub-role category');
+        toast.error('Error editing or creating sub-role categories.');
       }
     } else if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
