@@ -351,6 +351,7 @@ export const EditRoleCategory: React.FC = () => {
       }
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues();
+
       // Validate sub-role categories
       for (const subRole of subRoleCategories) {
         // const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
