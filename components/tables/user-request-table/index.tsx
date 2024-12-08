@@ -8,11 +8,9 @@ import {
   ChevronRight,
   User2
 } from 'lucide-react';
-import {
-  useSession
-} from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
@@ -109,7 +107,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       tournamentId: String(tournamentId),
       roleCategoryId: String(filters.roleCategoryId),
       subRoleCategoryId: String(filters.subRoleCategoryId),
-      status: userStatus,
+      status: userStatus
     };
 
     return user?.role === 'Admin'
@@ -220,6 +218,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
 
       await handleAcceptUser(userId);
       setAcceptModalOpen(false);
+      handleCloseFloatingMenu();
     } else if (selectedUserIds.size > 1) {
       for (const userId of Array.from(selectedUserIds)) {
         const userDetails = usersToDisplay.find(
@@ -235,6 +234,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       }
       toast.success('Users approved successfully.');
       setAcceptModalOpen(false);
+      handleCloseFloatingMenu();
     }
   };
 
@@ -251,6 +251,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       await handleRejectUser(userId);
       setRejActionModalOpen(false);
       setRejectModalOpen(false);
+      handleCloseFloatingMenu();
     } else if (selectedUserIds.size > 1) {
       for (const userId of Array.from(selectedUserIds)) {
         const userDetails = usersToDisplay.find(
@@ -267,6 +268,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       toast.success('Users rejected successfully.');
       setRejActionModalOpen(false);
       setRejectModalOpen(false);
+      handleCloseFloatingMenu();
     }
   };
 

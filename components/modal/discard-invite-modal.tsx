@@ -1,36 +1,47 @@
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
-type CreateTournamentModalProps = {
-  handleDiscard?: any;
+type DiscardInviteModalProps = {
   isModalOpen: boolean;
   closeModal: () => void;
+  handleDiscard: () => void;
 };
 
 const DiscardInviteModal = ({
   isModalOpen,
   closeModal,
   handleDiscard
-}: CreateTournamentModalProps) => {
+}: DiscardInviteModalProps) => {
+  const handleDiscardAndClose = () => {
+    handleDiscard();
+    closeModal();
+  };
+
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
       <DialogContent className="bg-white text-black">
         <DialogHeader>
           <DialogTitle className="text-2xl font-medium text-black">
-            Invite Super Admin
+            Discard Changes
           </DialogTitle>
         </DialogHeader>
         <div className="text-sm text-gray-700">
           <p>
-            Integer auctor lacus lectus nunc purus suscipit. Sit gravida
-            pulvinar bibendum gravida erat sed vulputate nulla.
+            Are you sure you want to discard your changes? This action cannot be undone.
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Button onClick={handleDiscard || closeModal} className="w-full">
-            Discard Invite
+          <Button 
+            onClick={handleDiscardAndClose} 
+            className="w-full bg-maroon hover:bg-darkmaroon"
+          >
+            Discard Changes
           </Button>
-          <Button variant="faded" onClick={closeModal} className="w-full">
+          <Button 
+            variant="faded" 
+            onClick={closeModal} 
+            className="w-full"
+          >
             Cancel
           </Button>
         </div>

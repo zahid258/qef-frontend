@@ -191,6 +191,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                 <div className="" onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={isSelectAll}
+                    disabled
                     aria-label="Select All Users"
                     className={`h-[24px] w-[24px]  rounded-sm   border-gray-300 ${
                       isSelectAll ? '!bg-gold' : 'bg-none'
@@ -232,6 +233,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                   <td className="p-3 text-left">
                     <div onClick={(e) => e.stopPropagation()}>
                       <Checkbox
+                        disabled
                         className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
                           selectedUserIds.has(user.userId)
                             ? '!bg-gold'

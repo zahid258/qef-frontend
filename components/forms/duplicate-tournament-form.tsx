@@ -1,15 +1,15 @@
 /* eslint-disable max-lines */
 'use client';
-import { isBefore, parse } from 'date-fns';
-import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Input } from '@/components/ui/input';
 import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useDuplicateTournament } from '@/react-query/hooks/tournament/useDuplicateTournament';
 import { formatDate } from '@/utils/formateDate';
+import { isBefore, parse } from 'date-fns';
+import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import DateRangeSelector from '../date-range-picker-calander';
 import CreateDuplicateTournamentModal from '../modal/create-duplicate-trournament-modal';
 import DiscardChangesModal from '../modal/discard-changes-modal';
@@ -92,55 +92,90 @@ const DuplicateTournamentForm = ({
   const { mutateAsync: duplicate } = useDuplicateTournament();
 
   const validateForm = () => {
+    let isValid = true;
+
     if (!tournamentName.trim()) {
       toast.error(ERROR_MESSAGES.required.tournamentName);
-      return false;
+      isValid = false;
     }
 
     if (!tournamentShortName.trim()) {
       toast.error(ERROR_MESSAGES.required.tournamentShortName);
-      return false;
+      isValid = false;
     }
 
     if (!location.trim()) {
       toast.error(ERROR_MESSAGES.required.location);
-      return false;
+      isValid = false;
     }
 
     if (!startDate) {
       toast.error(ERROR_MESSAGES.required.startDate);
-      return false;
+      isValid = false;
     }
 
     if (!endDate) {
       toast.error(ERROR_MESSAGES.required.endDate);
-      return false;
+      isValid = false;
     }
 
-    if (startDate && endDate && startDate > endDate) {
-      toast.error(ERROR_MESSAGES.invalid.dateRange);
-      return false;
+    // Validate date format and range
+    if (startDate && endDate) {
+      try {
+        const currentDate = new Date();
+        currentDate.setHours(0, 0, 0, 0); // Reset time to start of day for fair comparison
+
+        // Check if dates are in the future
+        if (startDate < currentDate) {
+          toast.error(ERROR_MESSAGES.invalid.pastDate);
+          isValid = false;
+        }
+
+        if (endDate < currentDate) {
+          toast.error(ERROR_MESSAGES.invalid.pastDate);
+          isValid = false;
+        }
+
+        // Check if end date is after start date
+        if (startDate >= endDate) {
+          toast.error(ERROR_MESSAGES.invalid.dateRange);
+          isValid = false;
+        }
+      } catch (error) {
+        toast.error(ERROR_MESSAGES.invalid.dateFormat);
+        isValid = false;
+      }
     }
 
-    return true;
+    return isValid;
   };
 
   const handleDuplicate = async () => {
-    if (!validateForm()) return;
+    // Run validation first
+    if (!validateForm()) {
+      setIsModalOpen(false); // Close the modal if it's open
+      return; // Exit early if validation fails
+    }
 
-    await duplicate({
-      token,
-      id: tournamentId,
-      official_full_name: tournamentName.trim(),
-      short_name: tournamentShortName.trim(),
-      location,
-      start_date: startDate?.toISOString(),
-      end_date: endDate?.toISOString(),
-      duplicateAccessZones: switches[0].check,
-      duplicateRoleCategories: switches[1].check
-    });
+    try {
+      await duplicate({
+        token,
+        id: tournamentId,
+        official_full_name: tournamentName.trim(),
+        short_name: tournamentShortName.trim(),
+        location,
+        start_date: startDate?.toISOString(),
+        end_date: endDate?.toISOString(),
+        duplicateAccessZones: switches[0].check,
+        duplicateRoleCategories: switches[1].check
+      });
 
-    router.push('/portal');
+      toast.success('Tournament duplicated successfully');
+      router.push('/portal');
+    } catch (error) {
+      toast.error('Failed to duplicate tournament. Please try again.');
+      setIsModalOpen(false);
+    }
   };
 
   const handleInputBlur = (value: string, type: 'start' | 'end') => {

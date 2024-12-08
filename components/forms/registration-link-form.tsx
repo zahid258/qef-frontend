@@ -11,6 +11,7 @@ import Logo from '@/public/logo.svg';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
 
@@ -35,7 +36,7 @@ export default function RegistrationForm() {
   const {
     mutateAsync: registerUser,
     isPending,
-    isSuccess: registrationSuccess,
+    isSuccess: registrationSuccess
   } = useRegisterUser();
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
@@ -81,7 +82,7 @@ export default function RegistrationForm() {
     }
 
     if (fieldNames.includes('Phone Number')) {
-      if (!formData.phoneNumber || !/^\d{11,14}$/.test(formData.phoneNumber)) {
+      if (!validatePhoneNumber(formData.phoneNumber)) {
         toast.error('Please enter a valid phone number');
         return;
       }
@@ -170,6 +171,7 @@ export default function RegistrationForm() {
       {fieldNames.includes('Email Address') && (
         <div className="relative">
           <Input
+            required
             type="email"
             placeholder="Email Address"
             className="peer mt-2 text-gray-800"

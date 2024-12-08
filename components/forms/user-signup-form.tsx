@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import Logo from '@/public/logo.svg';
 import { SignupSchema } from '@/lib/signup-schema';
 import { Input } from '@/components/ui/input';
@@ -56,6 +57,9 @@ export default function UserSignupForm() {
 
   const onSubmit = async (data: UserFormValue) => {
     if (!validateEmail(data.email)) {
+      return;
+    }
+    if (!validatePhoneNumber(data.phone_number)) {
       return;
     }
     setLoading(true);

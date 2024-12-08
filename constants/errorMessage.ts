@@ -6,10 +6,11 @@ export const ERROR_MESSAGES = {
     location: 'Location is required.',
     startDate: 'Start Date is required.',
     endDate: 'End Date is required.',
-    starDateEndDate: 'Start Date and End Date are required.'
   },
   invalid: {
     dateRange: 'Start Date must be earlier than End Date.',
-    location: 'Location is invalid.'
+    location: 'Location is invalid.',
+    dateFormat: 'Date format is invalid.',
+    pastDate: 'Tournament dates must be in the future.'
   }
 };

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
+import TableLoader from '@/components/loaders/TableLoader';
 
 interface BadgeConfigurationTableProps {
   onCreateClick: () => void;
@@ -29,7 +30,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
 
   const { tournamentId } = useTournament();
 
-  const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
+  const { data: templates, isLoading } = useGetAllBadgeTemplates(tournamentId, token);
 
   useEffect(() => {
     if (templates && templates?.templates.length >= 4) {
@@ -53,7 +54,11 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
         <h2 className="mb-4 text-lg font-normal text-black">
           Badge Configuration
         </h2>
-        {showPreview ? (
+        {isLoading ? (
+          <div className="flex h-full items-center justify-center">
+            <TableLoader />
+          </div>
+        ) : showPreview ? (
           <div className="h-full">
             <BadgeConfigurationPreview
               isCreated={isCreated}

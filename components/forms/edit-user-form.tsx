@@ -14,6 +14,7 @@ import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useTournament } from '@/context/TournamentContext';
@@ -30,14 +31,20 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   user,
   onClose,
 }) => {
-  const [formData, setFormData] = useState<IUser>(user);
+  const [formData, setFormData] = useState<IUser>({
+    ...user,
+    designation: user.occupation || '' // Map occupation to designation for form state
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
-  const [initialUserData, setInitialUserData] = useState<IUser>(user);
+  const [initialUserData, setInitialUserData] = useState<IUser>({
+    ...user,
+    designation: user.occupation || '' // Map occupation to designation for initial state
+  });
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
@@ -70,8 +77,14 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
   };
 
   useEffect(() => {
-    setInitialUserData(user);
-    setFormData(user);
+    setInitialUserData({
+      ...user,
+      designation: user.occupation || '' // Map occupation to designation for initial state
+    });
+    setFormData({
+      ...user,
+      designation: user.occupation || '' // Map occupation to designation for form state
+    });
     setSelectedRoleCategory(user.roleCategoryId);
     setSubRoleCategory(user.subRoleCategoryId);
   }, [user]);
@@ -96,10 +109,25 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
     setIsSubmitting(true);
     setIsSaveModalOpen(false);
 
+    if (!formData.lastName?.trim()) {
+      toast.error('Last Name is required');
+      setIsSubmitting(false);
+      return;
+    }
+
     if (!validateEmail(formData.email || '')) {
       toast.error('Invalid email address.');
       setIsSubmitting(false);
       return;
+    }
+
+    // Validate phone number if it's included in the form
+    if (fieldNames.includes('Phone Number')) {
+      if (!validatePhoneNumber(formData.phoneNumber)) {
+        toast.error('Invalid phone number.');
+        setIsSubmitting(false);
+        return;
+      }
     }
 
     const formDataPayload: any = {
@@ -107,7 +135,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({
       first_name: formData.firstName || '',
       last_name: formData.lastName || '',
       phone_number: formData.phoneNumber || '',
-      occupation: formData.designation || '',
+      occupation: formData.designation || '', // Map designation back to occupation for API
       national_id: formData.passportNumber || '',
       affiliation: formData.affiliation || '',
       roleCategoryId: selectedRoleCategory || '',

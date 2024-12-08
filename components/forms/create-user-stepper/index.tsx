@@ -105,6 +105,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       return;
     }
 
+    if (!lastName?.trim()) {
+      toast.error('Last Name is required');
+      return;
+    }
+
     try {
       await registerUser({
         email,
@@ -120,6 +125,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         status: role === 'Super Admin' ? true : false,
         tournamentId: String(tournamentId)
       });
+      toast.success('User created successfully');
       onClose();
     } catch (error: any) {
       toast.error(error?.message);
