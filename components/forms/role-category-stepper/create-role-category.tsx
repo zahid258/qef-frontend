@@ -107,7 +107,11 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const { fields, append, remove } = useFieldArray({
+  const {
+    fields,
+    append,
+    remove
+  } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -996,67 +1000,105 @@ export const CreateRoleCategory: React.FC = () => {
                                   ref={(el) =>
                                     (dropdownRefs.current[index] = el)
                                   }
-                                  className=" flex w-full items-start justify-between  gap-2"
+                                  className="flex w-full items-start justify-between gap-2"
                                 >
-                                  <div className="grid grid-cols-3 gap-2 pb-2 pr-4">
-                                    {selectedRoleItems
-                                      .filter((item) => item.id === fields.id)
-                                      .map((item, idx) => (
-                                        <div
-                                          onClick={() => {
-                                            setSelectedRoleItems((prev) =>
-                                              prev.filter(
-                                                (prevItem) =>
-                                                  !(
-                                                    prevItem.name ===
-                                                      item.name &&
-                                                    prevItem.id === fields.id
+                                  <div className="flex max-w-full justify-between overflow-y-auto">
+                                    <div
+                                      className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab overflow-y-auto active:cursor-grabbing"
+                                      onMouseDown={(e) => {
+                                        const ele = e.currentTarget;
+                                        const pos = {
+                                          left: ele.scrollLeft,
+                                          x: e.clientX
+                                        };
+
+                                        const mouseMoveHandler = (e: MouseEvent) => {
+                                          const dx = e.clientX - pos.x;
+                                          ele.scrollLeft = pos.left - dx;
+                                        };
+
+                                        const mouseUpHandler = () => {
+                                          document.removeEventListener(
+                                            'mousemove',
+                                            mouseMoveHandler
+                                          );
+                                          document.removeEventListener(
+                                            'mouseup',
+                                            mouseUpHandler
+                                          );
+                                        };
+
+                                        document.addEventListener(
+                                          'mousemove',
+                                          mouseMoveHandler
+                                        );
+                                        document.addEventListener(
+                                          'mouseup',
+                                          mouseUpHandler
+                                        );
+                                      }}
+                                    >
+                                      <div className="grid grid-cols-3 gap-2 pb-2 pr-4">
+                                        {selectedRoleItems
+                                          .filter((item) => item.id === fields.id)
+                                          .map((item, idx) => (
+                                            <div
+                                              onClick={() => {
+                                                setSelectedRoleItems((prev) =>
+                                                  prev.filter(
+                                                    (prevItem) =>
+                                                      !(
+                                                        prevItem.name ===
+                                                          item.name &&
+                                                        prevItem.id === fields.id
+                                                      )
                                                   )
-                                              )
-                                            );
-
-                                            const zoneId =
-                                              accessZones?.accessZones?.find(
-                                                (zone) =>
-                                                  zone.name === item.name
-                                              )?.zone_id;
-
-                                            if (zoneId) {
-                                              const currentValue =
-                                                Array.isArray(field.value)
-                                                  ? field.value
-                                                  : [];
-
-                                              const updatedZones =
-                                                currentValue.filter(
-                                                  (id) => id !== String(zoneId)
                                                 );
 
-                                              field.onChange(updatedZones);
-                                            }
-                                          }}
-                                          key={idx}
-                                          className="flex items-center"
-                                        >
-                                          <span
-                                            className="cursor-pointer whitespace-nowrap text-xs"
-                                            style={{
-                                              backgroundColor: item.color,
-                                              color: getTextColor(
-                                                String(item.color)
-                                              ),
-                                              padding: '4px 8px',
-                                              borderRadius: '4px',
-                                              margin: '2px',
-                                              border: '1px solid #ccc',
-                                              display: 'inline-block',
-                                              width: 120
-                                            }}
-                                          >
-                                            <TruncatedName name={item.name} />
-                                          </span>
-                                        </div>
-                                      ))}
+                                                const zoneId =
+                                                  accessZones?.accessZones?.find(
+                                                    (zone) =>
+                                                      zone.name === item.name
+                                                  )?.zone_id;
+
+                                                if (zoneId) {
+                                                  const currentValue =
+                                                    Array.isArray(field.value)
+                                                      ? field.value
+                                                      : [];
+
+                                                  const updatedZones =
+                                                    currentValue.filter(
+                                                      (id) => id !== String(zoneId)
+                                                    );
+
+                                                  field.onChange(updatedZones);
+                                                }
+                                              }}
+                                              key={idx}
+                                              className="flex items-center"
+                                            >
+                                              <span
+                                                className="cursor-pointer whitespace-nowrap text-xs"
+                                                style={{
+                                                  backgroundColor: item.color,
+                                                  color: getTextColor(
+                                                    String(item.color)
+                                                  ),
+                                                  padding: '4px 8px',
+                                                  borderRadius: '4px',
+                                                  margin: '2px',
+                                                  border: '1px solid #ccc',
+                                                  display: 'inline-block',
+                                                  width: 120
+                                                }}
+                                              >
+                                                <TruncatedName name={item.name} />
+                                              </span>
+                                            </div>
+                                          ))}
+                                      </div>
+                                    </div>
                                   </div>
                                   {openDropdownIndex === index && (
                                     <div className="absolute left-0 top-[110%] z-40 flex w-full flex-col gap-y-4  rounded-lg bg-white p-4">
