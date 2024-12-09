@@ -875,16 +875,16 @@ export const EditRoleCategory: React.FC = () => {
                 control={control}
                 name="assignedAdmins"
                 render={({ field }) => (
-                  <FormItem className="h-24 rounded-lg bg-white p-3">
+                  <FormItem className=" rounded-lg bg-white p-3">
                     <FormLabel className="font-normal text-gray-500">
                       Assigned Admins
                     </FormLabel>
                     <FormControl>
                       <div ref={dropdownRef}>
-                        <div className="flex justify-between">
-                          <div className="flex max-w-full justify-between overflow-x-auto">
+                        <div className="flex items-start justify-between">
+                          <div className="flex max-w-full justify-between overflow-y-auto">
                             <div
-                              className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 w-full cursor-grab overflow-x-auto active:cursor-grabbing"
+                              className="scrollbar-thin scrollbar-thumb-gray-400  scrollbar-track-gray-200 max-h-[150px] w-full cursor-grab overflow-y-auto active:cursor-grabbing"
                               onMouseDown={(e) => {
                                 const ele = e.currentTarget;
                                 const pos = {
@@ -915,9 +915,17 @@ export const EditRoleCategory: React.FC = () => {
                                   'mouseup',
                                   mouseUpHandler
                                 );
+                                document.addEventListener(
+                                  'mousemove',
+                                  mouseMoveHandler
+                                );
+                                document.addEventListener(
+                                  'mouseup',
+                                  mouseUpHandler
+                                );
                               }}
                             >
-                              <div className="inline-flex gap-x-2 pb-2 pr-4">
+                              <div className="flex  flex-wrap gap-2 pb-2 pr-4">
                                 {selectedItems?.map((item, index) => {
                                   const admin = admins?.find(
                                     (admin) =>
@@ -930,7 +938,7 @@ export const EditRoleCategory: React.FC = () => {
                                     <button
                                       key={index}
                                       className={cn(
-                                        '!text-nowrap rounded border px-3 py-1 text-xs text-black',
+                                        'w-[120px] !text-nowrap rounded border px-3 py-1 text-xs text-black',
                                         adminId &&
                                           field.value?.includes(String(adminId))
                                           ? 'bg-gray-300'
@@ -975,7 +983,7 @@ export const EditRoleCategory: React.FC = () => {
                           </div>
 
                           {isOpen && (
-                            <div className="absolute left-0 top-[280px] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 ">
+                            <div className="absolute left-0 top-[85%] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 ">
                               {admins?.slice(0).map((admin) => {
                                 const fullName = `${admin.first_name} ${admin.last_name}`;
                                 return (
@@ -1204,11 +1212,11 @@ export const EditRoleCategory: React.FC = () => {
                                   ref={(el) =>
                                     (dropdownRefs.current[index] = el)
                                   } // Assign ref for each dropdown
-                                  className="flex w-full justify-between gap-2"
+                                  className="flex w-full items-start justify-between gap-2"
                                 >
-                                  <div className="flex max-w-full justify-between overflow-x-auto">
+                                  <div className="flex max-w-full justify-between overflow-y-auto">
                                     <div
-                                      className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 w-full cursor-grab overflow-x-auto active:cursor-grabbing"
+                                      className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab overflow-y-auto active:cursor-grabbing"
                                       onMouseDown={(e) => {
                                         const ele = e.currentTarget;
                                         const pos = {
@@ -1244,7 +1252,7 @@ export const EditRoleCategory: React.FC = () => {
                                         );
                                       }}
                                     >
-                                      <div className="inline-flex gap-x-2 pb-2 pr-4">
+                                      <div className="grid grid-cols-3 gap-2 pb-2 pr-4">
                                         {selectedRoleItems
                                           .filter(
                                             (item) => item.id === fields.id
@@ -1313,7 +1321,7 @@ export const EditRoleCategory: React.FC = () => {
                                     </div>
                                   </div>
                                   {openDropdownIndex === index && (
-                                    <div className="absolute left-0 top-[85px] z-40 flex w-full flex-col gap-y-4  rounded-lg bg-white p-4">
+                                    <div className="absolute left-0 top-[110%] z-40 flex w-full flex-col gap-y-4  rounded-lg bg-white p-4">
                                       {accessZones?.accessZones?.map(
                                         (zone, zoneIndex) => {
                                           const isSelected =
@@ -1603,7 +1611,7 @@ export const EditRoleCategory: React.FC = () => {
                       field.field_name
                     );
                     const displayFieldName = isArabicName
-                      ? `Arabic ${field.field_name}`
+                      ? `${field.field_name}`
                       : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&

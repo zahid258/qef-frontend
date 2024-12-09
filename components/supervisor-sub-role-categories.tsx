@@ -59,8 +59,8 @@ const SupervisorSubRoleCategories: React.FC<
                   </p>
                   {/* Access Zones */}
                   <div className="flex max-w-full justify-between overflow-x-auto">
-                    <div 
-                      className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+                    <div
+                      className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab overflow-y-auto active:cursor-grabbing"
                       onMouseDown={(e) => {
                         const ele = e.currentTarget;
                         const pos = { left: ele.scrollLeft, x: e.clientX };
@@ -71,21 +71,31 @@ const SupervisorSubRoleCategories: React.FC<
                         };
 
                         const mouseUpHandler = () => {
-                          document.removeEventListener('mousemove', mouseMoveHandler);
-                          document.removeEventListener('mouseup', mouseUpHandler);
+                          document.removeEventListener(
+                            'mousemove',
+                            mouseMoveHandler
+                          );
+                          document.removeEventListener(
+                            'mouseup',
+                            mouseUpHandler
+                          );
                         };
 
-                        document.addEventListener('mousemove', mouseMoveHandler);
+                        document.addEventListener(
+                          'mousemove',
+                          mouseMoveHandler
+                        );
                         document.addEventListener('mouseup', mouseUpHandler);
                       }}
                     >
-                      <div className="inline-flex gap-x-2 pb-2 pr-4">
+                      <div className="flex flex-wrap gap-4 pb-2 pr-4">
                         {subRole?.AccessZones?.map((zone: any) => (
                           <div
                             key={zone.zone_id}
                             className="w-[120px] flex-shrink-0 rounded-sm border px-2 py-1 text-center text-xs font-normal uppercase"
                             style={{
-                              backgroundColor: zone.access_zone_color || '#FFFFFF',
+                              backgroundColor:
+                                zone.access_zone_color || '#FFFFFF',
                               color: getTextColor(
                                 String(zone.access_zone_color || '#FFFFFF')
                               )
