@@ -36,16 +36,20 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
   const [initialUserData, setInitialUserData] = useState<IUser>(user);
+
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
+  const role = person?.role;
+  const adminId = role === 'Admin' ? person?.user_id : undefined;
 
   const { tournamentId } = useTournament();
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
     tournamentId: String(tournamentId),
-    status: true
+    status: true,
+    adminId
   });
 
   const { data: subroleCategories } = useGetSubrolesByRole({
@@ -107,11 +111,12 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       arb_first_name: formData.first_name || '',
       arb_last_name: formData.last_name || '',
       phone_number: formData.phoneNumber || '',
-      occupation: formData.designation || '',
+      designation: formData.designation || '',
       national_id: formData.passportNumber || '',
       affiliation: formData.affiliation || '',
       roleCategoryId: selectedRoleCategory || '',
       subRoleCategoryId: subRoleCategory || '',
+      perviousSubCategoryId: user.subRoleCategoryId,
       profileImage
     };
 

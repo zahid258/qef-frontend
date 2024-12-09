@@ -142,7 +142,9 @@ const SupervisorAddSubRoleCategories: React.FC<
         national_id: user.nationalId,
         roleCategoryId: categoryDetails.roleCategoryId || '3',
         subRoleCategoryId: categoryDetails.subRoleCategoryId || '2',
-        status: false
+        profileImage: user.profileImage || undefined,
+        status: false,
+        externalForm: true
       };
 
       try {
@@ -209,6 +211,20 @@ const SupervisorAddSubRoleCategories: React.FC<
     );
   };
 
+  const handleFileChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+    index: number
+  ) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setUserBox((prevUserBox) =>
+      prevUserBox.map((user, i) =>
+        i === index ? { ...user, profileImage: file } : user
+      )
+    );
+  };
+
   const handleDiscard = () => {
     setUserBox([
       {
@@ -222,11 +238,13 @@ const SupervisorAddSubRoleCategories: React.FC<
         nationalId: '',
         affiliation: '',
         nationality: '',
+
         profileImage: undefined,
         arb_first_name: '',
         arb_last_name: '',
         phone_number: '',
         occupation: ''
+
       }
     ]);
     setErrors({});
@@ -558,23 +576,19 @@ const SupervisorAddSubRoleCategories: React.FC<
                             className="cursor-pointer underline"
                             onClick={(e) => {
                               e.preventDefault();
-                              document.getElementById('fileInput')?.click();
+                              document
+                                .getElementById(`fileInput-${index}`)
+                                ?.click();
                             }}
                           >
                             click to upload
                           </a>
                           <input
                             type="file"
-                            id="fileInput"
+                            id={`fileInput-${index}`} 
                             accept="image/*"
                             className="sr-only"
-                            onChange={(e) => {
-                              const file = e.target.files?.[index];
-
-                              if (file) {
-                                handleInputChange(index, 'profileImage', file);
-                              }
-                            }}
+                            onChange={(e) => handleFileChange(e, index)}
                           />
                         </p>
                       </div>
@@ -582,6 +596,7 @@ const SupervisorAddSubRoleCategories: React.FC<
 
                     {/* Show file name if a file is selected */}
                     {user.profileImage && (
+
                       <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
                         <p>File Selected: {user?.profileImage?.name}</p>
                         <button
@@ -590,6 +605,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                         >
                           Remove Image
                         </button>
+
                       </div>
                     )}
                   </div>

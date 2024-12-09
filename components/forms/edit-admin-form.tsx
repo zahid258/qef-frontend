@@ -32,6 +32,8 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
+  const role = user?.role;
+  const adminId = role === 'Admin' ? user?.user_id : undefined;
 
   const { tournamentId } = useTournament();
 
@@ -44,7 +46,8 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
-    tournamentId: String(tournamentId)
+    tournamentId: String(tournamentId),
+    adminId
   });
 
   const handleSave = () => {

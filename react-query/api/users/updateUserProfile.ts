@@ -7,17 +7,23 @@ interface UpdateUserPayload {
   first_name?: string;
   last_name?: string;
   phone_number?: string;
-  occupation?: string;
+  designation?: string;
   national_id?: string;
   arb_first_name?: string;
   arb_last_name?: string;
   nationality?: string;
   gender?: string;
   affiliation?: string;
+  roleCategoryId?: string;
+  subRoleCategoryId?: string;
+  perviousSubCategoryId?: string;
   profileImage?: File | undefined;
 }
 
-export const updateUserProfile = async (data: UpdateUserPayload, token: string) => {
+export const updateUserProfile = async (
+  data: UpdateUserPayload,
+  token: string
+) => {
   try {
     const formData = new FormData();
 
@@ -26,13 +32,17 @@ export const updateUserProfile = async (data: UpdateUserPayload, token: string) 
     formData.append('firstName', data.first_name || '');
     formData.append('lastName', data.last_name || '');
     formData.append('phoneNumber', data.phone_number || '');
-    formData.append('occupation', data.occupation || '');
+    formData.append('designation', data.designation  || '');
     formData.append('passportNumber', data.national_id || '');
     formData.append('arbFirstName', data.arb_first_name || '');
     formData.append('arbLastName', data.arb_last_name || '');
     formData.append('nationality', data.nationality || '');
     formData.append('gender', data.gender || '');
     formData.append('affiliation', data.affiliation || '');
+
+    formData.append('roleCategoryId', data.roleCategoryId || '');
+    formData.append('subRoleCategoryId', data.subRoleCategoryId || '');
+    formData.append('perviousSubCategoryId', data.perviousSubCategoryId || '');
 
     // Append image file (if provided)
     if (data.profileImage) {
@@ -44,15 +54,16 @@ export const updateUserProfile = async (data: UpdateUserPayload, token: string) 
       formData,
       {
         headers: {
-          Authorization: `Bearer ${token}`, 
-          'Content-Type': 'multipart/form-data',
-        },
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'multipart/form-data'
+        }
       }
     );
 
     return response.data;
   } catch (error: any) {
-    const errorMessage = error?.response?.data?.message || 'Failed to update user profile';
+    const errorMessage =
+      error?.response?.data?.message || 'Failed to update user profile';
     throw new Error(errorMessage);
   }
 };

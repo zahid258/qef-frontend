@@ -30,7 +30,8 @@ export const useInviteNewAdmin = (): UseMutationResult<
     mutationFn: ({ token, fullName, email, resend }: InviteAdminVariables) =>
       inviteNewAdmin(token, fullName, email, resend),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
+      queryClient.refetchQueries({ queryKey: ['adminUsers'] });
+      queryClient.refetchQueries({ queryKey: ['superAdminUsers'] });
     }
   });
 };
