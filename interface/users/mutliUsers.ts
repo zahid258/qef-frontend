@@ -6,6 +6,8 @@ export interface IUserResponse {
   regNumber: string;
   firstName: string;
   lastName: string;
+  arbFirstName?: string;
+  arbLastName?: string;
   roleCategoryName: string;
   subRoleName: string;
   profileImage: string;
@@ -32,7 +34,7 @@ export interface IUserResponse {
   collected: boolean;
   createdAt: Date;
   accessZones?: IAccessZone[];
-  hasProtectedAccess?: boolean,
+  hasProtectedAccess?: boolean;
   badge?: any;
 }
 

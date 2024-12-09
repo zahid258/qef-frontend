@@ -6,6 +6,8 @@ export interface IUser {
   regNumber: string;
   firstName: string;
   lastName: string;
+  arbFirstName?: string;
+  arbLastName?: string;
   roleCategoryName: string;
   subRoleName: string;
   profileImage: string;

@@ -52,6 +52,8 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     regNumber: '',
     firstName: '',
     lastName: '',
+    arbFirstName: '',
+    arbLastName: '',
     roleCategoryName: '',
     subRoleName: '',
     badge: {} as any,
