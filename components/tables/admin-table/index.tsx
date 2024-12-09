@@ -421,7 +421,13 @@ const AdminTable = ({
                         )}
                         {admin.status !== 'approved' && (
                           <DropdownMenuItem
-                            onClick={() => handleResendInvite(admin.email, `${admin.first_name} ${admin.last_name}`, token)}
+                            onClick={() =>
+                              handleResendInvite(
+                                admin.email,
+                                `${admin.first_name} ${admin.last_name}`,
+                                token
+                              )
+                            }
                             className="flex items-center space-x-2"
                           >
                             <Mail className="h-4 w-4" />

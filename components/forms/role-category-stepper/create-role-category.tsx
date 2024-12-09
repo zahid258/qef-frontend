@@ -107,11 +107,7 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const {
-    fields,
-    append,
-    remove
-  } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -264,7 +260,7 @@ export const CreateRoleCategory: React.FC = () => {
   const {
     mutateAsync: generateForm,
     isPending: generatingForm,
-    isSuccess: formSuccess,
+    isSuccess: formSuccess
   } = useGenerateForm();
 
   useEffect(() => {
@@ -698,13 +694,16 @@ export const CreateRoleCategory: React.FC = () => {
                     </FormLabel>
                     <FormControl>
                       <div ref={dropdownRef}>
-                        <div className="flex justify-between">
-                          <div className="flex max-w-full justify-between overflow-x-auto">
-                            <div 
-                              className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
+                        <div className="  flex items-start justify-between">
+                          <div className=" flex  max-w-full justify-between overflow-y-auto">
+                            <div
+                              className="scrollbar-thin scrollbar-thumb-gray-400  scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab  active:cursor-grabbing"
                               onMouseDown={(e) => {
                                 const ele = e.currentTarget;
-                                const pos = { left: ele.scrollLeft, x: e.clientX };
+                                const pos = {
+                                  left: ele.scrollLeft,
+                                  x: e.clientX
+                                };
 
                                 const mouseMoveHandler = (e: MouseEvent) => {
                                   const dx = e.clientX - pos.x;
@@ -712,20 +711,32 @@ export const CreateRoleCategory: React.FC = () => {
                                 };
 
                                 const mouseUpHandler = () => {
-                                  document.removeEventListener('mousemove', mouseMoveHandler);
-                                  document.removeEventListener('mouseup', mouseUpHandler);
+                                  document.removeEventListener(
+                                    'mousemove',
+                                    mouseMoveHandler
+                                  );
+                                  document.removeEventListener(
+                                    'mouseup',
+                                    mouseUpHandler
+                                  );
                                 };
-                                document.addEventListener('mousemove', mouseMoveHandler);
-                                document.addEventListener('mouseup', mouseUpHandler);
+                                document.addEventListener(
+                                  'mousemove',
+                                  mouseMoveHandler
+                                );
+                                document.addEventListener(
+                                  'mouseup',
+                                  mouseUpHandler
+                                );
                               }}
                             >
-                              <div className="inline-flex gap-x-2 pb-2 pr-4">
+                              <div className="flex  flex-wrap gap-2 pb-2 pr-4">
                                 {selectedItems?.map((item, index) => {
                                   return (
                                     <button
                                       key={index}
                                       className={cn(
-                                        '!text-nowrap rounded border px-3 py-1 text-xs text-black',
+                                        'w-[120px] !text-nowrap rounded border px-3 py-1 text-xs text-black',
                                         field.value.includes(String(item))
                                           ? 'bg-white'
                                           : 'bg-gray-300'
@@ -733,7 +744,8 @@ export const CreateRoleCategory: React.FC = () => {
                                       onClick={() => {
                                         setSelectedItems((prev) =>
                                           prev.filter(
-                                            (selectedItem) => selectedItem !== item
+                                            (selectedItem) =>
+                                              selectedItem !== item
                                           )
                                         );
                                         field.onChange(
@@ -744,7 +756,10 @@ export const CreateRoleCategory: React.FC = () => {
                                       }}
                                       type="button"
                                     >
-                                      <TruncatedName name={item} maxLength={20} />
+                                      <TruncatedName
+                                        name={item}
+                                        maxLength={20}
+                                      />
                                     </button>
                                   );
                                 })}
@@ -753,7 +768,7 @@ export const CreateRoleCategory: React.FC = () => {
                           </div>
 
                           {isOpen && (
-                            <div className="absolute left-0 top-[280px] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 ">
+                            <div className="absolute left-0 top-[85%] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 ">
                               {admins?.slice(0).map((admin) => {
                                 const fullName = `${admin.first_name} ${admin.last_name}`;
                                 return (
@@ -974,91 +989,70 @@ export const CreateRoleCategory: React.FC = () => {
                                   ref={(el) =>
                                     (dropdownRefs.current[index] = el)
                                   }
-                                  className=" flex w-full justify-between gap-2 "
+                                  className=" flex w-full items-start justify-between  gap-2"
                                 >
-                                  <div className="flex max-w-full justify-between  overflow-x-auto">
-                                    <div
-                                      className="w-full cursor-grab active:cursor-grabbing overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200"
-                                      onMouseDown={(e) => {
-                                        const ele = e.currentTarget;
-                                        const pos = {
-                                          left: ele.scrollLeft,
-                                          x: e.clientX
-                                        };
-
-                                        const mouseMoveHandler =
-                                          (e: MouseEvent) => {
-                                            const dx =
-                                              e.clientX - pos.x;
-                                            ele.scrollLeft =
-                                              pos.left - dx;
-                                          };
-
-                                        const mouseUpHandler = () => {
-                                          document.removeEventListener(
-                                            'mousemove',
-                                            mouseMoveHandler
-                                          );
-                                          document.removeEventListener(
-                                            'mouseup',
-                                            mouseUpHandler
-                                          );
-                                        };
-
-                                        document.addEventListener(
-                                          'mousemove',
-                                          mouseMoveHandler
-                                        );
-                                        document.addEventListener(
-                                          'mouseup',
-                                          mouseUpHandler
-                                        );
-                                      }}
-                                    >
-                                      <div className="inline-flex gap-x-2 pb-2 pr-4">
-                                        {selectedRoleItems
-                                          .filter((item) => item.id === fields.id)
-                                          .map((item, idx) => (
-                                            <div
-                                              onClick={() => {
-                                                setSelectedRoleItems((prev) =>
-                                                  prev.filter(
-                                                    (prevItem) =>
-                                                      !(
-                                                        prevItem.name ===
-                                                          item.name &&
-                                                        prevItem.id ===
-                                                          fields.id
-                                                      )
+                                  <div className="grid grid-cols-3 gap-2 pb-2 pr-4">
+                                    {selectedRoleItems
+                                      .filter((item) => item.id === fields.id)
+                                      .map((item, idx) => (
+                                        <div
+                                          onClick={() => {
+                                            setSelectedRoleItems((prev) =>
+                                              prev.filter(
+                                                (prevItem) =>
+                                                  !(
+                                                    prevItem.name ===
+                                                      item.name &&
+                                                    prevItem.id === fields.id
                                                   )
+                                              )
+                                            );
+
+                                            const zoneId =
+                                              accessZones?.accessZones?.find(
+                                                (zone) =>
+                                                  zone.name === item.name
+                                              )?.zone_id;
+
+                                            if (zoneId) {
+                                              const currentValue =
+                                                Array.isArray(field.value)
+                                                  ? field.value
+                                                  : [];
+
+                                              const updatedZones =
+                                                currentValue.filter(
+                                                  (id) => id !== String(zoneId)
                                                 );
-                                              }}
-                                              key={idx}
-                                              className="flex items-center"
-                                            >
-                                              <span
-                                                className="cursor-pointer whitespace-nowrap border text-xs"
-                                                style={{
-                                                  backgroundColor: item.color,
-                                                  color: getTextColor(
-                                                    String(item.color)
-                                                  ),
-                                                  padding: '4px 8px',
-                                                  borderRadius: '4px',
-                                                  margin: '2px',
-                                                  display: 'inline-block',
-                                                  width: 120
-                                                }}
-                                              >
-                                                <TruncatedName name={item.name} />
-                                              </span>
-                                            </div>
-                                          ))}
-                                      </div>
-                                    </div>
+
+                                              field.onChange(updatedZones);
+                                            }
+                                          }}
+                                          key={idx}
+                                          className="flex items-center"
+                                        >
+                                          <span
+                                            className="cursor-pointer whitespace-nowrap text-xs"
+                                            style={{
+                                              backgroundColor: item.color,
+                                              color: getTextColor(
+                                                String(item.color)
+                                              ),
+                                              padding: '4px 8px',
+                                              borderRadius: '4px',
+                                              margin: '2px',
+                                              border: '1px solid #ccc',
+                                              display: 'inline-block',
+                                              width: 120
+                                            }}
+                                          >
+                                            <TruncatedName name={item.name} />
+                                          </span>
+                                        </div>
+                                      ))}
                                   </div>
                                   {openDropdownIndex === index && (
-                                    <div className="absolute left-0 top-[85px] z-40 flex w-full flex-col gap-y-4  rounded-lg bg-white p-4">
+                                    <div className="absolute left-0 top-[110%] z-40 flex w-full flex-col gap-y-4  rounded-lg bg-white p-4">
                                       {accessZones?.accessZones?.map(
                                         (zone, zoneIndex) => {
                                           const isSelected =

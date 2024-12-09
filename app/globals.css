@@ -209,3 +209,7 @@ body[data-loaded='true'] {
 .text-13px {
   font-size: 13px;
 }
+#collected,
+#notCollected {
+  accent-color: #cf9517 !important;
+}

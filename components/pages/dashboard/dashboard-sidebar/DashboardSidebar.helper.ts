@@ -4,11 +4,12 @@ import historyIcon from '@/public/sidebar/history.svg';
 import homeIcon from '@/public/sidebar/home-2.svg';
 import locationIcon from '@/public/sidebar/location.svg';
 import messageTextIcon from '@/public/sidebar/message-text.svg';
+import notificationIcon from '@/public/sidebar/notification.svg';
 import peopleIcon from '@/public/sidebar/people.svg';
 import personalcardIcon from '@/public/sidebar/personalcard.svg';
+import SupervisorProfile from '@/public/sidebar/profile.svg';
 import securityUserIcon from '@/public/sidebar/security-user.svg';
 import shieldSecurityIcon from '@/public/sidebar/shield-security.svg';
-import notificationIcon from '@/public/sidebar/notification.svg';
 import { NavItem } from '@/types';
 
 export const dashboardFirstMenuItems: NavItem[] = [
@@ -70,6 +71,13 @@ export const dashboardFirstMenuItems: NavItem[] = [
 ];
 
 export const dashboardSecondMenuItems: NavItem[] = [
+  {
+    title: 'Supervisor Management',
+    href: '/dashboard/supervisor',
+    icon: SupervisorProfile,
+    label: 'Supervisor Management',
+    requiredPermissions: ['Manage Supervisors']
+  },
   {
     title: 'Admin Management',
     href: '/dashboard/admin',

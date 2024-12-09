@@ -15,6 +15,7 @@ import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import ProtectedModal from '@/components/modal/protected-modal';
 import RequestUser from '@/components/modal/request-accept';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -65,6 +66,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [userStatus, setUserStatus] = useState('rejected,pending');
   const [selectedReason, setSelectedReason] = useState('');
+  const [protect, setIsProtected] = useState(false);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -433,12 +435,35 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                       </div>
                     )}
                     {tdIndex === 1 && (
-                      <>
+                      <div
+                        className="group relative"
+                        onClick={(e) => {
+                          if (role !== 'Super Admin') {
+                            e.stopPropagation();
+                            setIsProtected(true);
+                          }
+                        }}
+                      >
                         <div className="text-[#ADB5BD]">{user.regNumber}</div>
-                        <div>
-                          {user.firstName} {user.lastName}
+                        <div className="flex gap-2">
+                          {user.firstName}
+                          {user.lastName}
+                          {user.hasProtectedAccess ? (
+                            <Image
+                              src="/shield.svg"
+                              alt="protected"
+                              width={20}
+                              height={20}
+                            />
+                          ) : (
+                            ''
+                          )}
                         </div>
-                      </>
+                        <div className="absolute z-40 hidden  rounded-lg border bg-gray-100 p-2 text-center shadow-lg group-hover:block">
+                          users with icons are assigned to a protected access
+                          zone
+                        </div>
+                      </div>
                     )}
                     {tdIndex === 2 && (user.roleCategoryName || 'N/A')}
                     {tdIndex === 3 && (user.subRoleName || 'N/A')}
@@ -578,6 +603,10 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           setAcceptModalOpen(false);
         }}
         onConfirm={onAccept}
+      />
+      <ProtectedModal
+        isModalOpen={protect}
+        closeModal={() => setIsProtected(false)}
       />
     </div>
   );
