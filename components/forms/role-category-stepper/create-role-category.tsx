@@ -711,10 +711,6 @@ export const CreateRoleCategory: React.FC = () => {
                                   left: ele.scrollLeft,
                                   x: e.clientX
                                 };
-                                const pos = {
-                                  left: ele.scrollLeft,
-                                  x: e.clientX
-                                };
 
                                 const mouseMoveHandler = (e: MouseEvent) => {
                                   const dx = e.clientX - pos.x;

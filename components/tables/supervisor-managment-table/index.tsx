@@ -1,5 +1,19 @@
 /* eslint-disable max-lines */
 'use client';
+import {
+  BanIcon,
+  CheckCircle,
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  Trash,
+  X
+} from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import DisableSupervisorModal from '@/components/modal/disable-supervisor-modal';
 import EnableSupervisorModal from '@/components/modal/enable-supervisor-modal';
@@ -20,20 +34,6 @@ import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { formatDate } from '@/utils/formateDate';
-import {
-  BanIcon,
-  CheckCircle,
-  ChevronFirst,
-  ChevronLast,
-  ChevronLeft,
-  ChevronRight,
-  Search,
-  Trash,
-  X
-} from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { useEffect, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
 import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
 
 interface SupervisorManagmentTableProps {
