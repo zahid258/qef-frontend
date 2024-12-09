@@ -6,19 +6,21 @@ interface UseGetRoleCategoriesForTournamentOptions {
   token: string;
   tournamentId: string;
   status?: boolean;
+  adminId?: string;
 }
 
 export const useGetRoleCategories = ({
   token,
   tournamentId,
-  status
+  status, 
+  adminId
 }: UseGetRoleCategoriesForTournamentOptions): UseQueryResult<
   IRoleCategoriesResponse,
   Error
 > => {
   return useQuery({
-    queryKey: ['roleCategories', tournamentId],
-    queryFn: () => getRoleCategories(token, tournamentId, status),
+    queryKey: ['roleCategories', tournamentId, status, adminId],
+    queryFn: () => getRoleCategories(token, tournamentId, status, adminId),
     enabled: !!token && !!tournamentId
   });
 };

@@ -17,7 +17,8 @@ interface RegisterUserPayload {
   tournamentName?: string;
   affiliation?: string; 
   nationality?: string; 
-  gender?: string;      
+  gender?: string;
+  externalForm?: boolean      
 }
 
 export const registerUser = async (data: RegisterUserPayload) => {
@@ -36,6 +37,7 @@ export const registerUser = async (data: RegisterUserPayload) => {
     formData.append('roleCategoryId', data.roleCategoryId);
     formData.append('subRoleCategoryId', data.subRoleCategoryId);
     formData.append('status', data.status ? 'true' : 'false');
+    formData.append('externalForm', data.externalForm ? 'true' : 'false');
     formData.append('tournamentId', data?.tournamentId || '');
     formData.append('tournamentName', data?.tournamentName || '');
     formData.append('affiliation', data.affiliation || '');

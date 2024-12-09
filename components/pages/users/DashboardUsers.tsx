@@ -66,6 +66,8 @@ const DashboardUsers = () => {
   const user = session?.user as CustomUser;
   const token = user?.token;
   const permissions = user?.permissions;
+  const role = user?.role;
+  const adminId = role === 'Admin' ? user?.user_id : undefined;
 
   const { data } = useGetUserById({
     token,
@@ -120,7 +122,8 @@ const DashboardUsers = () => {
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
-    tournamentId: String(tournamentId)
+    tournamentId: String(tournamentId),
+    adminId
   });
 
   const scrollToElement = () => {

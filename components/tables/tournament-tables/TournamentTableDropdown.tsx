@@ -44,61 +44,66 @@ const TournamentTableDropdown = ({
 
   return (
     <>
-    <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
-      <DropdownMenuTrigger className="outline-none" disabled={isPending}>
-        <ThreeDot />
-      </DropdownMenuTrigger>
+      <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
+        <DropdownMenuTrigger className="outline-none" disabled={isPending}>
+          <ThreeDot />
+        </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end">
-        {tournament?.status === 'active' && (
-          <>
-            <DropdownMenuItem onClick={() => handleDuplicateTournament(tournament)} className="flex items-center gap-2">
-              <Image src={Duplicate} alt="duplicate" width={16} height={16} />
-              <span>Duplicate</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => setIsDisableModalOpen(true)}
-              disabled={isPending}
-              className="flex items-center gap-2"
-            >
-              <Image src={Disable} alt="disable" width={16} height={16} />
-              <span>{isPending ? 'Disabling...' : 'Disable'}</span>
-            </DropdownMenuItem>
-          </>
-        )}
-        
-        {tournament?.status === 'disabled' && (
-          <>
-            <DropdownMenuItem
-              onClick={handleStatusChange}
-              disabled={isPending}
-              className="flex items-center gap-2"
-            >
-              <Image src={Enable} alt="enable" width={16} height={16} />
-              <span>{isPending ? 'Enabling...' : 'Enable'}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => openVerifyIdentityModal(tournament.tournament_id)}
-              className="flex items-center gap-2"
-            >
-              <Image src={Trash} alt="delete" width={16} height={16} />
-              <span>Delete</span>
-            </DropdownMenuItem>
-          </>
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+        <DropdownMenuContent align="end">
+          {tournament?.status === 'active' && (
+            <>
+              <DropdownMenuItem
+                onClick={() => handleDuplicateTournament(tournament)}
+                className="flex items-center gap-2"
+              >
+                <Image src={Duplicate} alt="duplicate" width={16} height={16} />
+                <span>Duplicate</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => setIsDisableModalOpen(true)}
+                disabled={isPending}
+                className="flex items-center gap-2"
+              >
+                <Image src={Disable} alt="disable" width={16} height={16} />
+                <span>{isPending ? 'Disabling...' : 'Disable'}</span>
+              </DropdownMenuItem>
+            </>
+          )}
 
-    {/* Disable Tournament Modal */}
-    <DisableTournamentModal
-      isModalOpen={isDisableModalOpen}
-      closeModal={() => setIsDisableModalOpen(false)}
-      onConfirm={() => {
-        handleTournamentStatusUpdate(tournament, tournament?.status);
-        setIsDisableModalOpen(false);
-      }}
-      isPending={isPending}
-    />
+          {tournament?.status === 'disabled' && (
+            <>
+              <DropdownMenuItem
+                onClick={handleStatusChange}
+                disabled={isPending}
+                className="flex items-center gap-2"
+              >
+                <Image src={Enable} alt="enable" width={16} height={16} />
+                <span>{isPending ? 'Enabling...' : 'Enable'}</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() =>
+                  openVerifyIdentityModal(tournament.tournament_id)
+                }
+                className="flex items-center gap-2"
+              >
+                <Image src={Trash} alt="delete" width={16} height={16} />
+                <span>Delete</span>
+              </DropdownMenuItem>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      {/* Disable Tournament Modal */}
+      <DisableTournamentModal
+        isModalOpen={isDisableModalOpen}
+        closeModal={() => setIsDisableModalOpen(false)}
+        onConfirm={() => {
+          handleStatusChange();
+          setIsDisableModalOpen(false);
+        }}
+        isPending={isPending}
+      />
     </>
   );
 };

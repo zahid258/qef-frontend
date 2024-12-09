@@ -4,14 +4,14 @@ import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useCreateAccessZone } from '@/react-query/hooks/accessZone/useCreateAccessZone';
-import { useTournament } from '@/context/TournamentContext';
 import { CustomUser } from '@/auth.config';
 import { validateFileSize } from '@/components/pages/badge-configuration/utils';
+import { useTournament } from '@/context/TournamentContext';
+import { useCreateAccessZone } from '@/react-query/hooks/accessZone/useCreateAccessZone';
 import ButtonLoader from '../loaders/ButtonLoader';
+import DiscardChangesModal from '../modal/discard-changes-modal';
 import { Input } from '../ui/input';
 import { Switch } from '../ui/switch';
-import DiscardChangesModal from '../modal/discard-changes-modal';
 
 interface CreateAccessZoneFormProps {
   onClose: () => void;
@@ -74,7 +74,9 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
 
       if (file.size > maxFileSize) {
-        toast.error('Image size exceeds the allowed limit of 5MB. Please upload a smaller file.');
+        toast.error(
+          'Image size exceeds the allowed limit of 5MB. Please upload a smaller file.'
+        );
         return;
       }
 
@@ -98,7 +100,10 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       if (error instanceof Error) {
         const errorMessage = error.message.toLowerCase();
 
-        if (errorMessage.includes('duplicate') || errorMessage.includes('already exists')) {
+        if (
+          errorMessage.includes('duplicate') ||
+          errorMessage.includes('already exists')
+        ) {
           toast.error('An access zone with this name already exists.');
         } else {
           toast.error('Error creating access zone.');
@@ -108,7 +113,6 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       }
     }
   }, [isError, isSuccess]);
-
 
   const handleDiscard = () => {
     onClose();
@@ -238,7 +242,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                 '#00FFFF',
                 '#000000',
                 '#FFFFFF',
-                '#808080',
+                '#808080'
               ].map((color) => (
                 <div
                   key={color}
@@ -246,10 +250,11 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                     setZoneColor(color);
                     setCustomColor(color); // Reset custom color when selecting a predefined color
                   }}
-                  className={`h-8 w-8 cursor-pointer rounded-full border ${zoneColor === color
-                    ? 'border-2 border-black shadow-[0_0_10px_rgba(0,0,0,0.5)]'
-                    : 'border-gray-300'
-                    }`}
+                  className={`h-8 w-8 cursor-pointer rounded-full border ${
+                    zoneColor === color
+                      ? 'border-2 border-black shadow-[0_0_10px_rgba(0,0,0,0.5)]'
+                      : 'border-gray-300'
+                  }`}
                   style={{ backgroundColor: color }}
                 />
               ))}
@@ -284,7 +289,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
                     }}
                     placeholder="000000"
                     maxLength={6} // Enforce input length at the HTML level
-                    className="block w-full rounded-md border-gray-300 bg-white pl-7 p-2  shadow-sm focus:border-indigo-500 text-gray-400 focus:ring-indigo-500"
+                    className="block w-full rounded-md border-gray-300 bg-white p-2 pl-7  text-gray-400 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
                   />
                 </div>
               </div>
@@ -298,7 +303,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
             <label className="block text-sm font-medium text-gray-700">
               Upload Photo
             </label>
-            <div 
+            <div
               className="mt-2 flex items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-6"
               onDragOver={handleDragOver}
               onDrop={handleDrop}

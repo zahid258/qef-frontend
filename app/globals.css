@@ -213,3 +213,6 @@ body[data-loaded='true'] {
 #notCollected {
   accent-color: #cf9517 !important;
 }
+.placeholder-left::placeholder {
+  text-align: left;
+}

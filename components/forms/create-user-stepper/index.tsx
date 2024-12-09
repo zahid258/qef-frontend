@@ -12,6 +12,7 @@ import ButtonLoader from '@/components/loaders/ButtonLoader';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import { validateFileSize } from '@/components/pages/badge-configuration/utils';
 import { Input } from '@/components/ui/input';
+import { COUNTRIES, GENDERS } from '@/constants/country';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { cn } from '@/lib/utils';
@@ -41,24 +42,31 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [email, setEmail] = useState<string>('');
   const [firstName, setFirstName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
+  const [arabicFirstName, setArabicFirstName] = useState<string>('');
+  const [arabicLastName, setArabicLastName] = useState<string>('');
   const [phoneNumber, setPhoneNumber] = useState<string>('');
   const [designation, setDesignation] = useState<string>('');
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
+  const [nationality, setNationality] = useState<string>('');
+  const [gender, setGender] = useState<string>('');
   const [qidPassport, setQidPassport] = useState<string>('');
   const [affiliation, setAffiliation] = useState<string>('');
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
   const [discardModal, setDiscardModal] = useState(false);
+
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
   const role = person?.role;
-
+  const adminId = role === 'Admin' ? person?.user_id : undefined;
+  
   const { tournamentId } = useTournament();
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
     tournamentId: String(tournamentId),
-    status: true
+    status: true,
+    adminId
   });
 
   const { data: subroleCategories } = useGetSubrolesByRole({
@@ -115,6 +123,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         email,
         first_name: firstName,
         last_name: lastName,
+        arb_first_name: arabicFirstName,
+        arb_last_name: arabicLastName,
         phone_number: phoneNumber,
         occupation: designation,
         subRoleCategoryId: subRoleCategory,
@@ -145,6 +155,15 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files ? e.target.files[0] : undefined;
     setProfileImage(file);
+  };
+
+  const handleRemoveImage = () => {
+    setProfileImage(undefined);
+    const fileInput = document.getElementById('upload') as HTMLInputElement;
+
+    if (fileInput) {
+      fileInput.value = '';
+    }
   };
 
   return (
@@ -349,6 +368,36 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <p className="text-xs text-gray-800">As per QID/Passport</p>
                   </div>
                 )}
+                {fieldNames.includes('Arabic First Name') && (
+                  <div className="relative">
+                    <Input
+                      label="Arabic First Name"
+                      type="text"
+                      placeholder="Arabic First Name"
+                      value={arabicFirstName || ''}
+                      onChange={(e) => setArabicFirstName(e.target.value)}
+                      className="placeholder-left peer mt-2 text-right text-gray-800"
+                    />
+                    <p className="mt-1 text-sm text-gray-800">
+                      As per QID/Passport
+                    </p>
+                  </div>
+                )}
+                {fieldNames.includes('Arabic Last Name') && (
+                  <div className="relative">
+                    <Input
+                      label="Arabic Last Name"
+                      type="text"
+                      placeholder="Arabic Last Name" //Arabic Last Name
+                      value={arabicLastName || ''}
+                      onChange={(e) => setArabicLastName(e.target.value)}
+                      className="placeholder-left peer mt-2 text-right text-gray-800"
+                    />
+                    <p className="mt-1 text-sm text-gray-800">
+                      As per QID/Passport
+                    </p>
+                  </div>
+                )}
 
                 {fieldNames.includes('Email Address') && (
                   <div className="mb-2">
@@ -380,18 +429,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
-                {fieldNames.includes('Designation') && (
-                  <div className="mb-2">
-                    <Input
-                      label="Designation"
-                      type="text"
-                      placeholder="Senior IT Technician"
-                      className="w-full rounded-lg border border-gray-300 text-gray-700"
-                      onChange={(e) => setDesignation(e.target.value)}
-                    />
-                  </div>
-                )}
-
                 {fieldNames.includes('Sub Role') && (
                   <div className="mb-2 rounded-lg bg-white px-3 py-2">
                     <label className="block text-sm text-gray-500">
@@ -415,10 +452,20 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
-                {fieldNames.includes('QID/Passport Number') && (
+                {fieldNames.includes('QID') && (
                   <div className="mb-2">
                     <Input
-                      label="QID/Passport No."
+                      label="QID No."
+                      type="text"
+                      placeholder="00123456789"
+                      className="w-full rounded-lg border border-gray-300 text-gray-700"
+                    />
+                  </div>
+                )}
+                {fieldNames.includes('Passport Number') && (
+                  <div className="mb-2">
+                    <Input
+                      label="Passport No"
                       type="text"
                       placeholder="G61E74U52"
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
@@ -436,6 +483,53 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       onChange={(e) => setAffiliation(e.target.value)}
                     />
+                  </div>
+                )}
+                {fieldNames.includes('Designation') && (
+                  <div className="mb-2">
+                    <Input
+                      label="Designation"
+                      type="text"
+                      placeholder="Senior IT Technician"
+                      className="w-full rounded-lg border border-gray-300 text-gray-700"
+                      onChange={(e) => setDesignation(e.target.value)}
+                    />
+                  </div>
+                )}
+                {fieldNames.includes('Nationality') && (
+                  <div className="relative w-full">
+                    <select
+                      title="Nationality"
+                      className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+                      onChange={(e) => setNationality(e.target.value)}
+                      value={nationality || ''}
+                    >
+                      <option value="" disabled>
+                        Select a Nationality
+                      </option>
+                      {COUNTRIES.map((country, index) => (
+                        <option key={index} value={country.code}>
+                          {`${country.name} - ${country.arabicName}`}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                {fieldNames.includes('Gender') && (
+                  <div className="relative w-full">
+                    <select
+                      title="Gender"
+                      className="mt-4 h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+                      onChange={(e) => setGender(e.target.value)}
+                      value={gender || ''}
+                    >
+                      <option value="">Select a Gender</option>
+                      {GENDERS.map((gender, index) => (
+                        <option key={index} value={gender.code}>
+                          {`${gender.name} - ${gender.arabicName}`}
+                        </option>
+                      ))}
+                    </select>
                   </div>
                 )}
 
@@ -482,8 +576,14 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
                   {/* Show file name if a file is selected */}
                   {profileImage && (
-                    <div className="mt-2 text-sm text-gray-600">
+                    <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
                       <p>File Selected: {profileImage.name}</p>
+                      <button
+                        onClick={handleRemoveImage}
+                        className="text-sm text-red-500 hover:underline"
+                      >
+                        Remove Image
+                      </button>
                     </div>
                   )}
                 </div>

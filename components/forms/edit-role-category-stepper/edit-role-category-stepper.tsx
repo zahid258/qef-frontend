@@ -352,15 +352,33 @@ export const EditRoleCategory: React.FC = () => {
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues();
 
-      const subRoleData = subRoleCategories.map((subRole) => {
-        const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
+      // Validate sub-role categories
+      for (const subRole of subRoleCategories) {
+        // const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
 
+        // Validate supervisor email
         if (
           subRole.supervisorEmail &&
           !validateEmail(subRole.supervisorEmail)
         ) {
-          return;
+          toast.error(
+            `Invalid email format for supervisor in sub-role: ${subRole.subRoleCategoryName}`
+          );
+          return; // Stop execution on invalid email
         }
+
+        // Validate assigned zones
+        if (!subRole.assignedZones || subRole.assignedZones.length === 0) {
+          toast.error(
+            `Access zones are required for sub-role: ${subRole.subRoleCategoryName}`
+          );
+          return; // Stop execution on missing access zones
+        }
+      }
+
+      // Prepare valid sub-role data
+      const subRoleData = subRoleCategories.map((subRole) => {
+        const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
 
         return {
           subRoleCategoryId: subRole.subRoleCategoryId,
@@ -378,10 +396,6 @@ export const EditRoleCategory: React.FC = () => {
 
       try {
         for (const subRole of subRoleData) {
-          if (!subRole) {
-            continue;
-          }
-
           if (subRole.subRoleCategoryId) {
             await editSubRoleCategory({
               token,
@@ -408,7 +422,7 @@ export const EditRoleCategory: React.FC = () => {
 
         setCurrentStep(currentStep + 1);
       } catch (err) {
-        toast.error('Error editing sub-role category');
+        toast.error('Error editing or creating sub-role categories.');
       }
     } else if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
@@ -893,6 +907,14 @@ export const EditRoleCategory: React.FC = () => {
                                     mouseUpHandler
                                   );
                                 };
+                                document.addEventListener(
+                                  'mousemove',
+                                  mouseMoveHandler
+                                );
+                                document.addEventListener(
+                                  'mouseup',
+                                  mouseUpHandler
+                                );
                                 document.addEventListener(
                                   'mousemove',
                                   mouseMoveHandler
@@ -1593,7 +1615,7 @@ export const EditRoleCategory: React.FC = () => {
                       : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&
-                      field.field_id !== 9;
+                      field.field_id !== 5;
                     return isSelectedField ? (
                       <div key={field.field_id}>
                         <Input
@@ -1614,31 +1636,28 @@ export const EditRoleCategory: React.FC = () => {
                     ) : null;
                   })}
                 </div>
-
-                {selectedFields?.includes(9) && (
-                  <div className="mt-4">
-                    <label className="block text-sm font-semibold text-gray-700">
-                      Upload Photo
-                    </label>
-                    <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
-                      <div className="text-center">
-                        <p className="text-gray-400">
-                          Drag your .jpg or .png file here
-                        </p>
-                        <p className="text-red-500">
-                          or <a className="underline">click to upload</a>
-                          <input
-                            type="file"
-                            id="fileInput"
-                            accept="image/*"
-                            className="sr-only"
-                            readOnly
-                          />
-                        </p>
-                      </div>
+                <div className="mt-4">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Upload Photo
+                  </label>
+                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                    <div className="text-center">
+                      <p className="text-gray-400">
+                        Drag your .jpg or .png file here
+                      </p>
+                      <p className="text-red-500">
+                        or <a className="underline">click to upload</a>
+                        <input
+                          type="file"
+                          id="fileInput"
+                          accept="image/*"
+                          className="sr-only"
+                          readOnly
+                        />
+                      </p>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
             </div>
           )}

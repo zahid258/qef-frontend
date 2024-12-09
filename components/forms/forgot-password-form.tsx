@@ -28,8 +28,7 @@ const formSchema = z.object({
 type UserFormValue = z.infer<typeof formSchema>;
 
 export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
-  const { mutateAsync, isError, isSuccess, isPending } =
-    useForgotPassword(onNext);
+  const { mutateAsync, isSuccess, isPending } = useForgotPassword(onNext);
 
   const form = useForm<UserFormValue>({
     resolver: zodResolver(formSchema),
@@ -45,20 +44,16 @@ export default function ForgotPasswordForm({ onNext }: AuthFormProps) {
 
     try {
       await mutateAsync({ email: data.email });
-    } catch (error) {
-      console.error('Error during mutation:', error);
+    } catch (error: any) {
+      toast.error(error?.message);
     }
   };
 
   useEffect(() => {
-    if (isError) {
-      toast.error('User not found. Please provide correct email.');
-    }
-
     if (isSuccess) {
       toast.success('Otp sent to the provided email.');
     }
-  }, [isError, isSuccess]);
+  }, [isSuccess]);
 
   return (
     <div className="relative z-10 flex w-full max-w-sm flex-col items-center justify-center space-y-8 rounded-lg bg-white/50 p-8 shadow-lg backdrop-blur-md">

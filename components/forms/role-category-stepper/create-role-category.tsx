@@ -333,6 +333,13 @@ export const CreateRoleCategory: React.FC = () => {
             return;
           }
         }
+
+        if (!subRole.assignedZones || subRole.assignedZones.length === 0) {
+          toast.error(
+            'At least one access zone is required for each sub-role.'
+          );
+          return;
+        }
       }
 
       // Step 3: Prepare data for sub-role categories
@@ -694,12 +701,16 @@ export const CreateRoleCategory: React.FC = () => {
                     </FormLabel>
                     <FormControl>
                       <div ref={dropdownRef}>
-                        <div className="  flex items-start justify-between">
-                          <div className=" flex  max-w-full justify-between overflow-y-auto">
+                        <div className="flex items-start justify-between">
+                          <div className="flex max-w-full justify-between overflow-y-auto">
                             <div
-                              className="scrollbar-thin scrollbar-thumb-gray-400  scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab  active:cursor-grabbing"
+                              className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab  active:cursor-grabbing"
                               onMouseDown={(e) => {
                                 const ele = e.currentTarget;
+                                const pos = {
+                                  left: ele.scrollLeft,
+                                  x: e.clientX
+                                };
                                 const pos = {
                                   left: ele.scrollLeft,
                                   x: e.clientX
@@ -1338,7 +1349,7 @@ export const CreateRoleCategory: React.FC = () => {
                       : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&
-                      field.field_id !== 9;
+                      field.field_id !== 5;
 
                     return isSelectedField ? (
                       <div key={field.field_id}>
@@ -1360,30 +1371,29 @@ export const CreateRoleCategory: React.FC = () => {
                     ) : null;
                   })}
                 </div>
-                {selectedFields?.includes(9) && (
-                  <div className="mt-4">
-                    <label className="block text-sm font-semibold text-gray-700">
-                      Upload Photo
-                    </label>
-                    <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
-                      <div className="text-center">
-                        <p className="text-gray-400">
-                          Drag your .jpg or .png file here
-                        </p>
-                        <p className="text-red-500">
-                          or <a className="underline">click to upload</a>
-                          <input
-                            type="file"
-                            id="fileInput"
-                            accept="image/*"
-                            className="sr-only"
-                            readOnly
-                          />
-                        </p>
-                      </div>
+
+                <div className="mt-4">
+                  <label className="block text-sm font-semibold text-gray-700">
+                    Upload Photo
+                  </label>
+                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                    <div className="text-center">
+                      <p className="text-gray-400">
+                        Drag your .jpg or .png file here
+                      </p>
+                      <p className="text-red-500">
+                        or <a className="underline">click to upload</a>
+                        <input
+                          type="file"
+                          id="fileInput"
+                          accept="image/*"
+                          className="sr-only"
+                          readOnly
+                        />
+                      </p>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
             </div>
           )}

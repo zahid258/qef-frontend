@@ -22,14 +22,12 @@ export const updateTournamentById = async (
     );
 
     // Check for non-200 responses
-    debugger
     if (response.status !== 201 && response?.status !== 200) {
       throw new Error('Failed to update tournament');
     }
 
     return response.data;
   } catch (error: any) {
-    debugger
     console.error('Error creating tournament:', error);
     if (error?.response?.status === 409 && error?.response?.data?.message) {
       toast.error(`${error?.response?.data?.message}`);
