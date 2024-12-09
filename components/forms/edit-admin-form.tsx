@@ -49,6 +49,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
     tournamentId: String(tournamentId),
     adminId
   });
+
   const handleSave = () => {
     if (!email.trim()) {
       toast.error('Email is required');
