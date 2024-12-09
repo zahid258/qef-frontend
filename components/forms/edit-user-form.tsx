@@ -108,8 +108,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       email: formData.email || '',
       first_name: formData.firstName || '',
       last_name: formData.lastName || '',
-      arb_first_name: formData.first_name || '',
-      arb_last_name: formData.last_name || '',
+      arb_first_name: formData.arbLastName || '',
+      arb_last_name: formData.arbLastName || '',
       phone_number: formData.phoneNumber || '',
       designation: formData.designation || '',
       national_id: formData.passportNumber || '',
@@ -264,9 +264,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 label="Arabic First Name"
                 type="text"
                 placeholder="Arabic First Name"
-                value={formData.first_name || ''}
+                value={formData.arbFirstName || ''}
                 onChange={(e) =>
-                  handleInputChange('first_name', e.target.value)
+                  handleInputChange('arbFirstName', e.target.value)
                 }
                 className="placeholder-left peer mt-2 text-right text-gray-800"
               />
@@ -279,8 +279,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 label="Arabic Last Name"
                 type="text"
                 placeholder="Arabic Last Name" 
-                value={formData.last_name || ''}
-                onChange={(e) => handleInputChange('last_name', e.target.value)}
+                value={formData.arbLastName || ''}
+                onChange={(e) => handleInputChange('arbLastName', e.target.value)}
                 className="placeholder-left peer mt-2 text-right text-gray-800"
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
