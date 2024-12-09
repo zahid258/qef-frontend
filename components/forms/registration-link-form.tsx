@@ -35,7 +35,7 @@ export default function RegistrationForm() {
   const {
     mutateAsync: registerUser,
     isPending,
-    isSuccess: registrationSuccess,
+    isSuccess: registrationSuccess
   } = useRegisterUser();
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
@@ -96,6 +96,8 @@ export default function RegistrationForm() {
       email: formData.email,
       first_name: formData.firstName,
       last_name: formData.lastName,
+      arb_first_name: formData.ArabicFirstName,
+      arb_last_name: formData.ArabicLastName,
       phone_number: formData.phoneNumber,
       occupation: formData.designation,
       national_id: formData.nationalId,
@@ -167,6 +169,34 @@ export default function RegistrationForm() {
           <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
         </div>
       )}
+      {fieldNames.includes('Arabic First Name') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Arabic First Name"
+            value={formData.arb_first_name || ''}
+            onChange={(e) =>
+              handleInputChange('ArabicFirstName', e.target.value)
+            }
+            className="peer mt-2 text-gray-800"
+          />
+          <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
+        </div>
+      )}
+      {fieldNames.includes('Arabic Last Name') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Arabic Last Name" //Arabic Last Name
+            value={formData.arb_last_name || ''}
+            onChange={(e) =>
+              handleInputChange('ArabicLastName', e.target.value)
+            }
+            className="peer mt-2 text-gray-800"
+          />
+          <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
+        </div>
+      )}
       {fieldNames.includes('Email Address') && (
         <div className="relative">
           <Input
@@ -200,14 +230,26 @@ export default function RegistrationForm() {
           />
         </div>
       )}
-      {fieldNames.includes('Designation') && (
+
+      {fieldNames.includes('QID') && (
         <div className="relative">
           <Input
             type="text"
-            placeholder="Designation"
+            placeholder="QID No."
             className="peer mt-2 text-gray-800"
-            value={formData.designation || ''}
-            onChange={(e) => handleInputChange('designation', e.target.value)}
+            onChange={(e) => handleInputChange('nationalId', e.target.value)}
+            value={formData.nationalId || ''}
+          />
+        </div>
+      )}
+      {fieldNames.includes('Passport Number') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Passport No."
+            className="peer mt-2 text-gray-800"
+            onChange={(e) => handleInputChange('nationalId', e.target.value)}
+            value={formData.nationalId || ''}
           />
         </div>
       )}
@@ -232,17 +274,6 @@ export default function RegistrationForm() {
           </select>
         </div>
       )}
-      {fieldNames.includes('QID/Passport Number') && (
-        <div className="relative">
-          <Input
-            type="text"
-            placeholder="QID/Passport No."
-            className="peer mt-2 text-gray-800"
-            onChange={(e) => handleInputChange('nationalId', e.target.value)}
-            value={formData.nationalId || ''}
-          />
-        </div>
-      )}
       {fieldNames.includes('Affiliation') && (
         <div className="relative">
           <Input
@@ -251,6 +282,17 @@ export default function RegistrationForm() {
             className="peer mt-2 text-gray-800"
             onChange={(e) => handleInputChange('affiliation', e.target.value)}
             value={formData.affiliation || ''}
+          />
+        </div>
+      )}
+      {fieldNames.includes('Designation') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Designation"
+            className="peer mt-2 text-gray-800"
+            value={formData.designation || ''}
+            onChange={(e) => handleInputChange('designation', e.target.value)}
           />
         </div>
       )}
