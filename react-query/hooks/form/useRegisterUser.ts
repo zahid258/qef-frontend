@@ -24,6 +24,7 @@ export interface UseRegisterUserOptions {
   status?: boolean;
   tournamentId?: string;
   tournamentName?: string;
+  externalForm?: boolean
 }
 
 interface RegisterUserResponse {

@@ -106,7 +106,8 @@ export default function RegistrationForm() {
       gender: formData.gender || '',
       profileImage: profileImage || undefined,
       status: false,
-      tournamentName
+      tournamentName,
+      externalForm: true
     };
 
     try {

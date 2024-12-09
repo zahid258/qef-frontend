@@ -133,7 +133,8 @@ const SupervisorAddSubRoleCategories: React.FC<
         roleCategoryId: categoryDetails.roleCategoryId || '3',
         subRoleCategoryId: categoryDetails.subRoleCategoryId || '2',
         profileImage: user.profileImage || undefined,
-        status: false
+        status: false,
+        externalForm: true
       };
 
       try {
