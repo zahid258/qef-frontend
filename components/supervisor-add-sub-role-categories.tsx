@@ -3,7 +3,10 @@
 import { X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import PhoneInput from 'react-phone-input-2';
+import { COUNTRIES, GENDERS } from '@/constants/country';
 import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
+import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { validateEmail } from '@/utils/validateEmail';
 import ButtonLoader from './loaders/ButtonLoader';
@@ -58,6 +61,13 @@ const SupervisorAddSubRoleCategories: React.FC<
     isPending,
     isSuccess: registrationSuccess
   } = useRegisterUser();
+
+  const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
+    roleCategoryId: ''
+  });
+
+  const fieldNames: string[] =
+    formFieldsData?.formFields.map((field) => field.field_name) || [];
 
   const MAX_USERS_BEFORE_MODAL = 3;
 
@@ -228,14 +238,47 @@ const SupervisorAddSubRoleCategories: React.FC<
         nationalId: '',
         affiliation: '',
         nationality: '',
-        profileImage: undefined
+
+        profileImage: undefined,
+        arb_first_name: '',
+        arb_last_name: '',
+        phone_number: '',
+        occupation: ''
+
       }
     ]);
     setErrors({});
   };
+
   const isEmpty = !userBox.some(
-    (user) => user.firstName || user.lastName || user.email
+    (user) =>
+      user.firstName ||
+      user.lastName ||
+      user.email ||
+      user.arb_first_name ||
+      user.arb_last_name ||
+      user.phone_number ||
+      user.occupation ||
+      user.national_id ||
+      user.affiliation ||
+      user.nationality
   );
+
+  const handleRemoveImage = (index: number) => {
+    setUserBox((prev) =>
+      prev.map((user, i) =>
+        i === index ? { ...user, profileImage: undefined } : user
+      )
+    );
+
+    const fileInput = document.getElementById(
+      `fileInput-${index}`
+    ) as HTMLInputElement;
+
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  };
 
   return (
     <>
@@ -311,6 +354,44 @@ const SupervisorAddSubRoleCategories: React.FC<
                   {errors[index]?.name && (
                     <p className="text-red-500">{errors[index].last}</p>
                   )}
+                  {!fieldNames.includes('Arabic First Name') && (
+                    <div className="relative">
+                      <Input
+                        label="Arabic First Name"
+                        type="text"
+                        placeholder="Arabic First Name"
+                        value={user?.arb_first_name || ''}
+                        onChange={(e) =>
+                          handleInputChange(
+                            index,
+                            'arb_first_name',
+                            e.target.value
+                          )
+                        }
+                        className="placeholder-left peer mt-2 text-right text-gray-800"
+                        style={{ textAlign: 'right' }}
+                      />
+                    </div>
+                  )}
+                  {!fieldNames.includes('Arabic Last Name') && (
+                    <div className="relative">
+                      <Input
+                        label="Arabic Last Name"
+                        type="text"
+                        placeholder="Arabic Last Name"
+                        value={user.arb_last_name || ''}
+                        onChange={(e) =>
+                          handleInputChange(
+                            index,
+                            'arb_last_name',
+                            e.target.value
+                          )
+                        }
+                        className="placeholder-left peer mt-2 text-right text-gray-800"
+                        style={{ textAlign: 'right' }}
+                      />
+                    </div>
+                  )}
 
                   <Input
                     label="Email"
@@ -330,6 +411,156 @@ const SupervisorAddSubRoleCategories: React.FC<
                   {errors[index]?.email && (
                     <p className="text-red-500">{errors[index].email}</p>
                   )}
+                  {!fieldNames.includes('Phone Number') && (
+                    <div className="relative">
+                      <PhoneInput
+                        country="qa"
+                        value={user.phoneNumber || ''}
+                        excludeCountries={['il']}
+                        placeholder="Phone Number"
+                        onChange={(value: string) =>
+                          handleInputChange(index, 'phoneNumber', value)
+                        }
+                        inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
+                        buttonClass="!bg-white !border-r-2 !border-gray-300 !h-14 !pt-3 !rounded-l-lg"
+                        containerClass="phone-input-container"
+                        dropdownStyle={{
+                          backgroundColor: 'white',
+                          color: 'black'
+                        }}
+                      />
+                    </div>
+                  )}
+                  {!fieldNames.includes('QID') && (
+                    <div className="relative">
+                      <Input
+                        label="Passport No"
+                        type="text"
+                        placeholder="QID No."
+                        className="peer mt-2 text-gray-800"
+                      />
+                    </div>
+                  )}
+                  {!fieldNames.includes('Passport Number') && (
+                    <div className="relative">
+                      <Input
+                        label="Passport No"
+                        type="text"
+                        placeholder="Passport No"
+                        className="peer mt-2 text-gray-800"
+                        onChange={(e) =>
+                          handleInputChange(index, 'nationalId', e.target.value)
+                        }
+                        value={user.nationalId || ''}
+                      />
+                    </div>
+                  )}
+                  {!fieldNames.includes('Sub Role') && (
+                    <div className="relative">
+                      <select
+                        title="subrole"
+                        className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+                        onChange={(e) =>
+                          handleInputChange(
+                            index,
+                            'subRoleCategory',
+                            e.target.value
+                          )
+                        }
+                        value={user.subRoleCategory || ''}
+                      >
+                        <option value="" disabled>
+                          Select SubRole Category
+                        </option>
+                        {[{ name: 'abc', id: 2 }]?.map((subRole) => (
+                          <option key={subRole.id} value={subRole.id}>
+                            {subRole.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  {!fieldNames.includes('Affiliation') && (
+                    <div className="relative">
+                      <Input
+                        label="Affiliation"
+                        type="text"
+                        placeholder="Affiliation"
+                        className="peer mt-2 text-gray-800"
+                        onChange={(e) =>
+                          handleInputChange(
+                            index,
+                            'affiliation',
+                            e.target.value
+                          )
+                        }
+                        value={user.affiliation || ''}
+                      />
+                    </div>
+                  )}
+                  {!fieldNames.includes('Designation') && (
+                    <div className="relative">
+                      <Input
+                        type="text"
+                        label="Designation"
+                        placeholder="Designation"
+                        className="peer mt-2 text-gray-800"
+                        value={user.designation || ''}
+                        onChange={(e) =>
+                          handleInputChange(
+                            index,
+                            'designation',
+                            e.target.value
+                          )
+                        }
+                      />
+                    </div>
+                  )}
+                  {!fieldNames.includes('Nationality') && (
+                    <div className="relative w-full">
+                      <select
+                        title="Nationality"
+                        className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+                        onChange={(e) =>
+                          handleInputChange(
+                            index,
+                            'nationality',
+                            e.target.value
+                          )
+                        }
+                        value={user.nationality || ''}
+                      >
+                        <option value="" disabled>
+                          Select a Nationality
+                        </option>
+                        {COUNTRIES.map((country, index) => (
+                          <option key={index} value={country.code}>
+                            {`${country.name} - ${country.arabicName}`}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  {!fieldNames.includes('Gender') && (
+                    <div className="relative w-full">
+                      <select
+                        title="Gender"
+                        className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+                        onChange={(e) =>
+                          handleInputChange(index, 'gender', e.target.value)
+                        }
+                        value={user.gender || ''}
+                      >
+                        <option value="">Select a Gender</option>
+                        {GENDERS.map((gender, index) => (
+                          <option key={index} value={gender.code}>
+                            {`${gender.name} - ${gender.arabicName}`}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
                   <div className="mt-4">
                     <label className="block text-sm font-semibold text-gray-700">
                       Upload Photo
@@ -365,8 +596,16 @@ const SupervisorAddSubRoleCategories: React.FC<
 
                     {/* Show file name if a file is selected */}
                     {user.profileImage && (
-                      <div className="mt-2 text-sm text-gray-600">
-                        <p>File Selected: {user.profileImage.name}</p>
+
+                      <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
+                        <p>File Selected: {user?.profileImage?.name}</p>
+                        <button
+                          onClick={() => handleRemoveImage(index)}
+                          className="text-sm text-red-500 hover:underline"
+                        >
+                          Remove Image
+                        </button>
+
                       </div>
                     )}
                   </div>

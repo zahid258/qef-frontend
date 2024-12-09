@@ -96,6 +96,8 @@ export default function RegistrationForm() {
       email: formData.email,
       first_name: formData.firstName,
       last_name: formData.lastName,
+      arb_first_name: formData.ArabicFirstName,
+      arb_last_name: formData.ArabicLastName,
       phone_number: formData.phoneNumber,
       occupation: formData.designation,
       national_id: formData.nationalId,
@@ -114,6 +116,15 @@ export default function RegistrationForm() {
       await registerUser(registrationData);
     } catch (error: any) {
       toast.error(error?.message);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setProfileImage(undefined);
+    const fileInput = document.getElementById('upload') as HTMLInputElement;
+
+    if (fileInput) {
+      fileInput.value = '';
     }
   };
 
@@ -168,6 +179,34 @@ export default function RegistrationForm() {
           <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
         </div>
       )}
+      {fieldNames.includes('Arabic First Name') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Arabic First Name"
+            value={formData.arb_first_name || ''}
+            onChange={(e) =>
+              handleInputChange('ArabicFirstName', e.target.value)
+            }
+            className="placeholder-left peer mt-2 text-right text-gray-800"
+          />
+          <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
+        </div>
+      )}
+      {fieldNames.includes('Arabic Last Name') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Arabic Last Name" //Arabic Last Name
+            value={formData.arb_last_name || ''}
+            onChange={(e) =>
+              handleInputChange('ArabicLastName', e.target.value)
+            }
+            className="placeholder-left peer mt-2 text-right text-gray-800"
+          />
+          <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
+        </div>
+      )}
       {fieldNames.includes('Email Address') && (
         <div className="relative">
           <Input
@@ -201,14 +240,24 @@ export default function RegistrationForm() {
           />
         </div>
       )}
-      {fieldNames.includes('Designation') && (
+
+      {fieldNames.includes('QID') && (
         <div className="relative">
           <Input
             type="text"
-            placeholder="Designation"
+            placeholder="QID No."
             className="peer mt-2 text-gray-800"
-            value={formData.designation || ''}
-            onChange={(e) => handleInputChange('designation', e.target.value)}
+          />
+        </div>
+      )}
+      {fieldNames.includes('Passport Number') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Passport No."
+            className="peer mt-2 text-gray-800"
+            onChange={(e) => handleInputChange('nationalId', e.target.value)}
+            value={formData.nationalId || ''}
           />
         </div>
       )}
@@ -233,17 +282,6 @@ export default function RegistrationForm() {
           </select>
         </div>
       )}
-      {fieldNames.includes('QID/Passport Number') && (
-        <div className="relative">
-          <Input
-            type="text"
-            placeholder="QID/Passport No."
-            className="peer mt-2 text-gray-800"
-            onChange={(e) => handleInputChange('nationalId', e.target.value)}
-            value={formData.nationalId || ''}
-          />
-        </div>
-      )}
       {fieldNames.includes('Affiliation') && (
         <div className="relative">
           <Input
@@ -252,6 +290,17 @@ export default function RegistrationForm() {
             className="peer mt-2 text-gray-800"
             onChange={(e) => handleInputChange('affiliation', e.target.value)}
             value={formData.affiliation || ''}
+          />
+        </div>
+      )}
+      {fieldNames.includes('Designation') && (
+        <div className="relative">
+          <Input
+            type="text"
+            placeholder="Designation"
+            className="peer mt-2 text-gray-800"
+            value={formData.designation || ''}
+            onChange={(e) => handleInputChange('designation', e.target.value)}
           />
         </div>
       )}
@@ -321,8 +370,14 @@ export default function RegistrationForm() {
 
           {/* Show file name if a file is selected */}
           {profileImage && (
-            <div className="mt-2 text-sm text-gray-600">
+            <div className="mt-2 flex w-full items-start justify-between text-sm text-gray-600 ">
               <p>File Selected: {profileImage.name}</p>
+              <button
+                onClick={handleRemoveImage}
+                className="text-sm text-red-500 hover:underline"
+              >
+                Remove Image
+              </button>
             </div>
           )}
         </div>

@@ -209,3 +209,6 @@ body[data-loaded='true'] {
 .text-13px {
   font-size: 13px;
 }
+.placeholder-left::placeholder {
+  text-align: left;
+}
