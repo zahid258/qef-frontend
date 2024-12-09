@@ -1615,7 +1615,7 @@ export const EditRoleCategory: React.FC = () => {
                       : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&
-                      field.field_id !== 5;
+                      field.field_id !== 7;
                     return isSelectedField ? (
                       <div key={field.field_id}>
                         <Input

@@ -97,8 +97,8 @@ export default function RegistrationForm() {
       email: formData.email,
       first_name: formData.firstName,
       last_name: formData.lastName,
-      arb_first_name: formData.ArabicFirstName,
-      arb_last_name: formData.ArabicLastName,
+      arb_first_name: formData.arb_first_name,
+      arb_last_name: formData.arb_last_name,
       phone_number: formData.phoneNumber,
       occupation: formData.designation,
       national_id: formData.nationalId,
@@ -187,7 +187,7 @@ export default function RegistrationForm() {
             placeholder="Arabic First Name"
             value={formData.arb_first_name || ''}
             onChange={(e) =>
-              handleInputChange('ArabicFirstName', e.target.value)
+              handleInputChange('arb_first_name', e.target.value)
             }
             className="placeholder-left peer mt-2 text-right text-gray-800"
           />
@@ -198,10 +198,10 @@ export default function RegistrationForm() {
         <div className="relative">
           <Input
             type="text"
-            placeholder="Arabic Last Name" //Arabic Last Name
+            placeholder="Arabic Last Name"
             value={formData.arb_last_name || ''}
             onChange={(e) =>
-              handleInputChange('ArabicLastName', e.target.value)
+              handleInputChange('arb_last_name', e.target.value)
             }
             className="placeholder-left peer mt-2 text-right text-gray-800"
           />
@@ -252,7 +252,7 @@ export default function RegistrationForm() {
           />
         </div>
       )}
-      {fieldNames.includes('Passport Number') && (
+      {fieldNames.includes('QID/Passport Number') && (
         <div className="relative">
           <Input
             type="text"
