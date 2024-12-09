@@ -35,16 +35,20 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
   const [initialUserData, setInitialUserData] = useState<IUser>(user);
+
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
+  const role = person?.role;
+  const adminId = role === 'Admin' ? person?.user_id : undefined;
 
   const { tournamentId } = useTournament();
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
     tournamentId: String(tournamentId),
-    status: true
+    status: true,
+    adminId
   });
 
   const { data: subroleCategories } = useGetSubrolesByRole({
