@@ -148,6 +148,15 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     setProfileImage(file);
   };
 
+  const handleRemoveImage = () => {
+    setProfileImage(undefined);
+    const fileInput = document.getElementById('upload') as HTMLInputElement;
+
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  };
+
   return (
     <div className="w-full">
       {/* Header */}
@@ -358,7 +367,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       placeholder="Arabic First Name"
                       value={arabicFirstName || ''}
                       onChange={(e) => setArabicFirstName(e.target.value)}
-                      className="peer mt-2 text-gray-800"
+                      className="placeholder-left peer mt-2 text-right text-gray-800"
                     />
                     <p className="mt-1 text-sm text-gray-800">
                       As per QID/Passport
@@ -373,7 +382,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       placeholder="Arabic Last Name" //Arabic Last Name
                       value={arabicLastName || ''}
                       onChange={(e) => setArabicLastName(e.target.value)}
-                      className="peer mt-2 text-gray-800"
+                      className="placeholder-left peer mt-2 text-right text-gray-800"
                     />
                     <p className="mt-1 text-sm text-gray-800">
                       As per QID/Passport
@@ -441,7 +450,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       type="text"
                       placeholder="00123456789"
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
-                      onChange={(e) => setQidPassport(e.target.value)}
                     />
                   </div>
                 )}
@@ -559,8 +567,14 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
                   {/* Show file name if a file is selected */}
                   {profileImage && (
-                    <div className="mt-2 text-sm text-gray-600">
+                    <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
                       <p>File Selected: {profileImage.name}</p>
+                      <button
+                        onClick={handleRemoveImage}
+                        className="text-sm text-red-500 hover:underline"
+                      >
+                        Remove Image
+                      </button>
                     </div>
                   )}
                 </div>

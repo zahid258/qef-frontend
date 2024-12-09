@@ -146,6 +146,15 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     setSubRoleCategory(event.target.value);
   };
 
+  const handleRemoveImage = () => {
+    setProfileImage(undefined);
+    const fileInput = document.getElementById('upload') as HTMLInputElement;
+
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  };
+
   const isFormEmpty = (): boolean => {
     const {
       firstName,
@@ -254,7 +263,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 onChange={(e) =>
                   handleInputChange('first_name', e.target.value)
                 }
-                className="peer mt-2 text-gray-800"
+                className="placeholder-left peer mt-2 text-right text-gray-800"
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
             </div>
@@ -267,7 +276,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 placeholder="Arabic Last Name" //Arabic Last Name
                 value={formData.first_name || ''}
                 onChange={(e) => handleInputChange('last_name', e.target.value)}
-                className="peer mt-2 text-gray-800"
+                className="placeholder-left peer mt-2 text-right text-gray-800"
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
             </div>
@@ -351,11 +360,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 label="QID"
                 type="text"
                 placeholder="00123456789"
-                value={formData.passportNumber || ''}
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
-                onChange={(e) =>
-                  handleInputChange('passportNumber', e.target.value)
-                }
               />
             </div>
           )}
@@ -461,8 +466,14 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
               {/* Show file name if a file is selected */}
               {profileImage && (
-                <div className="mt-2 text-sm text-gray-600">
+                <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
                   <p>File Selected: {profileImage.name}</p>
+                  <button
+                    onClick={handleRemoveImage}
+                    className="text-sm text-red-500 hover:underline"
+                  >
+                    Remove Image
+                  </button>
                 </div>
               )}
             </div>

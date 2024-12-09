@@ -118,6 +118,15 @@ export default function RegistrationForm() {
     }
   };
 
+  const handleRemoveImage = () => {
+    setProfileImage(undefined);
+    const fileInput = document.getElementById('upload') as HTMLInputElement;
+
+    if (fileInput) {
+      fileInput.value = '';
+    }
+  };
+
   useEffect(() => {
     if (registrationSuccess) {
       toast.success('User registered successfully.');
@@ -178,7 +187,7 @@ export default function RegistrationForm() {
             onChange={(e) =>
               handleInputChange('ArabicFirstName', e.target.value)
             }
-            className="peer mt-2 text-gray-800"
+            className="placeholder-left peer mt-2 text-right text-gray-800"
           />
           <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
         </div>
@@ -192,7 +201,7 @@ export default function RegistrationForm() {
             onChange={(e) =>
               handleInputChange('ArabicLastName', e.target.value)
             }
-            className="peer mt-2 text-gray-800"
+            className="placeholder-left peer mt-2 text-right text-gray-800"
           />
           <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
         </div>
@@ -237,8 +246,6 @@ export default function RegistrationForm() {
             type="text"
             placeholder="QID No."
             className="peer mt-2 text-gray-800"
-            onChange={(e) => handleInputChange('nationalId', e.target.value)}
-            value={formData.nationalId || ''}
           />
         </div>
       )}
@@ -362,8 +369,14 @@ export default function RegistrationForm() {
 
           {/* Show file name if a file is selected */}
           {profileImage && (
-            <div className="mt-2 text-sm text-gray-600">
+            <div className="mt-2 flex w-full items-start justify-between text-sm text-gray-600 ">
               <p>File Selected: {profileImage.name}</p>
+              <button
+                onClick={handleRemoveImage}
+                className="text-sm text-red-500 hover:underline"
+              >
+                Remove Image
+              </button>
             </div>
           )}
         </div>
