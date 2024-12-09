@@ -456,7 +456,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     />
                   </div>
                 )}
-                {fieldNames.includes('Passport Number') && (
+                {fieldNames.includes('QID/Passport Number') && (
                   <div className="mb-2">
                     <Input
                       label="Passport No"

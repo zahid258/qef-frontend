@@ -137,11 +137,16 @@ const SupervisorAddSubRoleCategories: React.FC<
         email: user.email,
         first_name: user.firstName,
         last_name: user.lastName,
+        arb_first_name: user.arb_first_name,
+        arb_last_name: user.arb_last_name,
         phone_number: user.phoneNumber,
         occupation: user.designation,
         national_id: user.nationalId,
-        roleCategoryId: categoryDetails.roleCategoryId || '3',
-        subRoleCategoryId: categoryDetails.subRoleCategoryId || '2',
+        nationality: user.nationality,
+        gender: user.gender,
+        affiliation: user.affiliation,
+        roleCategoryId: categoryDetails.roleCategoryId || '',
+        subRoleCategoryId: categoryDetails.subRoleCategoryId || '',
         profileImage: user.profileImage || undefined,
         status: false,
         externalForm: true
@@ -238,13 +243,11 @@ const SupervisorAddSubRoleCategories: React.FC<
         nationalId: '',
         affiliation: '',
         nationality: '',
-
         profileImage: undefined,
         arb_first_name: '',
         arb_last_name: '',
         phone_number: '',
         occupation: ''
-
       }
     ]);
     setErrors({});
@@ -431,7 +434,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                       />
                     </div>
                   )}
-                  {!fieldNames.includes('QID') && (
+                  {fieldNames.includes('QID') && (
                     <div className="relative">
                       <Input
                         label="Passport No"
@@ -440,8 +443,8 @@ const SupervisorAddSubRoleCategories: React.FC<
                         className="peer mt-2 text-gray-800"
                       />
                     </div>
-                  )}
-                  {!fieldNames.includes('Passport Number') && (
+                  )} 
+                  {fieldNames.includes('QID/Passport Number') && (
                     <div className="relative">
                       <Input
                         label="Passport No"
@@ -455,32 +458,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                       />
                     </div>
                   )}
-                  {!fieldNames.includes('Sub Role') && (
-                    <div className="relative">
-                      <select
-                        title="subrole"
-                        className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
-                        onChange={(e) =>
-                          handleInputChange(
-                            index,
-                            'subRoleCategory',
-                            e.target.value
-                          )
-                        }
-                        value={user.subRoleCategory || ''}
-                      >
-                        <option value="" disabled>
-                          Select SubRole Category
-                        </option>
-                        {[{ name: 'abc', id: 2 }]?.map((subRole) => (
-                          <option key={subRole.id} value={subRole.id}>
-                            {subRole.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                  {!fieldNames.includes('Affiliation') && (
+                  {fieldNames.includes('Affiliation') && (
                     <div className="relative">
                       <Input
                         label="Affiliation"
@@ -498,7 +476,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                       />
                     </div>
                   )}
-                  {!fieldNames.includes('Designation') && (
+                  {fieldNames.includes('Designation') && (
                     <div className="relative">
                       <Input
                         type="text"
@@ -516,7 +494,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                       />
                     </div>
                   )}
-                  {!fieldNames.includes('Nationality') && (
+                  {fieldNames.includes('Nationality') && (
                     <div className="relative w-full">
                       <select
                         title="Nationality"
@@ -541,7 +519,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                       </select>
                     </div>
                   )}
-                  {!fieldNames.includes('Gender') && (
+                  {fieldNames.includes('Gender') && (
                     <div className="relative w-full">
                       <select
                         title="Gender"
@@ -585,7 +563,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                           </a>
                           <input
                             type="file"
-                            id={`fileInput-${index}`} 
+                            id={`fileInput-${index}`}
                             accept="image/*"
                             className="sr-only"
                             onChange={(e) => handleFileChange(e, index)}
@@ -596,7 +574,6 @@ const SupervisorAddSubRoleCategories: React.FC<
 
                     {/* Show file name if a file is selected */}
                     {user.profileImage && (
-
                       <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
                         <p>File Selected: {user?.profileImage?.name}</p>
                         <button
@@ -605,7 +582,6 @@ const SupervisorAddSubRoleCategories: React.FC<
                         >
                           Remove Image
                         </button>
-
                       </div>
                     )}
                   </div>
