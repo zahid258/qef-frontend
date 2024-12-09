@@ -8,15 +8,14 @@ import {
   ChevronRight,
   User2
 } from 'lucide-react';
-import {
-  useSession
-} from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import React, { useEffect, useRef, useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import ProtectedModal from '@/components/modal/protected-modal';
 import RequestUser from '@/components/modal/request-accept';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -67,6 +66,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [userStatus, setUserStatus] = useState('rejected,pending');
   const [selectedReason, setSelectedReason] = useState('');
+  const [protect, setIsProtected] = useState(false);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -109,7 +109,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       tournamentId: String(tournamentId),
       roleCategoryId: String(filters.roleCategoryId),
       subRoleCategoryId: String(filters.subRoleCategoryId),
-      status: userStatus,
+      status: userStatus
     };
 
     return user?.role === 'Admin'
@@ -220,6 +220,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
 
       await handleAcceptUser(userId);
       setAcceptModalOpen(false);
+      handleCloseFloatingMenu();
     } else if (selectedUserIds.size > 1) {
       for (const userId of Array.from(selectedUserIds)) {
         const userDetails = usersToDisplay.find(
@@ -235,6 +236,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       }
       toast.success('Users approved successfully.');
       setAcceptModalOpen(false);
+      handleCloseFloatingMenu();
     }
   };
 
@@ -251,6 +253,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       await handleRejectUser(userId);
       setRejActionModalOpen(false);
       setRejectModalOpen(false);
+      handleCloseFloatingMenu();
     } else if (selectedUserIds.size > 1) {
       for (const userId of Array.from(selectedUserIds)) {
         const userDetails = usersToDisplay.find(
@@ -267,6 +270,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       toast.success('Users rejected successfully.');
       setRejActionModalOpen(false);
       setRejectModalOpen(false);
+      handleCloseFloatingMenu();
     }
   };
 
@@ -431,12 +435,35 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                       </div>
                     )}
                     {tdIndex === 1 && (
-                      <>
+                      <div
+                        className="group relative"
+                        onClick={(e) => {
+                          if (role !== 'Super Admin') {
+                            e.stopPropagation();
+                            setIsProtected(true);
+                          }
+                        }}
+                      >
                         <div className="text-[#ADB5BD]">{user.regNumber}</div>
-                        <div>
-                          {user.firstName} {user.lastName}
+                        <div className="flex gap-2">
+                          {user.firstName}
+                          {user.lastName}
+                          {user.hasProtectedAccess ? (
+                            <Image
+                              src="/shield.svg"
+                              alt="protected"
+                              width={20}
+                              height={20}
+                            />
+                          ) : (
+                            ''
+                          )}
                         </div>
-                      </>
+                        <div className="absolute z-40 hidden  rounded-lg border bg-gray-100 p-2 text-center shadow-lg group-hover:block">
+                          users with icons are assigned to a protected access
+                          zone
+                        </div>
+                      </div>
                     )}
                     {tdIndex === 2 && (user.roleCategoryName || 'N/A')}
                     {tdIndex === 3 && (user.subRoleName || 'N/A')}
@@ -576,6 +603,10 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           setAcceptModalOpen(false);
         }}
         onConfirm={onAccept}
+      />
+      <ProtectedModal
+        isModalOpen={protect}
+        closeModal={() => setIsProtected(false)}
       />
     </div>
   );

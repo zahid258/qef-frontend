@@ -101,7 +101,26 @@ const UserFullDetails = ({
                 <div>Print Count</div>
                 <div>{user.printCount || '0'}</div>
                 <div>Collection Status</div>
-                <div>{user.collected ? 'Collected' : 'Not Collected'}</div>
+                <div className="inputRadio flex flex-col items-start justify-between gap-2">
+                  <div className="flex gap-2">
+                    <input
+                      checked={user.printStatus === true}
+                      type="radio"
+                      name="collectionStatus"
+                      id="collected"
+                    />
+                    <label htmlFor="collected">Collected</label>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      checked={user.printStatus === false}
+                      type="radio"
+                      name="collectionStatus"
+                      id="notCollected"
+                    />
+                    <label htmlFor="notCollected">Not Collected</label>
+                  </div>
+                </div>
               </div>
             </div>
 

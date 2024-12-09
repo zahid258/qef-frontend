@@ -53,7 +53,7 @@ const FloatingMenuUserRequest: React.FC<FloatingMenuUserRequestProps> = ({
     <div className="fixed bottom-10 left-1/2 z-50 flex -translate-x-1/2 transform items-center gap-4 rounded-lg bg-[#CED4DA] px-4 py-2 shadow-[27px_42px_14px_0px_rgba(0,0,0,0.00),_18px_27px_13px_0px_rgba(0,0,0,0.01),_10px_15px_11px_0px_rgba(0,0,0,0.05),_4px_7px_8px_0px_rgba(0,0,0,0.09),_1px_2px_4px_0px_rgba(0,0,0,0.10)]">
       <button
         onClick={handleSelectToggle}
-        className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
+        className="text-sm font-medium text-gray-800 transition-colors"
       >
         {isAllSelected ? 'Unselect All' : 'Select All'}
       </button>
@@ -64,7 +64,7 @@ const FloatingMenuUserRequest: React.FC<FloatingMenuUserRequestProps> = ({
         Reject
       </button>
       <button
-        className={`text-sm font-medium text-gray px-4 py-2 rounded transition-colors ${userRequest && "bg-darkmaroon hover:bg-maroon text-white hover:text-white"} hover:text-gray-600`}
+        className={`text-sm font-medium text-gray px-4 py-2 rounded transition-colors ${userRequest && "bg-maroon hover:bg-darkmaroon text-white"}`}
         onClick={onAccept}
       >
         Accept

@@ -18,6 +18,7 @@ import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllR
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
 
@@ -72,8 +73,14 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   };
 
   useEffect(() => {
-    setInitialUserData(user);
-    setFormData(user);
+    setInitialUserData({
+      ...user,
+      designation: user.occupation || '' // Map occupation to designation for initial state
+    });
+    setFormData({
+      ...user,
+      designation: user.occupation || '' // Map occupation to designation for form state
+    });
     setSelectedRoleCategory(user.roleCategoryId);
     setSubRoleCategory(user.subRoleCategoryId);
   }, [user]);
@@ -98,10 +105,25 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     setIsSubmitting(true);
     setIsSaveModalOpen(false);
 
+    if (!formData.lastName?.trim()) {
+      toast.error('Last Name is required');
+      setIsSubmitting(false);
+      return;
+    }
+
     if (!validateEmail(formData.email || '')) {
       toast.error('Invalid email address.');
       setIsSubmitting(false);
       return;
+    }
+
+    // Validate phone number if it's included in the form
+    if (fieldNames.includes('Phone Number')) {
+      if (!validatePhoneNumber(formData.phoneNumber)) {
+        toast.error('Invalid phone number.');
+        setIsSubmitting(false);
+        return;
+      }
     }
 
     const formDataPayload: any = {
