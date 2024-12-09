@@ -278,8 +278,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <Input
                 label="Arabic Last Name"
                 type="text"
-                placeholder="Arabic Last Name" //Arabic Last Name
-                value={formData.first_name || ''}
+                placeholder="Arabic Last Name" 
+                value={formData.last_name || ''}
                 onChange={(e) => handleInputChange('last_name', e.target.value)}
                 className="placeholder-left peer mt-2 text-right text-gray-800"
               />
@@ -370,7 +370,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             </div>
           )}
 
-          {fieldNames.includes('Passport Number') && (
+          {fieldNames.includes('QID/Passport Number') && (
             <div className="mb-2">
               <Input
                 label="Passport No."
