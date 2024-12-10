@@ -21,6 +21,7 @@ import { validateEmail } from '@/utils/validateEmail';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 
 interface EditUserFormProps {
   user: any;
@@ -37,6 +38,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
   const [initialUserData] = useState<IUser>(user);
+  const [selectedAccessZones, setSelectedAccessZones] = useState<number[]>([]);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -87,6 +89,12 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     }
   };
 
+  const { data: accessZones } = useGetAccessZones({
+    tournamentId: String(tournamentId),
+    token,
+    status: 'active'
+  });
+
   const handleDiscard = () => {
     setIsDiscardModalOpen(false);
     setFormData(initialUserData);
@@ -133,7 +141,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       roleCategoryId: selectedRoleCategory || '',
       subRoleCategoryId: subRoleCategory || '',
       perviousSubCategoryId: user.subRoleCategoryId,
-      profileImage
+      profileImage,
+      accessZones: selectedAccessZones,
     };
 
     try {
@@ -165,6 +174,21 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
     setSubRoleCategory(event.target.value);
+  };
+
+  const handleAccessZoneChange = (
+    event: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const options = event.target.options;
+    const selectedValues: number[] = [];
+
+    for (let i = 0; i < options.length; i++) {
+      if (options[i].selected) {
+        selectedValues.push(Number(options[i].value));
+      }
+    }
+
+    setSelectedAccessZones(selectedValues);
   };
 
   const handleRemoveImage = () => {
@@ -320,6 +344,25 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               />
             </div>
           )}
+
+          {/* TODO: Design changes as per figma */}
+          {/* Assign Access Zone to user */}
+          <div className="mb-4 rounded-lg bg-white px-4 py-2">
+            <label className="block text-sm text-gray-500">Access Zones</label>
+            <select
+              className="w-full rounded-lg border bg-white text-gray-700"
+              multiple
+              onChange={handleAccessZoneChange}
+              value={selectedAccessZones.map(String)}
+            >
+              {accessZones?.accessZones?.map((zone) => (
+                <option key={zone.zone_id} value={zone.zone_id}>
+                  {zone.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Phone Number */}
           {fieldNames.includes('Phone Number') && (
             <div className="relative">

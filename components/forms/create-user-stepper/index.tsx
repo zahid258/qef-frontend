@@ -24,6 +24,7 @@ import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllR
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
+import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 
 interface UserDetailsProps {
   user?: IUser;
@@ -39,6 +40,7 @@ const steps = [
 const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
+  const [selectedAccessZones, setSelectedAccessZones] = useState<number[]>([]);
   const [email, setEmail] = useState<string>('');
   const [firstName, setFirstName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
@@ -81,6 +83,12 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const fieldNames: string[] =
     formFieldsData?.formFields.map((field) => field.field_name) || [];
 
+  const { data: accessZones } = useGetAccessZones({
+    tournamentId: String(tournamentId),
+    token,
+    status: 'active'
+  });
+
   const router = useRouter();
 
   const handleImportUsers = () => {
@@ -99,6 +107,19 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
     setSelectedRoleCategory(event.target.value);
+  };
+
+  const handleAccessZoneChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+    const options = event.target.options;
+    const selectedValues: number[] = []; 
+  
+    for (let i = 0; i < options.length; i++) {
+      if (options[i].selected) {
+        selectedValues.push(Number(options[i].value)); 
+      }
+    }
+  
+    setSelectedAccessZones(selectedValues);
   };
 
   const handleCreateUser = async () => {
@@ -135,7 +156,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         status: role === 'Super Admin' ? true : false,
         tournamentId: String(tournamentId),
         nationality: nationality,
-        gender: gender
+        gender: gender,
+        accessZones: selectedAccessZones,
       });
       toast.success('User created successfully');
       onClose();
@@ -412,6 +434,26 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     />
                   </div>
                 )}
+
+                {/* TODO: Design changes as per figma */}
+                {/* Assign Access Zone to user */}
+                <div className="mb-4 rounded-lg bg-white px-4 py-2">
+                  <label className="block text-sm text-gray-500">
+                    Access Zones
+                  </label>
+                  <select
+                    className="w-full rounded-lg border bg-white text-gray-700"
+                    multiple
+                    onChange={handleAccessZoneChange}
+                    value={selectedAccessZones.map(String)}
+                  >
+                    {accessZones?.accessZones?.map((zone) => (
+                      <option key={zone.zone_id} value={zone.zone_id}>
+                        {zone.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
                 {fieldNames.includes('Phone Number') && (
                   <div className="mb-2">

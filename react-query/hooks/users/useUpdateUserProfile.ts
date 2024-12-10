@@ -24,6 +24,7 @@ interface UseUpdateUserProfileOptions {
   subRoleCategoryId?: string;
   perviousSubCategoryId?: string; 
   profileImage?: File | undefined;
+  accessZones?: number[];
 }
 
 interface UpdateUserProfileResponse {
