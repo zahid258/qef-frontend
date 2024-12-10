@@ -9,10 +9,12 @@ import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePassportNumber } from '@/utils/validatePassportNo';
 import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import DiscardChangesModal from './modal/discard-changes-modal';
 import SaveChangesModal from './modal/save-changes-modal';
+import { validateFileSize } from './pages/badge-configuration/utils';
 import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
@@ -195,6 +197,10 @@ const SupervisorAddSubRoleCategories: React.FC<
       if (!validateEmail(user.email.trim())) {
         hasError = true;
       }
+
+      if (!validatePassportNumber(user.national_id.trim())) {
+        hasError = true;
+      }
     });
 
     if (hasError) {
@@ -266,6 +272,30 @@ const SupervisorAddSubRoleCategories: React.FC<
       user.affiliation ||
       user.nationality
   );
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, index: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const droppedFile = e.dataTransfer.files[0];
+
+    if (droppedFile) {
+      if (!validateFileSize(droppedFile.size)) {
+        toast.error('Image size must be less than 10MB');
+        return;
+      }
+      setUserBox((prevUserBox) =>
+        prevUserBox.map((user, i) =>
+          i === index ? { ...user, profileImage: droppedFile } : user
+        )
+      );
+    }
+  };
 
   const handleRemoveImage = (index: number) => {
     setUserBox((prev) =>
@@ -443,7 +473,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                         className="peer mt-2 text-gray-800"
                       />
                     </div>
-                  )} 
+                  )}
                   {fieldNames.includes('QID/Passport Number') && (
                     <div className="relative">
                       <Input
@@ -543,7 +573,11 @@ const SupervisorAddSubRoleCategories: React.FC<
                     <label className="block text-sm font-semibold text-gray-700">
                       Upload Photo
                     </label>
-                    <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                    <div
+                      onDragOver={handleDragOver}
+                      onDrop={(e) => handleDrop(e, index)}
+                      className="flex items-center justify-center rounded-lg border-2 border-dashed p-4"
+                    >
                       <div className="text-center">
                         <p className="text-gray-400">
                           Drag your .jpg or .png file here

@@ -23,6 +23,7 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePassportNumber } from '@/utils/validatePassportNo';
 import 'react-phone-input-2/lib/style.css';
 
 interface UserDetailsProps {
@@ -118,6 +119,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       return;
     }
 
+    if (!validatePassportNumber(qidPassport)) {
+      toast.error('Passport number must be 6-9 alphanumeric characters.');
+      return;
+    }
+
     try {
       await registerUser({
         email,
@@ -157,6 +163,26 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files ? e.target.files[0] : undefined;
     setProfileImage(file);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const droppedFile = e.dataTransfer.files[0];
+
+    if (droppedFile) {
+      if (!validateFileSize(droppedFile.size)) {
+        toast.error('Image size must be less than 10MB');
+        return;
+      }
+      setProfileImage(droppedFile);
+    }
   };
 
   const handleRemoveImage = () => {
@@ -539,7 +565,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   <label className="block text-sm font-semibold text-gray-700">
                     Upload Photo
                   </label>
-                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                  <div
+                    className="flex items-center justify-center rounded-lg border-2 border-dashed p-4"
+                    onDragOver={handleDragOver}
+                    onDrop={handleDrop}
+                  >
                     <div className="text-center">
                       <p className="text-gray-400">
                         Drag your .jpg or .png file here

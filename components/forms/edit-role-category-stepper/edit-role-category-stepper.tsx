@@ -1252,7 +1252,7 @@ export const EditRoleCategory: React.FC = () => {
                                         );
                                       }}
                                     >
-                                      <div className="grid grid-cols-3 gap-2 pb-2 pr-4">
+                                      <div className="w-ful flex max-h-[100px] flex-wrap gap-4 overflow-y-auto  pb-2 pr-4">
                                         {selectedRoleItems
                                           .filter(
                                             (item) => item.id === fields.id
