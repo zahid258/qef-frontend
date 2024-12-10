@@ -59,7 +59,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const token = person?.token;
   const role = person?.role;
   const adminId = role === 'Admin' ? person?.user_id : undefined;
-  
+
   const { tournamentId } = useTournament();
 
   const { data: roleCategories } = useGetRoleCategories({
@@ -133,7 +133,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         roleCategoryId: selectedRoleCategory,
         profileImage: profileImage || undefined,
         status: role === 'Super Admin' ? true : false,
-        tournamentId: String(tournamentId)
+        tournamentId: String(tournamentId),
+        nationality: nationality,
+        gender: gender
       });
       toast.success('User created successfully');
       onClose();
