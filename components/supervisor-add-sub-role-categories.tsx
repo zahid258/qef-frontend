@@ -16,6 +16,7 @@ import SaveChangesModal from './modal/save-changes-modal';
 import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
+import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
@@ -421,9 +422,10 @@ const SupervisorAddSubRoleCategories: React.FC<
                         value={user.phoneNumber || ''}
                         excludeCountries={['il']}
                         placeholder="Phone Number"
-                        onChange={(value: string) =>
-                          handleInputChange(index, 'phoneNumber', value)
-                        }
+                        onChange={(value: string) => {
+                          handleInputChange(index, 'phoneNumber', value);
+                          validatePhoneNumber(value);
+                        }}
                         inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
                         buttonClass="!bg-white !border-r-2 !border-gray-300 !h-14 !pt-3 !rounded-l-lg"
                         containerClass="phone-input-container"
