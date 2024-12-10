@@ -4,12 +4,12 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { CustomUser } from '@/auth.config';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
 import BadgeConfigurationPreview from '@/components/pages/badge-configuration/configure-badges';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
-import TableLoader from '@/components/loaders/TableLoader';
 
 interface BadgeConfigurationTableProps {
   onCreateClick: () => void;
@@ -21,6 +21,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
 
   const handleCreateNewClick = () => {
     setShowPreview(true);
+    setIsCreated(false); // Set isCreated to false when creating new
   };
 
   const { data: session } = useSession();
@@ -30,7 +31,10 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
 
   const { tournamentId } = useTournament();
 
-  const { data: templates, isLoading } = useGetAllBadgeTemplates(tournamentId, token);
+  const { data: templates, isLoading } = useGetAllBadgeTemplates(
+    tournamentId,
+    token
+  );
 
   useEffect(() => {
     if (templates && templates?.templates.length >= 4) {
@@ -46,7 +50,6 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
     a.download = 'QEF Badge Guidelines.pdf';
     a.click();
   };
-  
 
   return (
     <div className="flex h-full w-full items-center justify-center md:flex">
@@ -54,16 +57,18 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
         <h2 className="mb-4 text-lg font-normal text-black">
           Badge Configuration
         </h2>
-        {isLoading ? (
-          <div className="flex h-full items-center justify-center">
-            <TableLoader />
-          </div>
-        ) : showPreview ? (
+        {showPreview ? (
           <div className="h-full">
             <BadgeConfigurationPreview
               isCreated={isCreated}
               setIsCreated={setIsCreated}
             />
+          </div>
+        ) : isLoading ? (
+          <div className="fixed inset-0 flex items-center justify-center">
+            <div className="scale-150">
+              <ButtonLoader />
+            </div>
           </div>
         ) : (
           <div className="flex h-full flex-col items-center justify-center space-y-4 p-10 pt-20 text-center">
@@ -88,10 +93,22 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
               <Button onClick={handleCreateNewClick}>Create New</Button>
             ) : (
               <div className="flex items-center gap-2 rounded-lg bg-gray-50 p-4 text-sm text-gray-800 shadow-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-maroon" viewBox="0 0 20 20" fill="currentColor">
-                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-5 w-5 text-maroon"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                    clipRule="evenodd"
+                  />
                 </svg>
-                <span>Admin users do not have permission to create new badges. Please contact a Super Admin for badge-related requests.</span>
+                <span>
+                  Admin users do not have permission to create new badges.
+                  Please contact a Super Admin for badge-related requests.
+                </span>
               </div>
             )}
           </div>
