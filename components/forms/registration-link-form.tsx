@@ -68,12 +68,12 @@ export default function RegistrationForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!formData.firstName) {
+    if (!formData.firstName.trim()) {
       toast.error('First name is required');
       return;
     }
 
-    if (!formData.lastName) {
+    if (!formData.lastName.trim()) {
       toast.error('Last name is required');
       return;
     }
@@ -90,7 +90,7 @@ export default function RegistrationForm() {
       }
     }
 
-    if (!validatePassportNumber(formData.passportNumber)) {
+    if (formData?.passportNumber.trim() && !validatePassportNumber(formData.passportNumber.trim())) {
       toast.error('Passport number must be 6-9 alphanumeric characters.');
       return;
     }

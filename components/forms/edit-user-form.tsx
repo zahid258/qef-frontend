@@ -18,9 +18,9 @@ import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllR
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePassportNumber } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
-import { validatePassportNumber } from '@/utils/validatePassportNo';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { validateFileSize } from '../pages/badge-configuration/utils';
 
@@ -120,7 +120,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       }
     }
 
-    if (!validatePassportNumber(formData.passportNumber)) {
+    if (formData.passportNumber.trim() && !validatePassportNumber(formData.passportNumber.trim())) {
       toast.error('Passport number must be 6-9 alphanumeric characters.');
       return;
     }
@@ -427,7 +427,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                   handleInputChange('passportNumber', e.target.value)
                 }
               />
-              
             </div>
           )}
 

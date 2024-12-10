@@ -104,7 +104,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   const handleCreateUser = async () => {
     // Required field validations
-    if (!firstName || !lastName) {
+    if (!firstName.trim() || !lastName.trim()) {
       toast.error('First and last name are required.');
       return;
     }
@@ -114,12 +114,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       return;
     }
 
-    if (!lastName?.trim()) {
-      toast.error('Last Name is required');
-      return;
-    }
-
-    if (!validatePassportNumber(qidPassport)) {
+    if (qidPassport.trim() && !validatePassportNumber(qidPassport.trim())) {
       toast.error('Passport number must be 6-9 alphanumeric characters.');
       return;
     }
