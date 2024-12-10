@@ -1993,7 +1993,7 @@ const SortableRow: React.FC<SortableRowProps> = ({
   };
   const isArabicName = ['First Name', 'Last Name'].includes(field.field_name);
   const displayFieldName = isArabicName
-    ? `Arabic ${field.field_name}`
+    ? `${field.field_name}`
     : field.field_name;
 
   return (

@@ -127,7 +127,6 @@ export const CreateRoleCategory: React.FC = () => {
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [formData, setFormData] = useState<Record<string, string>>({});
-  const [roleCategoryId, setRoleCategoryId] = useState<number | null>(null);
   const [selectedFields, setSelectedFields] = useState<number[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [openDropdowns, setOpenDropdowns] = useState<Record<number, boolean>>(
@@ -316,14 +315,40 @@ export const CreateRoleCategory: React.FC = () => {
       subRoleCategories
     } = form.getValues();
 
-    // Validation for role category
+    // Step 1: Validate the role category
     if (!englishRoleName) {
       toast.error('English Role Category Name is required');
       return;
     }
 
+    // Step 2: Validate all sub-role categories before any API calls
+    for (const subRole of subRoleCategories) {
+      if (!subRole.maxIndividuals) {
+        toast.error('Max individuals not set. Please define it.');
+        return;
+      }
+
+      if (!subRole.subRoleCategoryName) {
+        toast.error('English name is required for all sub-role categories');
+        return;
+      }
+
+      if (subRole.supervisorEmail && !validateEmail(subRole.supervisorEmail)) {
+        toast.error(
+          `Invalid email format for supervisor: ${subRole.supervisorEmail}`
+        );
+        return;
+      }
+
+      if (!subRole.assignedZones || subRole.assignedZones.length === 0) {
+        toast.error('At least one access zone is required for each sub-role.');
+        return;
+      }
+    }
+
+    // If validation passes, proceed with API calls
     try {
-      // Step 1: Create role category
+      // Step 3: Create role category
       const response = await createRoleCategory({
         token,
         tournamentId: String(tournamentId),
@@ -334,35 +359,7 @@ export const CreateRoleCategory: React.FC = () => {
 
       createdRoleCategoryId = response.data.roleCategoryId;
 
-      setRoleCategoryId(createdRoleCategoryId);
-
-      // Step 2: Validate sub-role categories
-      for (const subRole of subRoleCategories) {
-        if (!subRole.maxIndividuals) {
-          toast.error('Max individuals not set. Please define it.');
-          return;
-        }
-
-        if (!subRole.subRoleCategoryName) {
-          toast.error('English name is required for all sub-role categories');
-          return;
-        }
-
-        if (subRole.supervisorEmail) {
-          if (!validateEmail(subRole.supervisorEmail)) {
-            return;
-          }
-        }
-
-        if (!subRole.assignedZones || subRole.assignedZones.length === 0) {
-          toast.error(
-            'At least one access zone is required for each sub-role.'
-          );
-          return;
-        }
-      }
-
-      // Step 3: Prepare data for sub-role categories
+      // Step 4: Prepare data for sub-role categories
       const subRoleData = subRoleCategories.map((subRole) => {
         const supervisorNameParts = subRole.supervisorName.split(' ');
 
@@ -379,14 +376,11 @@ export const CreateRoleCategory: React.FC = () => {
         };
       });
 
-      // Step 4: Create sub-role categories
-      const roleCategoryIdToUse =
-        roleCategoryId !== null ? roleCategoryId : response.data.roleCategoryId;
-
+      // Step 5: Create sub-role categories
       for (const subRole of subRoleData) {
         await createSubRole({
           token,
-          roleCategoryId: roleCategoryIdToUse,
+          roleCategoryId: createdRoleCategoryId,
           engName: subRole.engName,
           arbName: subRole.arbName,
           maxUsers: subRole.maxUsers,
@@ -395,6 +389,7 @@ export const CreateRoleCategory: React.FC = () => {
         });
       }
 
+      // Step 6: Generate the form
       await handleGenerateForm();
 
       // Proceed to the next step
@@ -1759,7 +1754,7 @@ const SortableRow: React.FC<SortableRowProps> = ({
   };
   const isArabicName = ['First Name', 'Last Name'].includes(field.field_name);
   const displayFieldName = isArabicName
-    ? `Arabic ${field.field_name}`
+    ? `${field.field_name}`
     : field.field_name;
 
   return (
