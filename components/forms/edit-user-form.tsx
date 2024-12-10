@@ -36,7 +36,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
-  const [initialUserData, setInitialUserData] = useState<IUser>(user);
+  const [initialUserData] = useState<IUser>(user);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -73,14 +73,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   };
 
   useEffect(() => {
-    setInitialUserData({
-      ...user,
-      designation: user.occupation || '' // Map occupation to designation for initial state
-    });
-    setFormData({
-      ...user,
-      designation: user.occupation || '' // Map occupation to designation for form state
-    });
     setSelectedRoleCategory(user.roleCategoryId);
     setSubRoleCategory(user.subRoleCategoryId);
   }, [user]);
@@ -135,6 +127,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       phone_number: formData.phoneNumber || '',
       designation: formData.designation || '',
       national_id: formData.passportNumber || '',
+      nationality: formData.nationality || '',
+      gender: formData.gender || '',
       affiliation: formData.affiliation || '',
       roleCategoryId: selectedRoleCategory || '',
       subRoleCategoryId: subRoleCategory || '',
@@ -300,9 +294,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <Input
                 label="Arabic Last Name"
                 type="text"
-                placeholder="Arabic Last Name" 
+                placeholder="Arabic Last Name"
                 value={formData.arbLastName || ''}
-                onChange={(e) => handleInputChange('arbLastName', e.target.value)}
+                onChange={(e) =>
+                  handleInputChange('arbLastName', e.target.value)
+                }
                 className="placeholder-left peer mt-2 text-right text-gray-800"
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
