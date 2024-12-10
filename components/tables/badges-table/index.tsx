@@ -5,11 +5,11 @@ import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import BadgeConfigurationPreview from '@/components/pages/badge-configuration/configure-badges';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
-import TableLoader from '@/components/loaders/TableLoader';
 
 interface BadgeConfigurationTableProps {
   onCreateClick: () => void;
@@ -21,6 +21,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
 
   const handleCreateNewClick = () => {
     setShowPreview(true);
+    setIsCreated(false);  // Set isCreated to false when creating new
   };
 
   const { data: session } = useSession();
@@ -54,16 +55,18 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
         <h2 className="mb-4 text-lg font-normal text-black">
           Badge Configuration
         </h2>
-        {isLoading ? (
-          <div className="flex h-full items-center justify-center">
-            <TableLoader />
-          </div>
-        ) : showPreview ? (
+        {showPreview ? (
           <div className="h-full">
             <BadgeConfigurationPreview
               isCreated={isCreated}
               setIsCreated={setIsCreated}
             />
+          </div>
+        ) : isLoading ? (
+          <div className="fixed inset-0 flex items-center justify-center">
+            <div className="scale-150">
+              <ButtonLoader />
+            </div>
           </div>
         ) : (
           <div className="flex h-full flex-col items-center justify-center space-y-4 p-10 pt-20 text-center">
