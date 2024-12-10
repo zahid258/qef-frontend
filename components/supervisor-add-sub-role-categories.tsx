@@ -9,6 +9,7 @@ import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import DiscardChangesModal from './modal/discard-changes-modal';
@@ -16,7 +17,6 @@ import SaveChangesModal from './modal/save-changes-modal';
 import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
-import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
