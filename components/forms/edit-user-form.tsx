@@ -20,8 +20,8 @@ import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserPro
 import { validateEmail } from '@/utils/validateEmail';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
-import ButtonLoader from '../loaders/ButtonLoader';
 import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
+import ButtonLoader from '../loaders/ButtonLoader';
 
 interface EditUserFormProps {
   user: any;
