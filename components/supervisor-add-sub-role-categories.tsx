@@ -13,10 +13,10 @@ import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import DiscardChangesModal from './modal/discard-changes-modal';
 import SaveChangesModal from './modal/save-changes-modal';
+import { validateFileSize } from './pages/badge-configuration/utils';
 import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
-import { validateFileSize } from './pages/badge-configuration/utils';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
@@ -222,23 +222,20 @@ const SupervisorAddSubRoleCategories: React.FC<
     index: number
   ) => {
     const file = event.target.files?.[0];
-  
+
     if (!file) return;
     
-  
-   
     if (file && !validateFileSize(file.size)) {
       toast.error('Image size must be less than 10MB');
-      event.target.value = ''; 
+      event.target.value = '';
       return;
     }
-  
+
     setUserBox((prevUserBox) =>
       prevUserBox.map((user, i) =>
         i === index ? { ...user, profileImage: file } : user
       )
     );
-  
   };
 
   const handleDiscard = () => {
@@ -284,15 +281,36 @@ const SupervisorAddSubRoleCategories: React.FC<
         i === index ? { ...user, profileImage: undefined } : user
       )
     );
-  
+
     const fileInput = document.getElementById(
       `fileInput-${index}`
     ) as HTMLInputElement;
-  
+
     if (fileInput) {
       fileInput.value = '';
     }
-  
+  };
+
+  const handleArabicFirstNameChange = (e: any, index: number) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange(index, 'arb_first_name', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic First Name');
+    }
+  };
+
+  const handleArabicLastNameChange = (e: any, index: number) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange(index, 'arb_last_name', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic Last Name');
+    }
   };
   return (
     <>
@@ -375,13 +393,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                         type="text"
                         placeholder="Arabic First Name"
                         value={user?.arb_first_name || ''}
-                        onChange={(e) =>
-                          handleInputChange(
-                            index,
-                            'arb_first_name',
-                            e.target.value
-                          )
-                        }
+                        onChange={(e) => handleArabicFirstNameChange(e, index)}
                         className="placeholder-left peer mt-2 text-right text-gray-800"
                         style={{ textAlign: 'right' }}
                       />
@@ -394,13 +406,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                         type="text"
                         placeholder="Arabic Last Name"
                         value={user.arb_last_name || ''}
-                        onChange={(e) =>
-                          handleInputChange(
-                            index,
-                            'arb_last_name',
-                            e.target.value
-                          )
-                        }
+                        onChange={(e) => handleArabicLastNameChange(e, index)}
                         className="placeholder-left peer mt-2 text-right text-gray-800"
                         style={{ textAlign: 'right' }}
                       />
@@ -454,7 +460,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                         className="peer mt-2 text-gray-800"
                       />
                     </div>
-                  )} 
+                  )}
                   {fieldNames.includes('QID/Passport Number') && (
                     <div className="relative">
                       <Input

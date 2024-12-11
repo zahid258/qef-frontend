@@ -207,6 +207,29 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     );
   };
 
+
+  const handleArabicFirstNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange('arbFirstName', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic First Name');
+    }
+  };
+
+  const handleArabicLastNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange('arbLastName', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic Last Name');
+    }
+  };
+
   return (
     <>
       {/* Header */}
@@ -291,9 +314,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 type="text"
                 placeholder="Arabic First Name"
                 value={formData.arbFirstName || ''}
-                onChange={(e) =>
-                  handleInputChange('arbFirstName', e.target.value)
-                }
+                onChange={(e) => handleArabicFirstNameChange(e)}
                 className="placeholder-left peer mt-2 text-right text-gray-800"
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
@@ -306,9 +327,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 type="text"
                 placeholder="Arabic Last Name"
                 value={formData.arbLastName || ''}
-                onChange={(e) =>
-                  handleInputChange('arbLastName', e.target.value)
-                }
+                onChange={(e) => handleArabicLastNameChange(e)}
                 className="placeholder-left peer mt-2 text-right text-gray-800"
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>

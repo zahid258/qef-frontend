@@ -159,11 +159,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
     if (file && !validateFileSize(file.size)) {
       toast.error('Image size must be less than 10MB');
-      e.target.value = ''; 
+      e.target.value = '';
       return;
     }
 
-    setProfileImage(file); 
+    setProfileImage(file);
   };
 
   const handleRemoveImage = () => {
@@ -172,7 +172,29 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     const fileInput = document.getElementById('fileInput') as HTMLInputElement;
 
     if (fileInput) {
-      fileInput.value = ''; 
+      fileInput.value = '';
+    }
+  };
+
+  const handleArabicFirstNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      setArabicFirstName(value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic First Name');
+    }
+  };
+
+  const handleArabicLastNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      setArabicLastName(value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic Last Name');
     }
   };
 
@@ -388,7 +410,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       type="text"
                       placeholder="Arabic First Name"
                       value={arabicFirstName || ''}
-                      onChange={(e) => setArabicFirstName(e.target.value)}
+                      onChange={(e) => handleArabicFirstNameChange(e)}
                       className="placeholder-left peer mt-2 text-right text-gray-800"
                     />
                     <p className="mt-1 text-sm text-gray-800">
@@ -403,7 +425,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       type="text"
                       placeholder="Arabic Last Name" //Arabic Last Name
                       value={arabicLastName || ''}
-                      onChange={(e) => setArabicLastName(e.target.value)}
+                      onChange={(e) => handleArabicLastNameChange(e)}
                       className="placeholder-left peer mt-2 text-right text-gray-800"
                     />
                     <p className="mt-1 text-sm text-gray-800">

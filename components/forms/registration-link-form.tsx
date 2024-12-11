@@ -64,11 +64,11 @@ export default function RegistrationForm() {
 
     if (file && !validateFileSize(file.size)) {
       toast.error('Image size must be less than 10MB');
-      e.target.value = ''; 
+      e.target.value = '';
       return;
     }
 
-    setProfileImage(file); 
+    setProfileImage(file);
   };
 
   const handleRemoveImage = () => {
@@ -77,10 +77,10 @@ export default function RegistrationForm() {
     const fileInput = document.getElementById('fileInput') as HTMLInputElement;
 
     if (fileInput) {
-      fileInput.value = ''; 
+      fileInput.value = '';
     }
   };
-  
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -99,7 +99,7 @@ export default function RegistrationForm() {
       return;
     }
 
-    if (fieldNames.includes('Phone Number')&& formData.phoneNumber) {
+    if (fieldNames.includes('Phone Number') && formData.phoneNumber) {
       if (!validatePhoneNumber(formData.phoneNumber)) {
         toast.error('Please enter a valid phone number');
         return;
@@ -138,8 +138,6 @@ export default function RegistrationForm() {
     }
   };
 
- 
-
   useEffect(() => {
     if (registrationSuccess) {
       toast.success('Individual registered successfully.');
@@ -147,6 +145,27 @@ export default function RegistrationForm() {
     }
   }, [registrationSuccess]);
 
+  const handleArabicFirstNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange('arb_first_name', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic First Name');
+    }
+  };
+
+  const handleArabicLastNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange('arb_last_name', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic Last Name');
+    }
+  };
   return (
     <form
       onSubmit={handleSubmit}
@@ -197,9 +216,7 @@ export default function RegistrationForm() {
             type="text"
             placeholder="Arabic First Name"
             value={formData.arb_first_name || ''}
-            onChange={(e) =>
-              handleInputChange('arb_first_name', e.target.value)
-            }
+            onChange={(e) => handleArabicFirstNameChange(e)}
             className="placeholder-left peer mt-2 text-right text-gray-800"
           />
           <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
@@ -211,9 +228,7 @@ export default function RegistrationForm() {
             type="text"
             placeholder="Arabic Last Name"
             value={formData.arb_last_name || ''}
-            onChange={(e) =>
-              handleInputChange('arb_last_name', e.target.value)
-            }
+            onChange={(e) => handleArabicLastNameChange(e)}
             className="placeholder-left peer mt-2 text-right text-gray-800"
           />
           <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
