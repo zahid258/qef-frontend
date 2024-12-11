@@ -16,6 +16,7 @@ import SaveChangesModal from './modal/save-changes-modal';
 import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
+import { validateFileSize } from './pages/badge-configuration/utils';
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
@@ -221,13 +222,23 @@ const SupervisorAddSubRoleCategories: React.FC<
     index: number
   ) => {
     const file = event.target.files?.[0];
+  
     if (!file) return;
-
+    
+  
+   
+    if (file && !validateFileSize(file.size)) {
+      toast.error('Image size must be less than 10MB');
+      event.target.value = ''; 
+      return;
+    }
+  
     setUserBox((prevUserBox) =>
       prevUserBox.map((user, i) =>
         i === index ? { ...user, profileImage: file } : user
       )
     );
+  
   };
 
   const handleDiscard = () => {
@@ -273,16 +284,16 @@ const SupervisorAddSubRoleCategories: React.FC<
         i === index ? { ...user, profileImage: undefined } : user
       )
     );
-
+  
     const fileInput = document.getElementById(
       `fileInput-${index}`
     ) as HTMLInputElement;
-
+  
     if (fileInput) {
       fileInput.value = '';
     }
+  
   };
-
   return (
     <>
       {/* Header */}

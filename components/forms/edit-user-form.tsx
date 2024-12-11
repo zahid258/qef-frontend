@@ -21,6 +21,7 @@ import { validateEmail } from '@/utils/validateEmail';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { validateFileSize } from '../pages/badge-configuration/utils';
 
 interface EditUserFormProps {
   user: any;
@@ -150,10 +151,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files ? e.target.files[0] : undefined;
-    setProfileImage(file);
-  };
+  
 
   const handleRoleCategoryChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -167,15 +165,27 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     setSubRoleCategory(event.target.value);
   };
 
-  const handleRemoveImage = () => {
-    setProfileImage(undefined);
-    const fileInput = document.getElementById('upload') as HTMLInputElement;
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files ? e.target.files[0] : undefined;
 
-    if (fileInput) {
-      fileInput.value = '';
+    if (file && !validateFileSize(file.size)) {
+      toast.error('Image size must be less than 10MB');
+      e.target.value = ''; 
+      return;
     }
+
+    setProfileImage(file); 
   };
 
+  const handleRemoveImage = () => {
+    setProfileImage(undefined);
+
+    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
+
+    if (fileInput) {
+      fileInput.value = ''; 
+    }
+  };
   const isFormEmpty = (): boolean => {
     const {
       firstName,

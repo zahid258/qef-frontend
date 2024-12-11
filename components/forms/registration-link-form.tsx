@@ -14,6 +14,7 @@ import { validateEmail } from '@/utils/validateEmail';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { validateFileSize } from '../pages/badge-configuration/utils';
 
 interface FormData {
   [key: string]: string;
@@ -60,9 +61,26 @@ export default function RegistrationForm() {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files ? e.target.files[0] : undefined;
-    setProfileImage(file);
+
+    if (file && !validateFileSize(file.size)) {
+      toast.error('Image size must be less than 10MB');
+      e.target.value = ''; 
+      return;
+    }
+
+    setProfileImage(file); 
   };
 
+  const handleRemoveImage = () => {
+    setProfileImage(undefined);
+
+    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
+
+    if (fileInput) {
+      fileInput.value = ''; 
+    }
+  };
+  
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -120,14 +138,7 @@ export default function RegistrationForm() {
     }
   };
 
-  const handleRemoveImage = () => {
-    setProfileImage(undefined);
-    const fileInput = document.getElementById('upload') as HTMLInputElement;
-
-    if (fileInput) {
-      fileInput.value = '';
-    }
-  };
+ 
 
   useEffect(() => {
     if (registrationSuccess) {

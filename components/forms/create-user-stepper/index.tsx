@@ -156,15 +156,23 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files ? e.target.files[0] : undefined;
-    setProfileImage(file);
+
+    if (file && !validateFileSize(file.size)) {
+      toast.error('Image size must be less than 10MB');
+      e.target.value = ''; 
+      return;
+    }
+
+    setProfileImage(file); 
   };
 
   const handleRemoveImage = () => {
     setProfileImage(undefined);
-    const fileInput = document.getElementById('upload') as HTMLInputElement;
+
+    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
 
     if (fileInput) {
-      fileInput.value = '';
+      fileInput.value = ''; 
     }
   };
 
@@ -213,8 +221,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       {currentStep === 0 && (
         <div className="flex min-h-[520px] flex-col py-4">
           <p className="mb-3 text-sm text-gray-600">
-            Choose how you would like to create the new individual. You can either
-            create a individual manually or import individual data from a file.
+            Choose how you would like to create the new individual. You can
+            either create a individual manually or import individual data from a
+            file.
           </p>
 
           <div className="flex h-full flex-1 flex-col gap-y-3">
@@ -227,7 +236,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 className="size-16"
                 alt="Add Individual Manually"
               />
-              <span className="text-gray-700">Manually create a new individual</span>
+              <span className="text-gray-700">
+                Manually create a new individual
+              </span>
             </button>
 
             <button
@@ -253,8 +264,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         <div className="flex min-h-[520px] flex-col">
           <p className="mb-3 text-sm text-gray-600">
             Select the appropriate role categories for this individual. Role
-            categories determine the individual&apos;s permissions and access levels
-            within the system.
+            categories determine the individual&apos;s permissions and access
+            levels within the system.
           </p>
 
           <div className="flex-grow">
