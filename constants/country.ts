@@ -125,6 +125,7 @@ export const COUNTRIES = [
   { code: 'OM', name: 'Oman', arabicName: 'عمان' },
   { code: 'PK', name: 'Pakistan', arabicName: 'باكستان' },
   { code: 'PW', name: 'Palau', arabicName: 'بالاو' },
+  { code: 'PS', name: 'Palestine', arabicName: 'فلسطين' },
   { code: 'PA', name: 'Panama', arabicName: 'بنما' },
   { code: 'PG', name: 'Papua New Guinea', arabicName: 'بابوا غينيا الجديدة' },
   { code: 'PY', name: 'Paraguay', arabicName: 'باراغواي' },
