@@ -172,9 +172,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         tournamentId: String(tournamentId),
         nationality: nationality,
         gender: gender,
-        // TODO
-        // accessZones: selectedRoleItems
-        accessZones: selectedAccessZones
+        accessZones: selectedRoleItems
+        // accessZones: selectedAccessZones
       });
       toast.success('User created successfully');
       onClose();

@@ -145,9 +145,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       subRoleCategoryId: subRoleCategory || '',
       perviousSubCategoryId: user.subRoleCategoryId,
       profileImage,
-      accessZones: selectedAccessZones
-      // TODO
-      // accessZones: selectedRoleItems
+      // accessZones: selectedAccessZones
+      accessZones: selectedRoleItems
     };
 
     try {
