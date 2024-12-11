@@ -96,7 +96,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
     token,
-    status: 'active'
+    status: 'active,infinity'
   });
 
   const handleDiscard = () => {

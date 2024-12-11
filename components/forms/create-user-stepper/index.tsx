@@ -91,7 +91,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
     token,
-    status: 'active'
+    status: 'active,infinity'
   });
 
   const router = useRouter();
@@ -146,8 +146,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       return;
     }
 
-     // Validate phone number if it's included in the form
-     if (fieldNames.includes('Phone Number') && phoneNumber) {
+    // Validate phone number if it's included in the form
+    if (fieldNames.includes('Phone Number') && phoneNumber) {
       if (!validatePhoneNumber(phoneNumber)) {
         toast.error('Please enter a valid phone number');
         return;
@@ -504,7 +504,10 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                                           prevItem !== matchedZone.zone_id
                                       );
                                     } else {
-                                      return [...prev, Number(matchedZone.zone_id)];
+                                      return [
+                                        ...prev,
+                                        Number(matchedZone.zone_id)
+                                      ];
                                     }
                                   });
                                 }}
@@ -526,7 +529,10 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                                             prevItem !== matchedZone.zone_id
                                         );
                                       } else {
-                                        return [...prev, Number(matchedZone.zone_id)];
+                                        return [
+                                          ...prev,
+                                          Number(matchedZone.zone_id)
+                                        ];
                                       }
                                     });
                                   }}
