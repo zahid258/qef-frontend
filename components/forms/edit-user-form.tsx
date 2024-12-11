@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 'use client';
-import { X } from 'lucide-react';
+import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -13,14 +13,16 @@ import { Input } from '@/components/ui/input';
 import { COUNTRIES, GENDERS } from '@/constants/country';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
+import { getTextColor } from '@/utils/access-zone-Text-color';
+import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
-import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import ButtonLoader from '../loaders/ButtonLoader';
 
 interface EditUserFormProps {
@@ -39,6 +41,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
   const [initialUserData] = useState<IUser>(user);
   const [selectedAccessZones, setSelectedAccessZones] = useState<number[]>([]);
+  const [openAccessZone, setOpenAccessZone] = useState(false);
+  const [selectedRoleItems, setSelectedRoleItems] = useState([]);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -142,7 +146,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       subRoleCategoryId: subRoleCategory || '',
       perviousSubCategoryId: user.subRoleCategoryId,
       profileImage,
-      accessZones: selectedAccessZones,
+      accessZones: selectedAccessZones
+      // TODO
+      // accessZones: selectedRoleItems
     };
 
     try {
@@ -347,20 +353,143 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
           {/* TODO: Design changes as per figma */}
           {/* Assign Access Zone to user */}
-          <div className="mb-4 rounded-lg bg-white px-4 py-2">
+          <div className="relative mb-4 rounded-lg bg-white px-4 py-2">
             <label className="block text-sm text-gray-500">Access Zones</label>
-            <select
-              className="w-full rounded-lg border bg-white text-gray-700"
-              multiple
-              onChange={handleAccessZoneChange}
-              value={selectedAccessZones.map(String)}
-            >
-              {accessZones?.accessZones?.map((zone) => (
-                <option key={zone.zone_id} value={zone.zone_id}>
-                  {zone.name}
-                </option>
-              ))}
-            </select>
+            <div className="flex items-start justify-between gap-2">
+              <div className="selectscroll flex max-h-[100px]  flex-wrap gap-2  overflow-y-auto">
+                {selectedRoleItems
+                  .filter(
+                    (selectedItem) =>
+                      accessZones?.accessZones?.some(
+                        (zone) => zone.zone_id === selectedItem
+                      )
+                  )
+                  .map((selectedItem) => {
+                    const matchedZone = accessZones?.accessZones?.find(
+                      (zone) => zone.zone_id === selectedItem
+                    );
+
+                    if (matchedZone) {
+                      return (
+                        <span
+                          key={matchedZone.zone_id}
+                          className="relative cursor-pointer whitespace-nowrap text-center text-xs"
+                          style={{
+                            backgroundColor:
+                              matchedZone.access_zone_color || '#FFFFFF',
+                            color: getTextColor(
+                              String(matchedZone.access_zone_color || '#FFFFFF')
+                            ),
+                            padding: '4px 8px',
+                            borderRadius: '4px',
+                            border: '1px solid #ccc',
+                            display: 'inline-block',
+                            width: 120
+                          }}
+                          onClick={() => {
+                            setSelectedRoleItems((prev: any) => {
+                              const exists = prev.some(
+                                (prevItem: any) =>
+                                  prevItem === matchedZone.zone_id
+                              );
+
+                              if (exists) {
+                                return prev.filter(
+                                  (prevItem: any) =>
+                                    prevItem !== matchedZone.zone_id
+                                );
+                              } else {
+                                return [...prev, Number(matchedZone.zone_id)];
+                              }
+                            });
+                          }}
+                        >
+                          <TruncatedName name={matchedZone.name} />
+                          <span
+                            className=" absolute right-1 top-1 cursor-pointer text-red-500"
+                            style={{ fontSize: '12px' }}
+                            onClick={() => {
+                              setSelectedRoleItems((prev: any) => {
+                                const exists = prev.some(
+                                  (prevItem: any) =>
+                                    prevItem === matchedZone.zone_id
+                                );
+
+                                if (exists) {
+                                  return prev.filter(
+                                    (prevItem: any) =>
+                                      prevItem !== matchedZone.zone_id
+                                  );
+                                } else {
+                                  return [...prev, Number(matchedZone.zone_id)];
+                                }
+                              });
+                            }}
+                          >
+                            ✖
+                          </span>
+                        </span>
+                      );
+                    }
+                    return null;
+                  })}
+              </div>
+              <button
+                className="inline-flex items-center  text-lg font-medium text-gray-700"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setOpenAccessZone(!openAccessZone);
+                }}
+              >
+                {openAccessZone ? (
+                  <ChevronUp className="ml-2 h-6 w-6" />
+                ) : (
+                  <ChevronDown className="ml-2 h-6 w-6" />
+                )}
+              </button>
+            </div>
+            {openAccessZone && (
+              <div className="absolute left-0 right-0 top-[110%] z-40 overflow-hidden rounded-lg ">
+                <select
+                  className="selectscroll w-full border bg-white px-4 py-2 text-gray-700 outline-none"
+                  multiple
+                  onChange={handleAccessZoneChange}
+                  value={selectedAccessZones.map(String)}
+                >
+                  {accessZones?.accessZones?.map((zone) => (
+                    <option
+                      className="relative my-2 w-full rounded px-2 py-1"
+                      key={zone.zone_id}
+                      value={zone.zone_id}
+                      style={{
+                        backgroundColor: zone.access_zone_color || '#FFFFFF',
+                        color: getTextColor(
+                          String(zone.access_zone_color || '#FFFFFF')
+                        ),
+                        border: '1px solid #ccc'
+                      }}
+                      onClick={() => {
+                        setSelectedRoleItems((prev: any) => {
+                          const exists = prev.some(
+                            (prevItem: any) => prevItem === zone.zone_id
+                          );
+
+                          if (exists) {
+                            return prev.filter(
+                              (prevItem: any) => prevItem !== zone.zone_id
+                            );
+                          } else {
+                            return [...prev, Number(zone.zone_id)];
+                          }
+                        });
+                      }}
+                    >
+                      {zone.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
 
           {/* Phone Number */}
