@@ -182,10 +182,15 @@ export default function RegistrationForm() {
         <div className="relative">
           <Input
             type="text"
-            placeholder="First Name" //Arabic First Name
+            required
+            placeholder="First Name"
             value={formData.firstName || ''}
             onChange={(e) => handleInputChange('firstName', e.target.value)}
             className="peer mt-2 text-gray-800"
+            onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+              e.preventDefault();
+              toast.error('First name is required');
+            }}
           />
           <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
         </div>
@@ -194,10 +199,15 @@ export default function RegistrationForm() {
         <div className="relative">
           <Input
             type="text"
-            placeholder="Last Name" //Arabic Last Name
+            required
+            placeholder="Last Name"
             value={formData.lastName || ''}
             onChange={(e) => handleInputChange('lastName', e.target.value)}
             className="peer mt-2 text-gray-800"
+            onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+              e.preventDefault();
+              toast.error('Last name is required');
+            }}
           />
           <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
         </div>
@@ -251,9 +261,10 @@ export default function RegistrationForm() {
             value={formData.phoneNumber || ''}
             excludeCountries={['il']}
             placeholder="Phone Number"
-            onChange={(value: string) =>
-              handleInputChange('phoneNumber', value)
-            }
+            onChange={(value: string) => {
+              handleInputChange('phoneNumber', value);
+              validatePhoneNumber(value);
+            }}
             inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
             buttonClass="!bg-white !border-r-2 !border-gray-300 !h-14 !pt-3 !rounded-l-lg"
             containerClass="phone-input-container"
@@ -366,7 +377,7 @@ export default function RegistrationForm() {
       )}
       {fieldNames.includes('Profile Image') && (
         <div className="mt-4 rounded-lg bg-white p-2">
-          <label className="block text-sm  text-gray-200">Upload Photo</label>
+          <label className="block text-sm  text-gray-400">Upload Photo</label>
           <div className="flex items-center justify-center ">
             <div className="text-center">
               <p className="text-black">Drag your .jpg or .png file here</p>

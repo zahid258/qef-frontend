@@ -1,6 +1,6 @@
 /* eslint-disable max-lines */
 'use client';
-import { X } from 'lucide-react';
+import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -18,11 +18,15 @@ import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { cn } from '@/lib/utils';
 import ImportSVG from '@/public/import-user.svg';
 import ManualSVG from '@/public/profile-add.svg';
+import { useGetAccessZones } from '@/react-query/hooks/accessZone/useGetAccessZonesForTournament';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
+import { getTextColor } from '@/utils/access-zone-Text-color';
+import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 
 interface UserDetailsProps {
@@ -39,6 +43,7 @@ const steps = [
 const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedRoleCategory, setSelectedRoleCategory] = useState<string>('');
+  const [selectedAccessZones, setSelectedAccessZones] = useState<number[]>([]);
   const [email, setEmail] = useState<string>('');
   const [firstName, setFirstName] = useState<string>('');
   const [lastName, setLastName] = useState<string>('');
@@ -53,6 +58,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [affiliation, setAffiliation] = useState<string>('');
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
   const [discardModal, setDiscardModal] = useState(false);
+  const [openAccessZone, setOpenAccessZone] = useState(false);
+  const [selectedRoleItems, setSelectedRoleItems] = useState([]);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -81,6 +88,12 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const fieldNames: string[] =
     formFieldsData?.formFields.map((field) => field.field_name) || [];
 
+  const { data: accessZones } = useGetAccessZones({
+    tournamentId: String(tournamentId),
+    token,
+    status: 'active,infinity'
+  });
+
   const router = useRouter();
 
   const handleImportUsers = () => {
@@ -101,6 +114,21 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     setSelectedRoleCategory(event.target.value);
   };
 
+  const handleAccessZoneChange = (
+    event: React.ChangeEvent<HTMLSelectElement>
+  ) => {
+    const options = event.target.options;
+    const selectedValues: number[] = [];
+
+    for (let i = 0; i < options.length; i++) {
+      if (options[i].selected) {
+        selectedValues.push(Number(options[i].value));
+      }
+    }
+
+    setSelectedAccessZones(selectedValues);
+  };
+
   const handleCreateUser = async () => {
     // Required field validations
     if (!firstName || !lastName) {
@@ -116,6 +144,14 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     if (!lastName?.trim()) {
       toast.error('Last Name is required');
       return;
+    }
+
+    // Validate phone number if it's included in the form
+    if (fieldNames.includes('Phone Number') && phoneNumber) {
+      if (!validatePhoneNumber(phoneNumber)) {
+        toast.error('Please enter a valid phone number');
+        return;
+      }
     }
 
     try {
@@ -135,7 +171,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         status: role === 'Super Admin' ? true : false,
         tournamentId: String(tournamentId),
         nationality: nationality,
-        gender: gender
+        gender: gender,
+        accessZones: selectedRoleItems
+        // accessZones: selectedAccessZones
       });
       toast.success('User created successfully');
       onClose();
@@ -390,7 +428,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <Input
                       label="Arabic Last Name"
                       type="text"
-                      placeholder="Arabic Last Name" //Arabic Last Name
+                      placeholder="Arabic Last Name"
                       value={arabicLastName || ''}
                       onChange={(e) => setArabicLastName(e.target.value)}
                       className="placeholder-left peer mt-2 text-right text-gray-800"
@@ -413,13 +451,168 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
+                {/* TODO: Design changes as per figma */}
+                {/* Assign Access Zone to user */}
+                <div className="relative mb-4 rounded-lg bg-white px-4 py-2">
+                  <label className="block text-sm text-gray-500">
+                    Access Zones
+                  </label>
+                  <div className=" flex items-start justify-between gap-2">
+                    <div className="selectscroll flex max-h-[100px]  flex-wrap gap-2  overflow-y-auto">
+                      {selectedRoleItems
+                        .filter(
+                          (selectedItem) =>
+                            accessZones?.accessZones?.some(
+                              (zone) => zone.zone_id === selectedItem
+                            )
+                        )
+                        .map((selectedItem) => {
+                          const matchedZone = accessZones?.accessZones?.find(
+                            (zone) => zone.zone_id === selectedItem
+                          );
+
+                          if (matchedZone) {
+                            return (
+                              <span
+                                key={matchedZone.zone_id}
+                                className="relative cursor-pointer whitespace-nowrap text-center text-xs"
+                                style={{
+                                  backgroundColor:
+                                    matchedZone.access_zone_color || '#FFFFFF',
+                                  color: getTextColor(
+                                    String(
+                                      matchedZone.access_zone_color || '#FFFFFF'
+                                    )
+                                  ),
+                                  padding: '4px 8px',
+                                  borderRadius: '4px',
+                                  border: '1px solid #ccc',
+                                  display: 'inline-block',
+                                  width: 120
+                                }}
+                                onClick={() => {
+                                  setSelectedRoleItems((prev: any) => {
+                                    const exists = prev.some(
+                                      (prevItem: any) =>
+                                        prevItem === matchedZone.zone_id
+                                    );
+
+                                    if (exists) {
+                                      return prev.filter(
+                                        (prevItem: any) =>
+                                          prevItem !== matchedZone.zone_id
+                                      );
+                                    } else {
+                                      return [
+                                        ...prev,
+                                        Number(matchedZone.zone_id)
+                                      ];
+                                    }
+                                  });
+                                }}
+                              >
+                                <TruncatedName name={matchedZone.name} />
+                                <span
+                                  className=" absolute right-1 top-1 cursor-pointer text-red-500"
+                                  style={{ fontSize: '12px' }}
+                                  onClick={() => {
+                                    setSelectedRoleItems((prev: any) => {
+                                      const exists = prev.some(
+                                        (prevItem: any) =>
+                                          prevItem === matchedZone.zone_id
+                                      );
+
+                                      if (exists) {
+                                        return prev.filter(
+                                          (prevItem: any) =>
+                                            prevItem !== matchedZone.zone_id
+                                        );
+                                      } else {
+                                        return [
+                                          ...prev,
+                                          Number(matchedZone.zone_id)
+                                        ];
+                                      }
+                                    });
+                                  }}
+                                >
+                                  ✖
+                                </span>
+                              </span>
+                            );
+                          }
+                          return null;
+                        })}
+                    </div>
+                    <button
+                      className="inline-flex items-center  text-lg font-medium text-gray-700"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setOpenAccessZone(!openAccessZone);
+                      }}
+                    >
+                      {openAccessZone ? (
+                        <ChevronUp className="ml-2 h-6 w-6" />
+                      ) : (
+                        <ChevronDown className="ml-2 h-6 w-6" />
+                      )}
+                    </button>
+                  </div>
+                  {openAccessZone && (
+                    <div className="absolute left-0 right-0 top-[110%]  z-40   overflow-hidden rounded-lg ">
+                      <select
+                        className="selectscroll w-full border bg-white px-4 py-2 text-gray-700 outline-none"
+                        multiple
+                        onChange={handleAccessZoneChange}
+                        value={selectedAccessZones.map(String)}
+                      >
+                        {accessZones?.accessZones?.map((zone) => (
+                          <option
+                            className="relative my-2 w-full rounded px-2 py-1"
+                            key={zone.zone_id}
+                            value={zone.zone_id}
+                            style={{
+                              backgroundColor:
+                                zone.access_zone_color || '#FFFFFF',
+                              color: getTextColor(
+                                String(zone.access_zone_color || '#FFFFFF')
+                              ),
+                              border: '1px solid #ccc'
+                            }}
+                            onClick={() => {
+                              setSelectedRoleItems((prev: any) => {
+                                const exists = prev.some(
+                                  (prevItem: any) => prevItem === zone.zone_id
+                                );
+
+                                if (exists) {
+                                  return prev.filter(
+                                    (prevItem: any) => prevItem !== zone.zone_id
+                                  );
+                                } else {
+                                  return [...prev, Number(zone.zone_id)];
+                                }
+                              });
+                            }}
+                          >
+                            {zone.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+
                 {fieldNames.includes('Phone Number') && (
                   <div className="mb-2">
                     <PhoneInput
                       country="qa"
                       placeholder="Phone Number"
                       excludeCountries={['il']}
-                      onChange={(value) => setPhoneNumber(value)}
+                      onChange={(value: string) => {
+                        setPhoneNumber(value);
+                        validatePhoneNumber(value);
+                      }}
                       inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
                       buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"
                       containerClass="phone-input-container !rounded-lg"
