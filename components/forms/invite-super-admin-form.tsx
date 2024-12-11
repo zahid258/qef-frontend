@@ -91,8 +91,8 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
 
       <p className="mb-5 text-gray-600">
         Super Admins have full control over the system, including the ability to
-        manage all existing accounts, invite new users, and remove or edit
-        users.
+        manage all existing accounts, invite new people, and remove or edit
+        people.
       </p>
 
       <form onSubmit={handleSendInvite} className="space-y-4">

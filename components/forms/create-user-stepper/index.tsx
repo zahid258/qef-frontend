@@ -33,7 +33,7 @@ interface UserDetailsProps {
 const steps = [
   'Creation Options',
   'Sub-Role Categories',
-  'Fill out user information'
+  'Fill out Individual information'
 ];
 
 const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
@@ -91,7 +91,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   useEffect(() => {
     if (isSuccess) {
-      toast.success('User created successfully.');
+      toast.success('Individual created successfully.');
     }
   }, [isSuccess]);
 
@@ -137,7 +137,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         nationality: nationality,
         gender: gender
       });
-      toast.success('User created successfully');
+      toast.success('Individual created successfully');
       onClose();
     } catch (error: any) {
       toast.error(error?.message);
@@ -172,7 +172,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     <div className="w-full">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="mb-2 text-xl text-gray-800">Create New User</h2>
+        <h2 className="mb-2 text-xl text-gray-800">Create New Individual</h2>
         <button className="focus:outline-none" onClick={onClose}>
           <X className="text-gray-600" />
         </button>
@@ -213,8 +213,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       {currentStep === 0 && (
         <div className="flex min-h-[520px] flex-col py-4">
           <p className="mb-3 text-sm text-gray-600">
-            Choose how you would like to create the new user. You can either
-            create a user manually or import user data from a file.
+            Choose how you would like to create the new individual. You can either
+            create a individual manually or import individual data from a file.
           </p>
 
           <div className="flex h-full flex-1 flex-col gap-y-3">
@@ -225,17 +225,17 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
               <Image
                 src={ManualSVG}
                 className="size-16"
-                alt="Add User Manually"
+                alt="Add Individual Manually"
               />
-              <span className="text-gray-700">Manually create a new user</span>
+              <span className="text-gray-700">Manually create a new individual</span>
             </button>
 
             <button
               onClick={handleImportUsers}
               className="flex flex-1 flex-col items-center justify-center rounded-lg border border-gray-200 bg-white p-4 hover:bg-gray-100"
             >
-              <Image src={ImportSVG} className="size-16" alt="Import Users" />
-              <span className="text-gray-700">Import users</span>
+              <Image src={ImportSVG} className="size-16" alt="Import People" />
+              <span className="text-gray-700">Import People</span>
             </button>
           </div>
 
@@ -252,8 +252,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       {currentStep === 1 && (
         <div className="flex min-h-[520px] flex-col">
           <p className="mb-3 text-sm text-gray-600">
-            Select the appropriate role categories for this user. Role
-            categories determine the user&apos;s permissions and access levels
+            Select the appropriate role categories for this individual. Role
+            categories determine the individual&apos;s permissions and access levels
             within the system.
           </p>
 
@@ -339,7 +339,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
             {fieldNames.length > 0 ? (
               <>
                 <p className="mb-3 text-sm text-gray-600">
-                  Please fill in the user&apos;s personal information
+                  Please fill in the individual&apos;s personal information
                   accurately. Ensure all required fields are completed with the
                   correct details.
                 </p>
@@ -593,7 +593,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
             ) : (
               <p className="text-center text-gray-600">
                 Please create a registration form this role category. Then you
-                are able to create user in this role category.
+                are able to create individual in this role category.
               </p>
             )}
           </div>
@@ -625,7 +625,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         </div>
       )}
       <DiscardChangesModal
-        entityName="Create Users"
+        entityName="Create People"
         closeModal={() => setDiscardModal(false)}
         isModalOpen={discardModal}
         handleDiscard={handleDiscardFields}

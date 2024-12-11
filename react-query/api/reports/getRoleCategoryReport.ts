@@ -26,7 +26,7 @@ export const getRoleCategoryReport = async (
       return {
         statusCode: response.status,
         body: {
-          message: 'No user registration report found'
+          message: 'No individual registration report found'
         }
       };
     }
@@ -40,7 +40,7 @@ export const getRoleCategoryReport = async (
     return {
       statusCode: 500,
       body: {
-        message: 'Failed to fetch user registration report'
+        message: 'Failed to fetch individual registration report'
       }
     };
   }

@@ -141,10 +141,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
         userId: user.userId,
         ...formDataPayload
       });
-      toast.success('User updated successfully.');
+      toast.success('Individual updated successfully.');
       onClose();
     } catch (error) {
-      toast.error('Error updating user. Please try again.');
+      toast.error('Error updating individual. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -202,7 +202,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       {/* Header */}
       <div className="mb-4 flex items-center justify-between pb-3">
         <h2 className="text-xl font-semibold text-gray-800">
-          Edit User Details
+          Edit Individual Details
         </h2>
         <button className="focus:outline-none" onClick={onClose}>
           <X className="text-gray-600" />
@@ -527,13 +527,13 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
         isModalOpen={isSaveModalOpen}
         closeModal={() => setIsSaveModalOpen(false)}
         handleSave={handleSave}
-        entityName="User"
+        entityName="Individual"
       />
       <DiscardChangesModal
         handleDiscard={handleDiscard}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setIsDiscardModalOpen(false)}
-        entityName="User"
+        entityName="Individual"
       />
     </>
   );

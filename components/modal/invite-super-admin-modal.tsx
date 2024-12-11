@@ -27,26 +27,26 @@ const InviteSuperAdminModal = ({
         </DialogHeader>
         <div className="text-sm text-gray-700">
           <p>
-            You are about to invite this user to become a Super Admin. Super
+            You are about to invite this individual to become a Super Admin. Super
             Admins have full control over the system, including the ability to
-            manage all existing accounts, invite new users, and remove or edit
-            users.
+            manage all existing accounts, invite new people, and remove or edit
+            people.
           </p>
           <br />
           <p>
-            By confirming this action, you will grant the user these privileges.
+            By confirming this action, you will grant the individual these privileges.
             Please note that even after the invitation, you will have the option
             to temporarily disable their account or permanently revoke their
             access and delete their account later if necessary.
           </p>
           <br />
           <p>
-            Do you want to proceed with inviting this user to be a Super Admin?
+            Do you want to proceed with inviting this individual to be a Super Admin?
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button onClick={handleInviteUser} className="w-full">
-            Invite user
+            Invite individual
           </Button>
           <Button variant="faded" onClick={closeModal} className="w-full">
             Cancel

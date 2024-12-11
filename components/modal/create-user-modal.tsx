@@ -28,11 +28,11 @@ const CreateUserModal = ({ isModalOpen, closeModal }: CreateUserModalProps) => {
       <DialogContent className="bg-white text-black">
         <DialogHeader>
           <DialogTitle className="text-2xl font-medium text-black">
-            Create New User
+            Create New Individual
           </DialogTitle>
         </DialogHeader>
         <div className="mb-4 text-sm text-gray-700">
-          Follow these steps to create a new user account. You&apos;ll be guided through selecting user roles, setting permissions, and entering user information.
+          Follow these steps to create a new individual account. You&apos;ll be guided through selecting individual roles, setting permissions, and entering individual information.
         </div>
         <div className="mb-6 flex justify-center space-x-4">
           {[1, 2, 3].map((item) => (
@@ -56,14 +56,14 @@ const CreateUserModal = ({ isModalOpen, closeModal }: CreateUserModalProps) => {
             >
               <div className="flex items-center justify-center space-x-2">
                 <span>➕</span>
-                <span>Manually create a new user</span>
+                <span>Manually create a new individual</span>
               </div>
             </Button>
           </Link>
           <Button variant="faded" onClick={navigateToImport} className="w-full">
             <div className="flex items-center justify-center space-x-2">
               <span>⬇️</span>
-              <span>Import users</span>
+              <span>Import People</span>
             </div>
           </Button>
           <Button onClick={closeModal} className="w-full">

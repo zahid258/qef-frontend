@@ -106,7 +106,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
                   />
                 </svg>
                 <span>
-                  Admin users do not have permission to create new badges.
+                  Admin people do not have permission to create new badges.
                   Please contact a Super Admin for badge-related requests.
                 </span>
               </div>

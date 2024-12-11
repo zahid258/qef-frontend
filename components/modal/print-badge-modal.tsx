@@ -69,7 +69,7 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
       <DialogContent className="max-w-3xl bg-white text-black">
         <DialogHeader className="!flex-row">
           <DialogTitle className="text-xl font-medium text-black">
-            Print User Badge
+            Print Individual Badge
           </DialogTitle>
         </DialogHeader>
         <div className="flex space-x-0 lg:flex-row lg:space-x-4">
@@ -98,7 +98,7 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
               </div>
             </div>
             <div className="space-y-2 rounded-lg bg-charcoal p-4">
-              <h3 className="text-xs text-gray-500">USER DETAILS</h3>
+              <h3 className="text-xs text-gray-500">INDIVIDUAL DETAILS</h3>
               <div>
                 <p>Registration No.: {user?.regNumber || ''}</p>
                 <p>Name: {user?.name}</p>

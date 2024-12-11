@@ -7,7 +7,7 @@ export const toastConfig = {
 
 export const infoToast = (rows: number) => {
   toast(
-    `Your import of ${rows} rows is currently in progress. You can continue using other features while we finish importing the new users. We’ll notify you once the process is complete.`,
+    `Your import of ${rows} rows is currently in progress. You can continue using other features while we finish importing the new people. We’ll notify you once the process is complete.`,
     {
       icon: 'ℹ️',
       style: {
@@ -25,7 +25,7 @@ export const infoToast = (rows: number) => {
 
 export const successToast = (rows: number) => {
   toast.success(
-    `Successfully imported ${rows} new users. Role Category Form links have been sent out for them to complete.`,
+    `Successfully imported ${rows} new People. Role Category Form links have been sent out for them to complete.`,
     {
       style: {
         fontSize: '16px',

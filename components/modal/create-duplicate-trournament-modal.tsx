@@ -26,7 +26,7 @@ const CreateDuplicateTournamentModal = ({
             following actions that will occur if you proceed:
             <div className="pl-4">
               <li>
-                All Users (Admins, Supervisors, Individuals) will be disabled by
+                All People (Admins, Supervisors, Individuals) will be disabled by
                 default. You will need to manually reactivate them as required
               </li>
               <li>
@@ -35,7 +35,7 @@ const CreateDuplicateTournamentModal = ({
                 conflicts
               </li>
               <li>A new URL will be created for the new Dashboard.</li>
-              <li>All users will receive a new unique registration number.</li>
+              <li>All people will receive a new unique registration number.</li>
             </div>
             Do you want to proceed with duplicating the tournament?
           </ul>

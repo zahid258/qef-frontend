@@ -61,7 +61,7 @@ export const registerUser = async (data: RegisterUserPayload) => {
 
     return response.data;
   } catch (error: any) {
-    const errorMessage = error?.response?.data?.message || 'Failed to create User';
+    const errorMessage = error?.response?.data?.message || 'Failed to create individual';
     throw new Error(errorMessage);
   }
 };

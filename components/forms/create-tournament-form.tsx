@@ -8,7 +8,6 @@ import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { LocationSelector } from '@/components/ui/location-selector';
 import { ERROR_MESSAGES } from '@/constants/errorMessage';
 import { useCreateTournament } from '@/react-query/hooks/tournament/useCreateTournament';
 import DateRangeSelector from '../date-range-picker-calander';
@@ -244,17 +243,31 @@ const CreateTournamentForm = () => {
             {tournamentShortName.toLowerCase().replace(/\s+/g, '-')}
           </p>
         </div>
-        <div className="mb-4">
-          <label className="mb-1 block text-sm font-medium text-gray-700">
-            Location
-          </label>
-          <LocationSelector
+        {/* Location */}
+        <div>
+          <Input
+            label="Location"
+            placeholder="Doha, Qatar"
+            className={`mt-1 w-full bg-white ${
+              errors.location && 'border-red-500'
+            }`}
             value={location}
-            onChange={(location) =>
-              setLocation(location)
-            }
-            className="w-full"
+            onChange={(e) => {
+              const updatedLocation = e.target.value.replace(
+                /[^a-zA-Z,\s]/g,
+                ''
+              );
+
+              setLocation(updatedLocation);
+
+              if (errors.location) {
+                setErrors((prev) => ({ ...prev, location: '' }));
+              }
+            }}
           />
+          {errors.location && (
+            <p className="text-sm text-red-500">{errors.location}</p>
+          )}
         </div>
         <div className="flex gap-5">
           <Input

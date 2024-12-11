@@ -98,7 +98,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
           {usersToDisplay.length === 0 ? (
             <tr>
               <td colSpan={3} className="p-4 text-center text-gray-400">
-                No available users.
+                No available People.
               </td>
             </tr>
           ) : (

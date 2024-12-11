@@ -28,7 +28,7 @@ export const getRejectedUsersReport = async (
       return {
         statusCode: response.status,
         body: {
-          message: 'No rejected users report found'
+          message: 'No rejected People report found'
         }
       };
     }

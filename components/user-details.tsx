@@ -42,7 +42,7 @@ const UserDetails = ({
       userId: typeof userId === 'number' ? userId : +userId,
       status: 'pending'
     });
-    toast.success('User disabled successfully.');
+    toast.success('Individual disabled successfully.');
     setIsModalOpen(false);
   };
 
@@ -50,7 +50,7 @@ const UserDetails = ({
     <div className="no-scrollbar h-auto w-full overflow-auto">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="mb-2 text-xl text-gray-800">User Details</h2>
+        <h2 className="mb-2 text-xl text-gray-800">Individual Details</h2>
         <button className="focus:outline-none" onClick={onClose}>
           <X className="text-gray-600" />
         </button>

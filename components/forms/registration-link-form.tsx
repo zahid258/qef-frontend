@@ -131,7 +131,7 @@ export default function RegistrationForm() {
 
   useEffect(() => {
     if (registrationSuccess) {
-      toast.success('User registered successfully.');
+      toast.success('Individual registered successfully.');
       window.location.href = '/registration-filled';
     }
   }, [registrationSuccess]);

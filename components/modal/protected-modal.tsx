@@ -20,8 +20,8 @@ const ProtectedModal = ({
         </DialogHeader>
         <div className="text-sm text-gray-700">
           <p>
-            This user has been assigned to a Protected Access zone .you do not
-            have permission to approve this user into the tournament.
+            This individual has been assigned to a Protected Access zone .you do not
+            have permission to approve this individual into the tournament.
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">

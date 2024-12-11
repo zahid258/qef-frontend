@@ -27,7 +27,7 @@ const EnableSuperAdminModal = ({
           <p>
             Important: You are about to grant super admin privileges to this
             account. This will provide complete system access with the highest
-            level of administrative rights, including user management, system
+            level of administrative rights, including individual management, system
             configuration, and security controls. Please ensure this action is
             authorized and the account holder is trusted with these critical
             permissions.

@@ -30,7 +30,7 @@ const DeleteEntityModal = ({
         <div className="text-sm text-gray-700">
           <p>
             This action is permanent and will delete the {entityName}, revoking
-            all users&apos; access. Are you sure you want to delete this{' '}
+            all people&apos; access. Are you sure you want to delete this{' '}
             {entityName}?
           </p>
         </div>

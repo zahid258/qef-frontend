@@ -616,7 +616,7 @@ const SupervisorAddSubRoleCategories: React.FC<
       {/* Discard Modal */}
       <DiscardChangesModal
         supervisor={true}
-        entityName="User List ?"
+        entityName="Individual List ?"
         isModalOpen={discardChanges}
         closeModal={() => setIsDiscardChanges(false)}
         handleDiscard={handleDiscard}
@@ -624,7 +624,7 @@ const SupervisorAddSubRoleCategories: React.FC<
 
       <SaveChangesModal
         supervisor={true}
-        entityName="User List ?"
+        entityName="Individual List ?"
         isModalOpen={saveChanges}
         closeModal={() => setIsSaveChanges(false)}
         handleSave={handleSubmit}
