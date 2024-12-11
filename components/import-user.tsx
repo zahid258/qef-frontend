@@ -3,8 +3,9 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
+import { X } from 'lucide-react';
 import { CustomUser } from '@/auth.config';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
@@ -27,13 +28,66 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
   const { role: userRole } = person;
 
   const [file, setFile] = useState<File | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
 
   const { mutateAsync: createUsers, isPending: createUsersPending } =
     useCreateUsers({ token });
 
+  const validateFile = (file: File): boolean => {
+    const allowedExtensions = ['.csv', '.xlsx', '.xls'];
+    const fileExtension = file.name.toLowerCase().substring(file.name.lastIndexOf('.'));
+    
+    if (!allowedExtensions.includes(fileExtension)) {
+      toast.error('Please upload a CSV or Excel file');
+      return false;
+    }
+
+    const maxSize = 5 * 1024 * 1024;
+
+    if (file.size > maxSize) {
+      toast.error('File size should be less than 5MB');
+      return false;
+    }
+
+    return true;
+  };
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files ? event.target.files[0] : null;
-    setFile(selectedFile);
+
+    if (selectedFile && validateFile(selectedFile)) {
+      setFile(selectedFile);
+    }
+    event.target.value = '';
+  };
+
+  const handleDragOver = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+
+    const droppedFile = e.dataTransfer.files[0];
+
+    if (droppedFile && validateFile(droppedFile)) {
+      setFile(droppedFile);
+    }
+  }, []);
+
+  const handleRemoveFile = () => {
+    setFile(null);
   };
 
   const handleImport = async () => {
@@ -42,6 +96,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
       return;
     }
 
+    setIsUploading(true);
     const formData = new FormData();
     formData.append('file', file);
     formData.append('tournamentId', tournamentId?.toString() ?? '');
@@ -59,6 +114,8 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
       router.push('/dashboard/users');
     } catch (error) {
       toast.error('Error creating users');
+    } finally {
+      setIsUploading(false);
     }
   };
 
@@ -67,10 +124,17 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
       <div className="flex h-full w-2/3 flex-col">
         <h2 className="text-xl font-semibold text-gray-800">Create New User</h2>
 
-        <div className="mt-6 flex min-h-[85vh] flex-col items-center justify-center rounded-lg border-2 border-dashed bg-white p-6">
+        <div
+          className={`mt-6 flex min-h-[85vh] flex-col items-center justify-center rounded-lg border-2 ${
+            isDragging ? 'border-maroon bg-maroon/5' : 'border-dashed'
+          } bg-white p-6 transition-colors duration-200`}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
           <input
             type="file"
-            accept=".csv"
+            accept=".csv,.xlsx,.xls"
             onChange={handleFileChange}
             className="hidden"
             id="file-upload"
@@ -93,21 +157,41 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
                   className="inline size-5"
                 />
                 <p>{file ? file.name : 'No file added'}</p>
+                {file && (
+                  <button
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleRemoveFile();
+                    }}
+                    className="ml-2 rounded-full p-1 hover:bg-gray-100"
+                  >
+                    <X className="h-4 w-4 text-gray-500" />
+                  </button>
+                )}
               </div>
             </div>
           </label>
         </div>
 
-        <div className="mt-6 flex">
+        <div className="mt-6 flex justify-between">
           <Button variant="faded" onClick={onBack}>
             Back
           </Button>
+          {file && (
+            <Button
+              variant="faded"
+              disabled={!file || isUploading || createUsersPending}
+              onClick={handleImport}
+            >
+              {createUsersPending || isUploading ? <ButtonLoader /> : 'Import'}
+            </Button>
+          )}
         </div>
       </div>
 
       <div className="flex w-1/3 flex-col p-6">
         <p className="mb-4 text-gray-600">
-          Super Admins can upload users in bulk using an Excel or CSV file. The
+          Super Admins can upload users in bulk using a CSV file. The
           file must contain mandatory fields:
         </p>
         <ul className="mb-4 list-inside list-disc text-gray-600">
@@ -122,19 +206,8 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
           <Link href="/template.csv" className="text-maroon underline">
             here
           </Link>{' '}
-          to download the “Import Users Template”.
+          to download the &quot;Import Users Template&quot;.
         </p>
-
-        {/* Import Button */}
-      </div>
-      <div className="mt-auto flex justify-end">
-        {createUsersPending ? (
-          <ButtonLoader />
-        ) : (
-          <Button variant="faded" disabled={!file} onClick={handleImport}>
-            Import
-          </Button>
-        )}
       </div>
     </div>
   );

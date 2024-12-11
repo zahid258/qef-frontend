@@ -23,6 +23,7 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 
 interface UserDetailsProps {
@@ -419,7 +420,10 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       country="qa"
                       placeholder="Phone Number"
                       excludeCountries={['il']}
-                      onChange={(value) => setPhoneNumber(value)}
+                      onChange={(value: string) => {
+                        setPhoneNumber(value);
+                        validatePhoneNumber(value);
+                      }}
                       inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
                       buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"
                       containerClass="phone-input-container !rounded-lg"
