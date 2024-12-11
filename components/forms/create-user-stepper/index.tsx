@@ -146,6 +146,14 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       return;
     }
 
+     // Validate phone number if it's included in the form
+     if (fieldNames.includes('Phone Number') && phoneNumber) {
+      if (!validatePhoneNumber(phoneNumber)) {
+        toast.error('Please enter a valid phone number');
+        return;
+      }
+    }
+
     try {
       await registerUser({
         email,

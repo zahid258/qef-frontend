@@ -122,10 +122,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     }
 
     // Validate phone number if it's included in the form
-    if (fieldNames.includes('Phone Number')) {
+    if (fieldNames.includes('Phone Number') && formData.phoneNumber) {
       if (!validatePhoneNumber(formData.phoneNumber)) {
-        toast.error('Invalid phone number.');
-        setIsSubmitting(false);
+        toast.error('Please enter a valid phone number');
         return;
       }
     }
