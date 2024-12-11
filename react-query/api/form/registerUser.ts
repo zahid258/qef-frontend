@@ -15,10 +15,11 @@ interface RegisterUserPayload {
   status?: boolean;
   tournamentId?: string;
   tournamentName?: string;
-  affiliation?: string; 
-  nationality?: string; 
+  affiliation?: string;
+  nationality?: string;
   gender?: string;
-  externalForm?: boolean      
+  externalForm?: boolean;
+  accessZones?: number[];
 }
 
 export const registerUser = async (data: RegisterUserPayload) => {
@@ -49,19 +50,27 @@ export const registerUser = async (data: RegisterUserPayload) => {
       formData.append('profileImage', data.profileImage);
     }
 
+    // Append access zones (if provided)
+    if (data.accessZones?.length) {
+      data.accessZones.forEach((zoneId) => {
+        formData.append('accessZones[]', String(zoneId));
+      });
+    }
+
     const response = await fetcher.post(
       `/api/v1/form/${data.roleCategoryId}/register-user`,
       formData,
       {
         headers: {
-          'Content-Type': 'multipart/form-data',
-        },
+          'Content-Type': 'multipart/form-data'
+        }
       }
     );
 
     return response.data;
   } catch (error: any) {
-    const errorMessage = error?.response?.data?.message || 'Failed to create User';
+    const errorMessage =
+      error?.response?.data?.message || 'Failed to create User';
     throw new Error(errorMessage);
   }
 };

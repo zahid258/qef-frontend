@@ -4,7 +4,7 @@ import {
   UseMutationResult,
   useQueryClient
 } from '@tanstack/react-query';
-import { updateUserProfile } from '@/react-query/api/users/updateUserProfile'; 
+import { updateUserProfile } from '@/react-query/api/users/updateUserProfile';
 
 interface UseUpdateUserProfileOptions {
   userId: string;
@@ -20,18 +20,21 @@ interface UseUpdateUserProfileOptions {
   nationality?: string;
   gender?: string;
   affiliation?: string;
-  roleCategoryId?: string; 
+  roleCategoryId?: string;
   subRoleCategoryId?: string;
-  perviousSubCategoryId?: string; 
+  perviousSubCategoryId?: string;
   profileImage?: File | undefined;
+  accessZones?: number[];
 }
 
 interface UpdateUserProfileResponse {
   message: string;
-  data: any; 
+  data: any;
 }
 
-export const useUpdateUserProfile = (token: string): UseMutationResult<
+export const useUpdateUserProfile = (
+  token: string
+): UseMutationResult<
   UpdateUserProfileResponse,
   Error,
   UseUpdateUserProfileOptions
@@ -40,10 +43,11 @@ export const useUpdateUserProfile = (token: string): UseMutationResult<
 
   return useMutation({
     mutationKey: ['updateUserProfile'],
-    mutationFn: (data: UseUpdateUserProfileOptions) => updateUserProfile(data, token),
+    mutationFn: (data: UseUpdateUserProfileOptions) =>
+      updateUserProfile(data, token),
     onSuccess: () => {
       queryClient.refetchQueries({
-        queryKey: ['users'], 
+        queryKey: ['users']
       });
     }
   });
