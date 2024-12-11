@@ -310,22 +310,25 @@ const AccessZoneTable = ({
                       'Delete Access Zone',
                       'Enable Disable Access Zone',
                       'Update Access Zone'
-                    ]) && (
-                      <td className="relative p-4 text-right">
-                        <AccessZoneTableDropdown
-                          showDelete={zone?.status != 'active'}
-                          onEditClick={() => onEditClick(zone)}
-                          openEnableModal={() => openEnableModal(zone.zone_id)}
-                          openDisableModal={() =>
-                            openDisableModal(zone.zone_id)
-                          }
-                          openVerifyIdentityModal={() =>
-                            openVerifyIdentityModal(zone.zone_id)
-                          }
-                          zone={zone}
-                        />
-                      </td>
-                    )}
+                    ]) &&
+                      zone.status !== 'infinity' && (
+                        <td className="relative p-4 text-right">
+                          <AccessZoneTableDropdown
+                            showDelete={zone?.status !== 'active'}
+                            onEditClick={() => onEditClick(zone)}
+                            openEnableModal={() =>
+                              openEnableModal(zone.zone_id)
+                            }
+                            openDisableModal={() =>
+                              openDisableModal(zone.zone_id)
+                            }
+                            openVerifyIdentityModal={() =>
+                              openVerifyIdentityModal(zone.zone_id)
+                            }
+                            zone={zone}
+                          />
+                        </td>
+                      )}
                   </tr>
                 ))
             ) : (

@@ -9,6 +9,7 @@ import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import DiscardChangesModal from './modal/discard-changes-modal';
@@ -438,9 +439,10 @@ const SupervisorAddSubRoleCategories: React.FC<
                         value={user.phoneNumber || ''}
                         excludeCountries={['il']}
                         placeholder="Phone Number"
-                        onChange={(value: string) =>
-                          handleInputChange(index, 'phoneNumber', value)
-                        }
+                        onChange={(value: string) => {
+                          handleInputChange(index, 'phoneNumber', value);
+                          validatePhoneNumber(value);
+                        }}
                         inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
                         buttonClass="!bg-white !border-r-2 !border-gray-300 !h-14 !pt-3 !rounded-l-lg"
                         containerClass="phone-input-container"

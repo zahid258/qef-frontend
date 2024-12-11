@@ -460,7 +460,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                           )}
                         </div>
                         <div className="absolute z-40 hidden  rounded-lg border bg-gray-100 p-2 text-center shadow-lg group-hover:block">
-                        people with icons are assigned to a protected access
+                          people with icons are assigned to a protected access
                           zone
                         </div>
                       </div>
@@ -492,7 +492,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                     >
                       <ThreeDotsButton onClick={() => toggleDropdown(index)} />
                       {dropdownStates[index] && (
-                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
+                        <div className="absolute right-0 z-10 mt-2 w-56 rounded-lg border border-gray-300 bg-white shadow-md">
                           <ul className="flex flex-col">
                             <li className="hover:bg-gray-100">
                               <button

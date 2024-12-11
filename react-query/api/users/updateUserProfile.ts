@@ -18,6 +18,7 @@ interface UpdateUserPayload {
   subRoleCategoryId?: string;
   perviousSubCategoryId?: string;
   profileImage?: File | undefined;
+  accessZones?: number[];
 }
 
 export const updateUserProfile = async (
@@ -32,7 +33,7 @@ export const updateUserProfile = async (
     formData.append('firstName', data.first_name || '');
     formData.append('lastName', data.last_name || '');
     formData.append('phoneNumber', data.phone_number || '');
-    formData.append('designation', data.designation  || '');
+    formData.append('designation', data.designation || '');
     formData.append('passportNumber', data.national_id || '');
     formData.append('arbFirstName', data.arb_first_name || '');
     formData.append('arbLastName', data.arb_last_name || '');
@@ -47,6 +48,13 @@ export const updateUserProfile = async (
     // Append image file (if provided)
     if (data.profileImage) {
       formData.append('profileImage', data.profileImage);
+    }
+
+    // Append access zones (if provided)
+    if (data.accessZones?.length) {
+      data.accessZones.forEach((zoneId) => {
+        formData.append('accessZones[]', String(zoneId));
+      });
     }
 
     const response = await fetcher.put(
