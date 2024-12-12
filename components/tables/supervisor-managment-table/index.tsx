@@ -30,10 +30,10 @@ import { Table, TableHeaders } from '@/components/ui/table';
 import ThreeDot from '@/components/ui/ThreeDot';
 import { useTournament } from '@/context/TournamentContext';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { formatDate } from '@/utils/formateDate';
 import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
-import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
+import { useEnableSupervisor } from '@/react-query/hooks/supervisor/useEnableSupervisor';
+import { useDisableSupervisor } from '@/react-query/hooks/supervisor/useDisableSupervisor';
 
 interface SupervisorManagmentTableProps {
   selectedSupervisor: any;
@@ -108,13 +108,21 @@ const SupervisorManagmentTable = ({
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
 
-  const handleEnableAdmin = (userId: number) => {
-    setSelectedUserId(userId);
+  const { mutateAsync: enableSupervisor } = useEnableSupervisor({
+    token
+  });
+
+  const { mutateAsync: disableSupervisor } = useDisableSupervisor({
+    token
+  });
+
+  const handleEnableSupervisor = (supervisorId: number) => {
+    setSelectedUserId(supervisorId);
     setIsEnableModalOpen(true);
   };
 
-  const handleDisableAdmin = (userId: number) => {
-    setSelectedUserId(userId);
+  const handleDisableSupervisor = (supervisorId: number) => {
+    setSelectedUserId(supervisorId);
     setIsDisableModalOpen(true);
   };
 
@@ -139,39 +147,29 @@ const SupervisorManagmentTable = ({
     }
   };
 
-  const {
-    mutate: updateAdminStatus,
-    isError,
-    isSuccess
-  } = useEnableDisableAdminUser({ token });
-
-  const onConfirmEnable = () => {
+  const onConfirmEnable = async () => {
     if (selectedUserId) {
-      updateAdminStatus({ userId: selectedUserId, status: 'approved' });
-
-      if (isSuccess) {
-        toast.success('Admin enabled successfully.');
+      try {
+        await enableSupervisor(selectedUserId);
+        toast.success('Supervisor enabled successfully.');
+      } catch (error: any) {
+        toast.error(error?.message);
+      } finally {
+        closeEnableModal();
       }
-
-      if (isError) {
-        toast.error('Admin not enabled');
-      }
-      closeEnableModal();
     }
   };
 
-  const onConfirmDisable = () => {
+  const onConfirmDisable = async () => {
     if (selectedUserId) {
-      updateAdminStatus({ userId: selectedUserId, status: 'pending' });
-
-      if (isSuccess) {
-        toast.success('Admin disabled successfully.');
+      try {
+        await disableSupervisor(selectedUserId);
+        toast.success('Supervisor disable successfully.');
+      } catch (error: any) {
+        toast.error(error?.message);
+      } finally {
+        closeDisableModal();
       }
-
-      if (isError) {
-        toast.error('Admin not disabled');
-      }
-      closeDisableModal();
     }
   };
 
@@ -183,20 +181,6 @@ const SupervisorManagmentTable = ({
   const closeVerifyIdentityModal = () => {
     setIsVerifyModalOpen(false);
   };
-
-  const { isSuccess: inviteSuccess, isError: inviteError } = useInviteAdmin();
-
-  useEffect(() => {
-    if (inviteSuccess) {
-      toast.success(
-        `Invitation has been sent. Once fully registered, their account will be enabled and active.`
-      );
-    }
-
-    if (inviteError) {
-      toast.error(`Failed to send invitation. Please try again.`);
-    }
-  }, [inviteSuccess, inviteError]);
 
   const handleDeleteAdmin = () => {
     deleteUser({ token, userId: selectedUserId });
@@ -361,7 +345,7 @@ const SupervisorManagmentTable = ({
                         {supervisor.status !== 'invited' && (
                           <DropdownMenuItem
                             onClick={() =>
-                              handleEnableAdmin(supervisor.user_id)
+                              handleEnableSupervisor(supervisor.user_id)
                             }
                             className="flex items-center space-x-2"
                           >
@@ -372,7 +356,7 @@ const SupervisorManagmentTable = ({
                         {supervisor.status !== 'invited' && (
                           <DropdownMenuItem
                             onClick={() =>
-                              handleDisableAdmin(supervisor.user_id)
+                              handleDisableSupervisor(supervisor.user_id)
                             }
                             className="flex items-center space-x-2"
                           >
