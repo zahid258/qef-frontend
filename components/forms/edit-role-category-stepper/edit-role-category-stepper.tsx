@@ -65,6 +65,7 @@ import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
+import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -142,6 +143,7 @@ export const EditRoleCategory: React.FC = () => {
   );
   const initialValuesRef = useRef<RoleCategoryFormValues | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const ulRef = useRef<HTMLUListElement | null>(null);
   const [openDropdownIndex, setOpenDropdownIndex] = useState<number | null>(
     null
   );
@@ -151,6 +153,12 @@ export const EditRoleCategory: React.FC = () => {
   >([]);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
   const [handleSaveModal, setHandleSaveModal] = useState(false);
+  const [subRoleNames, setSubRoleNames] = useState(['']);
+  const [emailSupervisor, setEmailSupervisor] = useState(['']);
+  const [filteredUsers, setFilteredUsers] =
+    useState<{ name: string; email: string }[]>();
+  const [dropDown, setIsDropDown] = useState('');
+  const [noResults, setNoResults] = useState<number | null>(null);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -167,6 +175,13 @@ export const EditRoleCategory: React.FC = () => {
     tournamentId: String(tournamentId)
   });
   const admins = adminsData?.adminUsers;
+
+  const { data: supervisorsData } = useGetSupervisors({
+    token,
+    tournamentId: String(tournamentId)
+  });
+
+  const supervisors = supervisorsData?.data || [];
 
   const [sortedFields, setSortedFields] = useState<
     Array<{
@@ -585,6 +600,19 @@ export const EditRoleCategory: React.FC = () => {
       document.removeEventListener('mousedown', handleOutsideClick);
     };
   }, []);
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (ulRef.current && !ulRef.current.contains(event.target as Node)) {
+        setIsDropDown('');
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+    };
+  }, []);
 
   const toggleDropdowns = (index: number) => {
     setOpenDropdownIndex((prev) => (prev === index ? null : index));
@@ -650,6 +678,79 @@ export const EditRoleCategory: React.FC = () => {
     } catch (error) {
       console.error('Error during bulk deletion:', error);
       toast.error('Failed to delete some sub-role categories.');
+    }
+  };
+
+  const handleNameEmail = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    type: string,
+    index: number
+  ) => {
+    const value = e.target.value;
+    setNoResults(index); // Track where no results were found
+
+    if (type === 'name') {
+      const updatedNames = [...subRoleNames];
+      updatedNames[index] = value; // Update only the specific name input at the given index
+      setSubRoleNames(updatedNames);
+      setIsDropDown('name');
+
+      // Filter users based on name
+      const filtered = supervisors.filter((user) =>
+        user.name.toLowerCase().includes(value.toLowerCase())
+      );
+      setFilteredUsers(filtered);
+
+      // Update the name in the form state
+      form.setValue(`subRoleCategories.${index}.supervisorName`, value);
+
+      // When a name is selected, also populate the corresponding email
+      const selectedSupervisor = supervisors.find(
+        (user) => user.name.toLowerCase() === value.toLowerCase()
+      );
+
+      if (selectedSupervisor) {
+        const updatedEmails = [...emailSupervisor];
+        updatedEmails[index] = selectedSupervisor.email;
+        setEmailSupervisor(updatedEmails);
+
+        // Update email in form state
+        form.setValue(
+          `subRoleCategories.${index}.supervisorEmail`,
+          selectedSupervisor.email
+        );
+      }
+    } else if (type === 'email') {
+      const updatedEmails = [...emailSupervisor];
+      updatedEmails[index] = value; // Update only the specific email input at the given index
+      setEmailSupervisor(updatedEmails);
+      setIsDropDown('email');
+
+      // Filter users based on email
+      const filtered = supervisors.filter((user) =>
+        user.email.toLowerCase().includes(value.toLowerCase())
+      );
+      setFilteredUsers(filtered);
+
+      // Update the email in the form state
+      form.setValue(`subRoleCategories.${index}.supervisorEmail`, value);
+
+      // When an email is selected, also populate the corresponding name
+      const selectedSupervisor = supervisors.find(
+        (user) => user.email.toLowerCase() === value.toLowerCase()
+      );
+
+      if (selectedSupervisor) {
+        const updatedNames = [...subRoleNames];
+        updatedNames[index] = selectedSupervisor.name;
+        setSubRoleNames(updatedNames);
+
+        // Update name in form state
+        form.setValue(
+          `subRoleCategories.${index}.supervisorName`,
+          selectedSupervisor.name
+        );
+      }
     }
   };
 
@@ -1450,52 +1551,260 @@ export const EditRoleCategory: React.FC = () => {
                         <FormField
                           control={control}
                           name={`subRoleCategories.${index}.supervisorName`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormControl>
-                                <Input
-                                  className="mt-1"
-                                  label="Name of Supervisor"
-                                  placeholder="Jason Stephen"
-                                  {...field}
-                                />
-                              </FormControl>
-                              <FormMessage>
-                                {
-                                  errors.subRoleCategories?.[index]
-                                    ?.supervisorName?.message
-                                }
-                              </FormMessage>
-                            </FormItem>
-                          )}
+                          render={({ field }) => {
+                            const handleSelectUser = (
+                              user: any,
+                              index: number
+                            ) => {
+                              if (dropDown === 'name') {
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
+
+                                // Populate the corresponding email when a name is selected
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
+                              } else if (dropDown === 'email') {
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
+
+                                // Populate the corresponding name when an email is selected
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
+                              }
+
+                              // Close the dropdown after selection
+                              setIsDropDown('');
+                            };
+
+                            return (
+                              <FormItem>
+                                <FormControl>
+                                  <div className="relative">
+                                    <Input
+                                      className="mt-1"
+                                      label="Name of Supervisor"
+                                      placeholder="Jason Stephen"
+                                      {...field}
+                                      value={subRoleNames[index]}
+                                      onChange={(e) =>
+                                        handleNameEmail(e, 'name', index)
+                                      }
+                                    />
+
+                                    {dropDown === 'name' &&
+                                      noResults === index &&
+                                      filteredUsers &&
+                                      filteredUsers.length > 0 && (
+                                        <ul
+                                          ref={ulRef}
+                                          className="absolute z-40 mt-1 max-h-40 w-full overflow-y-auto rounded-lg border bg-white shadow-lg"
+                                        >
+                                          {filteredUsers.map((user, idx) => (
+                                            <li
+                                              key={idx}
+                                              className="cursor-pointer p-2 text-left text-black hover:bg-gray-100"
+                                              onClick={() =>
+                                                handleSelectUser(user, index)
+                                              }
+                                            >
+                                              {user?.name}
+                                            </li>
+                                          ))}
+                                          {filteredUsers.length === 0 && (
+                                            <li className="p-2 text-gray-500">
+                                              No User found
+                                            </li>
+                                          )}
+                                        </ul>
+                                      )}
+                                    <button
+                                      className=" absolute  right-3 top-2  inline-flex items-center  text-lg font-medium text-gray-700"
+                                      onClick={() => {
+                                        setNoResults(index);
+                                        setIsDropDown('name');
+                                      }}
+                                    >
+                                      {dropDown === 'name' &&
+                                      noResults === index ? (
+                                        <ChevronUp className="ml-2 h-6 w-6" />
+                                      ) : (
+                                        <ChevronDown className="ml-2 h-6 w-6" />
+                                      )}
+                                    </button>
+                                  </div>
+                                </FormControl>
+                                <FormMessage>
+                                  {
+                                    errors.subRoleCategories?.[index]
+                                      ?.supervisorName?.message
+                                  }
+                                </FormMessage>
+                              </FormItem>
+                            );
+                          }}
                         />
                         {/* Supervisor Email */}
                         <FormField
                           control={control}
                           name={`subRoleCategories.${index}.supervisorEmail`}
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormControl>
-                                <Input
-                                  type="email"
-                                  className="mt-1"
-                                  label="Email Address of Supervisor"
-                                  placeholder="jstephen@novalabs-qa.com"
-                                  {...field}
-                                  onChange={(e) => {
-                                    const value = e.target.value.toLowerCase();
-                                    field.onChange(value);
-                                  }}
-                                />
-                              </FormControl>
-                              <FormMessage>
-                                {
-                                  errors.subRoleCategories?.[index]
-                                    ?.supervisorEmail?.message
-                                }
-                              </FormMessage>
-                            </FormItem>
-                          )}
+                          render={({ field }) => {
+                            const handleSelectUser = (
+                              user: any,
+                              index: number
+                            ) => {
+                              if (dropDown === 'name') {
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
+
+                                // Populate the corresponding email when a name is selected
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
+                              } else if (dropDown === 'email') {
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
+
+                                // Populate the corresponding name when an email is selected
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
+                              }
+
+                              // Close the dropdown after selection
+                              setIsDropDown('');
+                            };
+
+                            return (
+                              <FormItem>
+                                <FormControl>
+                                  <div className="relative">
+                                    <Input
+                                      type="email"
+                                      className="mt-1"
+                                      label="Email Address of Supervisor"
+                                      placeholder="jstephen@novalabs-qa.com"
+                                      {...field}
+                                      value={emailSupervisor[index]}
+                                      onChange={(e) =>
+                                        handleNameEmail(e, 'email', index)
+                                      }
+                                    />
+
+                                    {dropDown === 'email' &&
+                                      noResults === index &&
+                                      filteredUsers &&
+                                      filteredUsers.length > 0 && (
+                                        <ul
+                                          ref={ulRef}
+                                          className="absolute z-40 mt-1 max-h-40 w-full overflow-y-auto rounded-lg border bg-white shadow-lg"
+                                        >
+                                          {filteredUsers.map((user, idx) => (
+                                            <li
+                                              key={idx}
+                                              className="cursor-pointer p-2 text-left text-black hover:bg-gray-100"
+                                              onClick={() =>
+                                                handleSelectUser(user, index)
+                                              }
+                                            >
+                                              {user?.email}
+                                            </li>
+                                          ))}
+                                          {filteredUsers.length === 0 && (
+                                            <li className="p-2   text-gray-500">
+                                              No User found
+                                            </li>
+                                          )}
+                                        </ul>
+                                      )}
+                                    {dropDown === 'email' &&
+                                      noResults === index &&
+                                      filteredUsers &&
+                                      filteredUsers.length > 0 && (
+                                        <ul
+                                          ref={ulRef}
+                                          className="absolute z-40 mt-1 max-h-40 w-full overflow-y-auto rounded-lg border bg-white shadow-lg"
+                                        >
+                                          {filteredUsers.map((user, idx) => (
+                                            <li
+                                              key={idx}
+                                              className="cursor-pointer p-2 text-left text-black hover:bg-gray-100"
+                                              onClick={() =>
+                                                handleSelectUser(user, index)
+                                              }
+                                            >
+                                              {user?.email}
+                                            </li>
+                                          ))}
+                                          {filteredUsers.length === 0 && (
+                                            <li className="p-2 text-gray-500">
+                                              No User found
+                                            </li>
+                                          )}
+                                        </ul>
+                                      )}
+                                    <button
+                                      className=" absolute  right-3 top-2  inline-flex items-center  text-lg font-medium text-gray-700"
+                                      onClick={() => {
+                                        setNoResults(index);
+                                        setIsDropDown('email');
+                                      }}
+                                    >
+                                      {dropDown === 'email' &&
+                                      noResults === index ? (
+                                        <ChevronUp className="ml-2 h-6 w-6" />
+                                      ) : (
+                                        <ChevronDown className="ml-2 h-6 w-6" />
+                                      )}
+                                    </button>
+                                  </div>
+                                </FormControl>
+                                <FormMessage>
+                                  {
+                                    errors.subRoleCategories?.[index]
+                                      ?.supervisorEmail?.message
+                                  }
+                                </FormMessage>
+                              </FormItem>
+                            );
+                          }}
                         />
                       </div>
                     );

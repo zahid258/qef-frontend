@@ -214,6 +214,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       fileInput.value = ''; 
     }
   };
+
   const isFormEmpty = (): boolean => {
     const {
       firstName,
