@@ -4,6 +4,7 @@ import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
+import Loading from '@/app/loading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { COUNTRIES, GENDERS } from '@/constants/country';
@@ -29,6 +30,7 @@ export default function RegistrationForm() {
   const [subRoleCategories, setSubRoleCategories] = useState<any[]>([]);
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
 
+  // Get roleCategory from URL on mount
   useEffect(() => {
     const queryParams = new URLSearchParams(window.location.search);
     const id = queryParams.get('roleCategory');
@@ -41,20 +43,47 @@ export default function RegistrationForm() {
     isSuccess: registrationSuccess
   } = useRegisterUser();
 
-  const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
+  const { 
+    data: formFieldsData, 
+    isLoading, 
+    error 
+  } = useGetFormFieldsForRoleCategory({
     roleCategoryId: roleCategoryId || ''
   });
 
-  const fieldNames: string[] =
-    formFieldsData?.formFields.map((field) => field.field_name) || [];
+  useEffect(() => {
+    if (registrationSuccess) {
+      toast.success('User registered successfully.');
+      window.location.href = '/registration-filled';
+    }
+  }, [registrationSuccess]);
 
   useEffect(() => {
-    if (formFieldsData) {
+    if (isLoading) {
+      return;
+    }
+
+    if (error && !formFieldsData) {
+      window.location.replace('/registration-error');
+      return;
+    }
+
+    if(formFieldsData){
       setSubRoleCategories(formFieldsData.subRoleCategories || []);
       setTournamentName(formFieldsData.tournamentName);
       setRoleCategory(formFieldsData.roleCategory);
     }
-  }, [formFieldsData]);
+  }, [isLoading, formFieldsData, error]);
+
+  if (isLoading) {
+    return <Loading />;
+  }
+
+  if (!formFieldsData?.formFields?.length || !roleCategoryId) {
+    return null;
+  }
+
+  const fieldNames: string[] = formFieldsData.formFields.map((field) => field.field_name);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prevData) => ({ ...prevData, [field]: value }));
@@ -155,13 +184,6 @@ export default function RegistrationForm() {
       fileInput.value = '';
     }
   };
-
-  useEffect(() => {
-    if (registrationSuccess) {
-      toast.success('User registered successfully.');
-      window.location.href = '/registration-filled';
-    }
-  }, [registrationSuccess]);
 
   return (
     <form
