@@ -234,7 +234,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
 
         await handleAcceptUser(userId);
       }
-      toast.success('Users approved successfully.');
+      toast.success('People approved successfully.');
       setAcceptModalOpen(false);
       handleCloseFloatingMenu();
     }
@@ -267,7 +267,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
 
         await handleRejectUser(userId);
       }
-      toast.success('Users rejected successfully.');
+      toast.success('People rejected successfully.');
       setRejActionModalOpen(false);
       setRejectModalOpen(false);
       handleCloseFloatingMenu();
@@ -280,7 +280,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       status: 'approved',
       rejectedReason: ''
     });
-    toast.success('User approved successfully.');
+    toast.success('Individual approved successfully.');
   };
 
   const handleRejectUser = async (userId: Key) => {
@@ -289,7 +289,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       status: 'rejected',
       rejectedReason: selectedReason
     });
-    toast.success('User rejected successfully.');
+    toast.success('Individual rejected successfully.');
   };
   const [isRejectModalOpen, setRejectModalOpen] = useState(false);
   const [isAcceptModalOpen, setAcceptModalOpen] = useState(false);
@@ -396,7 +396,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           {usersToDisplay.length === 0 ? (
             <tr className="border-t">
               <td colSpan={8} className="p-3  text-center text-gray-400">
-                No available users.
+                No available people.
               </td>
             </tr>
           ) : (
@@ -460,7 +460,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                           )}
                         </div>
                         <div className="absolute z-40 hidden  rounded-lg border bg-gray-100 p-2 text-center shadow-lg group-hover:block">
-                          users with icons are assigned to a protected access
+                          people with icons are assigned to a protected access
                           zone
                         </div>
                       </div>
@@ -492,7 +492,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                     >
                       <ThreeDotsButton onClick={() => toggleDropdown(index)} />
                       {dropdownStates[index] && (
-                        <div className="absolute right-0 z-10 mt-2 w-48 rounded-lg border border-gray-300 bg-white shadow-md">
+                        <div className="absolute right-0 z-10 mt-2 w-56 rounded-lg border border-gray-300 bg-white shadow-md">
                           <ul className="flex flex-col">
                             <li className="hover:bg-gray-100">
                               <button
@@ -503,7 +503,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
                                 <User2 className="h-4 w-4" />
-                                <span>View User Details</span>
+                                <span>View Individual Details</span>
                               </button>
                             </li>
                             <li className="hover:bg-gray-100">
@@ -545,9 +545,9 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         userId={String(Array.from(selectedUserIds)[0])}
       />
       <RequestUser
-        title="Reject User into the Tournament?"
-        desc="Are you sure you want to reject this user from the tournament? This action will prevent them from participating in the competition."
-        btnName="Reject User"
+        title="Reject Individual into the Tournament?"
+        desc="Are you sure you want to reject this individual from the tournament? This action will prevent them from participating in the competition."
+        btnName="Reject Individual"
         isModalOpen={isRejectModalOpen}
         closeModal={() => {
           setRejectModalOpen(false);
@@ -560,9 +560,9 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       />
 
       <RequestUser
-        title="Accept User into the Tournament?"
-        desc="Are you sure you want to accept this user into the tournament? By accepting, they will be included in the competition and can begin participating."
-        btnName="Accept User"
+        title="Accept Individual into the Tournament?"
+        desc="Are you sure you want to accept this individual into the tournament? By accepting, they will be included in the competition and can begin participating."
+        btnName="Accept Individual"
         isModalOpen={isAcceptModalOpen}
         closeModal={() => {
           setAcceptModalOpen(false);
@@ -576,8 +576,8 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       <RequestUser
         reason={true}
         title="Reason for Rejection"
-        desc="You are about to Reject a User. Please select one of the options below to provide a reason to why their registration was rejected."
-        btnName="Reject User"
+        desc="You are about to Reject a Individual. Please select one of the options below to provide a reason to why their registration was rejected."
+        btnName="Reject Individual"
         isModalOpen={isRejActionModalOpen}
         closeModal={() => {
           setRejectModalOpen(false);

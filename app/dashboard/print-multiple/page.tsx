@@ -91,7 +91,7 @@ const PrintMultipleBadges = () => {
     <div className="flex h-screen w-full flex-grow space-x-4 ps-6">
       <div className="w-[60%] max-w-[60%] flex-grow">
         <h1 className="text-xl font-normal text-gray-900">
-          Print Multiple User Badges
+          Print Multiple Individual Badges
         </h1>
 
         {/* Dropdown */}

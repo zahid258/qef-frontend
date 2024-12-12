@@ -26,7 +26,7 @@ const createData = (
   printed: number
 ) => [
   {
-    label: 'Registered Users',
+    label: 'Registered People',
     value: registered,
     bgColor: 'bg-darkmaroon',
     textColor: 'text-white',
@@ -34,7 +34,7 @@ const createData = (
     maxWidth: 'max-w-[512px]'
   },
   {
-    label: 'Pending Users',
+    label: 'Pending People',
     value: pending,
     bgColor: 'bg-maroon',
     textColor: 'text-white',
@@ -42,7 +42,7 @@ const createData = (
     maxWidth: 'max-w-[384px]'
   },
   {
-    label: 'Accepted Users',
+    label: 'Accepted People',
     value: accepted,
     bgColor: 'bg-lightmaroon',
     textColor: 'text-black',

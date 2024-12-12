@@ -81,7 +81,7 @@ const SupervisorProfile = () => {
     <BaseLayout
       title={
         viewTable
-          ? `${officialFullName} - Users List`
+          ? `${officialFullName} - People List`
           : 'QEF Accreditation Portal'
       }
     >
@@ -111,7 +111,7 @@ const SupervisorProfile = () => {
                     setInviteUser(true);
                   }}
                 >
-                  Invite Users
+                  Invite People
                 </Button>
               </div>
               <SupervisorTable

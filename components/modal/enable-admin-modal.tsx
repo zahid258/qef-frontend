@@ -24,7 +24,7 @@ const EnableAdminModal = ({
           <p>
             You are about to restore administrative privileges to this account.
             Once enabled, the admin will have access to system management
-            features and user controls according to their assigned role
+            features and individual controls according to their assigned role
             permissions. Please confirm that you want to proceed with enabling
             this admin account.
           </p>

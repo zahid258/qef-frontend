@@ -27,7 +27,7 @@ const SaveChangesModal = ({
         <div className="text-sm text-gray-700">
           {supervisor ? (
             <p>
-              You have updated this list with new users. Are you sure you want
+              You have updated this list with new people. Are you sure you want
               to save these changes?
             </p>
           ) : (

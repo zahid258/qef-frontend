@@ -187,7 +187,7 @@ const SupervisorUserFullDetails = ({
             onClick={() => {
               if (user?.status !== 'approved') {
                 toast.error(
-                  'Badge cannot be printed. User status is not approved.'
+                  'Badge cannot be printed. Individual status is not approved.'
                 );
                 return;
               }

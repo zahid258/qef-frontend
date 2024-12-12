@@ -15,14 +15,14 @@ const CloseSubRoleCategoryModal = ({
       <DialogContent className="bg-white text-black">
         <DialogHeader>
           <DialogTitle className="text-2xl font-normal text-black">
-            Can’t add more Users to Sub- Role Category
+            Can’t add more People to Sub- Role Category
           </DialogTitle>
         </DialogHeader>
         <div className="text-base  leading-normal">
           <p className="text-black">
-            You have reached maximum number of users allowed to a Sub-Role
-            Category. If you need to add and assign a new User, consider
-            disabling an already existing user from your list before you add.
+            You have reached maximum number of people allowed to a Sub-Role
+            Category. If you need to add and assign a new individual, consider
+            disabling an already existing individual from your list before you add.
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">

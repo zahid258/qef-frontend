@@ -392,7 +392,7 @@ const UserTable: React.FC<UserTableProps> = ({
           {usersToDisplay.length === 0 ? (
             <tr className="border-t">
               <td colSpan={8} className="p-3  text-center text-gray-400">
-                No available users.
+                No available people.
               </td>
             </tr>
           ) : (
@@ -541,10 +541,10 @@ const UserTable: React.FC<UserTableProps> = ({
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
-        entityName="User"
+        entityName="Individual"
         onDelete={() => {
           deleteUser({ token, userId: +selectedUserId });
-          toast.success('User deleted successfully');
+          toast.success('Individual deleted successfully');
         }}
       />
       {isFloatingMenuVisible && (

@@ -34,7 +34,7 @@ const DashboardRolesCard = ({ token, roleCategories }: Props) => {
 
   return (
     <div className="flex flex-col justify-between gap-4 rounded-xl bg-gray-100 p-4 text-black">
-      <span className={cssSmallText}>Users in Role Categories</span>
+      <span className={cssSmallText}>People in Role Categories</span>
 
       <div className="grid h-[450px] w-full grid-cols-1 justify-between gap-4 md:grid-cols-12">
         <div className="selectscroll col-span-1 flex flex-col gap-4 overflow-y-auto rounded-[8px] bg-gray-200 p-4 sm:col-span-12 lg:col-span-5">

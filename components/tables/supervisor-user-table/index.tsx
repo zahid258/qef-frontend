@@ -219,7 +219,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
             {usersToDisplay.length === 0 ? (
               <tr className="border-t">
                 <td colSpan={8} className="p-3  text-center text-gray-400">
-                  No available users.
+                  No available people.
                 </td>
               </tr>
             ) : (
@@ -327,7 +327,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                               >
                                 <Image src={profileCard} alt="profile Card" />
-                                <span>Preview User Details</span>
+                                <span>Preview Individual Details</span>
                               </button>
                             </li>
                             <li className="hover:bg-gray-100">
@@ -354,10 +354,10 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
-        entityName="User"
+        entityName="Individual"
         onDelete={() => {
           deleteUser({ token, userId: +selectedUserId });
-          toast.success('User deleted successfully');
+          toast.success('Individual deleted successfully');
         }}
       />
       {isFloatingMenuVisible && (

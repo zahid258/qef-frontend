@@ -24,18 +24,18 @@ const EnableUserModal = ({
       <DialogContent className="bg-white text-black">
         <DialogHeader>
           <DialogTitle className="text-2xl font-medium text-black">
-            Enable User
+            Enable Individual
           </DialogTitle>
         </DialogHeader>
         <div className="text-sm text-gray-700">
           <p>
-            Are you sure you want to enable this user? This will make it
+            Are you sure you want to enable this individual? This will make it
             active and available for use.
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button onClick={handleConfirm} className="w-full">
-            {isPending ? <ButtonLoader /> : 'Enable User'}
+            {isPending ? <ButtonLoader /> : 'Enable Individual'}
           </Button>
           <Button variant="faded" onClick={closeModal} className="w-full">
             Cancel

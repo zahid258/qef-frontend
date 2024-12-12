@@ -109,10 +109,10 @@ const SupervisorSubRoleCategories: React.FC<
                   </div>
 
                   <p className="pt-2 text-sm font-normal uppercase leading-normal text-black50">
-                    Maximum Number of Users
+                    Maximum Number of People
                   </p>
                   <p className="pt-2 text-sm font-normal uppercase leading-normal text-black">
-                    {subRole.max_users || 0} Users
+                    {subRole.max_users || 0} People
                   </p>
 
                   {/* Action Buttons */}
@@ -127,7 +127,7 @@ const SupervisorSubRoleCategories: React.FC<
                           })
                         }
                       >
-                        Add Users
+                        Add People
                       </button>
                       <button
                         className="text-maroon"
@@ -138,7 +138,7 @@ const SupervisorSubRoleCategories: React.FC<
                           })
                         }
                       >
-                        View Users
+                        View People
                       </button>
                     </div>
                   </div>

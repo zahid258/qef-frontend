@@ -231,7 +231,14 @@ const SupervisorAddSubRoleCategories: React.FC<
     index: number
   ) => {
     const file = event.target.files?.[0];
+
     if (!file) return;
+    
+    if (file && !validateFileSize(file.size)) {
+      toast.error('Image size must be less than 10MB');
+      event.target.value = '';
+      return;
+    }
 
     setUserBox((prevUserBox) =>
       prevUserBox.map((user, i) =>
@@ -317,6 +324,27 @@ const SupervisorAddSubRoleCategories: React.FC<
     }
   };
 
+  const handleArabicFirstNameChange = (e: any, index: number) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange(index, 'arb_first_name', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic First Name');
+    }
+  };
+
+  const handleArabicLastNameChange = (e: any, index: number) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange(index, 'arb_last_name', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic Last Name');
+    }
+  };
   return (
     <>
       {/* Header */}
@@ -398,13 +426,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                         type="text"
                         placeholder="Arabic First Name"
                         value={user?.arb_first_name || ''}
-                        onChange={(e) =>
-                          handleInputChange(
-                            index,
-                            'arb_first_name',
-                            e.target.value
-                          )
-                        }
+                        onChange={(e) => handleArabicFirstNameChange(e, index)}
                         className="placeholder-left peer mt-2 text-right text-gray-800"
                         style={{ textAlign: 'right' }}
                       />
@@ -417,13 +439,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                         type="text"
                         placeholder="Arabic Last Name"
                         value={user.arb_last_name || ''}
-                        onChange={(e) =>
-                          handleInputChange(
-                            index,
-                            'arb_last_name',
-                            e.target.value
-                          )
-                        }
+                        onChange={(e) => handleArabicLastNameChange(e, index)}
                         className="placeholder-left peer mt-2 text-right text-gray-800"
                         style={{ textAlign: 'right' }}
                       />
@@ -655,7 +671,7 @@ const SupervisorAddSubRoleCategories: React.FC<
       {/* Discard Modal */}
       <DiscardChangesModal
         supervisor={true}
-        entityName="User List ?"
+        entityName="Individual List ?"
         isModalOpen={discardChanges}
         closeModal={() => setIsDiscardChanges(false)}
         handleDiscard={handleDiscard}
@@ -663,7 +679,7 @@ const SupervisorAddSubRoleCategories: React.FC<
 
       <SaveChangesModal
         supervisor={true}
-        entityName="User List ?"
+        entityName="Individual List ?"
         isModalOpen={saveChanges}
         closeModal={() => setIsSaveChanges(false)}
         handleSave={handleSubmit}

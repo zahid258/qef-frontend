@@ -161,19 +161,16 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
         userId: user.userId,
         ...formDataPayload
       });
-      toast.success('User updated successfully.');
+      toast.success('Individual updated successfully.');
       onClose();
     } catch (error) {
-      toast.error('Error updating user. Please try again.');
+      toast.error('Error updating individual. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files ? e.target.files[0] : undefined;
-    setProfileImage(file);
-  };
+  
 
   const handleRoleCategoryChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -222,12 +219,25 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     setSelectedAccessZones(selectedValues);
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files ? e.target.files[0] : undefined;
+
+    if (file && !validateFileSize(file.size)) {
+      toast.error('Image size must be less than 10MB');
+      e.target.value = ''; 
+      return;
+    }
+
+    setProfileImage(file); 
+  };
+
   const handleRemoveImage = () => {
     setProfileImage(undefined);
-    const fileInput = document.getElementById('upload') as HTMLInputElement;
+
+    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
 
     if (fileInput) {
-      fileInput.value = '';
+      fileInput.value = ''; 
     }
   };
 
@@ -252,12 +262,35 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     );
   };
 
+
+  const handleArabicFirstNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange('arbFirstName', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic First Name');
+    }
+  };
+
+  const handleArabicLastNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange('arbLastName', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic Last Name');
+    }
+  };
+
   return (
     <>
       {/* Header */}
       <div className="mb-4 flex items-center justify-between pb-3">
         <h2 className="text-xl font-semibold text-gray-800">
-          Edit User Details
+          Edit Individual Details
         </h2>
         <button className="focus:outline-none" onClick={onClose}>
           <X className="text-gray-600" />
@@ -336,9 +369,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 type="text"
                 placeholder="Arabic First Name"
                 value={formData.arbFirstName || ''}
-                onChange={(e) =>
-                  handleInputChange('arbFirstName', e.target.value)
-                }
+                onChange={(e) => handleArabicFirstNameChange(e)}
                 className="placeholder-left peer mt-2 text-right text-gray-800"
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
@@ -351,9 +382,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 type="text"
                 placeholder="Arabic Last Name"
                 value={formData.arbLastName || ''}
-                onChange={(e) =>
-                  handleInputChange('arbLastName', e.target.value)
-                }
+                onChange={(e) => handleArabicLastNameChange(e)}
                 className="placeholder-left peer mt-2 text-right text-gray-800"
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
@@ -728,13 +757,13 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
         isModalOpen={isSaveModalOpen}
         closeModal={() => setIsSaveModalOpen(false)}
         handleSave={handleSave}
-        entityName="User"
+        entityName="Individual"
       />
       <DiscardChangesModal
         handleDiscard={handleDiscard}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setIsDiscardModalOpen(false)}
-        entityName="User"
+        entityName="Individual"
       />
     </>
   );

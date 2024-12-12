@@ -72,7 +72,7 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
 
       setSaveModalOpen(false);
     } else {
-      toast.error('User ID is required.');
+      toast.error('Individual ID is required.');
     }
   };
 
@@ -100,11 +100,11 @@ const EditAdminForm = ({ onClose, admin }: EditAdminFormProps) => {
 
   useEffect(() => {
     if (isError) {
-      toast.error('Failed to update user details');
+      toast.error('Failed to update individual details');
     }
 
     if (isSuccess) {
-      toast.success('User profile updated successfully');
+      toast.success('Individual profile updated successfully');
       onClose();
     }
   }, [isError, isSuccess, onClose]);

@@ -129,8 +129,8 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
 
       <p className="mb-5 text-gray-600">
         Admins have limited control over the system, including the ability to
-        manage all existing accounts, invite new users, and remove or edit
-        users.
+        manage all existing accounts, invite new People, and remove or edit
+        People.
       </p>
 
       <form onSubmit={handleSendInvite} className="space-y-4">

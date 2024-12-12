@@ -58,7 +58,7 @@ const UserFullDetails = ({
       {redirect && (
         <div className="flex w-[60%] flex-col">
           <div className="  flex items-center justify-between">
-            <h2 className="text-xl font-normal text-gray-800">User Details</h2>
+            <h2 className="text-xl font-normal text-gray-800">Individual Details</h2>
             <button
               onClick={onClose}
               className="text-gray-600 hover:text-gray-800"

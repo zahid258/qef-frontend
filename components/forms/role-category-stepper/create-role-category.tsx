@@ -139,7 +139,7 @@ export const CreateRoleCategory: React.FC = () => {
   const dropdownRefs = useRef<(HTMLDivElement | null)[]>([]);
   const ulRef = useRef<HTMLUListElement | null>(null);
   const [selectedSubRole, setSelectedSubRole] = useState<number[]>([]);
-  const [selectedItems, setSelectedItems] = useState<string[]>([]);
+  const [selectedItems, setSelectedItems] = useState<number[]>([]);
   const [selectedRoleItems, setSelectedRoleItems] = useState<
     Array<{ name: string; color: string; index: number; id: string }>
   >([]);
@@ -832,37 +832,40 @@ export const CreateRoleCategory: React.FC = () => {
                               }}
                             >
                               <div className="flex  flex-wrap gap-2 pb-2 pr-4">
-                                {selectedItems?.map((item, index) => {
-                                  return (
-                                    <button
-                                      key={index}
-                                      className={cn(
-                                        'w-[120px] !text-nowrap rounded border px-3 py-1 text-xs text-black',
-                                        field.value.includes(String(item))
-                                          ? 'bg-white'
-                                          : 'bg-gray-300'
-                                      )}
-                                      onClick={() => {
-                                        setSelectedItems((prev) =>
-                                          prev.filter(
-                                            (selectedItem) =>
-                                              selectedItem !== item
-                                          )
-                                        );
-                                        field.onChange(
-                                          field.value.filter(
-                                            (id) => id !== String(item)
-                                          )
-                                        );
-                                      }}
-                                      type="button"
-                                    >
-                                      <TruncatedName
-                                        name={item}
-                                        maxLength={20}
-                                      />
-                                    </button>
-                                  );
+                                {admins?.map((admin) => {
+                                  if (selectedItems.includes(admin.user_id)) {
+                                    return (
+                                      <button
+                                        key={admin.user_id}
+                                        className={cn(
+                                          'w-[120px] !text-nowrap rounded border px-3 py-1 text-xs text-black',
+                                          field.value.includes(String(admin))
+                                            ? 'bg-white'
+                                            : 'bg-gray-300'
+                                        )}
+                                        onClick={() => {
+                                          setSelectedItems((prev) =>
+                                            prev.filter(
+                                              (selectedItem) =>
+                                                selectedItem !== admin.user_id
+                                            )
+                                          );
+                                          field.onChange(
+                                            field.value.filter(
+                                              (id) =>
+                                                id !== String(admin.user_id)
+                                            )
+                                          );
+                                        }}
+                                        type="button"
+                                      >
+                                        <TruncatedName
+                                          name={admin.first_name}
+                                          maxLength={20}
+                                        />
+                                      </button>
+                                    );
+                                  }
                                 })}
                               </div>
                             </div>
@@ -895,7 +898,7 @@ export const CreateRoleCategory: React.FC = () => {
 
                                         setSelectedItems((prev) =>
                                           prev.filter(
-                                            (item) => item !== fullName
+                                            (item) => item !== admin.user_id
                                           )
                                         );
                                       } else {
@@ -905,8 +908,8 @@ export const CreateRoleCategory: React.FC = () => {
                                         ]);
 
                                         setSelectedItems((prev: any) => {
-                                          if (!prev.includes(fullName)) {
-                                            return [...prev, fullName];
+                                          if (!prev.includes(admin.user_id)) {
+                                            return [...prev, admin.user_id];
                                           }
                                           return prev;
                                         });
