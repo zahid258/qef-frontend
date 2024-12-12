@@ -522,6 +522,7 @@ export const CreateRoleCategory: React.FC = () => {
       const selectedSupervisor = supervisors.find(
         (user) => user.name.toLowerCase() === value.toLowerCase()
       );
+
       if (selectedSupervisor) {
         const updatedEmails = [...emailSupervisor];
         updatedEmails[index] = selectedSupervisor.email;
@@ -552,6 +553,7 @@ export const CreateRoleCategory: React.FC = () => {
       const selectedSupervisor = supervisors.find(
         (user) => user.email.toLowerCase() === value.toLowerCase()
       );
+
       if (selectedSupervisor) {
         const updatedNames = [...subRoleNames];
         updatedNames[index] = selectedSupervisor.name;
