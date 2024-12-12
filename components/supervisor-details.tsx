@@ -4,12 +4,11 @@ import { useSession } from 'next-auth/react';
 import React, { useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
-import { IAdminUser } from '@/interface/admin/getAllAdmins';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { formatDate } from '@/utils/formateDate';
 
 interface SupervisorDetailsProps {
-  supervisor: IAdminUser;
+  supervisor: any;
   onClose: () => void;
 }
 
@@ -47,7 +46,6 @@ const SupervisorDetails = ({ supervisor, onClose }: SupervisorDetailsProps) => {
           <X className="text-gray-600" />
         </button>
       </div>
-
       <div className="h-full  w-full rounded-xl  bg-white p-3">
         <div className="mb-4 rounded-lg bg-gray-100 p-4">
           <div className="flex items-center justify-between">
@@ -64,7 +62,7 @@ const SupervisorDetails = ({ supervisor, onClose }: SupervisorDetailsProps) => {
           <div className="mt-2 text-gray-700">
             <p className="text-sm">
               <span className="text-sm">Full Name: </span>
-              {`${supervisor.first_name} ${supervisor.last_name}`}
+              {supervisor.name}
             </p>
             <p className="text-sm">
               <span className="text-sm">Email Address: </span>
@@ -81,17 +79,56 @@ const SupervisorDetails = ({ supervisor, onClose }: SupervisorDetailsProps) => {
           </div>
         </div>
 
+        {/* Assigned Role Categories Section */}
         <div className="rounded-lg bg-gray-100 p-4">
           <h3 className="text-xs text-gray-600">ASSIGNED ROLE CATEGORIES</h3>
-          <div className="mt-2 grid grid-cols-2 gap-4">
-            <div className="text-sm text-gray-700">Role Category</div>
-            <div className="text-sm text-gray-700">Sub-Role Categories</div>
-            {supervisor.roleCategories.map((role, index) => (
-              <React.Fragment key={index}>
-                <div className="text-sm text-gray-700">{role.name}</div>
-                <div className="text-sm text-gray-700">{role.subRoleCount}</div>
-              </React.Fragment>
-            ))}
+          <div className="mt-4">
+            {supervisor?.role_categories?.length > 0 ? (
+              supervisor.role_categories.map(
+                (role: any, index: React.Key | null | undefined) => (
+                  <div
+                    key={index}
+                    className="mb-4 rounded-lg border border-gray-300 bg-white p-3"
+                  >
+                    {/* Role Category Details */}
+                    <div className="mb-2 flex items-center justify-between">
+                      <h4 className="text-sm font-semibold text-gray-700">
+                        {role.name}
+                      </h4>
+                      <p className="text-sm text-gray-500">
+                        Sub-Role Count: {role.sub_role_categories?.length || 0}
+                      </p>
+                    </div>
+
+                    {/* Sub-Role Categories */}
+                    <div className="ml-4">
+                      {role.sub_role_categories?.length > 0 ? (
+                        <ul className="list-disc text-sm text-gray-700">
+                          {role.sub_role_categories.map(
+                            (subRole: any, subIndex: React.Key) => (
+                              <li key={subIndex} className="mb-1">
+                                <span className="font-semibold">
+                                  {subRole.name}
+                                </span>{' '}
+                                (Max Individuals: {subRole.max_users || 'N/A'})
+                              </li>
+                            )
+                          )}
+                        </ul>
+                      ) : (
+                        <p className="text-sm text-gray-500">
+                          No sub-role categories.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )
+              )
+            ) : (
+              <p className="text-sm text-gray-500">
+                No assigned role categories.
+              </p>
+            )}
           </div>
         </div>
       </div>
