@@ -29,11 +29,11 @@ import {
 import { Table, TableHeaders } from '@/components/ui/table';
 import ThreeDot from '@/components/ui/ThreeDot';
 import { useTournament } from '@/context/TournamentContext';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { formatDate } from '@/utils/formateDate';
 import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
 import { useEnableSupervisor } from '@/react-query/hooks/supervisor/useEnableSupervisor';
 import { useDisableSupervisor } from '@/react-query/hooks/supervisor/useDisableSupervisor';
+import { useDeleteSupervisor } from '@/react-query/hooks/supervisor/useDeleteSupervisor';
 
 interface SupervisorManagmentTableProps {
   selectedSupervisor: any;
@@ -58,12 +58,6 @@ const SupervisorManagmentTable = ({
   const token = user?.token;
 
   const { tournamentId } = useTournament();
-
-  const {
-    mutate: deleteUser,
-    isError: deleteError,
-    isSuccess: deleteSuccess
-  } = useDeleteAdminUser();
 
   const { data: supervisorsData } = useGetSupervisors({
     token,
@@ -113,6 +107,10 @@ const SupervisorManagmentTable = ({
   });
 
   const { mutateAsync: disableSupervisor } = useDisableSupervisor({
+    token
+  });
+
+  const { mutateAsync: deleteSupervisor } = useDeleteSupervisor({
     token
   });
 
@@ -173,8 +171,8 @@ const SupervisorManagmentTable = ({
     }
   };
 
-  const openVerifyIdentityModal = (userId: number) => {
-    setSelectedUserId(userId);
+  const openVerifyIdentityModal = (supervisorId: number) => {
+    setSelectedUserId(supervisorId);
     setIsVerifyModalOpen(true);
   };
 
@@ -182,19 +180,19 @@ const SupervisorManagmentTable = ({
     setIsVerifyModalOpen(false);
   };
 
-  const handleDeleteAdmin = () => {
-    deleteUser({ token, userId: selectedUserId });
+  const handleDeleteSupervisor = async () => {
+    try {
+      await deleteSupervisor({
+        supervisorId: Number(selectedUserId),
+        tournamentId: Number(tournamentId)
+      });
+      toast.success('Supervisor deleted successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      closeDisableModal();
+    }
   };
-
-  useEffect(() => {
-    if (deleteError) {
-      toast.error('Failed to delete admin.');
-    }
-
-    if (deleteSuccess) {
-      toast.success('Delete admin successfully.');
-    }
-  }, [deleteError, deleteSuccess]);
 
   return (
     <div>
@@ -394,7 +392,7 @@ const SupervisorManagmentTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={closeVerifyIdentityModal}
         entityName="Supervisor"
-        onDelete={handleDeleteAdmin}
+        onDelete={handleDeleteSupervisor}
       />
       <EnableSupervisorModal
         isModalOpen={isEnableModalOpen}
