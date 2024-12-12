@@ -53,7 +53,7 @@ export default function RegistrationForm() {
 
   useEffect(() => {
     if (registrationSuccess) {
-      toast.success('User registered successfully.');
+      toast.success('Individual registered successfully.');
       window.location.href = '/registration-filled';
     }
   }, [registrationSuccess]);
@@ -192,14 +192,6 @@ export default function RegistrationForm() {
       setProfileImage(droppedFile);
     }
   };
-
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  useEffect(() => {
-    if (registrationSuccess) {
-      toast.success('Individual registered successfully.');
-      window.location.href = '/registration-filled';
-    }
-  }, [registrationSuccess]);
 
   const handleArabicFirstNameChange = (e: any) => {
     const value = e.target.value;
