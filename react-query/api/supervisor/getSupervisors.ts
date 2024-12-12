@@ -7,8 +7,7 @@ export interface ISupervisorResponse {
   data: {
     user_id: number;
     email: string;
-    first_name: string;
-    last_name: string;
+    name: string;
     status: string;
     created_at: string;
   }[];
@@ -18,12 +17,12 @@ export const getSupervisors = async (
   token: string,
   tournamentId: string,
   page: number = 1,
-  limit: number = 10,
+  limit?: number,
   search: string = ''
 ): Promise<ISupervisorResponse> => {
   try {
     const response = await fetcher.get<ISupervisorResponse>(
-      '/api/v1/supervisors',
+      '/api/v1/supervisor',
       {
         headers: {
           Authorization: `Bearer ${token}`
@@ -47,7 +46,7 @@ export const getSupervisors = async (
 
     // Check if the error is from the backend and contains a message
     if (error.response && error.response.data && error.response.data.message) {
-      throw new Error(error.response.data.message); 
+      throw new Error(error.response.data.message);
     }
 
     // If no message from the backend, throw a general error

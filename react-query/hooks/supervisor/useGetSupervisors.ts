@@ -16,7 +16,7 @@ export const useGetSupervisors = ({
   token,
   tournamentId,
   page = 1,
-  limit = 10,
+  limit,
   search = ''
 }: UseGetSupervisorsOptions): UseQueryResult<ISupervisorResponse, Error> => {
   return useQuery({

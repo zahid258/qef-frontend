@@ -46,7 +46,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
-import { DUMMY_USERS } from '@/constants/demo';
 import { RoleSteps } from '@/constants/steps';
 import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
@@ -61,6 +60,7 @@ import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
+import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -147,7 +147,7 @@ export const CreateRoleCategory: React.FC = () => {
   const [subRoleNames, setSubRoleNames] = useState(['']);
   const [emailSupervisor, setEmailSupervisor] = useState(['']);
   const [filteredUsers, setFilteredUsers] =
-    useState<{ name: string; email: string }[]>(DUMMY_USERS);
+    useState<{ name: string; email: string }[]>();
   const [dropDown, setIsDropDown] = useState('');
   const [noResults, setNoResults] = useState<number | null>(null);
   const { data: session } = useSession();
@@ -159,6 +159,15 @@ export const CreateRoleCategory: React.FC = () => {
     tournamentId: String(tournamentId)
   });
   const admins = adminsData?.adminUsers;
+
+  const {
+    data: supervisorsData,
+  } = useGetSupervisors({
+    token,
+    tournamentId: String(tournamentId)
+  });
+
+  const supervisors = supervisorsData?.data || [];
 
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
@@ -503,10 +512,13 @@ export const CreateRoleCategory: React.FC = () => {
       setIsDropDown('name');
 
       // Filter users based on name
-      const filtered = DUMMY_USERS.filter((user) =>
+      const filtered = supervisors.filter((user) =>
         user.name.toLowerCase().includes(value.toLowerCase())
       );
       setFilteredUsers(filtered);
+
+      // Update only the name in the form state
+      form.setValue(`subRoleCategories.${index}.supervisorName`, value);
     } else if (type === 'email') {
       const updatedEmails = [...emailSupervisor];
       updatedEmails[index] = value; // Update only the specific email input at the given index
@@ -514,10 +526,13 @@ export const CreateRoleCategory: React.FC = () => {
       setIsDropDown('email');
 
       // Filter users based on email
-      const filtered = DUMMY_USERS.filter((user) =>
+      const filtered = supervisors.filter((user) =>
         user.email.toLowerCase().includes(value.toLowerCase())
       );
       setFilteredUsers(filtered);
+
+      // Update only the email in the form state
+      form.setValue(`subRoleCategories.${index}.supervisorEmail`, value);
     }
   };
 
@@ -1086,7 +1101,9 @@ export const CreateRoleCategory: React.FC = () => {
                                     >
                                       <div className="grid grid-cols-3 gap-2 pb-2 pr-4">
                                         {selectedRoleItems
-                                          .filter((item) => item.id === fields.id)
+                                          .filter(
+                                            (item) => item.id === fields.id
+                                          )
                                           .map((item, idx) => (
                                             <div
                                               onClick={() => {
@@ -1096,7 +1113,8 @@ export const CreateRoleCategory: React.FC = () => {
                                                       !(
                                                         prevItem.name ===
                                                           item.name &&
-                                                        prevItem.id === fields.id
+                                                        prevItem.id ===
+                                                          fields.id
                                                       )
                                                   )
                                                 );
@@ -1115,7 +1133,8 @@ export const CreateRoleCategory: React.FC = () => {
 
                                                   const updatedZones =
                                                     currentValue.filter(
-                                                      (id) => id !== String(zoneId)
+                                                      (id) =>
+                                                        id !== String(zoneId)
                                                     );
 
                                                   field.onChange(updatedZones);
@@ -1139,7 +1158,9 @@ export const CreateRoleCategory: React.FC = () => {
                                                   width: 120
                                                 }}
                                               >
-                                                <TruncatedName name={item.name} />
+                                                <TruncatedName
+                                                  name={item.name}
+                                                />
                                               </span>
                                             </div>
                                           ))}
@@ -1282,7 +1303,6 @@ export const CreateRoleCategory: React.FC = () => {
                         />
 
                         {/* Supervisor Name */}
-                     
                         <FormField
                           control={control}
                           name={`subRoleCategories.${index}.supervisorName`}
@@ -1291,15 +1311,25 @@ export const CreateRoleCategory: React.FC = () => {
                               user: any,
                               index: number
                             ) => {
-                              const updatedEmails = [...emailSupervisor];
-                              updatedEmails[index] = user.email;
-                              setEmailSupervisor(updatedEmails);
+                              if (dropDown === 'name') {
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
+                              } else if (dropDown === 'email') {
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
+                              }
 
-                              const updatedNames = [...subRoleNames];
-                              updatedNames[index] = user.name;
-                              setSubRoleNames(updatedNames);
-                              field.onChange(user.name);
-
+                              // Close the dropdown
                               setIsDropDown('');
                             };
 
@@ -1321,6 +1351,7 @@ export const CreateRoleCategory: React.FC = () => {
 
                                     {dropDown === 'name' &&
                                       noResults === index &&
+                                      filteredUsers &&
                                       filteredUsers.length > 0 && (
                                         <ul
                                           ref={ulRef}
@@ -1380,19 +1411,26 @@ export const CreateRoleCategory: React.FC = () => {
                               user: any,
                               index: number
                             ) => {
-                              const updatedEmails = [...emailSupervisor];
-                              updatedEmails[index] = user.email;
-                              setEmailSupervisor(updatedEmails);
-
-                              const updatedNames = [...subRoleNames];
-                              updatedNames[index] = user.name;
-                              setSubRoleNames(updatedNames);
-
-                              field.onChange(updatedEmails || field.value);
+                              if (dropDown === 'name') {
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
+                              } else if (dropDown === 'email') {
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
+                              }
 
                               setIsDropDown('');
                             };
-
                             return (
                               <FormItem>
                                 <FormControl>
@@ -1411,6 +1449,7 @@ export const CreateRoleCategory: React.FC = () => {
 
                                     {dropDown === 'email' &&
                                       noResults === index &&
+                                      filteredUsers &&
                                       filteredUsers.length > 0 && (
                                         <ul
                                           ref={ulRef}
