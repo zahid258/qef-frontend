@@ -254,7 +254,7 @@ const CreateTournamentForm = () => {
             value={location}
             onChange={(e) => {
               const updatedLocation = e.target.value.replace(
-                /[^a-zA-Z,\s]/g,
+                /[^0-9a-zA-Z,]/g, // Allow only 0-9, a-z, A-Z, and commas
                 ''
               );
 
