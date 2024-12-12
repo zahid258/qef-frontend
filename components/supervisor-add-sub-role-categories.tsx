@@ -9,6 +9,7 @@ import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePassportNumber } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
@@ -178,23 +179,30 @@ const SupervisorAddSubRoleCategories: React.FC<
     userBox.forEach((user, index) => {
       newErrors[index] = {};
 
-      if (!user.firstName.trim()) {
+      if (!user.first_name.trim()) {
         newErrors[index].name = 'First name is required';
         hasError = true;
       }
 
-      if (!user.lastName.trim()) {
+      if (!user?.last_name.trim()) {
         newErrors[index].last = 'Last name is required';
         hasError = true;
       }
 
-      if (!user.email.trim()) {
+      if (!user?.email.trim()) {
         newErrors[index].email = 'Email is required';
         hasError = true;
         return;
       }
 
       if (!validateEmail(user.email.trim())) {
+        hasError = true;
+      }
+
+      if (
+        user.national_id.trim() &&
+        !validatePassportNumber(user.national_id.trim())
+      ) {
         hasError = true;
       }
     });
@@ -244,8 +252,8 @@ const SupervisorAddSubRoleCategories: React.FC<
       {
         id: Math.random().toString(),
         subRoleCategoryId: '',
-        firstName: '',
-        lastName: '',
+        first_name: '',
+        last_name: '',
         email: '',
         phoneNumber: '',
         designation: '',
@@ -264,8 +272,8 @@ const SupervisorAddSubRoleCategories: React.FC<
 
   const isEmpty = !userBox.some(
     (user) =>
-      user.firstName ||
-      user.lastName ||
+      user.first_name ||
+      user.last_name ||
       user.email ||
       user.arb_first_name ||
       user.arb_last_name ||
@@ -275,6 +283,30 @@ const SupervisorAddSubRoleCategories: React.FC<
       user.affiliation ||
       user.nationality
   );
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>, index: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const droppedFile = e.dataTransfer.files[0];
+
+    if (droppedFile) {
+      if (!validateFileSize(droppedFile.size)) {
+        toast.error('Image size must be less than 10MB');
+        return;
+      }
+      setUserBox((prevUserBox) =>
+        prevUserBox.map((user, i) =>
+          i === index ? { ...user, profileImage: droppedFile } : user
+        )
+      );
+    }
+  };
 
   const handleRemoveImage = (index: number) => {
     setUserBox((prev) =>
@@ -364,9 +396,9 @@ const SupervisorAddSubRoleCategories: React.FC<
                     type="text"
                     placeholder="First Name"
                     className="text-gray-800"
-                    value={user.firstName || ''}
+                    value={user.first_name || ''}
                     onChange={(e) =>
-                      handleInputChange(index, 'firstName', e.target.value)
+                      handleInputChange(index, 'first_name', e.target.value)
                     }
                   />
                   {errors[index]?.name && (
@@ -379,12 +411,12 @@ const SupervisorAddSubRoleCategories: React.FC<
                     type="text"
                     placeholder="Last Name"
                     className="text-gray-800"
-                    value={user.lastName}
+                    value={user.last_name}
                     onChange={(e) =>
-                      handleInputChange(index, 'lastName', e.target.value)
+                      handleInputChange(index, 'last_name', e.target.value)
                     }
                   />
-                  {errors[index]?.name && (
+                  {errors[index]?.last && (
                     <p className="text-red-500">{errors[index].last}</p>
                   )}
                   {!fieldNames.includes('Arabic First Name') && (
@@ -562,7 +594,11 @@ const SupervisorAddSubRoleCategories: React.FC<
                     <label className="block text-sm font-semibold text-gray-700">
                       Upload Photo
                     </label>
-                    <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                    <div
+                      onDragOver={handleDragOver}
+                      onDrop={(e) => handleDrop(e, index)}
+                      className="flex items-center justify-center rounded-lg border-2 border-dashed p-4"
+                    >
                       <div className="text-center">
                         <p className="text-gray-400">
                           Drag your .jpg or .png file here

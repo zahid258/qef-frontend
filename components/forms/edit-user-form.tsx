@@ -21,6 +21,7 @@ import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserPro
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePassportNumber } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
@@ -130,6 +131,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       }
     }
 
+    if (formData.passportNumber.trim() && !validatePassportNumber(formData.passportNumber.trim())) {
+      toast.error('Passport number must be 6-9 alphanumeric characters.');
+      return;
+    }
+
     const formDataPayload: any = {
       email: formData.email || '',
       first_name: formData.firstName || '',
@@ -176,6 +182,26 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
     setSubRoleCategory(event.target.value);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const droppedFile = e.dataTransfer.files[0];
+
+    if (droppedFile) {
+      if (!validateFileSize(droppedFile.size)) {
+        toast.error('Image size must be less than 10MB');
+        return;
+      }
+      setProfileImage(droppedFile);
+    }
   };
 
   const handleAccessZoneChange = (
@@ -660,7 +686,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <label className="block text-sm font-semibold text-gray-700">
                 Upload Photo
               </label>
-              <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+              <div
+                onDragOver={handleDragOver}
+                onDrop={handleDrop}
+                className="flex items-center justify-center rounded-lg border-2 border-dashed p-4"
+              >
                 <div className="text-center">
                   <p className="text-gray-400">
                     Drag your .jpg or .png file here
