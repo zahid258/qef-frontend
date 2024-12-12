@@ -33,8 +33,6 @@ export const createSubRoleCategory = async (
       }
     );
 
-    console.log('Response from createSubRoleCategory:', response);
-
     if (response.status !== 201) {
       throw new Error('Failed to create sub-role category');
     }
