@@ -236,7 +236,7 @@ const DashboardUsers = () => {
         }`}
       >
         <div className="items-center justify-between md:flex">
-          <div className="mb-6 flex space-x-6 text-lg text-black">Users</div>
+          <div className="mb-6 flex space-x-6 text-lg text-black">People</div>
           <div className="mb-6 flex items-center space-x-4">
             {/* Search Bar */}
             <div className="flex items-center space-x-4">

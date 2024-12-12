@@ -21,9 +21,11 @@ import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserPro
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePassportNumber } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { validateFileSize } from '../pages/badge-configuration/utils';
 
 interface EditUserFormProps {
   user: any;
@@ -129,6 +131,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       }
     }
 
+    if (formData.passportNumber.trim() && !validatePassportNumber(formData.passportNumber.trim())) {
+      toast.error('Passport number must be 6-9 alphanumeric characters.');
+      return;
+    }
+
     const formDataPayload: any = {
       email: formData.email || '',
       first_name: formData.firstName || '',
@@ -154,19 +161,16 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
         userId: user.userId,
         ...formDataPayload
       });
-      toast.success('User updated successfully.');
+      toast.success('Individual updated successfully.');
       onClose();
     } catch (error) {
-      toast.error('Error updating user. Please try again.');
+      toast.error('Error updating individual. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files ? e.target.files[0] : undefined;
-    setProfileImage(file);
-  };
+  
 
   const handleRoleCategoryChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -178,6 +182,26 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     event: React.ChangeEvent<HTMLSelectElement>
   ) => {
     setSubRoleCategory(event.target.value);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const droppedFile = e.dataTransfer.files[0];
+
+    if (droppedFile) {
+      if (!validateFileSize(droppedFile.size)) {
+        toast.error('Image size must be less than 10MB');
+        return;
+      }
+      setProfileImage(droppedFile);
+    }
   };
 
   const handleAccessZoneChange = (
@@ -195,12 +219,25 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     setSelectedAccessZones(selectedValues);
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files ? e.target.files[0] : undefined;
+
+    if (file && !validateFileSize(file.size)) {
+      toast.error('Image size must be less than 10MB');
+      e.target.value = ''; 
+      return;
+    }
+
+    setProfileImage(file); 
+  };
+
   const handleRemoveImage = () => {
     setProfileImage(undefined);
-    const fileInput = document.getElementById('upload') as HTMLInputElement;
+
+    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
 
     if (fileInput) {
-      fileInput.value = '';
+      fileInput.value = ''; 
     }
   };
 
@@ -225,12 +262,35 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     );
   };
 
+
+  const handleArabicFirstNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange('arbFirstName', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic First Name');
+    }
+  };
+
+  const handleArabicLastNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange('arbLastName', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic Last Name');
+    }
+  };
+
   return (
     <>
       {/* Header */}
       <div className="mb-4 flex items-center justify-between pb-3">
         <h2 className="text-xl font-semibold text-gray-800">
-          Edit User Details
+          Edit Individual Details
         </h2>
         <button className="focus:outline-none" onClick={onClose}>
           <X className="text-gray-600" />
@@ -309,9 +369,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 type="text"
                 placeholder="Arabic First Name"
                 value={formData.arbFirstName || ''}
-                onChange={(e) =>
-                  handleInputChange('arbFirstName', e.target.value)
-                }
+                onChange={(e) => handleArabicFirstNameChange(e)}
                 className="placeholder-left peer mt-2 text-right text-gray-800"
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
@@ -324,9 +382,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 type="text"
                 placeholder="Arabic Last Name"
                 value={formData.arbLastName || ''}
-                onChange={(e) =>
-                  handleInputChange('arbLastName', e.target.value)
-                }
+                onChange={(e) => handleArabicLastNameChange(e)}
                 className="placeholder-left peer mt-2 text-right text-gray-800"
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
@@ -630,7 +686,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <label className="block text-sm font-semibold text-gray-700">
                 Upload Photo
               </label>
-              <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+              <div
+                onDragOver={handleDragOver}
+                onDrop={handleDrop}
+                className="flex items-center justify-center rounded-lg border-2 border-dashed p-4"
+              >
                 <div className="text-center">
                   <p className="text-gray-400">
                     Drag your .jpg or .png file here
@@ -697,13 +757,13 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
         isModalOpen={isSaveModalOpen}
         closeModal={() => setIsSaveModalOpen(false)}
         handleSave={handleSave}
-        entityName="User"
+        entityName="Individual"
       />
       <DiscardChangesModal
         handleDiscard={handleDiscard}
         isModalOpen={isDiscardModalOpen}
         closeModal={() => setIsDiscardModalOpen(false)}
-        entityName="User"
+        entityName="Individual"
       />
     </>
   );

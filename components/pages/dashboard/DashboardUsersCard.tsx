@@ -19,7 +19,7 @@ const DashboardUsersCard: React.FC<DashboardUsersCardProps> = ({
   return (
     <Link href="/dashboard/users" className="col-span-1 md:col-span-7">
       <div className="relative flex flex-col justify-between gap-2 overflow-hidden rounded-xl bg-gray-100 p-4 text-black">
-        <span className={cssSmallText}>Users</span>
+        <span className={cssSmallText}>People</span>
         <PieGraph />
 
         <div className="flex flex-wrap justify-center gap-3">

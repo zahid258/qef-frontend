@@ -445,17 +445,19 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                                 <span>Enable</span>
                               </DropdownMenuItem>
                             )}
-                          <DropdownMenuItem
-                            onClick={() => {
-                              openVerifyIdentityModal(
-                                category.role_category_id
-                              );
-                            }}
-                            className="flex items-center space-x-2"
-                          >
-                            <BanIcon className="h-4 w-4" />
-                            <span>Delete</span>
-                          </DropdownMenuItem>
+                          {user?.role !== 'Admin' && (
+                            <DropdownMenuItem
+                              onClick={() => {
+                                openVerifyIdentityModal(
+                                  category.role_category_id
+                                );
+                              }}
+                              className="flex items-center space-x-2"
+                            >
+                              <BanIcon className="h-4 w-4" />
+                              <span>Delete</span>
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </td>

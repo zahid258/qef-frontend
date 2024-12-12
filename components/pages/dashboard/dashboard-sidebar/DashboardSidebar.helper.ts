@@ -41,10 +41,10 @@ export const dashboardFirstMenuItems: NavItem[] = [
     requiredPermissions: ['View Role Categories']
   },
   {
-    title: 'Users',
+    title: 'People',
     href: '/dashboard/users',
     icon: peopleIcon,
-    label: 'Users',
+    label: 'People',
     requiredPermissions: ['View Users', 'Manage Users']
   },
   {
@@ -55,10 +55,10 @@ export const dashboardFirstMenuItems: NavItem[] = [
     requiredPermissions: ['View Badges']
   },
   {
-    title: 'User Requests',
+    title: 'Individual Requests',
     href: '/dashboard/user-requests',
     icon: notificationIcon,
-    label: 'User Requests',
+    label: 'Individual Requests',
     requiredPermissions: ['View Users', 'Manage Users']
   },
   {

@@ -41,8 +41,6 @@ export const useCreateSubRoleCategory = (): UseMutationResult<
         throw new Error(response.message);
       }
 
-      console.log('Response from useCreateSubRoleCategory:', response);
-
       return response;
     },
     onSuccess: () => {

@@ -4,8 +4,8 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { CustomUser } from '@/auth.config';
-import ButtonLoader from '@/components/loaders/ButtonLoader';
 import BadgeConfigurationPreview from '@/components/pages/badge-configuration/configure-badges';
+import ButtonLoader from '@/components/loaders/ButtonLoader';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import SlashIcon from '@/public/slash.svg';
@@ -106,7 +106,7 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
                   />
                 </svg>
                 <span>
-                  Admin users do not have permission to create new badges.
+                  Admin people do not have permission to create new badges.
                   Please contact a Super Admin for badge-related requests.
                 </span>
               </div>

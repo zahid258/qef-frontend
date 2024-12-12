@@ -61,7 +61,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   const handlePrintSingle = () => {
     if (user) {
       if (user?.status !== 'approved') {
-        toast.error('Badge cannot be printed. User status is not approved.');
+        toast.error('Badge cannot be printed. Individual status is not approved.');
         return;
       }
       const scale =

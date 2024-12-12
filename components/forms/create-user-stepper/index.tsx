@@ -26,6 +26,7 @@ import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetS
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePassportNumber } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 
@@ -37,7 +38,7 @@ interface UserDetailsProps {
 const steps = [
   'Creation Options',
   'Sub-Role Categories',
-  'Fill out user information'
+  'Fill out Individual information'
 ];
 
 const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
@@ -104,7 +105,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   useEffect(() => {
     if (isSuccess) {
-      toast.success('User created successfully.');
+      toast.success('Individual created successfully.');
     }
   }, [isSuccess]);
 
@@ -131,7 +132,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   const handleCreateUser = async () => {
     // Required field validations
-    if (!firstName || !lastName) {
+    if (!firstName.trim() || !lastName.trim()) {
       toast.error('First and last name are required.');
       return;
     }
@@ -141,8 +142,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       return;
     }
 
-    if (!lastName?.trim()) {
-      toast.error('Last Name is required');
+    if (qidPassport.trim() && !validatePassportNumber(qidPassport.trim())) {
+      toast.error('Passport number must be 6-9 alphanumeric characters.');
       return;
     }
 
@@ -175,7 +176,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         accessZones: selectedRoleItems
         // accessZones: selectedAccessZones
       });
-      toast.success('User created successfully');
+      toast.success('Individual created successfully');
       onClose();
     } catch (error: any) {
       toast.error(error?.message);
@@ -194,15 +195,65 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files ? e.target.files[0] : undefined;
+
+    if (file && !validateFileSize(file.size)) {
+      toast.error('Image size must be less than 10MB');
+      e.target.value = '';
+      return;
+    }
+
     setProfileImage(file);
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const droppedFile = e.dataTransfer.files[0];
+
+    if (droppedFile) {
+      if (!validateFileSize(droppedFile.size)) {
+        toast.error('Image size must be less than 10MB');
+        return;
+      }
+      setProfileImage(droppedFile);
+    }
   };
 
   const handleRemoveImage = () => {
     setProfileImage(undefined);
-    const fileInput = document.getElementById('upload') as HTMLInputElement;
+
+    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
 
     if (fileInput) {
       fileInput.value = '';
+    }
+  };
+
+  const handleArabicFirstNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      setArabicFirstName(value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic First Name');
+    }
+  };
+
+  const handleArabicLastNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      setArabicLastName(value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic Last Name');
     }
   };
 
@@ -210,7 +261,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     <div className="w-full">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="mb-2 text-xl text-gray-800">Create New User</h2>
+        <h2 className="mb-2 text-xl text-gray-800">Create New Individual</h2>
         <button className="focus:outline-none" onClick={onClose}>
           <X className="text-gray-600" />
         </button>
@@ -251,8 +302,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       {currentStep === 0 && (
         <div className="flex min-h-[520px] flex-col py-4">
           <p className="mb-3 text-sm text-gray-600">
-            Choose how you would like to create the new user. You can either
-            create a user manually or import user data from a file.
+            Choose how you would like to create the new individual. You can
+            either create a individual manually or import individual data from a
+            file.
           </p>
 
           <div className="flex h-full flex-1 flex-col gap-y-3">
@@ -263,17 +315,19 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
               <Image
                 src={ManualSVG}
                 className="size-16"
-                alt="Add User Manually"
+                alt="Add Individual Manually"
               />
-              <span className="text-gray-700">Manually create a new user</span>
+              <span className="text-gray-700">
+                Manually create a new individual
+              </span>
             </button>
 
             <button
               onClick={handleImportUsers}
               className="flex flex-1 flex-col items-center justify-center rounded-lg border border-gray-200 bg-white p-4 hover:bg-gray-100"
             >
-              <Image src={ImportSVG} className="size-16" alt="Import Users" />
-              <span className="text-gray-700">Import users</span>
+              <Image src={ImportSVG} className="size-16" alt="Import People" />
+              <span className="text-gray-700">Import People</span>
             </button>
           </div>
 
@@ -290,9 +344,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       {currentStep === 1 && (
         <div className="flex min-h-[520px] flex-col">
           <p className="mb-3 text-sm text-gray-600">
-            Select the appropriate role categories for this user. Role
-            categories determine the user&apos;s permissions and access levels
-            within the system.
+            Select the appropriate role categories for this individual. Role
+            categories determine the individual&apos;s permissions and access
+            levels within the system.
           </p>
 
           <div className="flex-grow">
@@ -377,7 +431,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
             {fieldNames.length > 0 ? (
               <>
                 <p className="mb-3 text-sm text-gray-600">
-                  Please fill in the user&apos;s personal information
+                  Please fill in the individual&apos;s personal information
                   accurately. Ensure all required fields are completed with the
                   correct details.
                 </p>
@@ -415,7 +469,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       type="text"
                       placeholder="Arabic First Name"
                       value={arabicFirstName || ''}
-                      onChange={(e) => setArabicFirstName(e.target.value)}
+                      onChange={(e) => handleArabicFirstNameChange(e)}
                       className="placeholder-left peer mt-2 text-right text-gray-800"
                     />
                     <p className="mt-1 text-sm text-gray-800">
@@ -430,7 +484,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       type="text"
                       placeholder="Arabic Last Name"
                       value={arabicLastName || ''}
-                      onChange={(e) => setArabicLastName(e.target.value)}
+                      onChange={(e) => handleArabicLastNameChange(e)}
                       className="placeholder-left peer mt-2 text-right text-gray-800"
                     />
                     <p className="mt-1 text-sm text-gray-800">
@@ -732,7 +786,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   <label className="block text-sm font-semibold text-gray-700">
                     Upload Photo
                   </label>
-                  <div className="flex items-center justify-center rounded-lg border-2 border-dashed p-4">
+                  <div
+                    className="flex items-center justify-center rounded-lg border-2 border-dashed p-4"
+                    onDragOver={handleDragOver}
+                    onDrop={handleDrop}
+                  >
                     <div className="text-center">
                       <p className="text-gray-400">
                         Drag your .jpg or .png file here
@@ -786,7 +844,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
             ) : (
               <p className="text-center text-gray-600">
                 Please create a registration form this role category. Then you
-                are able to create user in this role category.
+                are able to create individual in this role category.
               </p>
             )}
           </div>
@@ -818,7 +876,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         </div>
       )}
       <DiscardChangesModal
-        entityName="Create Users"
+        entityName="Create People"
         closeModal={() => setDiscardModal(false)}
         isModalOpen={discardModal}
         handleDiscard={handleDiscardFields}

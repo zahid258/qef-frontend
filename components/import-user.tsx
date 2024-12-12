@@ -105,7 +105,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
     try {
       const response = await createUsers(formData);
 
-      toast.success('Users successfully created');
+      toast.success('People successfully created');
 
       response?.error?.map((item: any) =>
         toast.error(item?.email + ' ' + item?.error)
@@ -113,7 +113,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
 
       router.push('/dashboard/users');
     } catch (error) {
-      toast.error('Error creating users');
+      toast.error('Error creating people');
     } finally {
       setIsUploading(false);
     }
@@ -122,7 +122,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
   return (
     <div className="flex min-h-screen w-full items-center space-x-4 px-6 pb-6">
       <div className="flex h-full w-2/3 flex-col">
-        <h2 className="text-xl font-semibold text-gray-800">Create New User</h2>
+        <h2 className="text-xl font-semibold text-gray-800">Create New Individual</h2>
 
         <div
           className={`mt-6 flex min-h-[85vh] flex-col items-center justify-center rounded-lg border-2 ${
@@ -191,7 +191,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
 
       <div className="flex w-1/3 flex-col p-6">
         <p className="mb-4 text-gray-600">
-          Super Admins can upload users in bulk using a CSV file. The
+          Super Admins can upload people in bulk using a CSV file. The
           file must contain mandatory fields:
         </p>
         <ul className="mb-4 list-inside list-disc text-gray-600">
@@ -206,7 +206,7 @@ const ImportUsers = ({ onBack }: ImportUsersProps) => {
           <Link href="/template.csv" className="text-maroon underline">
             here
           </Link>{' '}
-          to download the &quot;Import Users Template&quot;.
+          to download the &quot;Import People Template&quot;.
         </p>
       </div>
     </div>

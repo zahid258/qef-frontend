@@ -44,7 +44,7 @@ const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
 
       setInviteModalOpen(false);
     } else {
-      toast.error('User ID is required.');
+      toast.error('Individual ID is required.');
     }
   };
 
@@ -64,11 +64,11 @@ const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
 
   useEffect(() => {
     if (isError) {
-      toast.error('Failed to update user details');
+      toast.error('Failed to update individual details');
     }
 
     if (isSuccess) {
-      toast.success('Update user profile successfully');
+      toast.success('Update individual profile successfully');
       onClose();
     }
   }, [isError, isSuccess]);

@@ -168,7 +168,7 @@ const UserRequestSearchAndFilter = () => {
       <div className={`${isRightSideOpen ? 'col-span-1' : 'col-span-2'}`}>
         <div className="items-center justify-between md:flex">
           <div className="mb-6 flex space-x-6 text-lg text-black">
-            User Requests
+          Individual Requests
           </div>
 
           <div className="mb-6 flex items-center space-x-4">

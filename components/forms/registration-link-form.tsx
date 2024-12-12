@@ -4,6 +4,7 @@ import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
+import Loading from '@/app/loading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { COUNTRIES, GENDERS } from '@/constants/country';
@@ -11,9 +12,11 @@ import Logo from '@/public/logo.svg';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { validateEmail } from '@/utils/validateEmail';
+import { validatePassportNumber } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { validateFileSize } from '../pages/badge-configuration/utils';
 
 interface FormData {
   [key: string]: string;
@@ -27,6 +30,7 @@ export default function RegistrationForm() {
   const [subRoleCategories, setSubRoleCategories] = useState<any[]>([]);
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
 
+  // Get roleCategory from URL on mount
   useEffect(() => {
     const queryParams = new URLSearchParams(window.location.search);
     const id = queryParams.get('roleCategory');
@@ -39,20 +43,47 @@ export default function RegistrationForm() {
     isSuccess: registrationSuccess
   } = useRegisterUser();
 
-  const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
+  const { 
+    data: formFieldsData, 
+    isLoading, 
+    error 
+  } = useGetFormFieldsForRoleCategory({
     roleCategoryId: roleCategoryId || ''
   });
 
-  const fieldNames: string[] =
-    formFieldsData?.formFields.map((field) => field.field_name) || [];
+  useEffect(() => {
+    if (registrationSuccess) {
+      toast.success('Individual registered successfully.');
+      window.location.href = '/registration-filled';
+    }
+  }, [registrationSuccess]);
 
   useEffect(() => {
-    if (formFieldsData) {
+    if (isLoading) {
+      return;
+    }
+
+    if (error && !formFieldsData) {
+      window.location.replace('/registration-error');
+      return;
+    }
+
+    if(formFieldsData){
       setSubRoleCategories(formFieldsData.subRoleCategories || []);
       setTournamentName(formFieldsData.tournamentName);
       setRoleCategory(formFieldsData.roleCategory);
     }
-  }, [formFieldsData]);
+  }, [isLoading, formFieldsData, error]);
+
+  if (isLoading) {
+    return <Loading />;
+  }
+
+  if (!formFieldsData?.formFields?.length || !roleCategoryId) {
+    return null;
+  }
+
+  const fieldNames: string[] = formFieldsData.formFields.map((field) => field.field_name);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prevData) => ({ ...prevData, [field]: value }));
@@ -60,18 +91,35 @@ export default function RegistrationForm() {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files ? e.target.files[0] : undefined;
+
+    if (file && !validateFileSize(file.size)) {
+      toast.error('Image size must be less than 10MB');
+      e.target.value = '';
+      return;
+    }
+
     setProfileImage(file);
+  };
+
+  const handleRemoveImage = () => {
+    setProfileImage(undefined);
+
+    const fileInput = document.getElementById('fileInput') as HTMLInputElement;
+
+    if (fileInput) {
+      fileInput.value = '';
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!formData.firstName) {
+    if (!formData.firstName.trim()) {
       toast.error('First name is required');
       return;
     }
 
-    if (!formData.lastName) {
+    if (!formData.lastName.trim()) {
       toast.error('Last name is required');
       return;
     }
@@ -81,11 +129,16 @@ export default function RegistrationForm() {
       return;
     }
 
-    if (fieldNames.includes('Phone Number')&& formData.phoneNumber) {
+    if (fieldNames.includes('Phone Number') && formData.phoneNumber) {
       if (!validatePhoneNumber(formData.phoneNumber)) {
         toast.error('Please enter a valid phone number');
         return;
       }
+    }
+
+    if (formData?.passportNumber.trim() && !validatePassportNumber(formData.passportNumber.trim())) {
+      toast.error('Passport number must be 6-9 alphanumeric characters.');
+      return;
     }
 
     if (!formData.subRoleCategory) {
@@ -120,22 +173,47 @@ export default function RegistrationForm() {
     }
   };
 
-  const handleRemoveImage = () => {
-    setProfileImage(undefined);
-    const fileInput = document.getElementById('upload') as HTMLInputElement;
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
-    if (fileInput) {
-      fileInput.value = '';
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const droppedFile = e.dataTransfer.files[0];
+
+    if (droppedFile) {
+      if (!validateFileSize(droppedFile.size)) {
+        toast.error('Image size must be less than 10MB');
+        return;
+      }
+      setProfileImage(droppedFile);
     }
   };
 
-  useEffect(() => {
-    if (registrationSuccess) {
-      toast.success('User registered successfully.');
-      window.location.href = '/registration-filled';
-    }
-  }, [registrationSuccess]);
+  const handleArabicFirstNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
 
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange('arb_first_name', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic First Name');
+    }
+  };
+
+  const handleArabicLastNameChange = (e: any) => {
+    const value = e.target.value;
+    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+
+    if (value === '' || arabicRegex.test(value)) {
+      handleInputChange('arb_last_name', value);
+    } else {
+      toast.error('Only Arabic text is allowed for Arabic Last Name');
+    }
+  };
   return (
     <form
       onSubmit={handleSubmit}
@@ -196,9 +274,7 @@ export default function RegistrationForm() {
             type="text"
             placeholder="Arabic First Name"
             value={formData.arb_first_name || ''}
-            onChange={(e) =>
-              handleInputChange('arb_first_name', e.target.value)
-            }
+            onChange={(e) => handleArabicFirstNameChange(e)}
             className="placeholder-left peer mt-2 text-right text-gray-800"
           />
           <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
@@ -210,9 +286,7 @@ export default function RegistrationForm() {
             type="text"
             placeholder="Arabic Last Name"
             value={formData.arb_last_name || ''}
-            onChange={(e) =>
-              handleInputChange('arb_last_name', e.target.value)
-            }
+            onChange={(e) => handleArabicLastNameChange(e)}
             className="placeholder-left peer mt-2 text-right text-gray-800"
           />
           <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
@@ -354,7 +428,11 @@ export default function RegistrationForm() {
         </div>
       )}
       {fieldNames.includes('Profile Image') && (
-        <div className="mt-4 rounded-lg bg-white p-2">
+        <div
+          className="mt-4 rounded-lg bg-white p-2"
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
+        >
           <label className="block text-sm  text-gray-400">Upload Photo</label>
           <div className="flex items-center justify-center ">
             <div className="text-center">
@@ -383,7 +461,7 @@ export default function RegistrationForm() {
 
           {/* Show file name if a file is selected */}
           {profileImage && (
-            <div className="mt-2 flex w-full items-start justify-between text-sm text-gray-600 ">
+            <div className="mt-2 flex w-full items-start justify-between gap-2 text-sm text-gray-600 ">
               <p>File Selected: {profileImage.name}</p>
               <button
                 onClick={handleRemoveImage}
