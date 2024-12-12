@@ -701,8 +701,25 @@ export const EditRoleCategory: React.FC = () => {
       );
       setFilteredUsers(filtered);
 
-      // Update only the name in the form state
+      // Update the name in the form state
       form.setValue(`subRoleCategories.${index}.supervisorName`, value);
+
+      // When a name is selected, also populate the corresponding email
+      const selectedSupervisor = supervisors.find(
+        (user) => user.name.toLowerCase() === value.toLowerCase()
+      );
+
+      if (selectedSupervisor) {
+        const updatedEmails = [...emailSupervisor];
+        updatedEmails[index] = selectedSupervisor.email;
+        setEmailSupervisor(updatedEmails);
+
+        // Update email in form state
+        form.setValue(
+          `subRoleCategories.${index}.supervisorEmail`,
+          selectedSupervisor.email
+        );
+      }
     } else if (type === 'email') {
       const updatedEmails = [...emailSupervisor];
       updatedEmails[index] = value; // Update only the specific email input at the given index
@@ -715,8 +732,25 @@ export const EditRoleCategory: React.FC = () => {
       );
       setFilteredUsers(filtered);
 
-      // Update only the email in the form state
+      // Update the email in the form state
       form.setValue(`subRoleCategories.${index}.supervisorEmail`, value);
+
+      // When an email is selected, also populate the corresponding name
+      const selectedSupervisor = supervisors.find(
+        (user) => user.email.toLowerCase() === value.toLowerCase()
+      );
+
+      if (selectedSupervisor) {
+        const updatedNames = [...subRoleNames];
+        updatedNames[index] = selectedSupervisor.name;
+        setSubRoleNames(updatedNames);
+
+        // Update name in form state
+        form.setValue(
+          `subRoleCategories.${index}.supervisorName`,
+          selectedSupervisor.name
+        );
+      }
     }
   };
 
@@ -1530,6 +1564,15 @@ export const EditRoleCategory: React.FC = () => {
                                   `subRoleCategories.${index}.supervisorName`,
                                   user.name
                                 );
+
+                                // Populate the corresponding email when a name is selected
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
                               } else if (dropDown === 'email') {
                                 const updatedEmails = [...emailSupervisor];
                                 updatedEmails[index] = user.email;
@@ -1538,8 +1581,18 @@ export const EditRoleCategory: React.FC = () => {
                                   `subRoleCategories.${index}.supervisorEmail`,
                                   user.email
                                 );
+
+                                // Populate the corresponding name when an email is selected
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
                               }
 
+                              // Close the dropdown after selection
                               setIsDropDown('');
                             };
 
@@ -1559,7 +1612,8 @@ export const EditRoleCategory: React.FC = () => {
                                     />
 
                                     {dropDown === 'name' &&
-                                      noResults === index && filteredUsers &&
+                                      noResults === index &&
+                                      filteredUsers &&
                                       filteredUsers.length > 0 && (
                                         <ul
                                           ref={ulRef}
@@ -1626,6 +1680,15 @@ export const EditRoleCategory: React.FC = () => {
                                   `subRoleCategories.${index}.supervisorName`,
                                   user.name
                                 );
+
+                                // Populate the corresponding email when a name is selected
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
                               } else if (dropDown === 'email') {
                                 const updatedEmails = [...emailSupervisor];
                                 updatedEmails[index] = user.email;
@@ -1634,9 +1697,18 @@ export const EditRoleCategory: React.FC = () => {
                                   `subRoleCategories.${index}.supervisorEmail`,
                                   user.email
                                 );
+
+                                // Populate the corresponding name when an email is selected
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
                               }
 
-                              // Close the dropdown
+                              // Close the dropdown after selection
                               setIsDropDown('');
                             };
 
@@ -1657,7 +1729,8 @@ export const EditRoleCategory: React.FC = () => {
                                     />
 
                                     {dropDown === 'email' &&
-                                      noResults === index && filteredUsers &&
+                                      noResults === index &&
+                                      filteredUsers &&
                                       filteredUsers.length > 0 && (
                                         <ul
                                           ref={ulRef}
@@ -1682,7 +1755,8 @@ export const EditRoleCategory: React.FC = () => {
                                         </ul>
                                       )}
                                     {dropDown === 'email' &&
-                                      noResults === index && filteredUsers &&
+                                      noResults === index &&
+                                      filteredUsers &&
                                       filteredUsers.length > 0 && (
                                         <ul
                                           ref={ulRef}
