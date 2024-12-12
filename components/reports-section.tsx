@@ -151,9 +151,9 @@ const TournamentReports: React.FC = () => {
 
   useEffect(() => {
     const reportData = {
-      'User Registration': registrationData,
+      'Individual Registration': registrationData,
       'Pending Requests': pendingData,
-      'Rejected Users': rejectedData,
+      'Rejected People': rejectedData,
       'Badge Printing': badgePrinting,
       'Access Zone': accessZone,
       'Role Category': roleCategory,
@@ -161,9 +161,9 @@ const TournamentReports: React.FC = () => {
     }[selectedReportLabel!];
 
     const reportError = {
-      'User Registration': registrationError,
+      'Individual Registration': registrationError,
       'Pending Requests': pendingError,
-      'Rejected Users': rejectedError,
+      'Rejected People': rejectedError,
       'Badge Printing': badgePrintingError,
       'Access Zone': accessZoneError,
       'Role Category': roleCategoryError,
@@ -306,9 +306,9 @@ const TournamentReports: React.FC = () => {
   const handleDownload = () => {
     if (
       [
-        'User Registration',
+        'Individual Registration',
         'Pending Requests',
-        'Rejected Users',
+        'Rejected People',
         'Badge Printing',
         'Access Zone',
         'Role Category',

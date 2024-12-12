@@ -430,7 +430,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                               checked as boolean
                             )
                           }
-                          aria-label={`Select user ${user.firstName} ${user.lastName}`}
+                          aria-label={`Select Individual ${user.firstName} ${user.lastName}`}
                         />
                       </div>
                     )}
