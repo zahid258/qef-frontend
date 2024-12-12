@@ -65,8 +65,8 @@ import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
-import tick from '../../../public/tick-circle.svg';
 import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
+import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
   subRoleCategoryId: string;
