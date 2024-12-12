@@ -1749,7 +1749,7 @@ export const EditRoleCategory: React.FC = () => {
                                           ))}
                                           {filteredUsers.length === 0 && (
                                             <li className="p-2   text-gray-500">
-                                              No User found
+                                              No Individual found
                                             </li>
                                           )}
                                         </ul>
@@ -1775,7 +1775,7 @@ export const EditRoleCategory: React.FC = () => {
                                           ))}
                                           {filteredUsers.length === 0 && (
                                             <li className="p-2 text-gray-500">
-                                              No User found
+                                              No Individual found
                                             </li>
                                           )}
                                         </ul>

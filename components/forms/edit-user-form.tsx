@@ -117,23 +117,28 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       return;
     }
 
-    if (!validateEmail(formData.email || '')) {
-      toast.error('Invalid email address.');
-      setIsSubmitting(false);
-      return;
-    }
-
-    // Validate phone number if it's included in the form
-    if (fieldNames.includes('Phone Number') && formData.phoneNumber) {
-      if (!validatePhoneNumber(formData.phoneNumber)) {
-        toast.error('Please enter a valid phone number');
+    if (fieldNames.includes('Email Address')) {
+      if (!formData.email || !validateEmail(formData.email)) {
+        toast.error('Invalid email address.');
+        setIsSubmitting(false);
         return;
       }
     }
 
-    if (formData.passportNumber.trim() && !validatePassportNumber(formData.passportNumber.trim())) {
-      toast.error('Passport number must be 6-9 alphanumeric characters.');
-      return;
+    if (fieldNames.includes('Phone Number') && formData.phoneNumber) {
+      if (!validatePhoneNumber(formData.phoneNumber)) {
+        toast.error('Please enter a valid phone number');
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    if (fieldNames.includes('QID/Passport Number') && formData.passportNumber) {
+      if (!validatePassportNumber(formData.passportNumber.trim())) {
+        toast.error('Passport number must be 6-9 alphanumeric characters.');
+        setIsSubmitting(false);
+        return;
+      }
     }
 
     const formDataPayload: any = {

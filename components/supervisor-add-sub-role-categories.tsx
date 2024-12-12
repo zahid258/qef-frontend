@@ -172,38 +172,52 @@ const SupervisorAddSubRoleCategories: React.FC<
 
   const handleSave = () => {
     const newErrors: {
-      [key: number]: { name?: string; last?: string; email?: string };
+      [key: number]: {
+        phoneNumber: string;
+        national_id: string; name?: string; last?: string; email?: string 
+};
     } = {};
     let hasError = false;
 
     userBox.forEach((user, index) => {
-      newErrors[index] = {};
+      newErrors[index] = { phoneNumber: '', national_id: '' };
 
-      if (!user.first_name.trim()) {
-        newErrors[index].name = 'First name is required';
-        hasError = true;
+      if (fieldNames.includes('First Name')) {
+        if (!user.first_name || !user.first_name.trim()) {
+          newErrors[index].name = 'First name is required';
+          hasError = true;
+        }
       }
 
-      if (!user?.last_name.trim()) {
-        newErrors[index].last = 'Last name is required';
-        hasError = true;
+      if (fieldNames.includes('Last Name')) {
+        if (!user.last_name || !user.last_name.trim()) {
+          newErrors[index].last = 'Last name is required';
+          hasError = true;
+        }
       }
 
-      if (!user?.email.trim()) {
-        newErrors[index].email = 'Email is required';
-        hasError = true;
-        return;
+      if (fieldNames.includes('Email Address')) {
+        if (!user.email || !user.email.trim()) {
+          newErrors[index].email = 'Email is required';
+          hasError = true;
+        } else if (!validateEmail(user.email.trim())) {
+          newErrors[index].email = 'Invalid email format';
+          hasError = true;
+        }
       }
 
-      if (!validateEmail(user.email.trim())) {
-        hasError = true;
+      if (fieldNames.includes('Phone Number') && user.phoneNumber) {
+        if (!validatePhoneNumber(user.phoneNumber)) {
+          newErrors[index].phoneNumber = 'Invalid phone number format';
+          hasError = true;
+        }
       }
 
-      if (
-        user.national_id.trim() &&
-        !validatePassportNumber(user.national_id.trim())
-      ) {
-        hasError = true;
+      if (fieldNames.includes('QID/Passport Number') && user.national_id && user.national_id.trim()) {
+        if (!validatePassportNumber(user.national_id.trim())) {
+          newErrors[index].national_id = 'Invalid passport number format';
+          hasError = true;
+        }
       }
     });
 
@@ -216,7 +230,7 @@ const SupervisorAddSubRoleCategories: React.FC<
 
   useEffect(() => {
     if (registrationSuccess) {
-      toast.success('User registered successfully.');
+      toast.success('Individual registered successfully.');
     }
   }, [registrationSuccess]);
 
@@ -473,7 +487,6 @@ const SupervisorAddSubRoleCategories: React.FC<
                         placeholder="Phone Number"
                         onChange={(value: string) => {
                           handleInputChange(index, 'phoneNumber', value);
-                          validatePhoneNumber(value);
                         }}
                         inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
                         buttonClass="!bg-white !border-r-2 !border-gray-300 !h-14 !pt-3 !rounded-l-lg"

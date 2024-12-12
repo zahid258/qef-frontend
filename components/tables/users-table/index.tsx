@@ -197,7 +197,7 @@ const UserTable: React.FC<UserTableProps> = ({
       return;
     }
     await updateAdminStatus({ userId: +userId, status: 'disabled' });
-    toast.success('User disabled successfully.');
+    toast.success('Individual disabled successfully.');
     setIsModalOpen(false);
   };
 
@@ -206,7 +206,7 @@ const UserTable: React.FC<UserTableProps> = ({
       return;
     }
     await updateAdminStatus({ userId: +userId, status: 'approved' });
-    toast.success('User Enable successfully.');
+    toast.success('Individual Enable successfully.');
     setIsEnableModalOpen(false);
   };
 
