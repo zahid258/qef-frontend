@@ -47,7 +47,6 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
-import { DUMMY_USERS } from '@/constants/demo';
 import { RoleSteps } from '@/constants/steps';
 import { useTournament } from '@/context/TournamentContext';
 import { cn } from '@/lib/utils';
@@ -67,6 +66,7 @@ import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
 import tick from '../../../public/tick-circle.svg';
+import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
 
 interface SubRoleCategory {
   subRoleCategoryId: string;
@@ -156,7 +156,7 @@ export const EditRoleCategory: React.FC = () => {
   const [subRoleNames, setSubRoleNames] = useState(['']);
   const [emailSupervisor, setEmailSupervisor] = useState(['']);
   const [filteredUsers, setFilteredUsers] =
-    useState<{ name: string; email: string }[]>(DUMMY_USERS);
+    useState<{ name: string; email: string }[]>();
   const [dropDown, setIsDropDown] = useState('');
   const [noResults, setNoResults] = useState<number | null>(null);
 
@@ -175,6 +175,13 @@ export const EditRoleCategory: React.FC = () => {
     tournamentId: String(tournamentId)
   });
   const admins = adminsData?.adminUsers;
+
+  const { data: supervisorsData } = useGetSupervisors({
+    token,
+    tournamentId: String(tournamentId)
+  });
+
+  const supervisors = supervisorsData?.data || [];
 
   const [sortedFields, setSortedFields] = useState<
     Array<{
@@ -689,10 +696,13 @@ export const EditRoleCategory: React.FC = () => {
       setIsDropDown('name');
 
       // Filter users based on name
-      const filtered = DUMMY_USERS.filter((user) =>
+      const filtered = supervisors.filter((user) =>
         user.name.toLowerCase().includes(value.toLowerCase())
       );
       setFilteredUsers(filtered);
+
+      // Update only the name in the form state
+      form.setValue(`subRoleCategories.${index}.supervisorName`, value);
     } else if (type === 'email') {
       const updatedEmails = [...emailSupervisor];
       updatedEmails[index] = value; // Update only the specific email input at the given index
@@ -700,12 +710,16 @@ export const EditRoleCategory: React.FC = () => {
       setIsDropDown('email');
 
       // Filter users based on email
-      const filtered = DUMMY_USERS.filter((user) =>
+      const filtered = supervisors.filter((user) =>
         user.email.toLowerCase().includes(value.toLowerCase())
       );
       setFilteredUsers(filtered);
+
+      // Update only the email in the form state
+      form.setValue(`subRoleCategories.${index}.supervisorEmail`, value);
     }
   };
+
   return (
     <div className="mx-auto">
       {/* Stepper */}
@@ -1508,14 +1522,24 @@ export const EditRoleCategory: React.FC = () => {
                               user: any,
                               index: number
                             ) => {
-                              const updatedEmails = [...emailSupervisor];
-                              updatedEmails[index] = user.email;
-                              setEmailSupervisor(updatedEmails);
+                              if (dropDown === 'name') {
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
+                              } else if (dropDown === 'email') {
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
+                              }
 
-                              const updatedNames = [...subRoleNames];
-                              updatedNames[index] = user.name;
-                              setSubRoleNames(updatedNames);
-                              field.onChange(user.name);
                               setIsDropDown('');
                             };
 
@@ -1535,7 +1559,7 @@ export const EditRoleCategory: React.FC = () => {
                                     />
 
                                     {dropDown === 'name' &&
-                                      noResults === index &&
+                                      noResults === index && filteredUsers &&
                                       filteredUsers.length > 0 && (
                                         <ul
                                           ref={ulRef}
@@ -1594,16 +1618,25 @@ export const EditRoleCategory: React.FC = () => {
                               user: any,
                               index: number
                             ) => {
-                              const updatedEmails = [...emailSupervisor];
-                              updatedEmails[index] = user.email;
-                              setEmailSupervisor(updatedEmails);
+                              if (dropDown === 'name') {
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
+                              } else if (dropDown === 'email') {
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
+                              }
 
-                              const updatedNames = [...subRoleNames];
-                              updatedNames[index] = user.name;
-                              setSubRoleNames(updatedNames);
-
-                              field.onChange(updatedEmails || field.value);
-
+                              // Close the dropdown
                               setIsDropDown('');
                             };
 
@@ -1624,7 +1657,7 @@ export const EditRoleCategory: React.FC = () => {
                                     />
 
                                     {dropDown === 'email' &&
-                                      noResults === index &&
+                                      noResults === index && filteredUsers &&
                                       filteredUsers.length > 0 && (
                                         <ul
                                           ref={ulRef}
@@ -1649,7 +1682,7 @@ export const EditRoleCategory: React.FC = () => {
                                         </ul>
                                       )}
                                     {dropDown === 'email' &&
-                                      noResults === index &&
+                                      noResults === index && filteredUsers &&
                                       filteredUsers.length > 0 && (
                                         <ul
                                           ref={ulRef}
