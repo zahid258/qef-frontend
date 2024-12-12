@@ -32,8 +32,8 @@ import { useTournament } from '@/context/TournamentContext';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { formatDate } from '@/utils/formateDate';
-import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
 import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
+import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
 
 interface SupervisorManagmentTableProps {
   selectedSupervisor: any;
