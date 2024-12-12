@@ -1082,7 +1082,7 @@ export const CreateRoleCategory: React.FC = () => {
                           control={control}
                           name={`subRoleCategories.${index}.assignedZones`}
                           render={({ field }) => (
-                            <FormItem className="relative  flex w-full flex-col items-start rounded-lg bg-white px-3 pb-3 pt-1">
+                            <FormItem className="relative  flex  w-full flex-col items-start  rounded-lg bg-white px-3 pb-3 pt-1">
                               <FormLabel className="text-left font-normal text-gray-500">
                                 Assigned Access Zones
                               </FormLabel>
@@ -1131,7 +1131,7 @@ export const CreateRoleCategory: React.FC = () => {
                                         );
                                       }}
                                     >
-                                      <div className="grid grid-cols-3 gap-2 pb-2 pr-4">
+                                      <div className="flex max-h-[100px] w-full flex-wrap gap-3 overflow-y-auto pb-2 pr-4">
                                         {selectedRoleItems
                                           .filter(
                                             (item) => item.id === fields.id

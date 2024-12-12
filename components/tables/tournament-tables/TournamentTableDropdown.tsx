@@ -1,5 +1,7 @@
-import { useState } from 'react';
 import Image from 'next/image';
+import { useState } from 'react';
+import DisableTournamentModal from '@/components/modal/disable-tournament-modal';
+import EnableTournamentModal from '@/components/modal/enable-tournament-modal';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +13,6 @@ import Duplicate from '@/public/duplicate.svg';
 import Enable from '@/public/enable-Disable.svg';
 import Disable from '@/public/lock-slash.svg';
 import Trash from '@/public/trash.svg';
-import DisableTournamentModal from '@/components/modal/disable-tournament-modal';
 
 type Props = {
   tournament: any;
@@ -28,13 +29,17 @@ const TournamentTableDropdown = ({
 }: Props) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
+  const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
 
   const handleStatusChange = async () => {
     setIsPending(true);
 
     try {
-      await handleTournamentStatusUpdate(tournament, tournament?.status === 'disabled' ? 'active' : 'disabled');
+      await handleTournamentStatusUpdate(
+        tournament,
+        tournament?.status === 'disabled' ? 'active' : 'disabled'
+      );
     } catch (error) {
       console.error('Failed to update tournament status', error);
     } finally {
@@ -73,7 +78,7 @@ const TournamentTableDropdown = ({
           {tournament?.status === 'disabled' && (
             <>
               <DropdownMenuItem
-                onClick={handleStatusChange}
+                onClick={() => setIsEnableModalOpen(true)}
                 disabled={isPending}
                 className="flex items-center gap-2"
               >
@@ -101,6 +106,15 @@ const TournamentTableDropdown = ({
         onConfirm={() => {
           handleStatusChange();
           setIsDisableModalOpen(false);
+        }}
+        isPending={isPending}
+      />
+      <EnableTournamentModal
+        isModalOpen={isEnableModalOpen}
+        closeModal={() => setIsEnableModalOpen(false)}
+        onConfirm={() => {
+          handleStatusChange();
+          setIsEnableModalOpen(false);
         }}
         isPending={isPending}
       />
