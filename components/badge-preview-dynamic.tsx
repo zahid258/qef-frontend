@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import { getTextColor } from '@/utils/access-zone-Text-color';
 import { BadgeSize } from './pages/badge-configuration/badge-preview';
 
 interface BadgePreviewDynamicProps {
@@ -91,17 +92,19 @@ const BadgePreviewDynamic = forwardRef<
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 gap-1">
-                      {userDetails?.accessZones?.map((_: any, index: any) => (
+                      {userDetails?.accessZones?.map((zone: any, index: any) => (
                         <div
                           key={index}
                           className="flex min-w-[100px] items-center justify-center rounded-md bg-gray-500 p-1 text-xs"
                           style={{
+                             color: getTextColor(zone.access_zone_color || "#ffffff"),
+                             backgroundColor:zone.access_zone_color || "#ffffff" ,
                             fontSize:
                               selectedSize === 'A7' ? '0.6rem' : '0.75rem',
                             padding: selectedSize === 'A7' ? '4px' : '8px'
                           }}
                         >
-                          Access Zone
+                          { zone?.abbrivation || zone.name }
                         </div>
                       ))}
                     </div>

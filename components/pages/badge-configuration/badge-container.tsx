@@ -5,10 +5,11 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import React, { useRef } from 'react';
 import toast from 'react-hot-toast';
-import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
-import { IUserResponse } from '@/interface/users/mutliUsers';
-import { Button } from '@/components/ui/button';
 import { CustomUser } from '@/auth.config';
+import { Button } from '@/components/ui/button';
+import { IUserResponse } from '@/interface/users/mutliUsers';
+import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
+import { getTextColor } from '@/utils/access-zone-Text-color';
 import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
 
 interface BadgeContainerProps {
@@ -88,17 +89,20 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
               <div class="overlay" style="display: flex; flex-direction: column; gap: 10px; width: 80%">
 
                 <!-- Access Zones and Profile Image Section -->
-                <div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between;">
+                <div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;">
 
                   <!-- Access Zones -->
-                  <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 100%;">
+                   <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 100%;">
                     ${user?.accessZones
                       ?.slice(0, 8)
                       .map(
                         (zone) => `
-                      <div class="zone" style="color: ${
-                        zone.access_zone_color
-                      }; font-size: ${
+                      <div class="zone" style="
+                       background-color: ${zone.access_zone_color || '#FFFFFF'};
+                      color: ${getTextColor(
+                        zone.access_zone_color || '#FFFFFF'
+                      )};
+                      font-size: ${
                         selectedSize === 'A7' ? '0.6rem' : '0.75rem'
                       }; padding: ${
                         selectedSize === 'A7' ? '4px' : '8px'
@@ -109,6 +113,24 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                       )
                       .join('')}
                   </div>
+                    <!-- TODO -->
+
+                  <div 
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      border-radius: 0.375rem; /* Equivalent to 'rounded-md' */
+                      background-color: #6b7280; /* Equivalent to 'bg-gray-500' */
+                      font-size: 0.75rem; /* Equivalent to 'text-xs' */
+                      height: 145px;
+                      width:160px ;
+                      padding: 8px;
+                    "
+                  >
+                    <img src="/infinity.svg" alt="infinity" />
+                  </div>
+
 
                   <!-- Profile Image and Badge Information -->
                   <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: left;">
@@ -308,25 +330,49 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
 
                 <div class="overlay" style="display: flex; flex-direction: column; gap: 10px; width: 80%">
 
-                  <div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between;">
+                  <div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between;gap: 1rem;">
+                    <div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between;">
 
                     <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; width: 100%;">
                       ${user?.accessZones
                         ?.slice(0, 8)
                         .map(
                           (zone) => `
-                          <div class="zone" style="color: ${
-                            zone.access_zone_color
-                          }; font-size: ${
-                            selectedSize === 'A7' ? '0.6rem' : '0.75rem'
-                          }; padding: ${
-                            selectedSize === 'A7' ? '4px' : '8px'
-                          }; background-color: #6b7280; border-radius: 5px; display: flex; align-items: center; justify-content: center;">
+                          <div class="zone" style=
+                          "
+                           background-color: ${
+                             zone.access_zone_color || '#FFFFFF'
+                           };
+                            color: ${getTextColor(
+                              zone.access_zone_color || '#FFFFFF'
+                            )};
+                           font-size: ${
+                             selectedSize === 'A7' ? '0.6rem' : '0.75rem'
+                           }; padding: ${
+                             selectedSize === 'A7' ? '4px' : '8px'
+                           }; background-color: #6b7280; border-radius: 5px; display: flex; align-items: center; justify-content: center;">
                             ${zone.name}
                           </div>`
                         )
                         .join('')}
                     </div>
+                    <!-- TODO -->
+
+                     <div 
+                        style="
+                          display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            border-radius: 0.375rem; /* Equivalent to 'rounded-md' */
+                            background-color: #6b7280; /* Equivalent to 'bg-gray-500' */
+                            font-size: 0.75rem; /* Equivalent to 'text-xs' */
+                            height: 145px;
+                            width:160px;
+                            padding: 8px;
+                        "
+                      >
+                    <img src="/infinity.svg" alt="infinity" />
+                  </div>
 
                     <!-- Profile Image and Badge Information -->
                   <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: left;">

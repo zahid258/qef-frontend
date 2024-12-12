@@ -129,7 +129,6 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
               </div>
             </div>
           </div>
-
           <BadgeContainer
             user={user}
             previewImage={selectedTemplate?.fields.logo}

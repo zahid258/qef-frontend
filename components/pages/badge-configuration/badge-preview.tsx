@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import { getTextColor } from '@/utils/access-zone-Text-color';
 
 export type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
@@ -77,19 +78,33 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
             >
               <div className="flex max-w-[80%] items-start justify-between space-x-4 px-4 text-black">
                 <div className="grid grid-cols-2 gap-2">
-                  {user?.accessZones?.map((zone, index) => (
+                  {user?.accessZones?.map((zone, index) => {
+                  return( 
                     <div
                       key={index}
-                      className="flex items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
+                      className="flex items-center w-full justify-center rounded-md bg-gray-500 p-2 text-xs"
                       style={{
-                        color: zone.access_zone_color,
+                        color: getTextColor(zone.access_zone_color || "#ffffff"),
+                        backgroundColor:zone.access_zone_color ,
                         fontSize: selectedSize === 'A7' ? '0.6rem' : '0.75rem',
                         padding: selectedSize === 'A7' ? '4px' : '8px'
                       }}
                     >
-                      {zone.name}
+                      {zone.name }
                     </div>
-                  ))}
+                  )})}
+                </div>
+                {/* TODO */}
+                <div
+                  className="flex h-[160px] w-full  items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
+                  style={{
+                    fontSize: selectedSize === 'A7' ? '0.6rem' : '0.75rem',
+                    padding: selectedSize === 'A7' ? '4px' : '8px'
+                  }}
+                >
+                  
+                  <img src="/infinity.svg" alt="infinity" />
+
                 </div>
                 <div className="flex flex-col items-center text-black">
                   {user.profileImage ? (
@@ -107,6 +122,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                     <div
                       className="relative mb-1 flex items-center justify-center rounded-md bg-gray-500 text-black"
                       style={{
+                        
                         height: '160px',
                         width: '160px'
                       }}
