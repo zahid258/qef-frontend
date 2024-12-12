@@ -160,9 +160,7 @@ export const CreateRoleCategory: React.FC = () => {
   });
   const admins = adminsData?.adminUsers;
 
-  const {
-    data: supervisorsData,
-  } = useGetSupervisors({
+  const { data: supervisorsData } = useGetSupervisors({
     token,
     tournamentId: String(tournamentId)
   });
@@ -517,8 +515,24 @@ export const CreateRoleCategory: React.FC = () => {
       );
       setFilteredUsers(filtered);
 
-      // Update only the name in the form state
+      // Update the name in the form state
       form.setValue(`subRoleCategories.${index}.supervisorName`, value);
+
+      // When a name is selected, also populate the corresponding email
+      const selectedSupervisor = supervisors.find(
+        (user) => user.name.toLowerCase() === value.toLowerCase()
+      );
+      if (selectedSupervisor) {
+        const updatedEmails = [...emailSupervisor];
+        updatedEmails[index] = selectedSupervisor.email;
+        setEmailSupervisor(updatedEmails);
+
+        // Update email in form state
+        form.setValue(
+          `subRoleCategories.${index}.supervisorEmail`,
+          selectedSupervisor.email
+        );
+      }
     } else if (type === 'email') {
       const updatedEmails = [...emailSupervisor];
       updatedEmails[index] = value; // Update only the specific email input at the given index
@@ -531,8 +545,24 @@ export const CreateRoleCategory: React.FC = () => {
       );
       setFilteredUsers(filtered);
 
-      // Update only the email in the form state
+      // Update the email in the form state
       form.setValue(`subRoleCategories.${index}.supervisorEmail`, value);
+
+      // When an email is selected, also populate the corresponding name
+      const selectedSupervisor = supervisors.find(
+        (user) => user.email.toLowerCase() === value.toLowerCase()
+      );
+      if (selectedSupervisor) {
+        const updatedNames = [...subRoleNames];
+        updatedNames[index] = selectedSupervisor.name;
+        setSubRoleNames(updatedNames);
+
+        // Update name in form state
+        form.setValue(
+          `subRoleCategories.${index}.supervisorName`,
+          selectedSupervisor.name
+        );
+      }
     }
   };
 
@@ -1319,6 +1349,15 @@ export const CreateRoleCategory: React.FC = () => {
                                   `subRoleCategories.${index}.supervisorName`,
                                   user.name
                                 );
+
+                                // Populate the corresponding email when a name is selected
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
                               } else if (dropDown === 'email') {
                                 const updatedEmails = [...emailSupervisor];
                                 updatedEmails[index] = user.email;
@@ -1327,9 +1366,18 @@ export const CreateRoleCategory: React.FC = () => {
                                   `subRoleCategories.${index}.supervisorEmail`,
                                   user.email
                                 );
+
+                                // Populate the corresponding name when an email is selected
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
                               }
 
-                              // Close the dropdown
+                              // Close the dropdown after selection
                               setIsDropDown('');
                             };
 
@@ -1419,6 +1467,15 @@ export const CreateRoleCategory: React.FC = () => {
                                   `subRoleCategories.${index}.supervisorName`,
                                   user.name
                                 );
+
+                                // Populate the corresponding email when a name is selected
+                                const updatedEmails = [...emailSupervisor];
+                                updatedEmails[index] = user.email;
+                                setEmailSupervisor(updatedEmails);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorEmail`,
+                                  user.email
+                                );
                               } else if (dropDown === 'email') {
                                 const updatedEmails = [...emailSupervisor];
                                 updatedEmails[index] = user.email;
@@ -1427,10 +1484,21 @@ export const CreateRoleCategory: React.FC = () => {
                                   `subRoleCategories.${index}.supervisorEmail`,
                                   user.email
                                 );
+
+                                // Populate the corresponding name when an email is selected
+                                const updatedNames = [...subRoleNames];
+                                updatedNames[index] = user.name;
+                                setSubRoleNames(updatedNames);
+                                form.setValue(
+                                  `subRoleCategories.${index}.supervisorName`,
+                                  user.name
+                                );
                               }
 
+                              // Close the dropdown after selection
                               setIsDropDown('');
                             };
+
                             return (
                               <FormItem>
                                 <FormControl>
