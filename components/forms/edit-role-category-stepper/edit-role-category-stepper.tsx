@@ -23,7 +23,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
@@ -61,11 +60,12 @@ import { useDeleteSubRoleCategory } from '@/react-query/hooks/roleCategories/use
 import { useEditRoleCategory } from '@/react-query/hooks/roleCategories/useEditRoleCategory';
 import { useEditSubRoleCategory } from '@/react-query/hooks/roleCategories/useEditSubRoleCategories';
 import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/useGetRoleCategoryDetails';
+import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
+import toast from 'react-hot-toast';
 import 'react-phone-input-2/lib/style.css';
-import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -964,6 +964,16 @@ export const EditRoleCategory: React.FC = () => {
                         placeholder="دعم تكنولوجيا المعلومات"
                         readOnly={role === 'Admin'}
                         {...field}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+                      
+                          if (value === '' || arabicRegex.test(value)) {
+                            field.onChange(value);
+                          } else {
+                            toast.error('Only Arabic text is allowed for Arabic Role Category Name'); 
+                          }
+                        }}
                       />
                     </FormControl>
                     <FormMessage>{errors.arabicRoleName?.message}</FormMessage>
@@ -1250,6 +1260,16 @@ export const EditRoleCategory: React.FC = () => {
                                   label="Arabic Sub-Role Category Name"
                                   placeholder="دعم تكنولوجيا المعلومات"
                                   {...field}
+                                  onChange={(e) => {
+                                    const value = e.target.value;
+                                    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+                                
+                                    if (value === '' || arabicRegex.test(value)) {
+                                      field.onChange(value);
+                                    } else {
+                                      toast.error('Only Arabic text is allowed for Arabic Sub-Role Category Name'); 
+                                    }
+                                  }}
                                 />
                               </FormControl>
                               <FormMessage>
