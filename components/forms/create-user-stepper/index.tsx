@@ -132,19 +132,31 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   const handleCreateUser = async () => {
     // Required field validations
-    if (!firstName.trim() || !lastName.trim()) {
-      toast.error('First and last name are required.');
+    if (fieldNames.includes('First Name') && (!firstName || !firstName.trim())) {
+      toast.error('First name is required.');
       return;
     }
 
-    if (!email || !subRoleCategory) {
-      toast.error('Email and Sub-Role Category are required.');
+    if (fieldNames.includes('Last Name') && (!lastName || !lastName.trim())) {
+      toast.error('Last name is required.');
       return;
     }
 
-    if (qidPassport.trim() && !validatePassportNumber(qidPassport.trim())) {
-      toast.error('Passport number must be 6-9 alphanumeric characters.');
+    if (fieldNames.includes('Email Address') && !email) {
+      toast.error('Email is required.');
       return;
+    }
+
+    if (fieldNames.includes('Sub Role') && !subRoleCategory) {
+      toast.error('Sub-Role Category is required.');
+      return;
+    }
+
+    if (fieldNames.includes('QID/Passport Number') && qidPassport) {
+      if (!validatePassportNumber(qidPassport.trim())) {
+        toast.error('Passport number must be 6-9 alphanumeric characters.');
+        return;
+      }
     }
 
     // Validate phone number if it's included in the form
@@ -665,7 +677,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       excludeCountries={['il']}
                       onChange={(value: string) => {
                         setPhoneNumber(value);
-                        validatePhoneNumber(value);
                       }}
                       inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
                       buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"

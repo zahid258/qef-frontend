@@ -20,16 +20,53 @@ import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
 
+interface User {
+  designation: string;
+  id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  arb_first_name: string;
+  arb_last_name: string;
+  phone_number?: string;
+  phoneNumber?: string;
+  occupation: string;
+  national_id?: string;
+  nationalId?: string;
+  affiliation: string;
+  nationality: string;
+  gender: string;
+  roleCategoryId: string;
+  subRoleCategoryId: string;
+  profileImage?: File;
+  status: boolean;
+}
+
+interface CategoryDetails {
+  roleCategoryId: string;
+  subRoleCategoryId: string;
+}
+
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
   activeTournament: any;
-  categoryDetails: any;
+  categoryDetails: CategoryDetails;
+}
+
+interface ErrorState {
+  [key: number]: {
+    first_name?: string;
+    last_name?: string;
+    email?: string;
+    phone_number?: string;
+    national_id?: string;
+  };
 }
 
 const SupervisorAddSubRoleCategories: React.FC<
   SupervisorAddSubRoleCategoriesProps
 > = ({ onClose, categoryDetails }) => {
-  const [userBox, setUserBox] = useState<any[]>([
+  const [userBox, setUserBox] = useState<User[]>([
     {
       id: Math.random().toString(),
       email: '',
@@ -43,17 +80,14 @@ const SupervisorAddSubRoleCategories: React.FC<
       affiliation: '',
       nationality: '',
       gender: '',
-      roleCategoryId: '',
-      subRoleCategoryId: '',
+      roleCategoryId: categoryDetails?.roleCategoryId || '',
+      subRoleCategoryId: categoryDetails?.subRoleCategoryId || '',
       profileImage: undefined,
       status: false,
-      tournamentId: '',
-      tournamentName: ''
+      designation: ''
     }
   ]);
-  const [errors, setErrors] = useState<{
-    [key: number]: { name?: string; last?: string; email?: string };
-  }>({});
+  const [errors, setErrors] = useState<ErrorState>({});
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [discardChanges, setIsDiscardChanges] = useState(false);
@@ -97,12 +131,11 @@ const SupervisorAddSubRoleCategories: React.FC<
         affiliation: '',
         nationality: '',
         gender: '',
-        roleCategoryId: '',
-        subRoleCategoryId: '',
+        roleCategoryId: categoryDetails?.roleCategoryId || '',
+        subRoleCategoryId: categoryDetails?.subRoleCategoryId || '',
         profileImage: undefined,
         status: false,
-        tournamentId: '',
-        tournamentName: ''
+        designation: ''
       }
     ]);
 
@@ -126,163 +159,173 @@ const SupervisorAddSubRoleCategories: React.FC<
 
   const handleInputChange = (
     index: number,
-    field: string,
-    value: string | File
+    field: keyof User,
+    value: string | File | undefined
   ) => {
-    setUserBox((prev) =>
-      prev.map((user, i) => (i === index ? { ...user, [field]: value } : user))
-    );
+    const updatedUsers = [...userBox];
+
+    if (field === 'profileImage' && value instanceof File) {
+      updatedUsers[index][field] = value;
+    } else if (typeof value === 'string') {
+      (updatedUsers[index] as any)[field] = value;
+    }
+    setUserBox(updatedUsers);
   };
 
-  const handleSubmit = async () => {
-    for (const user of userBox) {
-      const registrationData = {
-        email: user.email,
-        first_name: user.firstName,
-        last_name: user.lastName,
-        arb_first_name: user.arb_first_name,
-        arb_last_name: user.arb_last_name,
-        phone_number: user.phoneNumber,
-        occupation: user.designation,
-        national_id: user.nationalId,
-        nationality: user.nationality,
-        gender: user.gender,
-        affiliation: user.affiliation,
-        roleCategoryId: categoryDetails.roleCategoryId || '',
-        subRoleCategoryId: categoryDetails.subRoleCategoryId || '',
-        profileImage: user.profileImage || undefined,
-        status: false,
-        externalForm: true
-      };
+  const validateForm = (user: User, index: number): boolean => {
+    const newErrors: ErrorState[number] = {};
+    let isValid = true;
 
-      try {
-        await registerUser(registrationData);
-      } catch (error: any) {
-        toast.error(error?.message);
+    // Email validation
+    if (fieldNames.includes('Email Address')) {
+      const emailValue = user.email?.trim() || '';
+
+      if (!validateEmail(emailValue)) {
+        newErrors.email = 'Please enter a valid email address';
+        isValid = false;
       }
     }
 
-    handleDiscard();
+    // Phone validation
+    if (fieldNames.includes('Phone Number')) {
+      const phoneValue = user.phone_number || user.phoneNumber || '';
+
+      if (!validatePhoneNumber(phoneValue)) {
+        newErrors.phone_number =
+          'Please enter a valid Qatar phone number (8 digits with country code)';
+        isValid = false;
+      }
+    }
+
+    // Passport validation
+    if (fieldNames.includes('QID/Passport Number')) {
+      const passportValue = user.national_id || user.nationalId || '';
+
+      if (!validatePassportNumber(passportValue)) {
+        newErrors.national_id =
+          'Please enter a valid passport/QID number (6-9 alphanumeric characters)';
+        isValid = false;
+      }
+    }
+
+    // Name validations
+    if (
+      fieldNames.includes('First Name') &&
+      (!user.first_name || !user.first_name.trim())
+    ) {
+      newErrors.first_name = 'First name is required';
+      isValid = false;
+    }
+
+    if (
+      fieldNames.includes('Last Name') &&
+      (!user.last_name || !user.last_name.trim())
+    ) {
+      newErrors.last_name = 'Last name is required';
+      isValid = false;
+    }
+
+    // Update errors for this user
+    setErrors((prev) => ({
+      ...prev,
+      [index]: newErrors
+    }));
+
+    return isValid;
+  };
+
+  const handleSave = () => {
+    let allValid = true;
+
+    userBox.forEach((user, index) => {
+      if (!validateForm(user, index)) {
+        allValid = false;
+      }
+    });
+
+    if (!allValid) {
+      toast.error('Please fix the validation errors');
+      return;
+    }
+
+    setIsSaveChanges(true);
+  };
+
+  const handleSubmit = async () => {
+    let allValid = true;
+
+    // Run validation again before submitting
+    userBox.forEach((user, index) => {
+      if (!validateForm(user, index)) {
+        allValid = false;
+      }
+    });
+
+    if (!allValid) {
+      toast.error('Please fix all validation errors before submitting');
+      return;
+    }
+
+    try {
+      for (const user of userBox) {
+        const formData = new FormData();
+        const registrationData = {
+          first_name: user.first_name?.trim() || '',
+          last_name: user.last_name?.trim() || '',
+          email: user.email?.trim() || '',
+          phone_number: user.phone_number || user.phoneNumber || '',
+          occupation: user.occupation?.trim() || '',
+          national_id: (user.national_id || user.nationalId || '').trim(),
+          affiliation: user.affiliation?.trim() || '',
+          nationality: user.nationality?.trim() || '',
+          gender: user.gender?.trim() || '',
+          roleCategoryId: user.roleCategoryId || '',
+          subRoleCategoryId: user.subRoleCategoryId || '',
+          externalForm: true
+        };
+
+        // Validate only if fields are required
+        if (fieldNames.includes('Email Address')) {
+          if (!validateEmail(registrationData.email)) {
+            toast.error('Invalid email format');
+            return;
+          }
+        }
+
+        if (fieldNames.includes('Phone Number')) {
+          if (!validatePhoneNumber(registrationData.phone_number)) {
+            toast.error('Invalid phone number format');
+            return;
+          }
+        }
+
+        if (fieldNames.includes('QID/Passport Number')) {
+          if (!validatePassportNumber(registrationData.national_id)) {
+            toast.error('Invalid passport/QID format');
+            return;
+          }
+        }
+
+        if (user.profileImage) {
+          formData.append('profileImage', user.profileImage);
+        }
+
+        await registerUser(registrationData);
+      }
+
+      toast.success('Users registered successfully');
+      handleDiscard();
+    } catch (error: unknown) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'Error registering user';
+      toast.error(errorMessage);
+    }
   };
 
   const handleCancel = () => {
     onClose();
     setIsDiscardChanges(true);
   };
-
-  const handleSave = () => {
-    const newErrors: {
-      [key: number]: { name?: string; last?: string; email?: string };
-    } = {};
-    let hasError = false;
-
-    userBox.forEach((user, index) => {
-      newErrors[index] = {};
-
-      if (!user.first_name.trim()) {
-        newErrors[index].name = 'First name is required';
-        hasError = true;
-      }
-
-      if (!user?.last_name.trim()) {
-        newErrors[index].last = 'Last name is required';
-        hasError = true;
-      }
-
-      if (!user?.email.trim()) {
-        newErrors[index].email = 'Email is required';
-        hasError = true;
-        return;
-      }
-
-      if (!validateEmail(user.email.trim())) {
-        hasError = true;
-      }
-
-      if (
-        user.national_id.trim() &&
-        !validatePassportNumber(user.national_id.trim())
-      ) {
-        hasError = true;
-      }
-    });
-
-    if (hasError) {
-      setErrors(newErrors);
-    } else {
-      setIsSaveChanges(true);
-    }
-  };
-
-  useEffect(() => {
-    if (registrationSuccess) {
-      toast.success('User registered successfully.');
-    }
-  }, [registrationSuccess]);
-
-  const toggleSelectUser = (index: number) => {
-    setSelectedUsers((prev) =>
-      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
-    );
-  };
-
-  const handleFileChange = (
-    event: React.ChangeEvent<HTMLInputElement>,
-    index: number
-  ) => {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-    
-    if (file && !validateFileSize(file.size)) {
-      toast.error('Image size must be less than 10MB');
-      event.target.value = '';
-      return;
-    }
-
-    setUserBox((prevUserBox) =>
-      prevUserBox.map((user, i) =>
-        i === index ? { ...user, profileImage: file } : user
-      )
-    );
-  };
-
-  const handleDiscard = () => {
-    setUserBox([
-      {
-        id: Math.random().toString(),
-        subRoleCategoryId: '',
-        first_name: '',
-        last_name: '',
-        email: '',
-        phoneNumber: '',
-        designation: '',
-        nationalId: '',
-        affiliation: '',
-        nationality: '',
-        profileImage: undefined,
-        arb_first_name: '',
-        arb_last_name: '',
-        phone_number: '',
-        occupation: ''
-      }
-    ]);
-    setErrors({});
-  };
-
-  const isEmpty = !userBox.some(
-    (user) =>
-      user.first_name ||
-      user.last_name ||
-      user.email ||
-      user.arb_first_name ||
-      user.arb_last_name ||
-      user.phone_number ||
-      user.occupation ||
-      user.national_id ||
-      user.affiliation ||
-      user.nationality
-  );
 
   const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -345,6 +388,79 @@ const SupervisorAddSubRoleCategories: React.FC<
       toast.error('Only Arabic text is allowed for Arabic Last Name');
     }
   };
+
+  const toggleSelectUser = (index: number) => {
+    setSelectedUsers((prev) =>
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+    );
+  };
+
+  const handleFileChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+    index: number
+  ) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (file && !validateFileSize(file.size)) {
+      toast.error('Image size must be less than 10MB');
+      event.target.value = '';
+      return;
+    }
+
+    setUserBox((prevUserBox) =>
+      prevUserBox.map((user, i) =>
+        i === index ? { ...user, profileImage: file } : user
+      )
+    );
+  };
+
+  const handleDiscard = () => {
+    setUserBox([
+      {
+        id: Math.random().toString(),
+        email: '',
+        first_name: '',
+        last_name: '',
+        arb_first_name: '',
+        arb_last_name: '',
+        phone_number: '',
+        occupation: '',
+        national_id: '',
+        affiliation: '',
+        nationality: '',
+        gender: '',
+        roleCategoryId: categoryDetails?.roleCategoryId || '',
+        subRoleCategoryId: categoryDetails?.subRoleCategoryId || '',
+        profileImage: undefined,
+        status: false,
+        designation: ''
+      }
+    ]);
+    setErrors({});
+  };
+
+  const isEmpty = !userBox.some(
+    (user) =>
+      user.first_name ||
+      user.last_name ||
+      user.email ||
+      user.arb_first_name ||
+      user.arb_last_name ||
+      user.phone_number ||
+      user.occupation ||
+      user.national_id ||
+      user.affiliation ||
+      user.nationality
+  );
+
+  useEffect(() => {
+    if (registrationSuccess) {
+      toast.success('Individual registered successfully.');
+    }
+  }, [registrationSuccess]);
+
   return (
     <>
       {/* Header */}
@@ -401,8 +517,8 @@ const SupervisorAddSubRoleCategories: React.FC<
                       handleInputChange(index, 'first_name', e.target.value)
                     }
                   />
-                  {errors[index]?.name && (
-                    <p className="text-red-500">{errors[index].name}</p>
+                  {errors[index]?.first_name && (
+                    <p className="text-red-500">{errors[index].first_name}</p>
                   )}
 
                   <Input
@@ -416,8 +532,8 @@ const SupervisorAddSubRoleCategories: React.FC<
                       handleInputChange(index, 'last_name', e.target.value)
                     }
                   />
-                  {errors[index]?.last && (
-                    <p className="text-red-500">{errors[index].last}</p>
+                  {errors[index]?.last_name && (
+                    <p className="text-red-500">{errors[index].last_name}</p>
                   )}
                   {!fieldNames.includes('Arabic First Name') && (
                     <div className="relative">
@@ -472,8 +588,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                         excludeCountries={['il']}
                         placeholder="Phone Number"
                         onChange={(value: string) => {
-                          handleInputChange(index, 'phoneNumber', value);
-                          validatePhoneNumber(value);
+                          handleInputChange(index, 'phone_number', value);
                         }}
                         inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
                         buttonClass="!bg-white !border-r-2 !border-gray-300 !h-14 !pt-3 !rounded-l-lg"
@@ -483,16 +598,11 @@ const SupervisorAddSubRoleCategories: React.FC<
                           color: 'black'
                         }}
                       />
-                    </div>
-                  )}
-                  {fieldNames.includes('QID') && (
-                    <div className="relative">
-                      <Input
-                        label="Passport No"
-                        type="text"
-                        placeholder="QID No."
-                        className="peer mt-2 text-gray-800"
-                      />
+                      {errors[index]?.phone_number && (
+                        <p className="text-red-500">
+                          {errors[index].phone_number}
+                        </p>
+                      )}
                     </div>
                   )}
                   {fieldNames.includes('QID/Passport Number') && (
@@ -503,10 +613,19 @@ const SupervisorAddSubRoleCategories: React.FC<
                         placeholder="Passport No"
                         className="peer mt-2 text-gray-800"
                         onChange={(e) =>
-                          handleInputChange(index, 'nationalId', e.target.value)
+                          handleInputChange(
+                            index,
+                            'national_id',
+                            e.target.value
+                          )
                         }
                         value={user.nationalId || ''}
                       />
+                      {errors[index]?.national_id && (
+                        <p className="text-red-500">
+                          {errors[index].national_id}
+                        </p>
+                      )}
                     </div>
                   )}
                   {fieldNames.includes('Affiliation') && (
