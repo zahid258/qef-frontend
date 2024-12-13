@@ -1856,7 +1856,7 @@ export const EditRoleCategory: React.FC = () => {
                       - Remove
                     </Button>
                     <Button
-                      className="bg-red-600 text-white hover:bg-red-700"
+                      className="bg-maroon text-white hover:bg-darkmaroon"
                       onClick={handleBulkDeleteSubRoles}
                       disabled={selectedSubRole.length === 0 || isLoadingDelete}
                     >
@@ -2082,7 +2082,7 @@ export const EditRoleCategory: React.FC = () => {
                 min={1}
                 max={3}
                 step={0.1}
-                onValueChange={(value) => setZoom(value[0])}
+                onValueChange={(value: React.SetStateAction<number>[]) => setZoom(value[0])}
                 className="mt-2 bg-maroon hover:bg-darkmaroon"
               />
             </div>
@@ -2093,7 +2093,7 @@ export const EditRoleCategory: React.FC = () => {
                 min={0}
                 max={360}
                 step={1}
-                onValueChange={(value) => setRotation(value[0])}
+                onValueChange={(value: React.SetStateAction<number>[]) => setRotation(value[0])}
                 className="mt-2"
               />
             </div>

@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-escape */
 /* eslint-disable max-lines */
 'use client';
 import { isBefore, parse } from 'date-fns';
@@ -254,14 +255,27 @@ const CreateTournamentForm = () => {
             value={location}
             onChange={(e) => {
               const updatedLocation = e.target.value.replace(
-                /[^0-9a-zA-Z,]/g, // Allow only 0-9, a-z, A-Z, and commas
+                /[^a-zA-Z0-9\s,\-]/g,
                 ''
               );
 
-              setLocation(updatedLocation);
+              // Prevent multiple consecutive special characters
+              const cleanedLocation = updatedLocation.replace(/[-,\s]+/g, (match) =>
+                match.length > 1 ? match[0] : match
+              );
+
+              setLocation(cleanedLocation);
 
               if (errors.location) {
                 setErrors((prev) => ({ ...prev, location: '' }));
+              }
+
+              // Validate format
+              if (cleanedLocation && !/^[a-zA-Z0-9].*[a-zA-Z0-9]$/.test(cleanedLocation)) {
+                setErrors((prev) => ({ 
+                  ...prev, 
+                  location: 'Location must start and end with a letter or number' 
+                }));
               }
             }}
           />

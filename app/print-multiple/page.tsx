@@ -131,6 +131,7 @@ const SupervisorPrintMultipleBadges = () => {
           user={selectedUser}
           previewImage={selectedTemplate?.fields.logo}
           singleBadge={false}
+          selectedSize={selectedTemplate?.fields.size}
         />
       )}
     </BaseLayout>

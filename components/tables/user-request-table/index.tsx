@@ -446,8 +446,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                       >
                         <div className="text-[#ADB5BD]">{user.regNumber}</div>
                         <div className="flex gap-2">
-                          {user.firstName}
-                          {user.lastName}
+                          {user.firstName}{' '}{user.lastName}
                           {user.hasProtectedAccess ? (
                             <Image
                               src="/shield.svg"
@@ -545,7 +544,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         userId={String(Array.from(selectedUserIds)[0])}
       />
       <RequestUser
-        title="Reject Individual into the Tournament?"
+        title="Reject Individual from the Tournament?"
         desc="Are you sure you want to reject this individual from the tournament? This action will prevent them from participating in the competition."
         btnName="Reject Individual"
         isModalOpen={isRejectModalOpen}
