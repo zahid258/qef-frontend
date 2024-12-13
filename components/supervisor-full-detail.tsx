@@ -1,12 +1,15 @@
 import { X } from 'lucide-react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import React from 'react';
+import React, { useState } from 'react';
+import toast from 'react-hot-toast';
+import DisableIcon from '@/public/lock-slash.svg';
+import EditIcon from '@/public/edit.svg';
 import {
   BedgeStatus,
   status as statusName
 } from '@/constants/StaticText/supervisor';
-import EditIcon from '@/public/edit.svg';
-import DisableIcon from '@/public/lock-slash.svg';
+import { CustomUser } from '@/auth.config';
 
 interface SupervisorFullDetailProps {
   user: any;
@@ -19,6 +22,9 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
   onClose,
   onEditClick
 }) => {
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const role = person?.role;
   const {
     id,
     name,
@@ -28,7 +34,6 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
     subRoleCategory,
     printStatus,
     printCount,
-    collected,
     passportNumber,
     nationality,
     gender,
@@ -39,10 +44,22 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
   if (phoneNumber) {
     // TODO
   }
+  const [collectionStatus, setCollectionStatus] = useState<string>(
+    user.printStatus ? 'Collected' : 'Not Collected'
+  );
+
+  const handleCollectionStatusChange = () => {
+    toast.success(
+      `The Collection Status of ${user.firstName} ${user.lastName} has been updated.`
+    );
+  };
+
   return (
     <>
       <div className="mb-5 flex items-center justify-between">
-        <h2 className="text-xl font-normal text-gray-800">Individual Details</h2>
+        <h2 className="text-xl font-normal text-gray-800">
+          Individual Details
+        </h2>
         <button onClick={onClose} className="text-gray-600 hover:text-gray-800">
           <X />
         </button>
@@ -145,7 +162,50 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
               <div>Print Count</div>
               <div>{printCount || '0'}</div>
               <div>Collection Status</div>
-              <div>{collected ? 'Collected' : 'Not Collected'}</div>
+              <div className="flex justify-between">
+                <div className="inputRadio flex flex-col items-start justify-between gap-2">
+                  <div className="flex gap-2">
+                    <input
+                      type="radio"
+                      name="collectionStatus"
+                      id="collected"
+                      value="Collected"
+                      checked={collectionStatus === 'Collected'}
+                      onChange={(e) => {
+                        if (role === 'Super Admin' || role == 'Admin') {
+                          setCollectionStatus(e.target.value);
+                        }
+                      }}
+                    />
+                    <label htmlFor="collected">Collected</label>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="radio"
+                      name="collectionStatus"
+                      id="notCollected"
+                      value="Not Collected"
+                      checked={collectionStatus === 'Not Collected'}
+                      onChange={(e) => {
+                        if (role === 'Super Admin' || role == 'Admin') {
+                          setCollectionStatus(e.target.value);
+                        }
+                      }}
+                    />
+                    <label htmlFor="notCollected">Not Collected</label>
+                  </div>
+                </div>
+                {(role === 'Super Admin' || role === 'Admin') && (
+                  <Image
+                    onClick={handleCollectionStatusChange}
+                    src="/saveButton.png"
+                    alt=""
+                    width={50}
+                    height={50}
+                    className="cursor-pointer"
+                  />
+                )}
+              </div>
             </div>
           </div>
 
@@ -171,12 +231,12 @@ const SupervisorFullDetail: React.FC<SupervisorFullDetailProps> = ({
               PERSONAL INFORMATION
             </h3>
             <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-            <div>{passportNumber && 'QID/Passport No.'}</div>
-            <div>{passportNumber ?? ''}</div>
-            <div>{nationality && 'Nationality'}</div>
-            <div>{nationality ?? ''}</div>
-            <div>{gender && 'Gender'}</div>
-            <div>{gender ?? ''}</div>
+              <div>{passportNumber && 'QID/Passport No.'}</div>
+              <div>{passportNumber ?? ''}</div>
+              <div>{nationality && 'Nationality'}</div>
+              <div>{nationality ?? ''}</div>
+              <div>{gender && 'Gender'}</div>
+              <div>{gender ?? ''}</div>
             </div>
           </div>
         </div>

@@ -516,6 +516,7 @@ const UserTable: React.FC<UserTableProps> = ({
                 {hasPermission(permissions, ['Create Users']) && (
                   <td className="relative p-3 text-right">
                     <UsersTableDropdown
+                      collected={user.collected}
                       status={user.status}
                       openVerifyIdentityModal={() =>
                         openVerifyIdentityModal(String(user.userId))

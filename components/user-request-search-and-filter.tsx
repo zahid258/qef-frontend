@@ -207,8 +207,9 @@ const UserRequestSearchAndFilter = () => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
-                align="start"
-                className="w-64 rounded-lg border border-gray-300 bg-white p-4 shadow-lg"
+                align="end"
+                side='bottom'
+                className="w-64 rounded-lg border z-40 border-gray-300 bg-white p-4 shadow-lg"
               >
                 <div className="space-y-4">
                   {/* Role Category Filter */}
