@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 'use client';
 import { Key } from 'readline';
 import { X } from 'lucide-react';
@@ -8,10 +9,11 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
-import Edit from '@/public/edit.svg';
-import Disable from '@/public/lock-slash.svg';
+import Edit from '@/public/icons/edit1.svg';
+import Disable from '@/public/icons/lock-slash1.svg';
 import PreviewBadges from '@/public/personalcard.svg';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import DisableBadgeModal from './modal/disable-badge-modal';
 import { Badge } from './ui/badge';
 
@@ -27,7 +29,8 @@ const UserDetails = ({
   user,
   onClose,
   requestUser,
-  onEditUser
+  onEditUser,
+  onUpdate
 }: UserDetailsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { data: session } = useSession();
@@ -36,6 +39,7 @@ const UserDetails = ({
   const role = currentUser?.role;
 
   const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
+  const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
 
   const handleDisableUser = (userId: Key | string | number) => {
     updateAdminStatus({
@@ -45,14 +49,45 @@ const UserDetails = ({
     toast.success('Individual disabled successfully.');
     setIsModalOpen(false);
   };
-  const [collectionStatus, setCollectionStatus] = useState<string>(
-    user.printStatus ? 'Collected' : 'Not Collected'
+
+  const [hasChanges, setHasChanges] = useState(false);
+  const [collectionStatus, setCollectionStatus] = useState(
+    user.collected ? 'Collected' : 'Not Collected'
   );
 
-  const handleCollectionStatusChange = () => {
-    toast.success(
-      `The Collection Status of ${user.firstName} ${user.lastName} has been updated.`
-    );
+  const handleCollectionStatusChange = async () => {
+    if (role === 'Super Admin' || role === 'Admin') {
+      try {
+        await updateUserProfile({
+          userId: user.userId,
+          token: token,
+          email: user.email,
+          first_name: user.firstName,
+          last_name: user.lastName,
+          phone_number: user.phoneNumber,
+          designation: user.designation,
+          national_id: user.passportNumber,
+          arb_first_name: user.arbFirstName,
+          arb_last_name: user.arbLastName,
+          nationality: user.nationality,
+          gender: user.gender,
+          affiliation: user.affiliation,
+          collected: collectionStatus === 'Collected',
+          roleCategoryId: user.roleCategoryId,
+          subRoleCategoryId: user.subRoleCategoryId,
+          perviousSubCategoryId: user.subRoleCategoryId,
+        });
+        setHasChanges(false);
+        toast.success('Collection status updated successfully');
+        onUpdate({
+          ...user,
+          collected: collectionStatus === 'Collected'
+        });
+        onClose();
+      } catch (error) {
+        toast.error('Failed to update collection status');
+      }
+    }
   };
 
   return (
@@ -190,8 +225,9 @@ const UserDetails = ({
                       value="Collected"
                       checked={collectionStatus === 'Collected'}
                       onChange={(e) => {
-                        if (role === 'Super Admin' || role == 'Admin') {
+                        if (role === 'Super Admin' || role === 'Admin') {
                           setCollectionStatus(e.target.value);
+                          setHasChanges(true);
                         }
                       }}
                     />
@@ -205,8 +241,9 @@ const UserDetails = ({
                       value="Not Collected"
                       checked={collectionStatus === 'Not Collected'}
                       onChange={(e) => {
-                        if (role === 'Super Admin' || role == 'Admin') {
+                        if (role === 'Super Admin' || role === 'Admin') {
                           setCollectionStatus(e.target.value);
+                          setHasChanges(true);
                         }
                       }}
                     />
@@ -214,14 +251,16 @@ const UserDetails = ({
                   </div>
                 </div>
                 {(role === 'Super Admin' || role === 'Admin') && (
-                  <Image
-                    onClick={handleCollectionStatusChange}
-                    src="/saveButton.png"
-                    alt=""
-                    width={50}
-                    height={50}
-                    className="cursor-pointer"
-                  />
+                  <div className={`p-1.5 rounded ${!hasChanges ? 'bg-gray-200 cursor-not-allowed' : 'bg-transparent'} transition-colors duration-200`}>
+                    <Image
+                      onClick={hasChanges ? handleCollectionStatusChange : undefined}
+                      src="/save.svg"
+                      alt=""
+                      width={35}
+                      height={35}
+                      className={`cursor-pointer ${!hasChanges ? 'opacity-50 pointer-events-none' : ''}`}
+                    />
+                  </div>
                 )}
               </div>
             </div>

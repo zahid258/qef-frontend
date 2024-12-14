@@ -2,6 +2,7 @@ import { Trash } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import {
   DropdownMenu,
@@ -15,6 +16,7 @@ import cardTick from '@/public/card-tick.svg';
 import Edit from '@/public/edit.svg';
 import enableDisable from '@/public/enable-Disable.svg';
 import Disable from '@/public/lock-slash.svg';
+import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 
 type Props = {
   status: string;
@@ -23,6 +25,8 @@ type Props = {
   onEditClick: () => void;
   handleDisableUser: () => void;
   handleDisableAdmin: () => void;
+  user: any;
+  onUpdate: (updatedUser: any) => void;
 };
 
 const UsersTableDropdown = ({
@@ -31,13 +35,51 @@ const UsersTableDropdown = ({
   openVerifyIdentityModal,
   onEditClick,
   handleDisableUser,
-  handleDisableAdmin
+  handleDisableAdmin,
+  user,
+  onUpdate
 }: Props) => {
   const { data: session } = useSession();
-  const user = session?.user as CustomUser;
-  const role = user?.role;
+  const currentUser = session?.user as CustomUser;
+  const role = currentUser?.role;
+  const token = currentUser?.token;
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
+
+  const handleCollectionStatusChange = async (newCollectionStatus: boolean) => {
+    if (role === 'Super Admin' || role === 'Admin') {
+      try {
+        await updateUserProfile({
+          userId: user.userId,
+          token: token,
+          email: user.email,
+          first_name: user.firstName,
+          last_name: user.lastName,
+          phone_number: user.phoneNumber,
+          designation: user.designation,
+          national_id: user.passportNumber,
+          arb_first_name: user.arbFirstName,
+          arb_last_name: user.arbLastName,
+          nationality: user.nationality,
+          gender: user.gender,
+          affiliation: user.affiliation,
+          collected: newCollectionStatus,
+          roleCategoryId: user.roleCategoryId,
+          subRoleCategoryId: user.subRoleCategoryId,
+          perviousSubCategoryId: user.subRoleCategoryId,
+        });
+        toast.success('Collection status updated successfully');
+        onUpdate({
+          ...user,
+          collected: newCollectionStatus
+        });
+        setIsDropdownOpen(false);
+      } catch (error) {
+        toast.error('Failed to update collection status');
+      }
+    }
+  };
 
   return (
     <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
@@ -48,21 +90,17 @@ const UsersTableDropdown = ({
       <DropdownMenuContent align="end">
         {(role === 'Super Admin' || role === 'Admin') &&
           (!collected ? (
-            <DropdownMenuItem >
+            <DropdownMenuItem onClick={() => handleCollectionStatusChange(true)}>
               <Image src={cardTick} alt="Preview Badge" className="h-5 w-5" />
               <span>Badge Collected</span>
             </DropdownMenuItem>
           ) : (
-            <DropdownMenuItem >
+            <DropdownMenuItem onClick={() => handleCollectionStatusChange(false)}>
               <Image src={cardRemove} alt="Preview Badge" className="h-5 w-5" />
               <span>Badge Not Collected</span>
             </DropdownMenuItem>
           ))}
 
-        <DropdownMenuItem onClick={openVerifyIdentityModal}>
-          <Trash className="h-4 w-4" />
-          <span>Delete</span>
-        </DropdownMenuItem>
         <DropdownMenuItem onClick={onEditClick}>
           <Image src={Edit} alt="Edit" className="h-4 w-4" />
           <span>Edit</span>
@@ -74,10 +112,16 @@ const UsersTableDropdown = ({
             <span>Disable</span>
           </DropdownMenuItem>
         ) : (
-          <DropdownMenuItem onClick={handleDisableAdmin}>
-            <Image src={enableDisable} alt="" className="h-4 w-4" />
-            <span>Enable</span>
-          </DropdownMenuItem>
+          <>
+            <DropdownMenuItem onClick={handleDisableAdmin}>
+              <Image src={enableDisable} alt="" className="h-4 w-4" />
+              <span>Enable</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={openVerifyIdentityModal}>
+              <Trash className="h-4 w-4" />
+              <span>Delete</span>
+            </DropdownMenuItem>
+          </>
         )}
       </DropdownMenuContent>
     </DropdownMenu>

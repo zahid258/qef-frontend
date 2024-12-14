@@ -287,6 +287,10 @@ const UserTable: React.FC<UserTableProps> = ({
 
     return true;
   };
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [users, setUsers] = useState<IUser[]>(data?.data || []);
+
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
@@ -496,10 +500,11 @@ const UserTable: React.FC<UserTableProps> = ({
                 <td className="p-3 text-center">
                   <Checkbox
                     checked={user.collected}
-                    onCheckedChange={() => {}}
+                    disabled={true}
                     className={`h-[24px] w-[24px] rounded border border-gray-300 ${
                       user.collected ? '!bg-gold' : 'bg-none'
-                    }`}
+                    } cursor-not-allowed opacity-60`}
+                    aria-label="User collected status indicator"
                   />
                 </td>
                 <td className="p-3 text-center text-black">
@@ -516,19 +521,26 @@ const UserTable: React.FC<UserTableProps> = ({
                 {hasPermission(permissions, ['Create Users']) && (
                   <td className="relative p-3 text-right">
                     <UsersTableDropdown
+                      user={user}
                       collected={user.collected}
                       status={user.status}
-                      openVerifyIdentityModal={() =>
-                        openVerifyIdentityModal(String(user.userId))
-                      }
+                      openVerifyIdentityModal={() => openVerifyIdentityModal(String(user.userId))}
                       onEditClick={() => onEditUser(user)}
                       handleDisableUser={() => {
                         setIsModalOpen(true);
                         setUserId(+user.userId);
-                      }}
+                      } }
                       handleDisableAdmin={() => {
                         setIsEnableModalOpen(true);
                         setUserId(+user.userId);
+                      } } onUpdate={(updatedUser) => {
+                        setUsers((prevUsers) =>
+                          prevUsers.map((u) =>
+                            u.userId === updatedUser.userId
+                              ? { ...u, ...updatedUser }
+                              : u
+                          )
+                        );
                       }}
                     />
                   </td>
