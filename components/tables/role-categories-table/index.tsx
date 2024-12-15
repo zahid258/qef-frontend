@@ -66,25 +66,24 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
 
   const { tournamentId } = useTournament();
 
-  const { data, isLoading, isError, isSuccess } =
-    useGetRoleCategoriesByTournament(
-      user?.role == 'Admin'
-        ? {
-            token,
-            tournamentId: String(tournamentId),
-            page: currentPage,
-            limit: 10,
-            search: debouncedSearchText,
-            adminId: user?.user_id
-          }
-        : {
-            token,
-            tournamentId: String(tournamentId),
-            page: currentPage,
-            limit: 10,
-            search: debouncedSearchText
-          }
-    );
+  const { data, isLoading } = useGetRoleCategoriesByTournament(
+    user?.role == 'Admin'
+      ? {
+          token,
+          tournamentId: String(tournamentId),
+          page: currentPage,
+          limit: 10,
+          search: debouncedSearchText,
+          adminId: user?.user_id
+        }
+      : {
+          token,
+          tournamentId: String(tournamentId),
+          page: currentPage,
+          limit: 10,
+          search: debouncedSearchText
+        }
+  );
 
   const {
     mutate: updateRoleCategoryStatus,
@@ -194,16 +193,6 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
       clearTimeout(handler);
     };
   }, [searchText]);
-
-  useEffect(() => {
-    if (isError) {
-      toast.error('Failed to load role categories');
-    }
-
-    if (isSuccess) {
-      toast.success('Role categories fetched successfully.');
-    }
-  }, [isSuccess, isError]);
 
   useEffect(() => {
     if (updateRoleError) {
