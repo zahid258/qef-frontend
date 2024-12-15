@@ -6,7 +6,7 @@ export const enableSupervisor = async (
 ): Promise<{ message: string }> => {
   try {
     const response = await fetcher.patch<{ message: string }>(
-      `/api/v1/supervisors/enable/${supervisorId}`,
+      `/api/v1/supervisor/enable/${supervisorId}`,
       {},
       {
         headers: {

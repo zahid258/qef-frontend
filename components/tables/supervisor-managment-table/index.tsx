@@ -29,16 +29,15 @@ import {
 import { Table, TableHeaders } from '@/components/ui/table';
 import ThreeDot from '@/components/ui/ThreeDot';
 import { useTournament } from '@/context/TournamentContext';
-import { IAdminUser } from '@/interface/admin/getAllAdmins';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
-import { useGetAllAdmins } from '@/react-query/hooks/admin/useGetAllAdmins';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { formatDate } from '@/utils/formateDate';
-import { useInviteAdmin } from '../../../react-query/hooks/admin/useInviteAdmin';
+import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
+import { useEnableSupervisor } from '@/react-query/hooks/supervisor/useEnableSupervisor';
+import { useDisableSupervisor } from '@/react-query/hooks/supervisor/useDisableSupervisor';
+import { useDeleteSupervisor } from '@/react-query/hooks/supervisor/useDeleteSupervisor';
 
 interface SupervisorManagmentTableProps {
   selectedSupervisor: any;
-  onDetailClick: (admin: IAdminUser) => void;
+  onDetailClick: (supervisor: any) => void;
 }
 
 const SupervisorManagmentTable = ({
@@ -60,19 +59,15 @@ const SupervisorManagmentTable = ({
 
   const { tournamentId } = useTournament();
 
-  const {
-    mutate: deleteUser,
-    isError: deleteError,
-    isSuccess: deleteSuccess
-  } = useDeleteAdminUser();
-
-  const { data: adminsNew, error } = useGetAllAdmins({
+  const { data: supervisorsData } = useGetSupervisors({
     token,
-    tournamentId: Number(tournamentId),
+    tournamentId: String(tournamentId),
     page: currentPage,
     limit,
     search: debouncedSearchText
   });
+
+  const supervisors = supervisorsData?.data || [];
 
   //debounce the search query
   useEffect(() => {
@@ -85,9 +80,7 @@ const SupervisorManagmentTable = ({
     };
   }, [searchText]);
 
-  const adminUsers = adminsNew?.adminUsers.data;
-
-  const totalPages = Math.ceil((adminsNew?.adminUsers.total || 0) / limit);
+  const totalPages = Math.ceil((supervisorsData?.total || 0) / limit);
 
   //move between the pagination
   const goToFirstPage = () => setCurrentPage(1);
@@ -97,7 +90,7 @@ const SupervisorManagmentTable = ({
     setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   const goToLastPage = () => setCurrentPage(totalPages);
 
-  const sortedAdmins = adminsNew?.adminUsers.data
+  const sortedSupervisors = supervisors
     .slice()
     .sort(
       (a, b) =>
@@ -109,13 +102,25 @@ const SupervisorManagmentTable = ({
   const [isDisableModalOpen, setIsDisableModalOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
 
-  const handleEnableAdmin = (userId: number) => {
-    setSelectedUserId(userId);
+  const { mutateAsync: enableSupervisor } = useEnableSupervisor({
+    token
+  });
+
+  const { mutateAsync: disableSupervisor } = useDisableSupervisor({
+    token
+  });
+
+  const { mutateAsync: deleteSupervisor } = useDeleteSupervisor({
+    token
+  });
+
+  const handleEnableSupervisor = (supervisorId: number) => {
+    setSelectedUserId(supervisorId);
     setIsEnableModalOpen(true);
   };
 
-  const handleDisableAdmin = (userId: number) => {
-    setSelectedUserId(userId);
+  const handleDisableSupervisor = (supervisorId: number) => {
+    setSelectedUserId(supervisorId);
     setIsDisableModalOpen(true);
   };
 
@@ -140,50 +145,34 @@ const SupervisorManagmentTable = ({
     }
   };
 
-  useEffect(() => {
-    if (error) {
-      toast.error('Failed to fetch Admins.');
-    }
-  }, [error]);
-
-  const {
-    mutate: updateAdminStatus,
-    isError,
-    isSuccess
-  } = useEnableDisableAdminUser({ token });
-
-  const onConfirmEnable = () => {
+  const onConfirmEnable = async () => {
     if (selectedUserId) {
-      updateAdminStatus({ userId: selectedUserId, status: 'approved' });
-
-      if (isSuccess) {
-        toast.success('Admin enabled successfully.');
+      try {
+        await enableSupervisor(selectedUserId);
+        toast.success('Supervisor enabled successfully.');
+      } catch (error: any) {
+        toast.error(error?.message);
+      } finally {
+        closeEnableModal();
       }
-
-      if (isError) {
-        toast.error('Admin not enabled');
-      }
-      closeEnableModal();
     }
   };
 
-  const onConfirmDisable = () => {
+  const onConfirmDisable = async () => {
     if (selectedUserId) {
-      updateAdminStatus({ userId: selectedUserId, status: 'pending' });
-
-      if (isSuccess) {
-        toast.success('Admin disabled successfully.');
+      try {
+        await disableSupervisor(selectedUserId);
+        toast.success('Supervisor disable successfully.');
+      } catch (error: any) {
+        toast.error(error?.message);
+      } finally {
+        closeDisableModal();
       }
-
-      if (isError) {
-        toast.error('Admin not disabled');
-      }
-      closeDisableModal();
     }
   };
 
-  const openVerifyIdentityModal = (userId: number) => {
-    setSelectedUserId(userId);
+  const openVerifyIdentityModal = (supervisorId: number) => {
+    setSelectedUserId(supervisorId);
     setIsVerifyModalOpen(true);
   };
 
@@ -191,33 +180,19 @@ const SupervisorManagmentTable = ({
     setIsVerifyModalOpen(false);
   };
 
-  const { isSuccess: inviteSuccess, isError: inviteError } = useInviteAdmin();
-
-  useEffect(() => {
-    if (inviteSuccess) {
-      toast.success(
-        `Invitation has been sent. Once fully registered, their account will be enabled and active.`
-      );
+  const handleDeleteSupervisor = async () => {
+    try {
+      await deleteSupervisor({
+        supervisorId: Number(selectedUserId),
+        tournamentId: Number(tournamentId)
+      });
+      toast.success('Supervisor deleted successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      closeDisableModal();
     }
-
-    if (inviteError) {
-      toast.error(`Failed to send invitation. Please try again.`);
-    }
-  }, [inviteSuccess, inviteError]);
-
-  const handleDeleteAdmin = () => {
-    deleteUser({ token, userId: selectedUserId });
   };
-
-  useEffect(() => {
-    if (deleteError) {
-      toast.error('Failed to delete admin.');
-    }
-
-    if (deleteSuccess) {
-      toast.success('Delete admin successfully.');
-    }
-  }, [deleteError, deleteSuccess]);
 
   return (
     <div>
@@ -309,50 +284,54 @@ const SupervisorManagmentTable = ({
             ]}
           />
           <tbody>
-            {adminUsers && adminUsers.length > 0 ? (
-              sortedAdmins?.map((Supervisor) => (
+            {sortedSupervisors && sortedSupervisors.length > 0 ? (
+              sortedSupervisors?.map((supervisor) => (
                 <tr
-                  key={Supervisor.user_id}
+                  key={supervisor.user_id}
                   className={`border-t border-gray-300 hover:cursor-pointer hover:bg-gray-100 ${
-                    selectedSupervisor?.user_id === Supervisor?.user_id
+                    selectedSupervisor?.user_id === supervisor?.user_id
                       ? 'bg-gray-100'
                       : ''
                   }`}
                 >
-                  <td className="p-4" onClick={() => onDetailClick(Supervisor)}>
+                  <td className="p-4" onClick={() => onDetailClick(supervisor)}>
                     <Checkbox />
                   </td>
                   <td
                     className="p-4 text-black"
-                    onClick={() => onDetailClick(Supervisor)}
-                  >{`${Supervisor.first_name} ${Supervisor.last_name}`}</td>
-                  <td
-                    className="p-4 text-black"
-                    onClick={() => onDetailClick(Supervisor)}
+                    onClick={() => onDetailClick(supervisor)}
                   >
-                    {Supervisor.email}
+                    {supervisor.name}
                   </td>
                   <td
                     className="p-4 text-black"
-                    onClick={() => onDetailClick(Supervisor)}
+                    onClick={() => onDetailClick(supervisor)}
                   >
-                    {Supervisor.roleCategories.length}
+                    {supervisor.email}
                   </td>
                   <td
                     className="p-4 text-black"
-                    onClick={() => onDetailClick(Supervisor)}
+                    onClick={() => onDetailClick(supervisor)}
                   >
-                    {formatDate(Supervisor.created_at)}
+                    {supervisor.role_categories
+                      .map((category) => category.name)
+                      .join(', ')}
+                  </td>
+                  <td
+                    className="p-4 text-black"
+                    onClick={() => onDetailClick(supervisor)}
+                  >
+                    {formatDate(supervisor.created_at)}
                   </td>
                   <td className="w-32 p-4 text-center">
                     <Badge
                       variant={
-                        Supervisor.status === 'approved'
+                        supervisor.status === 'approved'
                           ? 'secondary'
                           : 'destructive'
                       }
                     >
-                      {Supervisor.status.toUpperCase()}
+                      {supervisor.status.toUpperCase()}
                     </Badge>
                   </td>
                   <td className="relative p-4 text-right">
@@ -361,10 +340,10 @@ const SupervisorManagmentTable = ({
                         <ThreeDot />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48">
-                        {Supervisor.status !== 'invited' && (
+                        {supervisor.status !== 'invited' && (
                           <DropdownMenuItem
                             onClick={() =>
-                              handleEnableAdmin(Supervisor.user_id)
+                              handleEnableSupervisor(supervisor.user_id)
                             }
                             className="flex items-center space-x-2"
                           >
@@ -372,10 +351,10 @@ const SupervisorManagmentTable = ({
                             <span>Enable </span>
                           </DropdownMenuItem>
                         )}
-                        {Supervisor.status !== 'invited' && (
+                        {supervisor.status !== 'invited' && (
                           <DropdownMenuItem
                             onClick={() =>
-                              handleDisableAdmin(Supervisor.user_id)
+                              handleDisableSupervisor(supervisor.user_id)
                             }
                             className="flex items-center space-x-2"
                           >
@@ -386,7 +365,7 @@ const SupervisorManagmentTable = ({
 
                         <DropdownMenuItem
                           onClick={() =>
-                            openVerifyIdentityModal(Supervisor.user_id)
+                            openVerifyIdentityModal(supervisor.user_id)
                           }
                           className="flex items-center space-x-2"
                         >
@@ -413,7 +392,7 @@ const SupervisorManagmentTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={closeVerifyIdentityModal}
         entityName="Supervisor"
-        onDelete={handleDeleteAdmin}
+        onDelete={handleDeleteSupervisor}
       />
       <EnableSupervisorModal
         isModalOpen={isEnableModalOpen}

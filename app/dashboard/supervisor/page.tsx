@@ -2,18 +2,17 @@
 import { useState } from 'react';
 import SupervisorDetails from '@/components/supervisor-details';
 import SupervisorManagmentTable from '@/components/tables/supervisor-managment-table';
-import { IAdminUser } from '@/interface/admin/getAllAdmins';
 
 type ModalType = 'details' | null;
 
 export default function Admin() {
   const [activeModal, setActiveModal] = useState<ModalType>(null);
   const [selectedSupervisor, setSelectedSupervisor] =
-    useState<IAdminUser | null>(null);
+    useState<any | null>(null);
 
-  const openModal = (modalType: ModalType, admin?: IAdminUser) => {
+  const openModal = (modalType: ModalType, supervisor?: any ) => {
     setActiveModal(modalType);
-    setSelectedSupervisor(admin || null);
+    setSelectedSupervisor(supervisor || null);
   };
 
   const closeModal = () => {
@@ -31,7 +30,7 @@ export default function Admin() {
         }`}
       >
         <SupervisorManagmentTable
-          onDetailClick={(admin) => openModal('details', admin)}
+          onDetailClick={(supervisor) => openModal('details', supervisor)}
           selectedSupervisor={selectedSupervisor}
         />
       </div>
