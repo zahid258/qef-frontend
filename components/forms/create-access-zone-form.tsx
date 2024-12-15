@@ -2,7 +2,7 @@
 'use client';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { validateFileSize } from '@/components/pages/badge-configuration/utils';
@@ -32,13 +32,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
 
   const { tournamentId } = useTournament();
 
-  const {
-    mutate: createZone,
-    isPending,
-    isError,
-    error,
-    isSuccess
-  } = useCreateAccessZone();
+  const { mutateAsync: createZone, isPending } = useCreateAccessZone();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -53,7 +47,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!zoneName || !zoneAbbreviation) {
@@ -70,12 +64,11 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
     formData.append('isProtected', String(isProtected));
 
     if (file) {
-      // Check file size again before submission
-      const maxFileSize = 5 * 1024 * 1024; // 5MB in bytes
+      const maxFileSize = 10 * 1024 * 1024;
 
       if (file.size > maxFileSize) {
         toast.error(
-          'Image size exceeds the allowed limit of 5MB. Please upload a smaller file.'
+          'Image size exceeds the allowed limit of 10MB. Please upload a smaller file.'
         );
         return;
       }
@@ -83,36 +76,18 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
       formData.append('icon', file);
     }
 
-    createZone({
-      token,
-      formData
-    });
-  };
+    try {
+      await createZone({
+        token,
+        formData
+      });
 
-  useEffect(() => {
-    if (isSuccess) {
       toast.success('Access Zone created successfully!');
       onClose();
+    } catch (error: any) {
+      toast.error(error?.message);
     }
-
-    if (isError) {
-      // Provide detailed error handling for duplicate name error
-      if (error instanceof Error) {
-        const errorMessage = error.message.toLowerCase();
-
-        if (
-          errorMessage.includes('duplicate') ||
-          errorMessage.includes('already exists')
-        ) {
-          toast.error('An access zone with this name already exists.');
-        } else {
-          toast.error('Error creating access zone.');
-        }
-      } else {
-        toast.error('Error creating access zone.');
-      }
-    }
-  }, [isError, isSuccess]);
+  };
 
   const handleDiscard = () => {
     onClose();
@@ -140,7 +115,7 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     const droppedFile = e.dataTransfer.files[0];
 
     if (droppedFile) {
@@ -295,8 +270,6 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
               </div>
             </div>
           </div>
-
-
 
           {/* Upload Photo */}
           <div className="rounded-lg bg-white p-4 shadow-sm">
