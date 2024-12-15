@@ -176,7 +176,7 @@ const AdminTable = ({
 
   const onConfirmDisable = () => {
     if (selectedUserId) {
-      updateAdminStatus({ userId: selectedUserId, status: 'pending' });
+      updateAdminStatus({ userId: selectedUserId, status: 'disabled' });
 
       if (isSuccess) {
         toast.success('Admin disabled successfully.');
