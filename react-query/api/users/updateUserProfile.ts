@@ -19,6 +19,7 @@ interface UpdateUserPayload {
   perviousSubCategoryId?: string;
   profileImage?: File | undefined;
   accessZones?: number[];
+  collected?: boolean;
 }
 
 export const updateUserProfile = async (
@@ -40,6 +41,7 @@ export const updateUserProfile = async (
     formData.append('nationality', data.nationality || '');
     formData.append('gender', data.gender || '');
     formData.append('affiliation', data.affiliation || '');
+    formData.append('collected', String(data.collected || false));
 
     formData.append('roleCategoryId', data.roleCategoryId || '');
     formData.append('subRoleCategoryId', data.subRoleCategoryId || '');

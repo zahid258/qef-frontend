@@ -25,6 +25,7 @@ interface UseUpdateUserProfileOptions {
   perviousSubCategoryId?: string;
   profileImage?: File | undefined;
   accessZones?: number[];
+  collected?: boolean;
 }
 
 interface UpdateUserProfileResponse {

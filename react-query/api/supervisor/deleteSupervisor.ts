@@ -2,11 +2,12 @@ import fetcher from '@/lib/axios/axiosFetcher';
 
 export const deleteSupervisor = async (
   token: string,
-  supervisorId: number
+  supervisorId: number,
+  tournamentId: number 
 ): Promise<{ message: string }> => {
   try {
     const response = await fetcher.delete<{ message: string }>(
-      `/api/v1/supervisor/${supervisorId}`,
+      `/api/v1/supervisor/${supervisorId}/${tournamentId}`, 
       {
         headers: {
           Authorization: `Bearer ${token}`
