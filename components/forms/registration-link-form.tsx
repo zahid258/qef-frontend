@@ -138,8 +138,8 @@ export default function RegistrationForm() {
       }
     }
 
-    if (fieldNames.includes('QID/Passport Number') && formData.passportNumber) {
-      if (!validatePassportNumber(formData.passportNumber.trim())) {
+    if (fieldNames.includes('QID/Passport Number') && formData.nationalId) {
+      if (!validatePassportNumber(formData.nationalId.trim())) {
         toast.error('Passport number must be 6-9 alphanumeric characters.');
         return;
       }

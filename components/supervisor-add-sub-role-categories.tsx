@@ -1,9 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import { X } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
-import toast from 'react-hot-toast';
-import PhoneInput from 'react-phone-input-2';
 import { COUNTRIES, GENDERS } from '@/constants/country';
 import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
@@ -11,6 +7,10 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { validateEmail } from '@/utils/validateEmail';
 import { validatePassportNumber } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
+import { X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
+import PhoneInput from 'react-phone-input-2';
 import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import DiscardChangesModal from './modal/discard-changes-modal';
@@ -252,20 +252,42 @@ const SupervisorAddSubRoleCategories: React.FC<
   };
 
   const handleSubmit = async () => {
-    let allValid = true;
+    // Validate all users first before making any API calls
+    for (let i = 0; i < userBox.length; i++) {
+      const user = userBox[i];
 
-    // Run validation again before submitting
-    userBox.forEach((user, index) => {
-      if (!validateForm(user, index)) {
-        allValid = false;
+      // First Name validation
+      if (!user.first_name?.trim()) {
+        toast.error(`First name is required for User ${i + 1}`);
+        return;
       }
-    });
 
-    if (!allValid) {
-      toast.error('Please fix all validation errors before submitting');
-      return;
+      // Last Name validation
+      if (!user.last_name?.trim()) {
+        toast.error(`Last name is required for User ${i + 1}`);
+        return;
+      }
+
+      // Email validation
+      if (!user.email?.trim() || !validateEmail(user.email.trim())) {
+        toast.error(`A valid email is required for User ${i + 1}`);
+        return;
+      }
+
+      if (fieldNames.includes('QID/Passport Number') && user.national_id) {
+        if (!validatePassportNumber(user.national_id.trim())) {
+          toast.error('Passport number must be 6-9 alphanumeric characters.');
+          return;
+        }
+      }
+      const phoneNumber = (user.phoneNumber || user.phone_number || '').trim();
+      if (!validatePhoneNumber(phoneNumber)) {
+        toast.error(`Invalid phone number format for User ${i + 1}`);
+        return;
+      }
     }
 
+    // If all validations pass, proceed with API calls
     try {
       for (const user of userBox) {
         const formData = new FormData();
@@ -281,30 +303,11 @@ const SupervisorAddSubRoleCategories: React.FC<
           gender: user.gender?.trim() || '',
           roleCategoryId: user.roleCategoryId || '',
           subRoleCategoryId: user.subRoleCategoryId || '',
+          arb_first_name: user.arb_first_name?.trim() || '',
+          arb_last_name: user.arb_last_name?.trim() || '',
+          designation: user.designation?.trim() || '',
           externalForm: true
         };
-
-        // Validate only if fields are required
-        if (fieldNames.includes('Email Address')) {
-          if (!validateEmail(registrationData.email)) {
-            toast.error('Invalid email format');
-            return;
-          }
-        }
-
-        if (fieldNames.includes('Phone Number')) {
-          if (!validatePhoneNumber(registrationData.phone_number)) {
-            toast.error('Invalid phone number format');
-            return;
-          }
-        }
-
-        if (fieldNames.includes('QID/Passport Number')) {
-          if (!validatePassportNumber(registrationData.national_id)) {
-            toast.error('Invalid passport/QID format');
-            return;
-          }
-        }
 
         if (user.profileImage) {
           formData.append('profileImage', user.profileImage);
@@ -313,7 +316,7 @@ const SupervisorAddSubRoleCategories: React.FC<
         await registerUser(registrationData);
       }
 
-      toast.success('Users registered successfully');
+      toast.success('People registered successfully');
       handleDiscard();
     } catch (error: unknown) {
       const errorMessage =

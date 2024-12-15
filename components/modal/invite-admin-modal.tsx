@@ -43,7 +43,7 @@ const InviteAdminModal = ({
         </div>
         <div className="mt-6 flex flex-col space-y-4">
           <Button onClick={handleInviteUser} className="w-full">
-            Invite individual
+            Invite Admin
           </Button>
           <Button variant="faded" onClick={closeModal} className="w-full">
             Cancel

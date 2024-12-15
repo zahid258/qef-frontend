@@ -1,8 +1,7 @@
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import { useRef, useState } from 'react';
-import toast from 'react-hot-toast';
+import { useRef, useState, useEffect } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
@@ -31,7 +30,6 @@ const UserFullDetails = ({
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
-  const role = person?.role;
 
   const { mutate: incrementPrint } = useIncrementPrintCount({
     token
@@ -49,15 +47,13 @@ const UserFullDetails = ({
   });
 
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
-  const [collectionStatus, setCollectionStatus] = useState<string>(
-    user.printStatus ? 'Collected' : 'Not Collected'
-  );
+  const [collectionStatus, setCollectionStatus] = useState<string>('Not Collected');
 
-  const handleCollectionStatusChange = () => {
-    toast.success(
-      `The Collection Status of ${user.firstName} ${user.lastName} has been updated.`
-    );
-  };
+  useEffect(() => {
+    if (user && typeof user.collected !== 'undefined') {
+      setCollectionStatus(user.collected ? 'Collected' : 'Not Collected');
+    }
+  }, [user]);
 
   return (
     <div
@@ -123,11 +119,6 @@ const UserFullDetails = ({
                         id="collected"
                         value="Collected"
                         checked={collectionStatus === 'Collected'}
-                        onChange={(e) => {
-                          if (role === 'Super Admin' || role == 'Admin') {
-                            setCollectionStatus(e.target.value);
-                          }
-                        }}
                       />
                       <label htmlFor="collected">Collected</label>
                     </div>
@@ -138,25 +129,10 @@ const UserFullDetails = ({
                         id="notCollected"
                         value="Not Collected"
                         checked={collectionStatus === 'Not Collected'}
-                        onChange={(e) => {
-                          if (role === 'Super Admin' || role == 'Admin') {
-                            setCollectionStatus(e.target.value);
-                          }
-                        }}
                       />
                       <label htmlFor="notCollected">Not Collected</label>
                     </div>
                   </div>
-                  {(role === 'Super Admin' || role === 'Admin') && (
-                    <Image
-                      onClick={handleCollectionStatusChange}
-                      src="/saveButton.png"
-                      alt=""
-                      width={50}
-                      height={50}
-                      className="cursor-pointer"
-                    />
-                  )}
                 </div>
               </div>
             </div>

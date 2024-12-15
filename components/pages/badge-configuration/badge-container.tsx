@@ -112,7 +112,17 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
   "
 >
-  ∞
+<img 
+  src="/infinity.svg" 
+  alt="Infinity" 
+  width="${100 * scale}" 
+  height="${100 * scale}" 
+  style="
+    filter: invert(1);
+    width: ${100 * scale}px;
+    height: ${100 * scale}px;
+  "
+/>
 </div>
   `
       : `
@@ -407,7 +417,17 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
   "
 >
-  ∞
+<img 
+  src="/infinity.svg" 
+  alt="Infinity" 
+  width="${100 * scale}" 
+  height="${100 * scale}" 
+  style="
+    filter: invert(1);
+    width: ${100 * scale}px;
+    height: ${100 * scale}px;
+  "
+/>
 </div>
   `
       : `
