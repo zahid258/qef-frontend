@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 'use client';
 import { Key } from 'readline';
 import { X } from 'lucide-react';
@@ -8,10 +9,11 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
-import Edit from '@/public/edit.svg';
-import Disable from '@/public/lock-slash.svg';
+import Edit from '@/public/icons/edit1.svg';
+import Disable from '@/public/icons/lock-slash1.svg';
 import PreviewBadges from '@/public/personalcard.svg';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import DisableBadgeModal from './modal/disable-badge-modal';
 import { Badge } from './ui/badge';
 
@@ -27,7 +29,8 @@ const UserDetails = ({
   user,
   onClose,
   requestUser,
-  onEditUser
+  onEditUser,
+  onUpdate
 }: UserDetailsProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { data: session } = useSession();
@@ -36,6 +39,7 @@ const UserDetails = ({
   const role = currentUser?.role;
 
   const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
+  const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
 
   const handleDisableUser = (userId: Key | string | number) => {
     updateAdminStatus({
@@ -44,6 +48,46 @@ const UserDetails = ({
     });
     toast.success('Individual disabled successfully.');
     setIsModalOpen(false);
+  };
+
+  const [hasChanges, setHasChanges] = useState(false);
+  const [collectionStatus, setCollectionStatus] = useState(
+    user.collected ? 'Collected' : 'Not Collected'
+  );
+
+  const handleCollectionStatusChange = async () => {
+    if (role === 'Super Admin' || role === 'Admin') {
+      try {
+        await updateUserProfile({
+          userId: user.userId,
+          token: token,
+          email: user.email,
+          first_name: user.firstName,
+          last_name: user.lastName,
+          phone_number: user.phoneNumber,
+          designation: user.designation,
+          national_id: user.passportNumber,
+          arb_first_name: user.arbFirstName,
+          arb_last_name: user.arbLastName,
+          nationality: user.nationality,
+          gender: user.gender,
+          affiliation: user.affiliation,
+          collected: collectionStatus === 'Collected',
+          roleCategoryId: user.roleCategoryId,
+          subRoleCategoryId: user.subRoleCategoryId,
+          perviousSubCategoryId: user.subRoleCategoryId,
+        });
+        setHasChanges(false);
+        toast.success('Collection status updated successfully');
+        onUpdate({
+          ...user,
+          collected: collectionStatus === 'Collected'
+        });
+        onClose();
+      } catch (error) {
+        toast.error('Failed to update collection status');
+      }
+    }
   };
 
   return (
@@ -171,75 +215,110 @@ const UserDetails = ({
               <div> Print Count</div>
               <div>{user.printCount}</div>
               <div>Collection Status</div>
-              <div className="inputRadio flex flex-col items-start justify-between gap-2">
-                <div className="flex gap-2">
-                  <input
-                    checked={user.printStatus === true}
-                    type="radio"
-                    name="collectionStatus"
-                    id="collected"
-                  />
-                  <label htmlFor="collected">Collected</label>
+              <div className="flex justify-between">
+                <div className="inputRadio flex flex-col items-start justify-between gap-2">
+                  <div className="flex gap-2">
+                    <input
+                      type="radio"
+                      name="collectionStatus"
+                      id="collected"
+                      value="Collected"
+                      checked={collectionStatus === 'Collected'}
+                      onChange={(e) => {
+                        if (role === 'Super Admin' || role === 'Admin') {
+                          setCollectionStatus(e.target.value);
+                          setHasChanges(true);
+                        }
+                      }}
+                    />
+                    <label htmlFor="collected">Collected</label>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="radio"
+                      name="collectionStatus"
+                      id="notCollected"
+                      value="Not Collected"
+                      checked={collectionStatus === 'Not Collected'}
+                      onChange={(e) => {
+                        if (role === 'Super Admin' || role === 'Admin') {
+                          setCollectionStatus(e.target.value);
+                          setHasChanges(true);
+                        }
+                      }}
+                    />
+                    <label htmlFor="notCollected">Not Collected</label>
+                  </div>
                 </div>
-                <div className="flex gap-2">
-                  <input
-                    checked={user.printStatus === false}
-                    type="radio"
-                    name="collectionStatus"
-                    id="notCollected"
-                  />
-                  <label htmlFor="notCollected">Not Collected</label>
-                </div>
+                {(role === 'Super Admin' || role === 'Admin') && (
+                  <div className={`p-1.5 rounded ${!hasChanges ? 'bg-gray-200 cursor-not-allowed' : 'bg-transparent'} transition-colors duration-200`}>
+                    <Image
+                      onClick={hasChanges ? handleCollectionStatusChange : undefined}
+                      src="/save.svg"
+                      alt=""
+                      width={35}
+                      height={35}
+                      className={`cursor-pointer ${!hasChanges ? 'opacity-50 pointer-events-none' : ''}`}
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </div>
         )}
 
         {/* Contact Information */}
-        <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
-          <h3 className="text-xs font-semibold text-gray-600">
-            CONTACT INFORMATION
-          </h3>
-          <div className="mt-2 text-sm text-gray-700">
-            <p>
-              {user.email && 'Email Address:'} {user.email || ''}
-            </p>
-            <p>
-              {' '}
-              {user.phoneNumber && 'Phone Number:'} {user.phoneNumber || ''}
-            </p>
+        {(user.phoneNumber || user.email) && (
+          <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
+            <h3 className="text-xs font-semibold text-gray-600">
+              CONTACT INFORMATION
+            </h3>
+            <div className="mt-2 text-sm text-gray-700">
+              <p>
+                {user.email && 'Email Address:'} {user.email || ''}
+              </p>
+              <p>
+                {' '}
+                {user.phoneNumber && 'Phone Number:'} {user.phoneNumber || ''}
+              </p>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Personal Information */}
-        <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
-          <h3 className="text-xs font-semibold text-gray-600">
-            PERSONAL INFORMATION
-          </h3>
-          <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-            <div>{user.passportNumber && 'QID/Passport No.'}</div>
-            <div>{user.passportNumber ?? ''}</div>
-            <div>{user.nationality && 'Nationality'}</div>
-            <div>{user.nationality ?? ''}</div>
-            <div>{user.gender && 'Gender'}</div>
-            <div>{user.gender ?? ''}</div>
+        {(user.passportNumber || user.nationality | user.gender) && (
+          <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
+            <h3 className="text-xs font-semibold text-gray-600">
+              PERSONAL INFORMATION
+            </h3>
+            <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
+              <div>{user.passportNumber && 'QID/Passport No.'}</div>
+              <div>{user.passportNumber ?? ''}</div>
+              <div>{user.nationality && 'Nationality'}</div>
+              <div>{user.nationality ?? ''}</div>
+              <div>{user.gender && 'Gender'}</div>
+              <div>{user.gender ?? ''}</div>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Professional Information */}
-        <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
-          <h3 className="text-xs font-semibold text-gray-600">
-            PROFESSIONAL INFORMATION
-          </h3>
-          <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-            <div>{user.supervisor && 'Supervisor'} </div>
-            <div>{user.supervisor || ''}</div>
-            <div>{user.affiliation && 'Affiliation'}</div>
-            <div>{user.affiliation || ''}</div>
-            <div>{user.designation && 'Designation'}</div>
-            <div>{user.designation || ''}</div>
+
+        {(user.supervisor || user.affiliation || user.designation) && (
+          <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
+            <h3 className="text-xs font-semibold text-gray-600">
+              PROFESSIONAL INFORMATION
+            </h3>
+            <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
+              <div>{user.supervisor && 'Supervisor'} </div>
+              <div>{user.supervisor || ''}</div>
+              <div>{user.affiliation && 'Affiliation'}</div>
+              <div>{user.affiliation || ''}</div>
+              <div>{user.designation && 'Designation'}</div>
+              <div>{user.designation || ''}</div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <DisableBadgeModal

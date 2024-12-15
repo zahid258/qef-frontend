@@ -777,6 +777,16 @@ export const CreateRoleCategory: React.FC = () => {
                         label="Arabic Role Category Name"
                         placeholder="دعم تكنولوجيا المعلومات"
                         {...field}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+                      
+                          if (value === '' || arabicRegex.test(value)) {
+                            field.onChange(value);
+                          } else {
+                            toast.error('Only Arabic text is allowed for Arabic Role Category Name'); 
+                          }
+                        }}
                       />
                     </FormControl>
                     <FormMessage>{errors.arabicRoleName?.message}</FormMessage>
@@ -1030,6 +1040,16 @@ export const CreateRoleCategory: React.FC = () => {
                                   label="Arabic Sub-Role Category Name"
                                   placeholder="دعم تكنولوجيا المعلومات"
                                   {...field}
+                                  onChange={(e) => {
+                                    const value = e.target.value;
+                                    const arabicRegex = /^[\u0600-\u06FF\s]+$/;
+                                
+                                    if (value === '' || arabicRegex.test(value)) {
+                                      field.onChange(value);
+                                    } else {
+                                      toast.error('Only Arabic text is allowed for Arabic Sub-Role Category Name'); // Validation feedback
+                                    }
+                                  }}
                                 />
                               </FormControl>
                               <FormMessage>
