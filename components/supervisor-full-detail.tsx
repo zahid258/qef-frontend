@@ -1,18 +1,18 @@
 /* eslint-disable max-lines */
 'use client';
-import { CustomUser } from '@/auth.config';
-import Disable from '@/public/icons/lock-slash1.svg';
-import PreviewBadges from '@/public/personalcard.svg';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import { Key } from 'readline';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Key } from 'readline';
+import { X } from 'lucide-react';
+import { CustomUser } from '@/auth.config';
+import Disable from '@/public/icons/lock-slash1.svg';
+import PreviewBadges from '@/public/personalcard.svg';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import DisableBadgeModal from './modal/disable-badge-modal';
 import { Badge } from './ui/badge';
-import { X } from 'lucide-react';
 
 interface SupervisorFullDetailProps {
   user: any;
