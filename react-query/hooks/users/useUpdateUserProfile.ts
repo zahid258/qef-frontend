@@ -26,6 +26,7 @@ interface UseUpdateUserProfileOptions {
   profileImage?: File | undefined;
   accessZones?: number[];
   collected?: boolean;
+  role?: string;
 }
 
 interface UpdateUserProfileResponse {

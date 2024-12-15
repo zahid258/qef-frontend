@@ -158,7 +158,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       perviousSubCategoryId: user.subRoleCategoryId,
       profileImage,
       // accessZones: selectedAccessZones
-      accessZones: selectedRoleItems
+      accessZones: selectedRoleItems,
+      role: role
     };
 
     try {
@@ -174,8 +175,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       setIsSubmitting(false);
     }
   };
-
-  
 
   const handleRoleCategoryChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -229,11 +228,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
     if (file && !validateFileSize(file.size)) {
       toast.error('Image size must be less than 10MB');
-      e.target.value = ''; 
+      e.target.value = '';
       return;
     }
 
-    setProfileImage(file); 
+    setProfileImage(file);
   };
 
   const handleRemoveImage = () => {
@@ -242,7 +241,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     const fileInput = document.getElementById('fileInput') as HTMLInputElement;
 
     if (fileInput) {
-      fileInput.value = ''; 
+      fileInput.value = '';
     }
   };
 
@@ -266,7 +265,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       !affiliation
     );
   };
-
 
   const handleArabicFirstNameChange = (e: any) => {
     const value = e.target.value;
