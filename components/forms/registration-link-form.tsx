@@ -114,19 +114,21 @@ export default function RegistrationForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!formData.firstName.trim()) {
+    if (fieldNames.includes('First Name') && (!formData.firstName || !formData.firstName.trim())) {
       toast.error('First name is required');
       return;
     }
 
-    if (!formData.lastName.trim()) {
+    if (fieldNames.includes('Last Name') && (!formData.lastName || !formData.lastName.trim())) {
       toast.error('Last name is required');
       return;
     }
 
-    if (!validateEmail(formData.email)) {
-      toast.error('A valid email is required');
-      return;
+    if (fieldNames.includes('Email Address')) {
+      if (!formData.email || !validateEmail(formData.email)) {
+        toast.error('A valid email is required');
+        return;
+      }
     }
 
     if (fieldNames.includes('Phone Number') && formData.phoneNumber) {
@@ -136,12 +138,14 @@ export default function RegistrationForm() {
       }
     }
 
-    if (formData?.passportNumber.trim() && !validatePassportNumber(formData.passportNumber.trim())) {
-      toast.error('Passport number must be 6-9 alphanumeric characters.');
-      return;
+    if (fieldNames.includes('QID/Passport Number') && formData.passportNumber) {
+      if (!validatePassportNumber(formData.passportNumber.trim())) {
+        toast.error('Passport number must be 6-9 alphanumeric characters.');
+        return;
+      }
     }
 
-    if (!formData.subRoleCategory) {
+    if (fieldNames.includes('Sub Role') && !formData.subRoleCategory) {
       toast.error('Sub-role category is required');
       return;
     }
@@ -315,7 +319,6 @@ export default function RegistrationForm() {
             placeholder="Phone Number"
             onChange={(value: string) => {
               handleInputChange('phoneNumber', value);
-              validatePhoneNumber(value);
             }}
             inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
             buttonClass="!bg-white !border-r-2 !border-gray-300 !h-14 !pt-3 !rounded-l-lg"
