@@ -1,17 +1,30 @@
-import { useMutation, UseMutationResult } from '@tanstack/react-query';
+import {
+  useMutation,
+  UseMutationResult,
+  useQueryClient
+} from '@tanstack/react-query';
 import { enableSupervisor } from '@/react-query/api/supervisor/enableSupervisor';
 
 interface UseEnableSupervisorOptions {
   token: string;
-  supervisorId: number;
 }
 
 export const useEnableSupervisor = ({
-  token,
-  supervisorId
-}: UseEnableSupervisorOptions): UseMutationResult<{ message: string }, Error> => {
+  token
+}: UseEnableSupervisorOptions): UseMutationResult<
+  { message: string },
+  Error,
+  number
+> => {
+  const queryClient = useQueryClient();
+
   return useMutation({
-    mutationKey: ['enableSupervisor', supervisorId],
-    mutationFn: () => enableSupervisor(token, supervisorId),
+    mutationKey: ['enableSupervisor'],
+    mutationFn: (supervisorId: number) => enableSupervisor(token, supervisorId),
+    onSuccess: () => {
+      queryClient.refetchQueries({
+        queryKey: ['supervisors']
+      });
+    }
   });
 };

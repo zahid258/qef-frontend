@@ -4,14 +4,30 @@ export interface ISupervisorResponse {
   total: number;
   page: number;
   limit: number;
-  data: {
-    user_id: number;
-    email: string;
-    name: string;
-    status: string;
-    created_at: string;
-  }[];
+  data: ISupervisor[];
 }
+
+export interface ISupervisor {
+  user_id: number;
+  email: string;
+  name: string;
+  status: string;
+  created_at: string;
+  role_categories: IRoleCategory[];
+}
+
+export interface IRoleCategory {
+  role_category_id: number;
+  name: string;
+  sub_role_categories: ISubRoleCategory[];
+}
+
+export interface ISubRoleCategory {
+  sub_role_category_id: number;
+  name: string;
+  max_users: number;
+}
+
 
 export const getSupervisors = async (
   token: string,
