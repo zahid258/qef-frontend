@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import { getTextColor } from '@/utils/access-zone-Text-color';
 
 export type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
@@ -75,22 +76,59 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                   : 'absolute left-0 flex-row'
               }`}
             >
-              <div className="flex max-w-[80%] items-start justify-between space-x-4 px-4 text-black">
-                <div className="grid grid-cols-2 gap-2">
-                  {user?.accessZones?.map((zone, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
-                      style={{
-                        color: zone.access_zone_color,
-                        fontSize: selectedSize === 'A7' ? '0.6rem' : '0.75rem',
-                        padding: selectedSize === 'A7' ? '4px' : '8px'
-                      }}
-                    >
-                      {zone.name}
-                    </div>
-                  ))}
-                </div>
+              <div className="flex max-w-[80%] w-full items-start justify-between space-x-2 px-4 text-black">
+                {user?.accessZones?.some((zone) => zone.name === 'Infinity') ? (
+                  <div
+                    className="flex h-[200px] w-[60%] items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
+                    style={{
+                      fontSize: selectedSize === 'A7' ? '0.6rem' : '0.75rem',
+                      padding: selectedSize === 'A7' ? '4px' : '8px'
+                    }}
+                  >
+                    <img src="/infinity.svg" alt="infinity" />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2 w-full">
+                    {user?.accessZones?.map((zone, index) => (
+                      <div
+                        key={index}
+                        className="relative flex w-full items-center justify-center overflow-hidden rounded-md p-2 text-xs"
+                        style={{
+                          color: getTextColor(
+                            zone.access_zone_color || '#ffffff'
+                          ),
+                          backgroundColor: zone.icon
+                            ? 'transparent'
+                            : zone.access_zone_color,
+                          fontSize:
+                            selectedSize === 'A7' ? '0.6rem' : '0.75rem',
+                          padding: selectedSize === 'A7' ? '4px' : '8px'
+                        }}
+                      >
+                        {zone.icon ? (
+                            <div
+                              className="absolute inset-0"
+                              style={{
+                                backgroundImage: `url(${zone.icon})`,
+                                backgroundSize: 'contain',
+                                backgroundPosition: 'contain'
+                              }}
+                            />
+                        ) : (
+                          <div
+                            className="absolute inset-0"
+                            style={{
+                              backgroundColor: zone.access_zone_color
+                            }}
+                          />
+                        )}
+                        <span className="relative z-10">
+                          {zone.abbreviation}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 <div className="flex flex-col items-center text-black">
                   {user.profileImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -98,17 +136,17 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                       src={user.profileImage}
                       alt="Profile"
                       style={{
-                        height: '160px',
-                        width: '160px',
+                        height: '180px',
+                        width: '130px',
                         borderRadius: '8px'
                       }}
                     />
                   ) : (
                     <div
-                      className="relative mb-1 flex items-center justify-center rounded-md bg-gray-500 text-black"
+                      className="relative mb-1 flex items-center justify-center rounded-md bg-gray-500 text-center text-black"
                       style={{
-                        height: '160px',
-                        width: '160px'
+                        height: '180px',
+                        width: '130px'
                       }}
                     >
                       <span>Uploaded Image</span>
@@ -130,6 +168,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
               </div>
               <div className="mt-4 flex w-full max-w-[80%] flex-col items-start space-y-2 px-4 text-black">
                 {[
+                  /* eslint-disable @typescript-eslint/no-unused-vars */
                   { label: 'FULL NAME', value: user.name },
                   { label: 'AFFILIATION', value: user.affiliation },
                   { label: 'DESIGNATION', value: user.designation },

@@ -1411,7 +1411,6 @@ export const CreateRoleCategory: React.FC = () => {
                                 <FormControl>
                                   <div className="relative">
                                     <Input
-                                      required
                                       className="mt-1"
                                       label="Name of Supervisor"
                                       placeholder="Jason Stephen"
@@ -1852,7 +1851,7 @@ export const CreateRoleCategory: React.FC = () => {
                 min={1}
                 max={3}
                 step={0.1}
-                onValueChange={(value) => setZoom(value[0])}
+                onValueChange={(value: React.SetStateAction<number>[]) => setZoom(value[0])}
                 className="mt-2 bg-maroon hover:bg-darkmaroon"
               />
             </div>
@@ -1863,7 +1862,7 @@ export const CreateRoleCategory: React.FC = () => {
                 min={0}
                 max={360}
                 step={1}
-                onValueChange={(value) => setRotation(value[0])}
+                onValueChange={(value: React.SetStateAction<number>[]) => setRotation(value[0])}
                 className="mt-2"
               />
             </div>

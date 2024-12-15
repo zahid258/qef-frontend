@@ -42,6 +42,8 @@ export interface IAccessZone {
   zone_id: number;
   name: string;
   access_zone_color: string;
+  abbreviation: string;
+  icon: string;
 }
 
 export interface IBadge {

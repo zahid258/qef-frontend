@@ -1,3 +1,4 @@
+/* eslint-disable no-useless-escape */
 /* eslint-disable max-lines */
 'use client';
 import { isBefore, parse } from 'date-fns';
@@ -290,15 +291,24 @@ const DuplicateTournamentForm = ({
           <Input
             label="Location"
             placeholder="Doha, Qatar"
-            className="mt-1 w-full bg-white"
             value={location}
-            type="text"
             onChange={(e) => {
               const updatedLocation = e.target.value.replace(
-                /[^a-zA-Z,\s]/g,
+                /[^a-zA-Z0-9\s,\-]/g,
                 ''
               );
-              setLocation(updatedLocation);
+
+              // Prevent multiple consecutive special characters
+              const cleanedLocation = updatedLocation.replace(/[-,\s]+/g, (match) =>
+                match.length > 1 ? match[0] : match
+              );
+
+              setLocation(cleanedLocation);
+
+              // Validate format
+              if (cleanedLocation && !/^[a-zA-Z0-9].*[a-zA-Z0-9]$/.test(cleanedLocation)) {
+                toast.error('Location must start and end with a letter or number');
+              }
             }}
           />
           <div className="flex gap-5">
