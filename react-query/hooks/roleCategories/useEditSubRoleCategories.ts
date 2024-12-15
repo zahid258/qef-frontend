@@ -54,9 +54,6 @@ export const useEditSubRoleCategory = (): UseMutationResult<
       queryClient.refetchQueries({
         queryKey: ['subRoleCategories']
       });
-    },
-    onError: (error) => {
-      console.error('Error editing sub-role category:', error);
     }
   });
 };

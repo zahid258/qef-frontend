@@ -29,8 +29,13 @@ export const editRoleCategory = async ({
     );
 
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating role category:', error);
-    throw new Error('Error updating role category');
+
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    throw new Error(error.message || 'Failed to update role category details.');
   }
 };

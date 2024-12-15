@@ -263,8 +263,7 @@ export const EditRoleCategory: React.FC = () => {
   const {
     mutateAsync: editSubRoleCategory,
     isPending: editinngSubRoleCategory,
-    isSuccess: subRoleEditSuccess,
-    isError: subRoleEditError
+    isSuccess: subRoleEditSuccess
   } = useEditSubRoleCategory();
 
   const {
@@ -283,8 +282,7 @@ export const EditRoleCategory: React.FC = () => {
   const {
     mutateAsync: editRoleCategory,
     isPending: isEditingRole,
-    isSuccess: roleEditSuccess,
-    isError: roleEditError
+    isSuccess: roleEditSuccess
   } = useEditRoleCategory();
 
   const {
@@ -346,11 +344,6 @@ export const EditRoleCategory: React.FC = () => {
       const { englishRoleName, arabicRoleName, assignedAdmins } =
         form.getValues();
 
-      if (role === 'Admin') {
-        setCurrentStep(currentStep + 1);
-        return;
-      }
-
       try {
         await editRoleCategory({
           token,
@@ -361,8 +354,8 @@ export const EditRoleCategory: React.FC = () => {
         });
 
         setCurrentStep(currentStep + 1);
-      } catch (err) {
-        toast.error('Error editing role category');
+      } catch (err: any) {
+        toast.error(err?.message);
       }
     } else if (currentStep === 1) {
       const { subRoleCategories } = form.getValues();
@@ -436,8 +429,8 @@ export const EditRoleCategory: React.FC = () => {
         }
 
         setCurrentStep(currentStep + 1);
-      } catch (err) {
-        toast.error('Error editing or creating sub-role categories.');
+      } catch (err: any) {
+        toast.error(err?.message);
       }
     } else if (currentStep < steps.length - 1) {
       setCurrentStep(currentStep + 1);
@@ -454,21 +447,13 @@ export const EditRoleCategory: React.FC = () => {
     if (roleEditSuccess) {
       toast.success('Role category updated successfully.');
     }
-
-    if (roleEditError) {
-      toast.error('Failed to update role category.');
-    }
-  }, [roleEditSuccess, roleEditError]);
+  }, [roleEditSuccess]);
 
   useEffect(() => {
     if (subRoleEditSuccess) {
       toast.success('Sub role category updated successfully.');
     }
-
-    if (subRoleEditError) {
-      toast.error('Failed to update sub role category.');
-    }
-  }, [subRoleEditError, subRoleEditSuccess]);
+  }, [subRoleEditSuccess]);
   useEffect(() => {
     if (subRoleCategorySuccess) {
       toast.success('Sub role category created successfully.');
@@ -941,7 +926,6 @@ export const EditRoleCategory: React.FC = () => {
                         className="mt-1"
                         label="English Role Category Name"
                         placeholder="IT Support"
-                        readOnly={role === 'Admin'}
                         {...field}
                       />
                     </FormControl>
@@ -962,16 +946,17 @@ export const EditRoleCategory: React.FC = () => {
                         className="mt-1"
                         label="Arabic Role Category Name"
                         placeholder="دعم تكنولوجيا المعلومات"
-                        readOnly={role === 'Admin'}
                         {...field}
                         onChange={(e) => {
                           const value = e.target.value;
                           const arabicRegex = /^[\u0600-\u06FF\s]+$/;
-                      
+
                           if (value === '' || arabicRegex.test(value)) {
                             field.onChange(value);
                           } else {
-                            toast.error('Only Arabic text is allowed for Arabic Role Category Name'); 
+                            toast.error(
+                              'Only Arabic text is allowed for Arabic Role Category Name'
+                            );
                           }
                         }}
                       />
@@ -1263,11 +1248,16 @@ export const EditRoleCategory: React.FC = () => {
                                   onChange={(e) => {
                                     const value = e.target.value;
                                     const arabicRegex = /^[\u0600-\u06FF\s]+$/;
-                                
-                                    if (value === '' || arabicRegex.test(value)) {
+
+                                    if (
+                                      value === '' ||
+                                      arabicRegex.test(value)
+                                    ) {
                                       field.onChange(value);
                                     } else {
-                                      toast.error('Only Arabic text is allowed for Arabic Sub-Role Category Name'); 
+                                      toast.error(
+                                        'Only Arabic text is allowed for Arabic Sub-Role Category Name'
+                                      );
                                     }
                                   }}
                                 />
@@ -2102,7 +2092,9 @@ export const EditRoleCategory: React.FC = () => {
                 min={1}
                 max={3}
                 step={0.1}
-                onValueChange={(value: React.SetStateAction<number>[]) => setZoom(value[0])}
+                onValueChange={(value: React.SetStateAction<number>[]) =>
+                  setZoom(value[0])
+                }
                 className="mt-2 bg-maroon hover:bg-darkmaroon"
               />
             </div>
@@ -2113,7 +2105,9 @@ export const EditRoleCategory: React.FC = () => {
                 min={0}
                 max={360}
                 step={1}
-                onValueChange={(value: React.SetStateAction<number>[]) => setRotation(value[0])}
+                onValueChange={(value: React.SetStateAction<number>[]) =>
+                  setRotation(value[0])
+                }
                 className="mt-2"
               />
             </div>
