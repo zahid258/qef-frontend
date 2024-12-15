@@ -220,11 +220,6 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
 
   const roleCategories = data?.data?.data || [];
 
-  const sortedRoleCategories = [...roleCategories].sort(
-    (a, b) =>
-      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-  );
-
   const openVerifyIdentityModal = (categoryId: number) => {
     setSelectedCategoryId(categoryId);
     setIsVerifyModalOpen(true);
@@ -348,14 +343,14 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                   <Spinner />
                 </td>
               </tr>
-            ) : sortedRoleCategories.length === 0 ? (
+            ) : roleCategories.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-4 text-center text-gray-500">
                   No role categories found.
                 </td>
               </tr>
             ) : (
-              sortedRoleCategories.map((category) => (
+              roleCategories.map((category) => (
                 <tr
                   key={category.role_category_id}
                   className="border-t border-gray-300"

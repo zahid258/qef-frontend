@@ -11,9 +11,9 @@ export default function RoleCategory() {
 
   return (
     <RoleCategoryTable
-        onCreateClick={() => router.push('/dashboard/create-role-category')}
-        onEditClick={handleEditClick}
-        onRoleClick={() => router.push('/')} //TODO: remove the prop later on
-      />
+      onCreateClick={() => router.push('/dashboard/create-role-category')}
+      onEditClick={handleEditClick}
+      onRoleClick={() => router.push('/')} //TODO: remove the prop later on
+    />
   );
 }
