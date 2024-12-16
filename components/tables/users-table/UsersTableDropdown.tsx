@@ -67,7 +67,7 @@ const UsersTableDropdown = ({
           collected: newCollectionStatus,
           roleCategoryId: user.roleCategoryId,
           subRoleCategoryId: user.subRoleCategoryId,
-          perviousSubCategoryId: user.subRoleCategoryId,
+          perviousSubCategoryId: user.subRoleCategoryId
         });
         toast.success('Collection status updated successfully');
         onUpdate({
@@ -75,8 +75,8 @@ const UsersTableDropdown = ({
           collected: newCollectionStatus
         });
         setIsDropdownOpen(false);
-      } catch (error) {
-        toast.error('Failed to update collection status');
+      } catch (error: any) {
+        toast.error(error?.message);
       }
     }
   };
@@ -88,14 +88,19 @@ const UsersTableDropdown = ({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
-        {(role === 'Super Admin' || role === 'Admin') && user.printCount > 0 &&
+        {(role === 'Super Admin' || role === 'Admin') &&
+          user.printCount > 0 &&
           (!collected ? (
-            <DropdownMenuItem onClick={() => handleCollectionStatusChange(true)}>
+            <DropdownMenuItem
+              onClick={() => handleCollectionStatusChange(true)}
+            >
               <Image src={cardTick} alt="Preview Badge" className="h-5 w-5" />
               <span>Badge Collected</span>
             </DropdownMenuItem>
           ) : (
-            <DropdownMenuItem onClick={() => handleCollectionStatusChange(false)}>
+            <DropdownMenuItem
+              onClick={() => handleCollectionStatusChange(false)}
+            >
               <Image src={cardRemove} alt="Preview Badge" className="h-5 w-5" />
               <span>Badge Not Collected</span>
             </DropdownMenuItem>

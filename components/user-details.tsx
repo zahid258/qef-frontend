@@ -51,7 +51,8 @@ const UserDetails = ({
   };
 
   const [hasChanges, setHasChanges] = useState(false);
-  const [collectionStatus, setCollectionStatus] = useState<string>('Not Collected');
+  const [collectionStatus, setCollectionStatus] =
+    useState<string>('Not Collected');
 
   useEffect(() => {
     if (user && typeof user.collected !== 'undefined') {
@@ -79,7 +80,7 @@ const UserDetails = ({
           collected: collectionStatus === 'Collected',
           roleCategoryId: user.roleCategoryId,
           subRoleCategoryId: user.subRoleCategoryId,
-          perviousSubCategoryId: user.subRoleCategoryId,
+          perviousSubCategoryId: user.subRoleCategoryId
         });
         setHasChanges(false);
         toast.success('Collection status updated successfully');
@@ -88,8 +89,8 @@ const UserDetails = ({
           collected: collectionStatus === 'Collected'
         });
         onClose();
-      } catch (error) {
-        toast.error('Failed to update collection status');
+      } catch (error: any) {
+        toast.error(error?.message);
       }
     }
   };
@@ -229,12 +230,18 @@ const UserDetails = ({
                       value="Collected"
                       checked={collectionStatus === 'Collected'}
                       onChange={(e) => {
-                        if ((role === 'Super Admin' || role === 'Admin') && user.printCount > 0) {
+                        if (
+                          (role === 'Super Admin' || role === 'Admin') &&
+                          user.printCount > 0
+                        ) {
                           setCollectionStatus(e.target.value);
                           setHasChanges(true);
                         }
                       }}
-                      disabled={(role === 'Super Admin' || role === 'Admin') && (!user.printCount || user.printCount <= 0)}
+                      disabled={
+                        (role === 'Super Admin' || role === 'Admin') &&
+                        (!user.printCount || user.printCount <= 0)
+                      }
                     />
                     <label htmlFor="collected">Collected</label>
                   </div>
@@ -246,25 +253,45 @@ const UserDetails = ({
                       value="Not Collected"
                       checked={collectionStatus === 'Not Collected'}
                       onChange={(e) => {
-                        if ((role === 'Super Admin' || role === 'Admin') && user.printCount > 0) {
+                        if (
+                          (role === 'Super Admin' || role === 'Admin') &&
+                          user.printCount > 0
+                        ) {
                           setCollectionStatus(e.target.value);
                           setHasChanges(true);
                         }
                       }}
-                      disabled={(role === 'Super Admin' || role === 'Admin') && (!user.printCount || user.printCount <= 0)}
+                      disabled={
+                        (role === 'Super Admin' || role === 'Admin') &&
+                        (!user.printCount || user.printCount <= 0)
+                      }
                     />
                     <label htmlFor="notCollected">Not Collected</label>
                   </div>
                 </div>
                 {(role === 'Super Admin' || role === 'Admin') && (
-                  <div className={`p-1.5 rounded ${!hasChanges || !user.printCount || user.printCount <= 0 ? 'bg-gray-200 cursor-not-allowed' : 'bg-transparent'} transition-colors duration-200`}>
+                  <div
+                    className={`rounded p-1.5 ${
+                      !hasChanges || !user.printCount || user.printCount <= 0
+                        ? 'cursor-not-allowed bg-gray-200'
+                        : 'bg-transparent'
+                    } transition-colors duration-200`}
+                  >
                     <Image
-                      onClick={hasChanges && user.printCount > 0 ? handleCollectionStatusChange : undefined}
+                      onClick={
+                        hasChanges && user.printCount > 0
+                          ? handleCollectionStatusChange
+                          : undefined
+                      }
                       src="/save.svg"
                       alt=""
                       width={35}
                       height={35}
-                      className={`cursor-pointer ${!hasChanges || !user.printCount || user.printCount <= 0 ? 'opacity-50 pointer-events-none' : ''}`}
+                      className={`cursor-pointer ${
+                        !hasChanges || !user.printCount || user.printCount <= 0
+                          ? 'pointer-events-none opacity-50'
+                          : ''
+                      }`}
                     />
                   </div>
                 )}
