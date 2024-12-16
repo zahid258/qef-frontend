@@ -66,25 +66,24 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
 
   const { tournamentId } = useTournament();
 
-  const { data, isLoading, isError, isSuccess } =
-    useGetRoleCategoriesByTournament(
-      user?.role == 'Admin'
-        ? {
-            token,
-            tournamentId: String(tournamentId),
-            page: currentPage,
-            limit: 10,
-            search: debouncedSearchText,
-            adminId: user?.user_id
-          }
-        : {
-            token,
-            tournamentId: String(tournamentId),
-            page: currentPage,
-            limit: 10,
-            search: debouncedSearchText
-          }
-    );
+  const { data, isLoading } = useGetRoleCategoriesByTournament(
+    user?.role == 'Admin'
+      ? {
+          token,
+          tournamentId: String(tournamentId),
+          page: currentPage,
+          limit: 10,
+          search: debouncedSearchText,
+          adminId: user?.user_id
+        }
+      : {
+          token,
+          tournamentId: String(tournamentId),
+          page: currentPage,
+          limit: 10,
+          search: debouncedSearchText
+        }
+  );
 
   const {
     mutate: updateRoleCategoryStatus,
@@ -196,16 +195,6 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   }, [searchText]);
 
   useEffect(() => {
-    if (isError) {
-      toast.error('Failed to load role categories');
-    }
-
-    if (isSuccess) {
-      toast.success('Role categories fetched successfully.');
-    }
-  }, [isSuccess, isError]);
-
-  useEffect(() => {
     if (updateRoleError) {
       toast.error(
         error instanceof Error
@@ -230,11 +219,6 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   }, [deleteError, deleteSuccess]);
 
   const roleCategories = data?.data?.data || [];
-
-  const sortedRoleCategories = [...roleCategories].sort(
-    (a, b) =>
-      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-  );
 
   const openVerifyIdentityModal = (categoryId: number) => {
     setSelectedCategoryId(categoryId);
@@ -359,14 +343,14 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                   <Spinner />
                 </td>
               </tr>
-            ) : sortedRoleCategories.length === 0 ? (
+            ) : roleCategories.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-4 text-center text-gray-500">
                   No role categories found.
                 </td>
               </tr>
             ) : (
-              sortedRoleCategories.map((category) => (
+              roleCategories.map((category) => (
                 <tr
                   key={category.role_category_id}
                   className="border-t border-gray-300"

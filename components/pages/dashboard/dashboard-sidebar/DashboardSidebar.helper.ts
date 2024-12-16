@@ -76,7 +76,7 @@ export const dashboardSecondMenuItems: NavItem[] = [
     href: '/dashboard/supervisor',
     icon: SupervisorProfile,
     label: 'Supervisor Management',
-    requiredPermissions: ['Manage Supervisors']
+    requiredPermissions: ['View Supervisor']
   },
   {
     title: 'Admin Management',

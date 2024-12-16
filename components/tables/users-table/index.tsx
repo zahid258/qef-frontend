@@ -273,10 +273,17 @@ const UserTable: React.FC<UserTableProps> = ({
       const newTemplate = templates.templates[0];
       setSelectedTemplate(newTemplate);
 
-      if (!newTemplate.fields.logo) {
-        toast.error('No badges found. Please create a new badge');
+      // Check if the template is inactive
+      if (newTemplate.fields.status !== 'active') {
+        toast.error('Badges are inactive. Please select active badges.');
         return false;
       }
+
+      if (!newTemplate.fields.logo) {
+        toast.error('No badges found. Please create a new badge.');
+        return false;
+      }
+
       return true;
     }
 
@@ -524,16 +531,19 @@ const UserTable: React.FC<UserTableProps> = ({
                       user={user}
                       collected={user.collected}
                       status={user.status}
-                      openVerifyIdentityModal={() => openVerifyIdentityModal(String(user.userId))}
+                      openVerifyIdentityModal={() =>
+                        openVerifyIdentityModal(String(user.userId))
+                      }
                       onEditClick={() => onEditUser(user)}
                       handleDisableUser={() => {
                         setIsModalOpen(true);
                         setUserId(+user.userId);
-                      } }
+                      }}
                       handleDisableAdmin={() => {
                         setIsEnableModalOpen(true);
                         setUserId(+user.userId);
-                      } } onUpdate={(updatedUser) => {
+                      }}
+                      onUpdate={(updatedUser) => {
                         setUsers((prevUsers) =>
                           prevUsers.map((u) =>
                             u.userId === updatedUser.userId

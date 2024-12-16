@@ -42,8 +42,15 @@ export const editSubRoleCategory = async ({
     );
 
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating sub-role category:', error);
-    throw new Error('Error updating sub-role category');
+
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    throw new Error(
+      error.message || 'Failed to update subrole category details.'
+    );
   }
 };

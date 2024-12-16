@@ -113,10 +113,19 @@ const TournamentTable = ({
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     ) || [];
 
+  // Helper function to strip time from date
+  const stripTime = (date: string | number | Date) => {
+    const strippedDate = new Date(date);
+    strippedDate.setHours(0, 0, 0, 0); // Set time to midnight
+    return strippedDate;
+  };
+
   // Filter for current tournaments: active or disabled but not expired
   const currentTournaments =
     sortedTournaments.filter((t) => {
-      const isNotExpired = new Date(t.end_date) >= new Date();
+      const today = stripTime(new Date()); // Today's date without time
+      const tournamentEnd = stripTime(new Date(t.end_date));
+      const isNotExpired = tournamentEnd >= today; // Check if end_date is today or later
       const isCurrent =
         ['active', 'disabled'].includes(t.status) &&
         isNotExpired &&
@@ -127,7 +136,9 @@ const TournamentTable = ({
   // Filter for past tournaments: expired tournaments
   const pastTournaments =
     sortedTournaments.filter((t) => {
-      const isExpired = new Date(t.end_date) < new Date();
+      const today = stripTime(new Date()); // Today's date without time
+      const tournamentEnd = stripTime(new Date(t.end_date));
+      const isExpired = tournamentEnd < today; // Check if end_date is before today
       const isPast = t.official_full_name
         .toLowerCase()
         .includes(searchText.toLowerCase());

@@ -257,105 +257,96 @@ const AccessZoneTable = ({
           />
           <tbody>
             {data?.accessZones.accessZones.length ? (
-              data.accessZones.accessZones
-                .sort(
-                  (a, b) =>
-                    new Date(b.created_at).getTime() -
-                    new Date(a.created_at).getTime()
-                )
-                .map((zone) => (
-                    <tr
-                      key={zone.zone_id}
-                      className={`border border-b ${
-                        editingZoneId === zone.zone_id ? 'bg-gray-100 ' : ''
-                      }`}
+              data.accessZones.accessZones.map((zone) => (
+                <tr
+                  key={zone.zone_id}
+                  className={`border border-b ${
+                    editingZoneId === zone.zone_id ? 'bg-gray-100 ' : ''
+                  }`}
+                >
+                  <td className="h-8 w-8 p-4 text-black">
+                    {zone.icon && zone.icon !== 'null' ? (
+                      <div className="relative inline-block">
+                        <Image
+                          src={zone.icon}
+                          alt="Zone Icon"
+                          width={50}
+                          height={50}
+                          className="h-[50px] w-[50px] rounded-lg object-contain"
+                        />
+                        <span
+                          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold"
+                          style={{
+                            color: getTextColor(
+                              String(zone.access_zone_color || '#FFFFFF')
+                            ),
+                            textShadow: '0px 0px 2px rgba(0,0,0,0.3)'
+                          }}
+                        >
+                          {zone.abbreviation}
+                        </span>
+                      </div>
+                    ) : (
+                      <div
+                        className="flex h-[50px] w-[50px] flex-col items-center justify-center gap-1 rounded-lg "
+                        style={{
+                          backgroundColor: zone.access_zone_color || '#FFFFFF'
+                        }}
+                      >
+                        <span
+                          className="text-sm"
+                          style={{
+                            color: getTextColor(
+                              String(zone.access_zone_color || '#FFFFFF')
+                            )
+                          }}
+                        >
+                          {zone.abbreviation}
+                        </span>
+                      </div>
+                    )}
+                  </td>
+                  <td className="p-4 text-black">{zone.abbreviation}</td>
+                  <td className="p-4 text-black">{zone.name}</td>
+                  <td className="w-32 p-4 text-center">
+                    <Checkbox
+                      checked={zone.is_protected}
+                      onCheckedChange={() => {}}
+                      disabled={true} //TODO: this should be dynamic
+                    />
+                  </td>
+                  <td className="w-32 p-4 text-center">
+                    <Badge
+                      className="capitalize"
+                      variant={zone.status === 'active' ? 'active' : 'inactive'}
                     >
-                      <td className="h-8 w-8 p-4 text-black">
-                        {zone.icon && zone.icon !== 'null' ? (
-                          <div className="relative inline-block">
-                          <Image
-                            src={zone.icon}
-                            alt="Zone Icon"
-                            width={50}
-                            height={50}
-                            className="h-[50px] w-[50px] rounded-lg object-contain"
-                          />
-                          <span 
-                            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold" 
-                            style={{
-                              color: getTextColor(
-                                String(zone.access_zone_color || '#FFFFFF')
-                              ),
-                              textShadow: '0px 0px 2px rgba(0,0,0,0.3)'
-                            }}
-                          >
-                            {zone.abbreviation}
-                          </span>
-                          </div>
-                        ) : (
-                          <div
-                            className="flex h-[50px] w-[50px] flex-col items-center justify-center gap-1 rounded-lg "
-                            style={{
-                              backgroundColor:
-                               zone.access_zone_color || '#FFFFFF',
-                            }}
-                          >
-                            <span className="text-sm" style={{
-                              color: getTextColor(
-                                String(zone.access_zone_color || '#FFFFFF')
-                              )
-                            }}>
-                              {zone.abbreviation}
-                            </span>
-                          </div>
-                        )}
-                      </td>
-                      <td className="p-4 text-black">{zone.abbreviation}</td>
-                      <td className="p-4 text-black">{zone.name}</td>
-                      <td className="w-32 p-4 text-center">
-                        <Checkbox
-                          checked={zone.is_protected}
-                          onCheckedChange={() => {}}
-                          disabled={true} //TODO: this should be dynamic
+                      {zone.status}
+                    </Badge>
+                  </td>
+                  {hasPermission(permissions, [
+                    'Update Access Zone',
+                    'Delete Access Zone',
+                    'Enable Disable Access Zone',
+                    'Update Access Zone'
+                  ]) &&
+                    zone.status !== 'infinity' && (
+                      <td className="relative p-4 text-right">
+                        <AccessZoneTableDropdown
+                          showDelete={zone?.status !== 'active'}
+                          onEditClick={() => onEditClick(zone)}
+                          openEnableModal={() => openEnableModal(zone.zone_id)}
+                          openDisableModal={() =>
+                            openDisableModal(zone.zone_id)
+                          }
+                          openVerifyIdentityModal={() =>
+                            openVerifyIdentityModal(zone.zone_id)
+                          }
+                          zone={zone}
                         />
                       </td>
-                      <td className="w-32 p-4 text-center">
-                        <Badge
-                          className="capitalize"
-                          variant={
-                            zone.status === 'active' ? 'active' : 'inactive'
-                          }
-                        >
-                          {zone.status}
-                        </Badge>
-                      </td>
-                      {hasPermission(permissions, [
-                        'Update Access Zone',
-                        'Delete Access Zone',
-                        'Enable Disable Access Zone',
-                        'Update Access Zone'
-                      ]) &&
-                        zone.status !== 'infinity' && (
-                          <td className="relative p-4 text-right">
-                            <AccessZoneTableDropdown
-                              showDelete={zone?.status !== 'active'}
-                              onEditClick={() => onEditClick(zone)}
-                              openEnableModal={() =>
-                                openEnableModal(zone.zone_id)
-                              }
-                              openDisableModal={() =>
-                                openDisableModal(zone.zone_id)
-                              }
-                              openVerifyIdentityModal={() =>
-                                openVerifyIdentityModal(zone.zone_id)
-                              }
-                              zone={zone}
-                            />
-                          </td>
-                        )}
-                    </tr>
-                  )
-                )
+                    )}
+                </tr>
+              ))
             ) : (
               <tr>
                 <td colSpan={6} className="p-4 text-center text-gray-500">
@@ -390,3 +381,53 @@ const AccessZoneTable = ({
 };
 
 export default AccessZoneTable;
+
+// =======
+//                       <td className="h-8 w-8 p-4 text-black">
+//                         {zone.icon && zone.icon !== 'null' ? (
+//                           <div className="relative inline-block">
+//                           <Image
+//                             src={zone.icon}
+//                             alt="Zone Icon"
+//                             width={50}
+//                             height={50}
+//                             className="h-[50px] w-[50px] rounded-lg object-contain"
+//                           />
+//                           <span
+//                             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold"
+//                             style={{
+//                               color: getTextColor(
+//                                 String(zone.access_zone_color || '#FFFFFF')
+//                               ),
+//                               textShadow: '0px 0px 2px rgba(0,0,0,0.3)'
+//                             }}
+//                           >
+//                             {zone.abbreviation}
+//                           </span>
+//                           </div>
+//                         ) : (
+//                           <div
+//                             className="flex h-[50px] w-[50px] flex-col items-center justify-center gap-1 rounded-lg "
+//                             style={{
+//                               backgroundColor:
+//                                zone.access_zone_color || '#FFFFFF',
+//                             }}
+//                           >
+//                             <span className="text-sm" style={{
+//                               color: getTextColor(
+//                                 String(zone.access_zone_color || '#FFFFFF')
+//                               )
+//                             }}>
+//                               {zone.abbreviation}
+//                             </span>
+//                           </div>
+//                         )}
+//                       </td>
+//                       <td className="p-4 text-black">{zone.abbreviation}</td>
+//                       <td className="p-4 text-black">{zone.name}</td>
+//                       <td className="w-32 p-4 text-center">
+//                         <Checkbox
+//                           checked={zone.is_protected}
+//                           onCheckedChange={() => {}}
+//                           disabled={true} //TODO: this should be dynamic
+// >>>>>>> main

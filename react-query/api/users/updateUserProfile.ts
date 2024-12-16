@@ -20,6 +20,7 @@ interface UpdateUserPayload {
   profileImage?: File | undefined;
   accessZones?: number[];
   collected?: boolean;
+  role?: string;
 }
 
 export const updateUserProfile = async (
@@ -46,6 +47,10 @@ export const updateUserProfile = async (
     formData.append('roleCategoryId', data.roleCategoryId || '');
     formData.append('subRoleCategoryId', data.subRoleCategoryId || '');
     formData.append('perviousSubCategoryId', data.perviousSubCategoryId || '');
+
+    if (data.role) {
+      formData.append('role', data?.role || '');
+    }
 
     // Append image file (if provided)
     if (data.profileImage) {
