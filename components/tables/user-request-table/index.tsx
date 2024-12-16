@@ -458,7 +458,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                       >
                         <div className="text-[#ADB5BD]">{user.regNumber}</div>
                         <div className="flex gap-2">
-                          {user.firstName} {user.lastName}
+                          {user.firstName}{' '}{user.lastName}
                           {user.hasProtectedAccess ? (
                             <Image
                               src="/shield.svg"

@@ -51,8 +51,7 @@ const UserDetails = ({
   };
 
   const [hasChanges, setHasChanges] = useState(false);
-  const [collectionStatus, setCollectionStatus] =
-    useState<string>('Not Collected');
+  const [collectionStatus, setCollectionStatus] = useState<string>('Not Collected');
 
   useEffect(() => {
     if (user && typeof user.collected !== 'undefined') {
