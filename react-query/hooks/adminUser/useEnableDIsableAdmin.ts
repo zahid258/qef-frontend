@@ -18,13 +18,18 @@ export const useEnableDisableAdminUser = ({
     userId: number;
     status: 'rejected' | 'approved' | 'pending' | 'disabled';
     rejectedReason?: string;
+    role?: string;
+    subRoleCategoryId?: number;
   }
 > => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ['enableDisableAdmin'],
-    mutationFn: ({ userId, status, rejectedReason }) =>
-      enableDisableAdminUser({ userId, status, rejectedReason }, token),
+    mutationFn: ({ userId, status, rejectedReason, role, subRoleCategoryId }) =>
+      enableDisableAdminUser(
+        { userId, status, rejectedReason, role, subRoleCategoryId },
+        token
+      ),
     onSuccess: () => {
       queryClient.refetchQueries({ queryKey: ['adminUsers'] });
       queryClient.refetchQueries({ queryKey: ['users'] });

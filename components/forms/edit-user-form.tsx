@@ -87,7 +87,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
   useEffect(() => {
     if (user?.accessZones) {
-      const zoneIds = user.accessZones.map((zone: { zone_id: any; }) => zone.zone_id);
+      const zoneIds = user.accessZones.map(
+        (zone: { zone_id: any }) => zone.zone_id
+      );
       setSelectedRoleItems(zoneIds);
     }
   }, [user]);
@@ -176,8 +178,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       });
       toast.success('Individual updated successfully.');
       onClose();
-    } catch (error) {
-      toast.error('Error updating individual. Please try again.');
+    } catch (error: any) {
+      toast.error(error?.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -421,34 +423,42 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             <label className="block text-sm text-gray-500">Access Zones</label>
             <div className="flex items-start justify-between gap-2">
               <div className="selectscroll flex max-h-[100px]  flex-wrap gap-2  overflow-y-auto">
-                {user?.accessZones?.map((zone: { zone_id: React.Key | null | undefined; access_zone_color: any; name: string; }) => (
-                  <span
-                    key={zone.zone_id}
-                    className="relative cursor-pointer whitespace-nowrap text-center text-xs"
-                    style={{
-                      backgroundColor: zone.access_zone_color || '#FFFFFF',
-                      color: getTextColor(String(zone.access_zone_color || '#FFFFFF')),
-                      padding: '4px 8px',
-                      borderRadius: '4px',
-                      border: '1px solid #ccc',
-                      display: 'inline-block',
-                      width: 120
-                    }}
-                  >
-                    <TruncatedName name={zone.name} />
+                {user?.accessZones?.map(
+                  (zone: {
+                    zone_id: React.Key | null | undefined;
+                    access_zone_color: any;
+                    name: string;
+                  }) => (
                     <span
-                      className="absolute right-1 top-1 cursor-pointer text-red-500"
-                      style={{ fontSize: '12px' }}
-                      onClick={() => {
-                        setSelectedRoleItems((prev) => 
-                          prev.filter((id) => id !== zone.zone_id)
-                        );
+                      key={zone.zone_id}
+                      className="relative cursor-pointer whitespace-nowrap text-center text-xs"
+                      style={{
+                        backgroundColor: zone.access_zone_color || '#FFFFFF',
+                        color: getTextColor(
+                          String(zone.access_zone_color || '#FFFFFF')
+                        ),
+                        padding: '4px 8px',
+                        borderRadius: '4px',
+                        border: '1px solid #ccc',
+                        display: 'inline-block',
+                        width: 120
                       }}
                     >
-                      ✖
+                      <TruncatedName name={zone.name} />
+                      <span
+                        className="absolute right-1 top-1 cursor-pointer text-red-500"
+                        style={{ fontSize: '12px' }}
+                        onClick={() => {
+                          setSelectedRoleItems((prev) =>
+                            prev.filter((id) => id !== zone.zone_id)
+                          );
+                        }}
+                      >
+                        ✖
+                      </span>
                     </span>
-                  </span>
-                ))}
+                  )
+                )}
               </div>
               <button
                 className="inline-flex items-center  text-lg font-medium text-gray-700"
@@ -479,7 +489,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                       value={zone.zone_id}
                       style={{
                         backgroundColor: zone.access_zone_color || '#FFFFFF',
-                        color: getTextColor(String(zone.access_zone_color || '#FFFFFF')),
+                        color: getTextColor(
+                          String(zone.access_zone_color || '#FFFFFF')
+                        ),
                         border: '1px solid #ccc'
                       }}
                       onClick={() => {
