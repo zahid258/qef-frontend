@@ -1,7 +1,7 @@
-import { IUser } from '@/interface/role-categories/getRoleCategories';
-import { getTextColor } from '@/utils/access-zone-Text-color';
 import Image from 'next/image';
 import { forwardRef } from 'react';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import { getTextColor } from '@/utils/access-zone-Text-color';
 
 export type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
 
