@@ -4,11 +4,9 @@ import { Key } from 'readline';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
-import FloatingMenuUser from '@/components/floating-menu-user';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +18,10 @@ import personalCard from '@/public/personalcardIcon.svg';
 import profileCard from '@/public/profileIcon.svg';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
+import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
+import RequestUser from '@/components/modal/request-accept';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import ProtectedModal from '@/components/modal/protected-modal';
 
 interface UserTableProps {
   searchText: string;
@@ -57,6 +59,12 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   const [id, setId] = useState(null);
   const [roleId, setRoleId] = useState(null);
   const [subRoleId, setSubRoleId] = useState(null);
+  const [isRejectModalOpen, setRejectModalOpen] = useState(false);
+  const [isAcceptModalOpen, setAcceptModalOpen] = useState(false);
+  const [isActionModalOpen, setActionModalOpen] = useState(false);
+  const [isRejActionModalOpen, setRejActionModalOpen] = useState(false);
+  const [protect, setIsProtected] = useState(false);
+  const [selectedReason, setSelectedReason] = useState('');
 
   const isUserDetailsOpen = selectedUser !== null;
   const isEditUserOpen = editingUser !== null;
@@ -64,9 +72,14 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
-  const router = useRouter();
+  const role = user?.role;
 
   const { mutate: deleteUser } = useDeleteAdminUser();
+
+  const { mutateAsync: updateAdminStatus, isPending } =
+    useEnableDisableAdminUser({
+      token
+    });
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -115,17 +128,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   };
 
   const usersToDisplay = data ? data.data : [];
-
-  const handlePrintBadges = () => {
-    const userIds = Array.from(selectedUserIds);
-    sessionStorage.setItem('selectedUserIds', JSON.stringify(userIds));
-
-    if (selectedUserIds.size > 1) {
-      router.push('/print-multiple');
-    } else if (selectedUserIds.size === 1) {
-      setIsPrintBadgeModalOpen(true);
-    }
-  };
 
   const handleSelectAllChange = (checked: boolean) => {
     setIsSelectAll(checked);
@@ -181,6 +183,103 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
       document.removeEventListener('click', handleClickOutside);
     };
   }, []);
+
+  const confirmReject = () => {
+    setRejectModalOpen(true);
+  };
+
+  const confirmAccept = () => {
+    setAcceptModalOpen(true);
+  };
+
+  const onAccept = async () => {
+    if (selectedUserIds.size === 1) {
+      const userId = Array.from(selectedUserIds)[0];
+      const userDetails = usersToDisplay.find((user) => user.userId === userId);
+
+      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+        setActionModalOpen(true);
+        return;
+      }
+
+      await handleAcceptUser(userId);
+      setAcceptModalOpen(false);
+      handleCloseFloatingMenu();
+    } else if (selectedUserIds.size > 1) {
+      for (const userId of Array.from(selectedUserIds)) {
+        const userDetails = usersToDisplay.find(
+          (user) => user.userId === userId
+        );
+
+        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+          setActionModalOpen(true);
+          return;
+        }
+
+        await handleAcceptUser(userId);
+      }
+      toast.success('People approved successfully.');
+      setAcceptModalOpen(false);
+      handleCloseFloatingMenu();
+    }
+  };
+
+  const onReject = async () => {
+    if (selectedUserIds.size === 1) {
+      const userId = Array.from(selectedUserIds)[0];
+      const userDetails = usersToDisplay.find((user) => user.userId === userId);
+
+      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+        setActionModalOpen(true);
+        return;
+      }
+
+      await handleRejectUser(userId);
+      setRejActionModalOpen(false);
+      setRejectModalOpen(false);
+      handleCloseFloatingMenu();
+    } else if (selectedUserIds.size > 1) {
+      for (const userId of Array.from(selectedUserIds)) {
+        const userDetails = usersToDisplay.find(
+          (user) => user.userId === userId
+        );
+
+        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+          setActionModalOpen(true);
+          return;
+        }
+
+        await handleRejectUser(userId);
+      }
+      toast.success('People rejected successfully.');
+      setRejActionModalOpen(false);
+      setRejectModalOpen(false);
+      handleCloseFloatingMenu();
+    }
+  };
+
+  const handleAcceptUser = async (userId: Key) => {
+    await updateAdminStatus({
+      userId: +userId,
+      status: 'approved',
+      rejectedReason: ''
+    });
+    toast.success('Individual approved successfully.');
+  };
+
+  const handleRejectUser = async (userId: Key) => {
+    await updateAdminStatus({
+      userId: +userId,
+      status: 'rejected',
+      rejectedReason: selectedReason
+    });
+    toast.success('Individual rejected successfully.');
+  };
+
+  const handleReasonChange = (reason: string) => {
+    setSelectedReason(reason);
+  };
+
   return (
     <>
       <div className=" min-h-[79vh] rounded-xl  bg-charcoal">
@@ -191,7 +290,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                 <div className="" onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={isSelectAll}
-                    disabled
                     aria-label="Select All Users"
                     className={`h-[24px] w-[24px]  rounded-sm   border-gray-300 ${
                       isSelectAll ? '!bg-gold' : 'bg-none'
@@ -233,7 +331,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                   <td className="p-3 text-left">
                     <div onClick={(e) => e.stopPropagation()}>
                       <Checkbox
-                        disabled
                         className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
                           selectedUserIds.has(user.userId)
                             ? '!bg-gold'
@@ -361,9 +458,11 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         }}
       />
       {isFloatingMenuVisible && (
-        <FloatingMenuUser
+        <FloatingMenuUserRequest
+          userRequest={true}
           onClose={handleCloseFloatingMenu}
-          onPrint={handlePrintBadges}
+          onAccept={confirmAccept}
+          onReject={confirmReject}
           onSelectAll={() => handleSelectAllChange(true)}
           onUnselectAll={handleUnselectAll}
           isAllSelected={isSelectAll}
@@ -374,6 +473,71 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         onClose={() => setIsPrintBadgeModalOpen(false)}
         onPrint={() => toast.success('Badge printed successfully')}
         userId={String(Array.from(selectedUserIds)[0])}
+      />
+
+      <RequestUser
+        title="Reject Individual from the Tournament?"
+        desc="Are you sure you want to reject this individual from the tournament? This action will prevent them from participating in the competition."
+        btnName="Reject Individual"
+        isModalOpen={isRejectModalOpen}
+        closeModal={() => {
+          setRejectModalOpen(false);
+          setRejActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          confirmReject();
+          setRejActionModalOpen(true);
+        }}
+      />
+
+      <RequestUser
+        title="Accept Individual into the Tournament?"
+        desc="Are you sure you want to accept this individual into the tournament? By accepting, they will be included in the competition and can begin participating."
+        btnName="Accept Individual"
+        isModalOpen={isAcceptModalOpen}
+        closeModal={() => {
+          setAcceptModalOpen(false);
+          setActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          onAccept();
+        }}
+        isPending={isPending}
+      />
+      <RequestUser
+        reason={true}
+        title="Reason for Rejection"
+        desc="You are about to Reject a Individual. Please select one of the options below to provide a reason to why their registration was rejected."
+        btnName="Reject Individual"
+        isModalOpen={isRejActionModalOpen}
+        closeModal={() => {
+          setRejectModalOpen(false);
+          setRejActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          onReject();
+        }}
+        isPending={isPending}
+        onReasonChange={handleReasonChange}
+      />
+
+      <RequestUser
+        denied={true}
+        title="Action Denied"
+        desc="You are not authorized to approve requests involving a Protected Access Zone. Please contact a Super Admin for assistance."
+        btnName=""
+        isModalOpen={isActionModalOpen}
+        closeModal={() => {
+          setActionModalOpen(false);
+          setRejActionModalOpen(false);
+          setRejectModalOpen(false);
+          setAcceptModalOpen(false);
+        }}
+        onConfirm={onAccept}
+      />
+      <ProtectedModal
+        isModalOpen={protect}
+        closeModal={() => setIsProtected(false)}
       />
     </>
   );
