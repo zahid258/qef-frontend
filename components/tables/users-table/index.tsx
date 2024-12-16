@@ -81,6 +81,7 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [userId, setUserId] = useState<number>();
+  const [subRoleCategoryId, setSubRoleCategoryId] = useState<number>();
   const [activeTab, setActiveTab] = useState(activeTabProp || 'Active');
   const tabs = ['Active', 'Inactive'];
   const [selectedTemplate, setSelectedTemplate] = useState<
@@ -196,18 +197,34 @@ const UserTable: React.FC<UserTableProps> = ({
     if (!userId) {
       return;
     }
-    await updateAdminStatus({ userId: +userId, status: 'disabled' });
-    toast.success('Individual disabled successfully.');
-    setIsModalOpen(false);
+    try {
+      await updateAdminStatus({ userId: +userId, status: 'disabled' });
+      toast.success('Individual disabled successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      setIsModalOpen(false);
+    }
   };
 
   const handleConfirmDisableAdmin = async () => {
     if (!userId) {
       return;
     }
-    await updateAdminStatus({ userId: +userId, status: 'approved' });
-    toast.success('Individual Enable successfully.');
-    setIsEnableModalOpen(false);
+    try {
+      await updateAdminStatus({
+        userId: +userId,
+        status: 'approved',
+        role: 'User',
+        subRoleCategoryId: subRoleCategoryId
+      });
+
+      toast.success('Individual Enable successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      setIsEnableModalOpen(false);
+    }
   };
 
   const handlePrintBadges = () => {
@@ -542,6 +559,7 @@ const UserTable: React.FC<UserTableProps> = ({
                       handleDisableAdmin={() => {
                         setIsEnableModalOpen(true);
                         setUserId(+user.userId);
+                        setSubRoleCategoryId(+user.subRoleCategoryId);
                       }}
                       onUpdate={(updatedUser) => {
                         setUsers((prevUsers) =>

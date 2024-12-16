@@ -218,7 +218,8 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         return;
       }
 
-      await handleAcceptUser(userId);
+      // Pass the subRoleCategoryId from userDetails
+      await handleAcceptUser(userId, userDetails?.subRoleCategoryId as string);
       setAcceptModalOpen(false);
       handleCloseFloatingMenu();
     } else if (selectedUserIds.size > 1) {
@@ -232,7 +233,12 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           return;
         }
 
-        await handleAcceptUser(userId);
+        // Pass the subRoleCategoryId from userDetails
+
+        await handleAcceptUser(
+          userId,
+          userDetails?.subRoleCategoryId as string
+        );
       }
       toast.success('People approved successfully.');
       setAcceptModalOpen(false);
@@ -274,13 +280,19 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     }
   };
 
-  const handleAcceptUser = async (userId: Key) => {
-    await updateAdminStatus({
-      userId: +userId,
-      status: 'approved',
-      rejectedReason: ''
-    });
-    toast.success('Individual approved successfully.');
+  const handleAcceptUser = async (userId: Key, subRoleCategoryId: string) => {
+    try {
+      await updateAdminStatus({
+        userId: +userId,
+        status: 'approved',
+        rejectedReason: '',
+        role: 'User',
+        subRoleCategoryId: +subRoleCategoryId
+      });
+      toast.success('Individual approved successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
   };
 
   const handleRejectUser = async (userId: Key) => {
@@ -446,7 +458,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                       >
                         <div className="text-[#ADB5BD]">{user.regNumber}</div>
                         <div className="flex gap-2">
-                          {user.firstName}{' '}{user.lastName}
+                          {user.firstName} {user.lastName}
                           {user.hasProtectedAccess ? (
                             <Image
                               src="/shield.svg"

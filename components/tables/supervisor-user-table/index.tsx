@@ -202,7 +202,8 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         return;
       }
 
-      await handleAcceptUser(userId);
+      // Pass the subRoleCategoryId from userDetails
+      await handleAcceptUser(userId, userDetails?.subRoleCategoryId as string);
       setAcceptModalOpen(false);
       handleCloseFloatingMenu();
     } else if (selectedUserIds.size > 1) {
@@ -216,7 +217,12 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
           return;
         }
 
-        await handleAcceptUser(userId);
+        // Pass the subRoleCategoryId from userDetails
+
+        await handleAcceptUser(
+          userId,
+          userDetails?.subRoleCategoryId as string
+        );
       }
       toast.success('People approved successfully.');
       setAcceptModalOpen(false);
@@ -258,13 +264,19 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     }
   };
 
-  const handleAcceptUser = async (userId: Key) => {
-    await updateAdminStatus({
-      userId: +userId,
-      status: 'approved',
-      rejectedReason: ''
-    });
-    toast.success('Individual approved successfully.');
+  const handleAcceptUser = async (userId: Key, subRoleCategoryId: string) => {
+    try {
+      await updateAdminStatus({
+        userId: +userId,
+        status: 'approved',
+        rejectedReason: '',
+        role: 'User',
+        subRoleCategoryId: +subRoleCategoryId
+      });
+      toast.success('Individual approved successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
   };
 
   const handleRejectUser = async (userId: Key) => {
