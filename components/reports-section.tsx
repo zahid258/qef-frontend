@@ -22,13 +22,13 @@ type Report = {
 };
 
 const reports: Report[] = [
-  { iconPath: '/reports/Icon.svg', label: 'User Registration' },
+  { iconPath: '/reports/Icon.svg', label: 'Individual Registration' },
   { iconPath: '/reports/Icon (1).svg', label: 'Badge Printing' },
   { iconPath: '/reports/Icon (2).svg', label: 'Access Zone' },
   { iconPath: '/reports/Icon (3).svg', label: 'Role Category' },
-  { iconPath: '/reports/Icon (4).svg', label: 'Role Category User Number' },
+  { iconPath: '/reports/Icon (4).svg', label: 'Role Category Individual Number' },
   { iconPath: '/reports/Icon (5).svg', label: 'Pending Requests' },
-  { iconPath: '/reports/Icon (6).svg', label: 'Rejected Users' }
+  { iconPath: '/reports/Icon (6).svg', label: 'Rejected People' }
 ];
 
 const TournamentReports: React.FC = () => {
@@ -329,15 +329,15 @@ const TournamentReports: React.FC = () => {
   });
 
   return (
-    <div className="flex h-screen max-h-screen  flex-col items-center p-6">
-      <header className="mb-6 w-full max-w-5xl">
+    <div className="flex h-screen w-full flex-col p-6">
+      <header className="mb-6">
         <h1 className="text-2xl font-normal text-black">Tournament Reports</h1>
       </header>
-      <div className="selectscroll grid max-h-screen w-full max-w-full  grid-cols-1 gap-12 overflow-y-auto overflow-x-hidden pr-8 sm:grid-cols-2 md:grid-cols-3">
+      <div className="grid h-[calc(100vh-5rem)] w-full grid-cols-1 gap-6 overflow-y-auto px-4 sm:grid-cols-2 lg:grid-cols-3">
         {reports.map((report, index) => (
           <div
             key={index}
-            className="flex h-[200px] w-[calc(34%-2rem)] min-w-[250px] cursor-pointer flex-col items-center justify-center rounded-lg bg-white shadow-lg"
+            className="flex h-full min-h-[200px] w-full cursor-pointer flex-col items-center justify-center rounded-lg bg-white p-6 shadow-lg transition-transform hover:scale-[1.02]"
             onClick={() => openModal(report.label)}
           >
             <div className="h-18 w-18 mb-4 flex items-center justify-center rounded-full">
