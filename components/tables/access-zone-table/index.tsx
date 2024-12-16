@@ -266,13 +266,26 @@ const AccessZoneTable = ({
                 >
                   <td className="h-8 w-8 p-4 text-black">
                     {zone.icon && zone.icon !== 'null' ? (
-                      <Image
-                        src={zone.icon}
-                        alt="Zone Icon"
-                        width={50}
-                        height={50}
-                        className="h-[50px] w-[50px] rounded-lg"
-                      />
+                      <div className="relative inline-block">
+                        <Image
+                          src={zone.icon}
+                          alt="Zone Icon"
+                          width={50}
+                          height={50}
+                          className="h-[50px] w-[50px] rounded-lg object-contain"
+                        />
+                        <span
+                          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold"
+                          style={{
+                            color: getTextColor(
+                              String(zone.access_zone_color || '#FFFFFF')
+                            ),
+                            textShadow: '0px 0px 2px rgba(0,0,0,0.3)'
+                          }}
+                        >
+                          {zone.abbreviation}
+                        </span>
+                      </div>
                     ) : (
                       <div
                         className="flex h-[50px] w-[50px] flex-col items-center justify-center gap-1 rounded-lg "
@@ -368,3 +381,53 @@ const AccessZoneTable = ({
 };
 
 export default AccessZoneTable;
+
+// =======
+//                       <td className="h-8 w-8 p-4 text-black">
+//                         {zone.icon && zone.icon !== 'null' ? (
+//                           <div className="relative inline-block">
+//                           <Image
+//                             src={zone.icon}
+//                             alt="Zone Icon"
+//                             width={50}
+//                             height={50}
+//                             className="h-[50px] w-[50px] rounded-lg object-contain"
+//                           />
+//                           <span
+//                             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold"
+//                             style={{
+//                               color: getTextColor(
+//                                 String(zone.access_zone_color || '#FFFFFF')
+//                               ),
+//                               textShadow: '0px 0px 2px rgba(0,0,0,0.3)'
+//                             }}
+//                           >
+//                             {zone.abbreviation}
+//                           </span>
+//                           </div>
+//                         ) : (
+//                           <div
+//                             className="flex h-[50px] w-[50px] flex-col items-center justify-center gap-1 rounded-lg "
+//                             style={{
+//                               backgroundColor:
+//                                zone.access_zone_color || '#FFFFFF',
+//                             }}
+//                           >
+//                             <span className="text-sm" style={{
+//                               color: getTextColor(
+//                                 String(zone.access_zone_color || '#FFFFFF')
+//                               )
+//                             }}>
+//                               {zone.abbreviation}
+//                             </span>
+//                           </div>
+//                         )}
+//                       </td>
+//                       <td className="p-4 text-black">{zone.abbreviation}</td>
+//                       <td className="p-4 text-black">{zone.name}</td>
+//                       <td className="w-32 p-4 text-center">
+//                         <Checkbox
+//                           checked={zone.is_protected}
+//                           onCheckedChange={() => {}}
+//                           disabled={true} //TODO: this should be dynamic
+// >>>>>>> main

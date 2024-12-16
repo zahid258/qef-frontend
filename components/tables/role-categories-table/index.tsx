@@ -387,60 +387,66 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                           <ThreeDot />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-48">
-                          <DropdownMenuItem
-                            onClick={() => {
-                              onEditClick(String(category.role_category_id));
-                            }}
-                            className="flex items-center space-x-2"
-                          >
-                            <Edit className="h-4 w-4" />
-                            <span>Edit</span>
-                          </DropdownMenuItem>
-                          {canChangeRoleCategoryStatus(category) &&
-                            category?.status && (
+                          {category?.status && (
+                            <>
                               <DropdownMenuItem
                                 onClick={() => {
-                                  setSelectedRoleCategoryId(
-                                    String(category.role_category_id)
-                                  );
-                                  openDisableModal();
+                                  onEditClick(String(category.role_category_id));
                                 }}
                                 className="flex items-center space-x-2"
                               >
-                                <BanIcon className="h-4 w-4" />
-                                <span>Disable</span>
+                                <Edit className="h-4 w-4" />
+                                <span>Edit</span>
                               </DropdownMenuItem>
-                            )}
-                          {canChangeRoleCategoryStatus(category) &&
-                            !category?.status && (
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  handleEnable(
-                                    String(category.role_category_id)
-                                  );
-                                }}
-                                className="flex items-center space-x-2"
-                              >
-                                <Image
-                                  src={enableDisable}
-                                  alt=""
-                                  className="h-4 w-4"
-                                />
-                                <span>Enable</span>
-                              </DropdownMenuItem>
-                            )}
-                          {user?.role !== 'Admin' && (
-                            <DropdownMenuItem
-                              onClick={() => {
-                                openVerifyIdentityModal(
-                                  category.role_category_id
-                                );
-                              }}
-                              className="flex items-center space-x-2"
-                            >
-                              <BanIcon className="h-4 w-4" />
-                              <span>Delete</span>
-                            </DropdownMenuItem>
+                              {canChangeRoleCategoryStatus(category) && (
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setSelectedRoleCategoryId(
+                                      String(category.role_category_id)
+                                    );
+                                    openDisableModal();
+                                  }}
+                                  className="flex items-center space-x-2"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Disable</span>
+                                </DropdownMenuItem>
+                              )}
+                            </>
+                          )}
+                          {!category?.status && (
+                            <>
+                              {canChangeRoleCategoryStatus(category) && (
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    handleEnable(
+                                      String(category.role_category_id)
+                                    );
+                                  }}
+                                  className="flex items-center space-x-2"
+                                >
+                                  <Image
+                                    src={enableDisable}
+                                    alt=""
+                                    className="h-4 w-4"
+                                  />
+                                  <span>Enable</span>
+                                </DropdownMenuItem>
+                              )}
+                              {user?.role !== 'Admin' && (
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    openVerifyIdentityModal(
+                                      category.role_category_id
+                                    );
+                                  }}
+                                  className="flex items-center space-x-2"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Delete</span>
+                                </DropdownMenuItem>
+                              )}
+                            </>
                           )}
                         </DropdownMenuContent>
                       </DropdownMenu>

@@ -88,7 +88,7 @@ const UsersTableDropdown = ({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end">
-        {(role === 'Super Admin' || role === 'Admin') &&
+        {(role === 'Super Admin' || role === 'Admin') && user.printCount > 0 &&
           (!collected ? (
             <DropdownMenuItem onClick={() => handleCollectionStatusChange(true)}>
               <Image src={cardTick} alt="Preview Badge" className="h-5 w-5" />
@@ -100,7 +100,6 @@ const UsersTableDropdown = ({
               <span>Badge Not Collected</span>
             </DropdownMenuItem>
           ))}
-
         <DropdownMenuItem onClick={onEditClick}>
           <Image src={Edit} alt="Edit" className="h-4 w-4" />
           <span>Edit</span>
