@@ -3,16 +3,16 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRef, useState, useEffect } from 'react';
 import { useReactToPrint } from 'react-to-print';
+import toast from 'react-hot-toast';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import { CustomUser } from '@/auth.config';
+import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
+import { useTournament } from '@/context/TournamentContext';
 import BadgePreview, {
   badgeDimensions
 } from '../badge-configuration/badge-preview';
-import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
-import { useTournament } from '@/context/TournamentContext';
-import toast from 'react-hot-toast';
 
 export interface UserFullDetailsProps {
   redirect?: boolean;
