@@ -1,5 +1,5 @@
-import { forwardRef } from 'react';
 import Image from 'next/image';
+import { forwardRef } from 'react';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 
@@ -77,7 +77,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                   : 'absolute left-0 flex-row'
               }`}
             >
-              <div className="flex max-w-[80%] w-full items-start justify-between space-x-2 px-4 text-black">
+              <div className="flex w-full max-w-[80%] items-start justify-between space-x-2 px-4 text-black">
                 {user?.accessZones?.some((zone) => zone.name === 'Infinity') ? (
                   <div
                     className="flex h-[200px] w-[60%] items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
@@ -91,11 +91,11 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                       alt="infinity"
                       width={56}
                       height={56}
-                      className="w-14 h-14 brightness-0 invert"
+                      className="h-14 w-14 brightness-0 invert"
                     />
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-2 w-full">
+                  <div className="grid w-full grid-cols-2 gap-2">
                     {user?.accessZones?.map((zone, index) => (
                       <div
                         key={index}
@@ -122,15 +122,18 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                                 backgroundPosition: 'contain'
                               }}
                             />
-                            <span className="relative z-10 px-1 rounded">
+                            <span className="relative z-10 rounded px-1">
                               <span
                                 className="absolute inset-0 rounded"
                                 style={{
-                                  backgroundColor: getTextColor(
-                                    String(zone.access_zone_color || '#FFFFFF')
-                                  ) === '#FFFFFF'
-                                    ? 'rgba(0, 0, 0, 0.4)'
-                                    : 'rgba(255, 255, 255, 0.4)'
+                                  backgroundColor:
+                                    getTextColor(
+                                      String(
+                                        zone.access_zone_color || '#FFFFFF'
+                                      )
+                                    ) === '#FFFFFF'
+                                      ? 'rgba(0, 0, 0, 0.4)'
+                                      : 'rgba(255, 255, 255, 0.4)'
                                 }}
                               />
                               <span className="relative">
@@ -139,16 +142,18 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                             </span>
                           </>
                         ) : (
-                          <div
-                            className="absolute inset-0"
-                            style={{
-                              backgroundColor: zone.access_zone_color
-                            }}
-                          />
+                          <>
+                            <div
+                              className="absolute inset-0"
+                              style={{
+                                backgroundColor: zone.access_zone_color
+                              }}
+                            />
+                            <span className="relative z-10">
+                              {zone.abbreviation}
+                            </span>
+                          </>
                         )}
-                        <span className="relative z-10">
-                          {zone.abbreviation}
-                        </span>
                       </div>
                     ))}
                   </div>
@@ -195,7 +200,8 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                 </div>
               </div>
               <div className="mt-4 flex w-full max-w-[80%] flex-col items-start space-y-2 px-4 text-black">
-                {[/* eslint-disable @typescript-eslint/no-unused-vars */
+                {[
+                  /* eslint-disable @typescript-eslint/no-unused-vars */
                   { label: 'FULL NAME', value: user.name },
                   { label: 'AFFILIATION', value: user.affiliation },
                   { label: 'DESIGNATION', value: user.designation },
