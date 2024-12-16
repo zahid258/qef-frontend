@@ -380,7 +380,7 @@ const SuperAdminTable = ({
         <Table>
           <TableHeaders
             headers={[
-              { title: <Checkbox />, className: 'text-left w-[5%]' },
+              { title: <Checkbox disabled />, className: 'text-left w-[5%]' },
               { title: 'Full Name', className: 'text-left w-[25%]' },
               { title: 'Email Address', className: 'text-left w-[30%]' },
               { title: 'Created on', className: 'text-left w-[20%]' },

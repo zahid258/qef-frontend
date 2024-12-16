@@ -298,7 +298,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   };
 
   return (
-    <>
+    <div className="h-[92vh] w-full overflow-y-auto">
       {/* Header */}
       <div className="mb-4 flex items-center justify-between pb-3">
         <h2 className="text-xl font-semibold text-gray-800">
@@ -737,7 +737,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
         closeModal={() => setIsDiscardModalOpen(false)}
         entityName="Individual"
       />
-    </>
+    </div>
   );
 };
 

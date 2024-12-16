@@ -330,7 +330,7 @@ const AdminTable = ({
         <Table minWidth="60rem">
           <TableHeaders
             headers={[
-              { title: <Checkbox />, className: 'text-left w-[1%]' },
+              { title: <Checkbox disabled />, className: 'text-left w-[1%]' },
               { title: 'Name.', className: 'text-left w-[20%]' },
               { title: 'Email Address', className: 'text-left w-[25%]' },
               { title: 'Role Categories', className: 'text-left w-[10%]' },

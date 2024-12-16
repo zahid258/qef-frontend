@@ -338,8 +338,8 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     };
   }, []);
   return (
-    <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
-      <div className="flex items-center justify-between">
+    <div className="flex h-[92vh] flex-col rounded-xl bg-charcoal p-5">
+      <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
             onClick={() => setCurrentPage(1)}
@@ -378,165 +378,176 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         </p>
       </div>
 
-      <Table showMinHeight>
-        <thead>
-          <tr>
-            <th className="flex  items-center justify-start p-3 ">
-              <Checkbox
-                checked={isSelectAll}
-                onCheckedChange={handleSelectAllChange}
-                aria-label="Select All Users"
-                className={`h-[24px] w-[24px] rounded   border border-gray-300  text-start ${
-                  isSelectAll ? '!bg-gold' : 'bg-none'
-                }`}
-              />
-            </th>
-            <th className="p-3 text-start font-normal !text-black50">
-              Registration ID & Name
-            </th>
-            <th className="p-3 text-start font-normal !text-black50">
-              Role Category
-            </th>
-            <th className="p-3 text-start font-normal !text-black50 ">
-              Sub-Role Category
-            </th>
-            <th className="p-3 font-normal !text-black50">Status</th>
-            <th className="p-3 font-normal !text-black50" />
-          </tr>
-        </thead>
-        <tbody className="overflow-hidden">
-          {usersToDisplay.length === 0 ? (
-            <tr className="border-t">
-              <td colSpan={8} className="p-3  text-center text-gray-400">
-                No available people.
-              </td>
-            </tr>
-          ) : (
-            usersToDisplay.map((user, index) => (
-              <tr
-                key={String(user.userId)}
-                className={`border-t border-gray-300 hover:bg-gray-100 ${
-                  selectedUser?.userId === user.userId ? 'bg-gray-100' : ''
-                } ${index > 8 ? '' : 'border-b'}`}
-              >
-                {Array.from({ length: 7 }, (_, tdIndex) => (
-                  <td
-                    key={tdIndex}
-                    onClick={tdIndex <= 3 ? () => onRowClick(user) : undefined}
-                    className={`p-3 ${
-                      tdIndex <= 3 ? 'cursor-pointer ' : ''
-                    } text-gray-800`}
+      <div className="relative flex-1 overflow-auto">
+        <div className="w-full">
+          <Table showMinHeight className="min-w-[800px]">
+            <thead className="sticky top-0 z-20 bg-charcoal">
+              <tr>
+                <th className="w-[50px] p-3">
+                  <Checkbox
+                    checked={isSelectAll}
+                    onCheckedChange={handleSelectAllChange}
+                    aria-label="Select All Users"
+                    className={`h-[24px] w-[24px] rounded   border border-gray-300  text-start ${
+                      isSelectAll ? '!bg-gold' : 'bg-none'
+                    }`}
+                  />
+                </th>
+                <th className="p-3 text-start font-normal !text-black50">
+                  Registration ID & Name
+                </th>
+                <th className="p-3 text-start font-normal !text-black50">
+                  Role Category
+                </th>
+                <th className="p-3 text-start font-normal !text-black50 ">
+                  Sub-Role Category
+                </th>
+                <th className="p-3 font-normal !text-black50">Status</th>
+                <th className="p-3 font-normal !text-black50" />
+              </tr>
+            </thead>
+            <tbody className="overflow-hidden">
+              {usersToDisplay.length === 0 ? (
+                <tr className="border-t">
+                  <td colSpan={8} className="p-3  text-center text-gray-400">
+                    No available people.
+                  </td>
+                </tr>
+              ) : (
+                usersToDisplay.map((user, index) => (
+                  <tr
+                    key={String(user.userId)}
+                    className={`border-t border-gray-300 hover:bg-gray-100 ${
+                      selectedUser?.userId === user.userId ? 'bg-gray-100' : ''
+                    } ${index > 8 ? '' : 'border-b'}`}
                   >
-                    {tdIndex === 0 && (
-                      <div onClick={(e) => e.stopPropagation()}>
-                        <Checkbox
-                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${
-                            selectedUserIds.has(user.userId)
-                              ? '!bg-gold'
-                              : 'bg-none'
-                          }`}
-                          checked={selectedUserIds.has(user.userId)}
-                          onCheckedChange={(checked) =>
-                            handleIndividualCheckboxChange(
-                              user.userId,
-                              checked as boolean
-                            )
-                          }
-                          aria-label={`Select Individual ${user.firstName} ${user.lastName}`}
-                        />
-                      </div>
-                    )}
-                    {tdIndex === 1 && (
-                      <div
-                        className="group relative"
-                        onClick={(e) => {
-                          if (role !== 'Super Admin') {
-                            e.stopPropagation();
-                            setIsProtected(true);
-                          }
-                        }}
+                    {Array.from({ length: 7 }, (_, tdIndex) => (
+                      <td
+                        key={tdIndex}
+                        onClick={
+                          tdIndex <= 3 ? () => onRowClick(user) : undefined
+                        }
+                        className={`p-3 ${
+                          tdIndex <= 3 ? 'cursor-pointer ' : ''
+                        } text-gray-800`}
                       >
-                        <div className="text-[#ADB5BD]">{user.regNumber}</div>
-                        <div className="flex gap-2">
-                          {user.firstName}{' '}{user.lastName}
-                          {user.hasProtectedAccess ? (
-                            <Image
-                              src="/shield.svg"
-                              alt="protected"
-                              width={20}
-                              height={20}
+                        {tdIndex === 0 && (
+                          <div onClick={(e) => e.stopPropagation()}>
+                            <Checkbox
+                              className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                                selectedUserIds.has(user.userId)
+                                  ? '!bg-gold'
+                                  : 'bg-none'
+                              }`}
+                              checked={selectedUserIds.has(user.userId)}
+                              onCheckedChange={(checked) =>
+                                handleIndividualCheckboxChange(
+                                  user.userId,
+                                  checked as boolean
+                                )
+                              }
+                              aria-label={`Select Individual ${user.firstName} ${user.lastName}`}
                             />
-                          ) : (
-                            ''
+                          </div>
+                        )}
+                        {tdIndex === 1 && (
+                          <div
+                            className="group relative"
+                            onClick={(e) => {
+                              if (role !== 'Super Admin') {
+                                e.stopPropagation();
+                                setIsProtected(true);
+                              }
+                            }}
+                          >
+                            <div className="text-[#ADB5BD]">
+                              {user.regNumber}
+                            </div>
+                            <div className="flex gap-2">
+                              {user.firstName} {user.lastName}
+                              {user.hasProtectedAccess ? (
+                                <div className="group relative">
+                                  <Image
+                                    src="/shield.svg"
+                                    alt="protected"
+                                    width={20}
+                                    height={20}
+                                  />
+                                  <div className="absolute left-1/2 z-40 hidden w-64 whitespace-normal -translate-x-1/2 rounded-lg border bg-gray-100 p-2 text-center shadow-lg group-hover:block">
+                                    people with icons are assigned to a protected access zone
+                                  </div>
+                                </div>
+                              ) : (
+                                ''
+                              )}
+                            </div>
+                          </div>
+                        )}
+                        {tdIndex === 2 && (user.roleCategoryName || 'N/A')}
+                        {tdIndex === 3 && (user.subRoleName || 'N/A')}
+                        {tdIndex === 4 && (
+                          <Badge
+                            className={`flex min-w-[100px] items-center justify-center border ${
+                              user.status === 'pending'
+                                ? 'golden-style'
+                                : 'red-style'
+                            }`}
+                          >
+                            {user.status === 'approved'
+                              ? 'Rejected'
+                              : user.status === 'pending'
+                              ? 'Pending'
+                              : 'Rejected'}
+                          </Badge>
+                        )}
+                      </td>
+                    ))}
+                    {hasPermission(permissions, ['Create Users']) && (
+                      <td className="relative p-3 text-right">
+                        <div
+                          ref={(ref) => (dropdownRefs.current[index] = ref)}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <ThreeDotsButton
+                            onClick={() => toggleDropdown(index)}
+                          />
+                          {dropdownStates[index] && (
+                            <div className="absolute right-0 z-10 mt-2 w-56 rounded-lg border border-gray-300 bg-white shadow-md">
+                              <ul className="flex flex-col">
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => {
+                                      onRowClick(user);
+                                      closeAllDropdowns();
+                                    }}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <User2 className="h-4 w-4" />
+                                    <span>View Individual Details</span>
+                                  </button>
+                                </li>
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() => onEditClick(user)}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <Image src={Edit} alt="Edit" />
+                                    <span>Edit</span>
+                                  </button>
+                                </li>
+                              </ul>
+                            </div>
                           )}
                         </div>
-                        <div className="absolute z-40 hidden  rounded-lg border bg-gray-100 p-2 text-center shadow-lg group-hover:block">
-                          people with icons are assigned to a protected access
-                          zone
-                        </div>
-                      </div>
+                      </td>
                     )}
-                    {tdIndex === 2 && (user.roleCategoryName || 'N/A')}
-                    {tdIndex === 3 && (user.subRoleName || 'N/A')}
-                    {tdIndex === 4 && (
-                      <Badge
-                        className={`flex min-w-[100px] items-center justify-center border ${
-                          user.status === 'pending'
-                            ? 'golden-style'
-                            : 'red-style'
-                        }`}
-                      >
-                        {user.status === 'approved'
-                          ? 'Rejected'
-                          : user.status === 'pending'
-                          ? 'Pending'
-                          : 'Rejected'}
-                      </Badge>
-                    )}
-                  </td>
-                ))}
-                {hasPermission(permissions, ['Create Users']) && (
-                  <td className="relative p-3 text-right">
-                    <div
-                      ref={(ref) => (dropdownRefs.current[index] = ref)}
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <ThreeDotsButton onClick={() => toggleDropdown(index)} />
-                      {dropdownStates[index] && (
-                        <div className="absolute right-0 z-10 mt-2 w-56 rounded-lg border border-gray-300 bg-white shadow-md">
-                          <ul className="flex flex-col">
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={() => {
-                                  onRowClick(user);
-                                  closeAllDropdowns();
-                                }}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <User2 className="h-4 w-4" />
-                                <span>View Individual Details</span>
-                              </button>
-                            </li>
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={() => onEditClick(user)}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Image src={Edit} alt="Edit" />
-                                <span>Edit</span>
-                              </button>
-                            </li>
-                          </ul>
-                        </div>
-                      )}
-                    </div>
-                  </td>
-                )}
-              </tr>
-            ))
-          )}
-        </tbody>
-      </Table>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </Table>
+        </div>
+      </div>
 
       {isFloatingMenuVisible && (
         <FloatingMenuUserRequest
