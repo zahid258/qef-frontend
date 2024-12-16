@@ -136,11 +136,11 @@ const SuperAdminTable = ({
       await updateAdminStatus({ userId: selectedUserId, status: 'approved' });
 
       if (isSuccess) {
-        toast.success('Admin enabled successfully.');
+        toast.success('Super Admin enabled successfully.');
       }
 
       if (isError) {
-        toast.error('Admin not enabled');
+        toast.error('Super Admin not enabled');
       }
       closeEnableModal();
     }
@@ -151,11 +151,11 @@ const SuperAdminTable = ({
       await updateAdminStatus({ userId: selectedUserId, status: 'disabled' });
 
       if (isSuccess) {
-        toast.success('Admin disabled successfully.');
+        toast.success('Super Admin disabled successfully.');
       }
 
       if (isError) {
-        toast.error('Admin not disabled');
+        toast.error('Super Admin not disabled');
       }
       closeDisableModal();
     }
@@ -169,22 +169,6 @@ const SuperAdminTable = ({
     setIsVerifyModalOpen(false);
     setSelectedUserId(null);
   };
-
-  // const openEnableModal = () => {
-  //   setIsEnableModalOpen(true);
-  // };
-
-  // const closeEnableModal = () => {
-  //   setIsEnableModalOpen(false);
-  // };
-
-  // const openDisableModal = () => {
-  //   setIsDisableModalOpen(true);
-  // };
-
-  // const closeDisableModal = () => {
-  //   setIsDisableModalOpen(false);
-  // };
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
@@ -469,26 +453,32 @@ const SuperAdminTable = ({
                                 <span>Edit</span>
                               </button>
                             </li>
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={() => handleEnableAdmin(admin.user_id)}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <CheckCircle className="h-4 w-4" />
-                                <span>Enable Admin</span>
-                              </button>
-                            </li>
-                            <li className="hover:bg-gray-100">
-                              <button
-                                onClick={() =>
-                                  handleDisableAdmin(admin.user_id)
-                                }
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <BanIcon className="h-4 w-4" />
-                                <span>Disable Admin</span>
-                              </button>
-                            </li>
+                            {admin?.status === 'disabled' && (
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() =>
+                                    handleEnableAdmin(admin.user_id)
+                                  }
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <CheckCircle className="h-4 w-4" />
+                                  <span>Enable Admin</span>
+                                </button>
+                              </li>
+                            )}
+                            {admin?.status === 'approved' && (
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() =>
+                                    handleDisableAdmin(admin.user_id)
+                                  }
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <BanIcon className="h-4 w-4" />
+                                  <span>Disable Admin</span>
+                                </button>
+                              </li>
+                            )}
                             <li className="hover:bg-gray-100">
                               <button
                                 onClick={() => {
@@ -506,25 +496,29 @@ const SuperAdminTable = ({
                               </button>
                             </li>
 
-                            <li className="rounded-2xl hover:bg-gray-100">
-                              <button
-                                onClick={() => {
-                                  if (user?.user_id == String(admin?.user_id)) {
-                                    toast.error(
-                                      'Super Admin cannot delete himself'
-                                    );
-                                  } else {
-                                    openVerifyIdentityModal();
-                                    closeAllDropdowns();
-                                    setSelectedUserId(admin.user_id);
-                                  }
-                                }}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Trash className="h-4 w-4" />
-                                <span>Delete</span>
-                              </button>
-                            </li>
+                            {admin?.status === 'disabled' && (
+                              <li className="rounded-2xl hover:bg-gray-100">
+                                <button
+                                  onClick={() => {
+                                    if (
+                                      user?.user_id == String(admin?.user_id)
+                                    ) {
+                                      toast.error(
+                                        'Super Admin cannot delete himself'
+                                      );
+                                    } else {
+                                      openVerifyIdentityModal();
+                                      closeAllDropdowns();
+                                      setSelectedUserId(admin.user_id);
+                                    }
+                                  }}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Trash className="h-4 w-4" />
+                                  <span>Delete</span>
+                                </button>
+                              </li>
+                            )}
                           </ul>
                         </div>
                       )}

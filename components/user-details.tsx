@@ -5,7 +5,7 @@ import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
@@ -51,9 +51,13 @@ const UserDetails = ({
   };
 
   const [hasChanges, setHasChanges] = useState(false);
-  const [collectionStatus, setCollectionStatus] = useState(
-    user.collected ? 'Collected' : 'Not Collected'
-  );
+  const [collectionStatus, setCollectionStatus] = useState<string>('Not Collected');
+
+  useEffect(() => {
+    if (user && typeof user.collected !== 'undefined') {
+      setCollectionStatus(user.collected ? 'Collected' : 'Not Collected');
+    }
+  }, [user]);
 
   const handleCollectionStatusChange = async () => {
     if (role === 'Super Admin' || role === 'Admin') {
@@ -225,11 +229,12 @@ const UserDetails = ({
                       value="Collected"
                       checked={collectionStatus === 'Collected'}
                       onChange={(e) => {
-                        if (role === 'Super Admin' || role === 'Admin') {
+                        if ((role === 'Super Admin' || role === 'Admin') && user.printCount > 0) {
                           setCollectionStatus(e.target.value);
                           setHasChanges(true);
                         }
                       }}
+                      disabled={(role === 'Super Admin' || role === 'Admin') && (!user.printCount || user.printCount <= 0)}
                     />
                     <label htmlFor="collected">Collected</label>
                   </div>
@@ -241,24 +246,25 @@ const UserDetails = ({
                       value="Not Collected"
                       checked={collectionStatus === 'Not Collected'}
                       onChange={(e) => {
-                        if (role === 'Super Admin' || role === 'Admin') {
+                        if ((role === 'Super Admin' || role === 'Admin') && user.printCount > 0) {
                           setCollectionStatus(e.target.value);
                           setHasChanges(true);
                         }
                       }}
+                      disabled={(role === 'Super Admin' || role === 'Admin') && (!user.printCount || user.printCount <= 0)}
                     />
                     <label htmlFor="notCollected">Not Collected</label>
                   </div>
                 </div>
                 {(role === 'Super Admin' || role === 'Admin') && (
-                  <div className={`p-1.5 rounded ${!hasChanges ? 'bg-gray-200 cursor-not-allowed' : 'bg-transparent'} transition-colors duration-200`}>
+                  <div className={`p-1.5 rounded ${!hasChanges || !user.printCount || user.printCount <= 0 ? 'bg-gray-200 cursor-not-allowed' : 'bg-transparent'} transition-colors duration-200`}>
                     <Image
-                      onClick={hasChanges ? handleCollectionStatusChange : undefined}
+                      onClick={hasChanges && user.printCount > 0 ? handleCollectionStatusChange : undefined}
                       src="/save.svg"
                       alt=""
                       width={35}
                       height={35}
-                      className={`cursor-pointer ${!hasChanges ? 'opacity-50 pointer-events-none' : ''}`}
+                      className={`cursor-pointer ${!hasChanges || !user.printCount || user.printCount <= 0 ? 'opacity-50 pointer-events-none' : ''}`}
                     />
                   </div>
                 )}
@@ -286,7 +292,7 @@ const UserDetails = ({
         )}
 
         {/* Personal Information */}
-        {(user.passportNumber || user.nationality | user.gender) && (
+        {(user.passportNumber || user.nationality || user.gender) && (
           <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
             <h3 className="text-xs font-semibold text-gray-600">
               PERSONAL INFORMATION

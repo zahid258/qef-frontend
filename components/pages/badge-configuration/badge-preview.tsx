@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import Image from 'next/image';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 
@@ -85,7 +86,13 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                       padding: selectedSize === 'A7' ? '4px' : '8px'
                     }}
                   >
-                    <img src="/infinity.svg" alt="infinity" />
+                    <Image
+                      src="/infinity.svg"
+                      alt="infinity"
+                      width={56}
+                      height={56}
+                      className="w-14 h-14 brightness-0 invert"
+                    />
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-2 w-full">
@@ -106,14 +113,14 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                         }}
                       >
                         {zone.icon ? (
-                            <div
-                              className="absolute inset-0"
-                              style={{
-                                backgroundImage: `url(${zone.icon})`,
-                                backgroundSize: 'contain',
-                                backgroundPosition: 'contain'
-                              }}
-                            />
+                          <div
+                            className="absolute inset-0"
+                            style={{
+                              backgroundImage: `url(${zone.icon})`,
+                              backgroundSize: 'contain',
+                              backgroundPosition: 'contain'
+                            }}
+                          />
                         ) : (
                           <div
                             className="absolute inset-0"
@@ -131,13 +138,12 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                 )}
                 <div className="flex flex-col items-center text-black">
                   {user.profileImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
+                    <Image
                       src={user.profileImage}
                       alt="Profile"
+                      width={180}
+                      height={130}
                       style={{
-                        height: '180px',
-                        width: '130px',
                         borderRadius: '8px'
                       }}
                     />
@@ -167,8 +173,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                 </div>
               </div>
               <div className="mt-4 flex w-full max-w-[80%] flex-col items-start space-y-2 px-4 text-black">
-                {[
-                  /* eslint-disable @typescript-eslint/no-unused-vars */
+                {[/* eslint-disable @typescript-eslint/no-unused-vars */
                   { label: 'FULL NAME', value: user.name },
                   { label: 'AFFILIATION', value: user.affiliation },
                   { label: 'DESIGNATION', value: user.designation },

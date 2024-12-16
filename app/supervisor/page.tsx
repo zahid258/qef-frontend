@@ -31,7 +31,8 @@ const SupervisorProfile = () => {
   const [editPreview, setIsEditPreview] = useState(false);
   const [editUserDetail, setIsEditUserDetail] = useState<IUser | null>(null);
   const { officialFullName } = useTournament();
-  null;
+
+  console.log(activeTournament,'haha')
 
   // subRole Category
   const subRoleCategoryModal = (tournament: any) => {
@@ -203,7 +204,6 @@ const SupervisorProfile = () => {
               <SupervisorFullDetail
                 user={registrationStatus}
                 onClose={() => setRegistrationStatus(undefined)}
-                onEditClick={() => {}}
               />
             )}
           </div>

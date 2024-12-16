@@ -176,7 +176,7 @@ const AdminTable = ({
 
   const onConfirmDisable = () => {
     if (selectedUserId) {
-      updateAdminStatus({ userId: selectedUserId, status: 'pending' });
+      updateAdminStatus({ userId: selectedUserId, status: 'disabled' });
 
       if (isSuccess) {
         toast.success('Admin disabled successfully.');
@@ -376,15 +376,27 @@ const AdminTable = ({
                     {formatDate(admin.created_at)}
                   </td>
                   <td className="w-32 p-4 text-center">
-                    <Badge
-                      variant={
-                        admin.status === 'approved'
-                          ? 'secondary'
-                          : 'destructive'
-                      }
-                    >
-                      {admin.status.toUpperCase()}
-                    </Badge>
+                    {admin.status === 'approved' ? (
+                      <Badge className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340]">
+                        {admin.status.toUpperCase()}
+                      </Badge>
+                    ) : admin.status === 'invited' ? (
+                      <Badge className="golden-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#CF951740]">
+                        {admin.status.toUpperCase()}
+                      </Badge>
+                    ) : admin.status === 'pending' ? (
+                      <Badge className="golden-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#CF951740]">
+                        {admin.status.toUpperCase()}
+                      </Badge>
+                    ) : admin.status === 'rejected' ? (
+                      <Badge className="red-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed">
+                        {admin.status.toUpperCase()}
+                      </Badge>
+                    ) : admin.status === 'disabled' ? (
+                      <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-customRed">
+                        {admin.status.toUpperCase()}
+                      </Badge>
+                    ) : null}
                   </td>
                   <td className="relative p-4 text-right">
                     <DropdownMenu>
@@ -392,16 +404,15 @@ const AdminTable = ({
                         <ThreeDot />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48">
-                        {admin.status !== 'invited' && (
-                          <DropdownMenuItem
-                            onClick={() => onEditClick(admin)}
-                            className="flex items-center space-x-2"
-                          >
-                            <Edit className="h-4 w-4" />
-                            <span>Edit</span>
-                          </DropdownMenuItem>
-                        )}
-                        {admin.status !== 'invited' && (
+                        <DropdownMenuItem
+                          onClick={() => onEditClick(admin)}
+                          className="flex items-center space-x-2"
+                        >
+                          <Edit className="h-4 w-4" />
+                          <span>Edit</span>
+                        </DropdownMenuItem>
+                        
+                        {admin.status === 'disabled' && (
                           <DropdownMenuItem
                             onClick={() => handleEnableAdmin(admin.user_id)}
                             className="flex items-center space-x-2"
@@ -410,7 +421,8 @@ const AdminTable = ({
                             <span>Enable Admin</span>
                           </DropdownMenuItem>
                         )}
-                        {admin.status !== 'invited' && (
+                        
+                        {admin.status === 'approved' && (
                           <DropdownMenuItem
                             onClick={() => handleDisableAdmin(admin.user_id)}
                             className="flex items-center space-x-2"
@@ -419,29 +431,30 @@ const AdminTable = ({
                             <span>Disable Admin</span>
                           </DropdownMenuItem>
                         )}
-                        {admin.status !== 'approved' && (
-                          <DropdownMenuItem
-                            onClick={() =>
-                              handleResendInvite(
-                                admin.email,
-                                `${admin.first_name} ${admin.last_name}`,
-                                token
-                              )
-                            }
-                            className="flex items-center space-x-2"
-                          >
-                            <Mail className="h-4 w-4" />
-                            <span>Resend Invite</span>
-                          </DropdownMenuItem>
-                        )}
 
                         <DropdownMenuItem
-                          onClick={() => openVerifyIdentityModal(admin.user_id)}
+                          onClick={() =>
+                            handleResendInvite(
+                              admin.email,
+                              `${admin.first_name} ${admin.last_name}`,
+                              token
+                            )
+                          }
                           className="flex items-center space-x-2"
                         >
-                          <Trash className="h-4 w-4" />
-                          <span>Delete</span>
+                          <Mail className="h-4 w-4" />
+                          <span>Resend Invite</span>
                         </DropdownMenuItem>
+
+                        {admin.status === 'disabled' && (
+                          <DropdownMenuItem
+                            onClick={() => openVerifyIdentityModal(admin.user_id)}
+                            className="flex items-center space-x-2"
+                          >
+                            <Trash className="h-4 w-4" />
+                            <span>Delete</span>
+                          </DropdownMenuItem>
+                        )}
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </td>
