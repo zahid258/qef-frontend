@@ -212,8 +212,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                   <div class="profile-details" style="display: flex; font-size: ${
                     scale * 0.75
                   }rem; color: #808080; margin-top: ${10 * scale}px;">
-                    <p>ID: 000000000</p>
-                    <p style="margin-left: ${5 * scale}px;">Badge #000</p>
+                    ${user.regNumber}
                   </div>
                   </div>
 
@@ -517,8 +516,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                   <div class="profile-details" style="display: flex; font-size: ${
                     scale * 0.75
                   }rem; color: #808080; margin-top: ${10 * scale}px;">
-                    <p>ID: 000000000</p>
-                    <p style="margin-left: ${5 * scale}px;">Badge #000</p>
+                      ${user.regNumber}
                   </div>
                   </div>
 
