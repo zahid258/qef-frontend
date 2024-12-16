@@ -1,7 +1,7 @@
 /* eslint-disable max-lines */
 'use client';
 import { X } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import { COUNTRIES, GENDERS } from '@/constants/country';
@@ -93,11 +93,7 @@ const SupervisorAddSubRoleCategories: React.FC<
   const [discardChanges, setIsDiscardChanges] = useState(false);
   const [saveChanges, setIsSaveChanges] = useState(false);
 
-  const {
-    mutateAsync: registerUser,
-    isPending,
-    isSuccess: registrationSuccess
-  } = useRegisterUser();
+  const { mutateAsync: registerUser, isPending } = useRegisterUser();
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
     roleCategoryId: ''
@@ -291,7 +287,6 @@ const SupervisorAddSubRoleCategories: React.FC<
     // If all validations pass, proceed with API calls
     try {
       for (const user of userBox) {
-        const formData = new FormData();
         const registrationData = {
           first_name: user.first_name?.trim() || '',
           last_name: user.last_name?.trim() || '',
@@ -307,12 +302,9 @@ const SupervisorAddSubRoleCategories: React.FC<
           arb_first_name: user.arb_first_name?.trim() || '',
           arb_last_name: user.arb_last_name?.trim() || '',
           designation: user.designation?.trim() || '',
-          externalForm: true
+          externalForm: true,
+          profileImage: user.profileImage
         };
-
-        if (user.profileImage) {
-          formData.append('profileImage', user.profileImage);
-        }
 
         await registerUser(registrationData);
       }
@@ -458,12 +450,6 @@ const SupervisorAddSubRoleCategories: React.FC<
       user.affiliation ||
       user.nationality
   );
-
-  useEffect(() => {
-    if (registrationSuccess) {
-      toast.success('Individual registered successfully.');
-    }
-  }, [registrationSuccess]);
 
   return (
     <>
