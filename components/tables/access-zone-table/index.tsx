@@ -265,7 +265,17 @@ const AccessZoneTable = ({
                   }`}
                 >
                   <td className="h-8 w-8 p-4 text-black">
-                    {zone.icon && zone.icon !== 'null' ? (
+                    {zone.name === 'Infinity' ? (
+                      <div className="flex h-[50px] w-[50px] items-center justify-center rounded-lg bg-gray-500">
+                        <Image
+                          src="/infinity.svg"
+                          alt="Infinity"
+                          width={30}
+                          height={30}
+                          className="h-[30px] w-[30px] text-white brightness-0 invert"
+                        />
+                      </div>
+                    ) : zone.icon && zone.icon !== 'null' ? (
                       <div className="relative inline-block">
                         <Image
                           src={zone.icon}
@@ -274,16 +284,26 @@ const AccessZoneTable = ({
                           height={50}
                           className="h-[50px] w-[50px] rounded-lg object-contain"
                         />
-                        <span
-                          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold"
-                          style={{
-                            color: getTextColor(
-                              String(zone.access_zone_color || '#FFFFFF')
-                            ),
-                            textShadow: '0px 0px 2px rgba(0,0,0,0.3)'
-                          }}
-                        >
-                          {zone.abbreviation}
+                        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold whitespace-nowrap">
+                          <span 
+                            className="absolute inset-0 rounded px-1"
+                            style={{
+                              backgroundColor: getTextColor(String(zone.access_zone_color || '#FFFFFF')) === '#FFFFFF' 
+                                ? 'rgba(0, 0, 0, 0.4)' 
+                                : 'rgba(255, 255, 255, 0.4)'
+                            }}
+                          />
+                          <span 
+                            className="relative px-1"
+                            style={{
+                              color: getTextColor(
+                                String(zone.access_zone_color || '#FFFFFF')
+                              ),
+                              textShadow: '0px 0px 2px rgba(0,0,0,0.3)'
+                            }}
+                          >
+                            {zone.abbreviation}
+                          </span>
                         </span>
                       </div>
                     ) : (
@@ -294,7 +314,7 @@ const AccessZoneTable = ({
                         }}
                       >
                         <span
-                          className="text-sm"
+                          className="text-sm whitespace-nowrap"
                           style={{
                             color: getTextColor(
                               String(zone.access_zone_color || '#FFFFFF')
@@ -381,53 +401,3 @@ const AccessZoneTable = ({
 };
 
 export default AccessZoneTable;
-
-// =======
-//                       <td className="h-8 w-8 p-4 text-black">
-//                         {zone.icon && zone.icon !== 'null' ? (
-//                           <div className="relative inline-block">
-//                           <Image
-//                             src={zone.icon}
-//                             alt="Zone Icon"
-//                             width={50}
-//                             height={50}
-//                             className="h-[50px] w-[50px] rounded-lg object-contain"
-//                           />
-//                           <span
-//                             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold"
-//                             style={{
-//                               color: getTextColor(
-//                                 String(zone.access_zone_color || '#FFFFFF')
-//                               ),
-//                               textShadow: '0px 0px 2px rgba(0,0,0,0.3)'
-//                             }}
-//                           >
-//                             {zone.abbreviation}
-//                           </span>
-//                           </div>
-//                         ) : (
-//                           <div
-//                             className="flex h-[50px] w-[50px] flex-col items-center justify-center gap-1 rounded-lg "
-//                             style={{
-//                               backgroundColor:
-//                                zone.access_zone_color || '#FFFFFF',
-//                             }}
-//                           >
-//                             <span className="text-sm" style={{
-//                               color: getTextColor(
-//                                 String(zone.access_zone_color || '#FFFFFF')
-//                               )
-//                             }}>
-//                               {zone.abbreviation}
-//                             </span>
-//                           </div>
-//                         )}
-//                       </td>
-//                       <td className="p-4 text-black">{zone.abbreviation}</td>
-//                       <td className="p-4 text-black">{zone.name}</td>
-//                       <td className="w-32 p-4 text-center">
-//                         <Checkbox
-//                           checked={zone.is_protected}
-//                           onCheckedChange={() => {}}
-//                           disabled={true} //TODO: this should be dynamic
-// >>>>>>> main
