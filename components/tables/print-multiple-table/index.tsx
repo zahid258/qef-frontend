@@ -43,7 +43,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
   };
 
   return (
-    <div className="min-h-[84vh] rounded-lg bg-charcoal p-5">
+    <div className="flex h-[84vh] flex-col rounded-lg bg-charcoal p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -83,51 +83,53 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
         </p>
       </div>
 
-      <Table>
-        <TableHeaders
-          headers={[
-            {
-              title: supervisor ? 'full name' : 'Registration ID & Name',
-              className: 'text-left'
-            },
-            { title: 'Print Count', className: 'text-center' },
-            { title: '', className: 'text-right' }
-          ]}
-        />
-        <tbody>
-          {usersToDisplay.length === 0 ? (
-            <tr>
-              <td colSpan={3} className="p-4 text-center text-gray-400">
-                No available People.
-              </td>
-            </tr>
-          ) : (
-            usersToDisplay.map((user) => (
-              <tr
-                key={user.userId as React.Key}
-                className="border-t border-gray-300 hover:cursor-pointer hover:bg-gray-100"
-              >
-                <td
-                  className="p-4 text-gray-800"
-                  onClick={() => onRowClick(user)}
-                >
-                  <div>{user.regNumber}</div>
-                  <div>{user.name}</div>
-                </td>
-                <td className="p-4 text-center text-black">
-                  {user.printCount}
-                </td>
-                <td className="p-4 text-center">
-                  <MinusCircle
-                    className="cursor-pointer rounded-full bg-red-500 text-white"
-                    onClick={() => onRemoveUser(String(user.userId))}
-                  />
+      <div className="mt-4 flex-1 overflow-y-auto">
+        <Table>
+          <TableHeaders
+            headers={[
+              {
+                title: supervisor ? 'full name' : 'Registration ID & Name',
+                className: 'text-left sticky top-0 bg-charcoal'
+              },
+              { title: 'Print Count', className: 'text-center sticky top-0 bg-charcoal' },
+              { title: '', className: 'text-right sticky top-0 bg-charcoal' }
+            ]}
+          />
+          <tbody>
+            {usersToDisplay.length === 0 ? (
+              <tr>
+                <td colSpan={3} className="p-4 text-center text-gray-400">
+                  No available People.
                 </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </Table>
+            ) : (
+              usersToDisplay.map((user) => (
+                <tr
+                  key={user.userId as React.Key}
+                  className="border-t border-gray-300 hover:cursor-pointer hover:bg-gray-100"
+                >
+                  <td
+                    className="p-4 text-gray-800"
+                    onClick={() => onRowClick(user)}
+                  >
+                    <div>{user.regNumber}</div>
+                    <div>{user.name}</div>
+                  </td>
+                  <td className="p-4 text-center text-black">
+                    {user.printCount}
+                  </td>
+                  <td className="p-4 text-center">
+                    <MinusCircle
+                      className="cursor-pointer rounded-full bg-red-500 text-white"
+                      onClick={() => onRemoveUser(String(user.userId))}
+                    />
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </Table>
+      </div>
     </div>
   );
 };

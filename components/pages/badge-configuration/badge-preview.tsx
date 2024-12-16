@@ -158,10 +158,15 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                     <Image
                       src={user.profileImage}
                       alt="Profile"
-                      width={180}
-                      height={130}
+                      width={130}
+                      height={180}
+                      className="h-[180px] w-[130px] object-cover"
                       style={{
-                        borderRadius: '8px'
+                        borderRadius: '8px',
+                        minWidth: '130px',
+                        minHeight: '180px',
+                        maxWidth: '130px',
+                        maxHeight: '180px'
                       }}
                     />
                   ) : (
