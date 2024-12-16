@@ -113,14 +113,31 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                         }}
                       >
                         {zone.icon ? (
-                          <div
-                            className="absolute inset-0"
-                            style={{
-                              backgroundImage: `url(${zone.icon})`,
-                              backgroundSize: 'contain',
-                              backgroundPosition: 'contain'
-                            }}
-                          />
+                          <>
+                            <div
+                              className="absolute inset-0"
+                              style={{
+                                backgroundImage: `url(${zone.icon})`,
+                                backgroundSize: 'contain',
+                                backgroundPosition: 'contain'
+                              }}
+                            />
+                            <span className="relative z-10 px-1 rounded">
+                              <span
+                                className="absolute inset-0 rounded"
+                                style={{
+                                  backgroundColor: getTextColor(
+                                    String(zone.access_zone_color || '#FFFFFF')
+                                  ) === '#FFFFFF'
+                                    ? 'rgba(0, 0, 0, 0.4)'
+                                    : 'rgba(255, 255, 255, 0.4)'
+                                }}
+                              />
+                              <span className="relative">
+                                {zone.abbreviation}
+                              </span>
+                            </span>
+                          </>
                         ) : (
                           <div
                             className="absolute inset-0"

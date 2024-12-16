@@ -144,24 +144,37 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           color: ${getTextColor(zone.access_zone_color || '#FFFFFF')};
           background-color: ${zone.icon ? 'transparent' : zone.access_zone_color || '#FFFFFF'};
         ">
-          ${zone.icon ? `
-            <div style="
-              position: absolute;
-              inset: 0;
-              background-image: url(${zone.icon});
-              background-size: contain;
-              background-position: contain;
-            "></div>
-          ` : `
-            <div style="
-              position: absolute;
-              inset: 0;
-              background-color: ${zone.access_zone_color}
-            "></div>
-          `}
-          <span style="position: relative; z-index: 10;">
-            ${zone.abbreviation}
-          </span>
+ ${zone.icon ? `
+  <div style="
+    position: absolute;
+    inset: 0;
+    background-image: url(${zone.icon});
+    background-size: contain;
+    background-position: contain;
+  "></div>
+  <span style="position: relative; z-index: 10; padding: 0 4px; border-radius: 2px;">
+    <span style="
+      position: absolute;
+      inset: 0;
+      border-radius: 2px;
+      background-color: ${getTextColor(zone.access_zone_color || '#FFFFFF') === '#FFFFFF' 
+        ? 'rgba(0, 0, 0, 0.4)' 
+        : 'rgba(255, 255, 255, 0.4)'};
+    "></span>
+    <span style="position: relative;">
+      ${zone.abbreviation}
+    </span>
+  </span>
+` : `
+  <div style="
+    position: absolute;
+    inset: 0;
+    background-color: ${zone.access_zone_color}
+  "></div>
+  <span style="position: relative; z-index: 10;">
+    ${zone.abbreviation}
+  </span>
+  `}
         </div>
       `
         )
