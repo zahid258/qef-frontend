@@ -197,6 +197,7 @@ const UserTable: React.FC<UserTableProps> = ({
     if (!userId) {
       return;
     }
+
     try {
       await updateAdminStatus({ userId: +userId, status: 'disabled' });
       toast.success('Individual disabled successfully.');
@@ -211,6 +212,7 @@ const UserTable: React.FC<UserTableProps> = ({
     if (!userId) {
       return;
     }
+
     try {
       await updateAdminStatus({
         userId: +userId,
