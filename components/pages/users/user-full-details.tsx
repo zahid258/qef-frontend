@@ -3,10 +3,13 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRef, useState, useEffect } from 'react';
 import { useReactToPrint } from 'react-to-print';
+import toast from 'react-hot-toast';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import { CustomUser } from '@/auth.config';
+import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
+import { useTournament } from '@/context/TournamentContext';
 import BadgePreview, {
   badgeDimensions
 } from '../badge-configuration/badge-preview';
@@ -31,9 +34,37 @@ const UserFullDetails = ({
   const person = session?.user as CustomUser;
   const token = person?.token;
 
+  const { tournamentId } = useTournament();
+
   const { mutate: incrementPrint } = useIncrementPrintCount({
     token
   });
+
+  const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
+
+  const handleCheckBadge = (): boolean => {
+    if (templates?.templates && Array.isArray(templates.templates)) {
+      const activeTemplate = templates.templates.find(
+        (template) => template.fields.status === 'active'
+      );
+
+      if (!activeTemplate) {
+        toast.error(
+          'No active badges found. Please activate or create a new badge.'
+        );
+        return false;
+      }
+
+      if (!activeTemplate.fields.logo) {
+        toast.error('Active badge is missing a logo. Please update the badge.');
+        return false;
+      }
+
+      return true;
+    }
+
+    return true;
+  };
 
   const handlePrint = useReactToPrint({
     contentRef: badgeRef,
@@ -47,7 +78,8 @@ const UserFullDetails = ({
   });
 
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
-  const [collectionStatus, setCollectionStatus] = useState<string>('Not Collected');
+  const [collectionStatus, setCollectionStatus] =
+    useState<string>('Not Collected');
 
   useEffect(() => {
     if (user && typeof user.collected !== 'undefined') {
@@ -215,7 +247,12 @@ const UserFullDetails = ({
         {!accreditation && user?.badge?.logo && (
           <button
             className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
-            onClick={() => setIsPrintModalOpen(true)}
+            onClick={() => {
+              if (!handleCheckBadge()) {
+                return;
+              }
+              setIsPrintModalOpen(true);
+            }}
           >
             Print Badge
           </button>
