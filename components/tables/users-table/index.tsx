@@ -8,30 +8,69 @@ import {
   ChevronRight,
   Printer
 } from 'lucide-react';
-import { useSession } from 'next-auth/react';
+import {
+  useSession
+} from 'next-auth/react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import {
+  useRouter
+} from 'next/navigation';
+import React, {
+  useEffect,
+  useState
+} from 'react';
 import toast from 'react-hot-toast';
-import { CustomUser } from '@/auth.config';
+import {
+  CustomUser
+} from '@/auth.config';
 import FloatingMenuUser from '@/components/floating-menu-user';
 import DisableUserModal from '@/components/modal/disable-user-model';
 import EnableUserModal from '@/components/modal/enable-user-modal';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
-import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Table, TableHeaders } from '@/components/ui/table';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useTournament } from '@/context/TournamentContext';
-import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
-import { IUser } from '@/interface/role-categories/getRoleCategories';
+import {
+  Badge
+} from '@/components/ui/badge';
+import {
+  Checkbox
+} from '@/components/ui/checkbox';
+import {
+  Table,
+  TableHeaders
+} from '@/components/ui/table';
+import {
+  Tabs,
+  TabsList,
+  TabsTrigger
+} from '@/components/ui/tabs';
+import {
+  useTournament
+} from '@/context/TournamentContext';
+import {
+  BadgeTemplate
+} from '@/interface/badges/getBadgeTemplates';
+import {
+  IUser
+} from '@/interface/role-categories/getRoleCategories';
 import NotPrinted from '@/public/notPrint.svg';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
-import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
-import { hasPermission } from '@/utils/hasPermission';
+import {
+  useDeleteAdminUser
+} from '@/react-query/hooks/admin/useDeleteAdmin';
+import {
+  useEnableDisableAdminUser
+} from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import {
+  useGetAllBadgeTemplates
+} from '@/react-query/hooks/badges/useGetBadgeTemplates';
+import {
+  useGetAllUsers
+} from '@/react-query/hooks/users/useGetAllUsers';
+import {
+  useUpdateUserProfile
+} from '@/react-query/hooks/users/useUpdateUserProfile';
+import {
+  hasPermission
+} from '@/utils/hasPermission';
 import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
@@ -54,6 +93,7 @@ interface UserTableProps {
   setBadge: any;
   activeTabProp?: string;
   onTabChange?: (tab: string) => void;
+  onUpdate?: (updatedUser: IUser) => void;
 }
 
 const UserTable: React.FC<UserTableProps> = ({
@@ -64,7 +104,8 @@ const UserTable: React.FC<UserTableProps> = ({
   setBadge,
   filters,
   activeTabProp,
-  onTabChange
+  onTabChange,
+  onUpdate
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
@@ -92,6 +133,7 @@ const UserTable: React.FC<UserTableProps> = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
   const permissions = user?.permissions;
+  const role = user?.role;
 
   const { tournamentId } = useTournament();
 
@@ -317,6 +359,46 @@ const UserTable: React.FC<UserTableProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [users, setUsers] = useState<IUser[]>(data?.data || []);
 
+  const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
+
+  const handleCollectionStatusChange = async (user: IUser) => {
+    if (role === 'Super Admin' || role === 'Admin') {
+      try {
+        await updateUserProfile({
+          userId: String(user.userId),
+          token: token,
+          email: user.email,
+          first_name: user.firstName,
+          last_name: user.lastName,
+          phone_number: user.phoneNumber,
+          designation: user.designation,
+          national_id: user.passportNumber,
+          arb_first_name: user.arbFirstName,
+          arb_last_name: user.arbLastName,
+          nationality: user.nationality,
+          gender: user.gender,
+          affiliation: user.affiliation,
+          collected: !user.collected,
+          roleCategoryId: user.roleCategoryId,
+          subRoleCategoryId: user.subRoleCategoryId,
+          perviousSubCategoryId: user.subRoleCategoryId
+        });
+        toast.success('Collection status updated successfully');
+
+        if (onUpdate) {
+          onUpdate({
+            ...user,
+            collected: !user.collected
+          });
+        }
+      } catch (error: any) {
+        toast.error(error?.message);
+      }
+    } else {
+      toast.error('User does not have permission to update collection status');
+    }
+  };
+
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       <div className="flex items-center justify-between">
@@ -526,14 +608,15 @@ const UserTable: React.FC<UserTableProps> = ({
                 <td className="p-3 text-center">
                   <Checkbox
                     checked={user.collected}
-                    disabled={true}
+                    disabled={role !== 'Super Admin' && role !== 'Admin'}
                     className={`h-[24px] w-[24px] rounded border border-gray-300 ${
                       user.collected ? '!bg-gold' : 'bg-none'
-                    } cursor-not-allowed opacity-60`}
+                    } ${role === 'Super Admin' || role === 'Admin' ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}
                     aria-label="User collected status indicator"
+                    onCheckedChange={() => handleCollectionStatusChange(user)}
                   />
                 </td>
-                <td className="p-3 text-center text-black">
+                <td className="p-3 text-center">
                   <Badge
                     onClick={() => {
                       setBadgeOpen(!setBadge);

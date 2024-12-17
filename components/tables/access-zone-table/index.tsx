@@ -302,7 +302,9 @@ const AccessZoneTable = ({
                               textShadow: '0px 0px 2px rgba(0,0,0,0.3)'
                             }}
                           >
-                            {zone.abbreviation}
+                            {zone.abbreviation?.length > 6
+                              ? `${zone.abbreviation.slice(0, 6)}...`
+                              : zone.abbreviation}
                           </span>
                         </span>
                       </div>
@@ -321,7 +323,9 @@ const AccessZoneTable = ({
                             )
                           }}
                         >
-                          {zone.abbreviation}
+                          {zone.abbreviation?.length > 6
+                            ? `${zone.abbreviation.slice(0, 6)}`
+                            : zone.abbreviation}
                         </span>
                       </div>
                     )}
