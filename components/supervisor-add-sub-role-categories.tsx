@@ -65,7 +65,7 @@ interface ErrorState {
 
 const SupervisorAddSubRoleCategories: React.FC<
   SupervisorAddSubRoleCategoriesProps
-> = ({ onClose, categoryDetails }) => {
+> = ({ onClose, categoryDetails, activeTournament }) => {
   const [userBox, setUserBox] = useState<User[]>([
     {
       id: Math.random().toString(),
@@ -96,7 +96,7 @@ const SupervisorAddSubRoleCategories: React.FC<
   const { mutateAsync: registerUser, isPending } = useRegisterUser();
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
-    roleCategoryId: ''
+    roleCategoryId: activeTournament.roleCategories[0].role_category_id || ''
   });
 
   const fieldNames: string[] =
@@ -169,63 +169,135 @@ const SupervisorAddSubRoleCategories: React.FC<
   };
 
   const validateForm = (user: User, index: number): boolean => {
-    const newErrors: ErrorState[number] = {};
     let isValid = true;
+
+    // First Name validation
+    if (fieldNames.includes('First Name')) {
+      if (!user.first_name?.trim()) {
+        toast.error(`First name is required for User ${index + 1}`);
+        isValid = false;
+      }
+    }
+
+    // Last Name validation
+    if (fieldNames.includes('Last Name')) {
+      if (!user.last_name?.trim()) {
+        toast.error(`Last name is required for User ${index + 1}`);
+        isValid = false;
+      }
+    }
+
+    // Arabic First Name validation
+    if (fieldNames.includes('Arabic First Name')) {
+      if (!user.arb_first_name?.trim()) {
+        toast.error(`Arabic first name is required for User ${index + 1}`);
+        isValid = false;
+      }
+    }
+
+    // Arabic Last Name validation
+    if (fieldNames.includes('Arabic Last Name')) {
+      if (!user.arb_last_name?.trim()) {
+        toast.error(`Arabic last name is required for User ${index + 1}`);
+        isValid = false;
+      }
+    }
 
     // Email validation
     if (fieldNames.includes('Email Address')) {
-      const emailValue = user.email?.trim() || '';
-
-      if (!validateEmail(emailValue)) {
-        newErrors.email = 'Please enter a valid email address';
+      if (!user.email?.trim() || !validateEmail(user.email.trim())) {
+        toast.error(`A valid email is required for User ${index + 1}`);
         isValid = false;
       }
     }
 
-    // Phone validation
-    if (fieldNames.includes('Phone Number')) {
-      const phoneValue = user.phone_number || user.phoneNumber || '';
-
-      if (!validatePhoneNumber(phoneValue)) {
-        newErrors.phone_number =
-          'Please enter a valid Qatar phone number (8 digits with country code)';
-        isValid = false;
-      }
-    }
-
-    // Passport validation
+    // QID/Passport Number validation
     if (fieldNames.includes('QID/Passport Number')) {
-      const passportValue = user.national_id || user.nationalId || '';
-
-      if (!validatePassportNumber(passportValue)) {
-        newErrors.national_id =
-          'Please enter a valid passport/QID number (6-9 alphanumeric characters)';
+      if (!user.national_id?.trim()) {
+        toast.error(`Passport number is required for User ${index + 1}`);
+        isValid = false;
+      } else if (!validatePassportNumber(user.national_id.trim())) {
+        toast.error(
+          `Passport number must be 6-9 alphanumeric characters for User ${
+            index + 1
+          }.`
+        );
         isValid = false;
       }
     }
 
-    // Name validations
-    if (
-      fieldNames.includes('First Name') &&
-      (!user.first_name || !user.first_name.trim())
-    ) {
-      newErrors.first_name = 'First name is required';
-      isValid = false;
+    // Phone Number validation
+    if (fieldNames.includes('Phone Number')) {
+      const phoneNumber = (user.phoneNumber || user.phone_number || '').trim();
+
+      if (!phoneNumber) {
+        toast.error(`Phone number is required for User ${index + 1}`);
+        isValid = false;
+      } else if (!validatePhoneNumber(phoneNumber)) {
+        toast.error(`Invalid phone number format for User ${index + 1}`);
+        isValid = false;
+      }
     }
 
-    if (
-      fieldNames.includes('Last Name') &&
-      (!user.last_name || !user.last_name.trim())
-    ) {
-      newErrors.last_name = 'Last name is required';
-      isValid = false;
+    // QID/Passport Number validation
+    if (fieldNames.includes('QID/Passport Number')) {
+      if (!user.national_id?.trim()) {
+        toast.error(`Passport number is required for User ${index + 1}`);
+        isValid = false;
+      }
+
+      if (
+        user.national_id &&
+        !validatePassportNumber(user.national_id.trim())
+      ) {
+        toast.error(
+          `Passport number must be 6-9 alphanumeric characters for User ${
+            index + 1
+          }.`
+        );
+        isValid = false;
+      }
     }
 
-    // Update errors for this user
-    setErrors((prev) => ({
-      ...prev,
-      [index]: newErrors
-    }));
+    // Affiliation validation
+    if (fieldNames.includes('Affiliation')) {
+      if (!user.affiliation?.trim()) {
+        toast.error(`Affiliation is required for User ${index + 1}`);
+        isValid = false;
+      }
+    }
+
+    // Designation validation
+    if (fieldNames.includes('Designation')) {
+      if (!user.designation?.trim()) {
+        toast.error(`Designation is required for User ${index + 1}`);
+        isValid = false;
+      }
+    }
+
+    // Nationality validation
+    if (fieldNames.includes('Nationality')) {
+      if (!user.nationality?.trim()) {
+        toast.error(`Nationality is required for User ${index + 1}`);
+        isValid = false;
+      }
+    }
+
+    // Gender validation
+    if (fieldNames.includes('Gender')) {
+      if (!user.gender?.trim()) {
+        toast.error(`Gender is required for User ${index + 1}`);
+        isValid = false;
+      }
+    }
+
+    // Profile Image validation
+    if (fieldNames.includes('Profile Image')) {
+      if (!user.profileImage) {
+        toast.error(`Profile image is required for User ${index + 1}`);
+        isValid = false;
+      }
+    }
 
     return isValid;
   };
@@ -581,44 +653,59 @@ const SupervisorAddSubRoleCategories: React.FC<
                   <span className="text-white">User {index + 1}</span>
                 </div>
                 <div className="mt-4 flex flex-col gap-y-4">
-                  <Input
-                    label="First Name"
-                    required
-                    type="text"
-                    placeholder="First Name"
-                    className="text-gray-800"
-                    value={user.first_name || ''}
-                    onChange={(e) =>
-                      handleInputChange(index, 'first_name', e.target.value)
-                    }
-                    onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
-                      e.preventDefault();
-                      toast.error('First name is required');
-                    }}
-                  />
-                  {errors[index]?.first_name && (
-                    <p className="text-red-500">{errors[index].first_name}</p>
+                  {fieldNames.includes('First Name') && (
+                    <>
+                      <Input
+                        label="First Name"
+                        required
+                        type="text"
+                        placeholder="English First Name"
+                        className="text-gray-800"
+                        value={user.first_name || ''}
+                        onChange={(e) =>
+                          handleInputChange(index, 'first_name', e.target.value)
+                        }
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLInputElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('First name is required');
+                        }}
+                      />
+                      {errors[index]?.first_name && (
+                        <p className="text-red-500">
+                          {errors[index].first_name}
+                        </p>
+                      )}
+                    </>
                   )}
-
-                  <Input
-                    label="Last Name"
-                    required
-                    type="text"
-                    placeholder="Last Name"
-                    className="text-gray-800"
-                    value={user.last_name}
-                    onChange={(e) =>
-                      handleInputChange(index, 'last_name', e.target.value)
-                    }
-                    onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
-                      e.preventDefault();
-                      toast.error('Last name is required');
-                    }}
-                  />
-                  {errors[index]?.last_name && (
-                    <p className="text-red-500">{errors[index].last_name}</p>
+                  {fieldNames.includes('Last Name') && (
+                    <>
+                      <Input
+                        label="Last Name"
+                        required
+                        type="text"
+                        placeholder="English Last Name"
+                        className="text-gray-800"
+                        value={user.last_name}
+                        onChange={(e) =>
+                          handleInputChange(index, 'last_name', e.target.value)
+                        }
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLInputElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('Last name is required');
+                        }}
+                      />
+                      {errors[index]?.last_name && (
+                        <p className="text-red-500">
+                          {errors[index].last_name}
+                        </p>
+                      )}
+                    </>
                   )}
-                  {!fieldNames.includes('Arabic First Name') && (
+                  {fieldNames.includes('Arabic First Name') && (
                     <div className="relative">
                       <Input
                         label="Arabic First Name"
@@ -638,7 +725,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                       />
                     </div>
                   )}
-                  {!fieldNames.includes('Arabic Last Name') && (
+                  {fieldNames.includes('Arabic Last Name') && (
                     <div className="relative">
                       <Input
                         label="Arabic Last Name"
@@ -658,28 +745,33 @@ const SupervisorAddSubRoleCategories: React.FC<
                       />
                     </div>
                   )}
-
-                  <Input
-                    label="Email"
-                    required
-                    type="email"
-                    placeholder="Email Address"
-                    className="text-gray-800"
-                    value={user.email || ''}
-                    onChange={(e) =>
-                      handleInputChange(
-                        index,
-                        'email',
-                        e.target.value.toLowerCase()
-                      )
-                    }
-                    onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
-                      e.preventDefault();
-                      toast.error('Email address is required');
-                    }}
-                  />
-                  {errors[index]?.email && (
-                    <p className="text-red-500">{errors[index].email}</p>
+                  {fieldNames.includes('Email Address') && (
+                    <>
+                      <Input
+                        label="Email"
+                        required
+                        type="email"
+                        placeholder="Email Address"
+                        className="text-gray-800"
+                        value={user.email || ''}
+                        onChange={(e) =>
+                          handleInputChange(
+                            index,
+                            'email',
+                            e.target.value.toLowerCase()
+                          )
+                        }
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLInputElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('Email address is required');
+                        }}
+                      />
+                      {errors[index]?.email && (
+                        <p className="text-red-500">{errors[index].email}</p>
+                      )}
+                    </>
                   )}
                   {fieldNames.includes('Phone Number') && (
                     <div className="mb-2 rounded-lg bg-white px-3 py-2">
@@ -699,7 +791,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                           handleInputChange(index, 'phone_number', value);
                         }}
                         inputClass="!w-full !rounded-lg !border-none !bg-white !text-gray-700"
-                        buttonClass="!bg-white !border-none !h-14 !rounded-l-lg"
+                        buttonClass="!bg-white !border-none !rounded-l-lg"
                         containerClass="!w-full !rounded-lg"
                       />
                       {errors[index]?.phone_number && (
@@ -709,7 +801,6 @@ const SupervisorAddSubRoleCategories: React.FC<
                       )}
                     </div>
                   )}
-
                   {fieldNames.includes('QID/Passport Number') && (
                     <div className="relative">
                       <Input
@@ -725,7 +816,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                             e.target.value
                           )
                         }
-                        value={user.nationalId || ''}
+                        value={user.national_id || ''}
                         onInvalid={(
                           e: React.InvalidEvent<HTMLInputElement>
                         ) => {
@@ -823,7 +914,6 @@ const SupervisorAddSubRoleCategories: React.FC<
                       </select>
                     </div>
                   )}
-
                   {fieldNames.includes('Gender') && (
                     <div className="mb-2 rounded-lg bg-white px-3 py-2">
                       <label className="block text-sm text-gray-500">
@@ -853,7 +943,6 @@ const SupervisorAddSubRoleCategories: React.FC<
                       </select>
                     </div>
                   )}
-
                   <div className="mt-4">
                     <label className="block text-sm font-semibold text-gray-700">
                       Upload Photo *
