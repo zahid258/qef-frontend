@@ -608,7 +608,7 @@ const UserTable: React.FC<UserTableProps> = ({
                 <td className="p-3 text-center">
                   <Checkbox
                     checked={user.collected}
-                    disabled={role !== 'Super Admin' && role !== 'Admin'}
+                    disabled={role !== 'Super Admin' && role !== 'Admin' || user.printCount === 0}
                     className={`h-[24px] w-[24px] rounded border border-gray-300 ${
                       user.collected ? '!bg-gold' : 'bg-none'
                     } ${role === 'Super Admin' || role === 'Admin' ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}
