@@ -60,7 +60,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
   const [discardModal, setDiscardModal] = useState(false);
   const [openAccessZone, setOpenAccessZone] = useState(false);
-  const [selectedRoleItems, setSelectedRoleItems] = useState([]);
+  const [selectedRoleItems, setSelectedRoleItems] = useState<number[]>([]);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -556,24 +556,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                                   width: 120
                                 }}
                                 onClick={() => {
-                                  setSelectedRoleItems((prev: any) => {
-                                    const exists = prev.some(
-                                      (prevItem: any) =>
-                                        prevItem === matchedZone.zone_id
-                                    );
-
-                                    if (exists) {
-                                      return prev.filter(
-                                        (prevItem: any) =>
-                                          prevItem !== matchedZone.zone_id
-                                      );
-                                    } else {
-                                      return [
-                                        ...prev,
-                                        Number(matchedZone.zone_id)
-                                      ];
-                                    }
-                                  });
+                                  setSelectedRoleItems((prev) =>
+                                    prev.filter((id) => id !== matchedZone.zone_id)
+                                  );
                                 }}
                               >
                                 <TruncatedName name={matchedZone.name} />
@@ -581,24 +566,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                                   className=" absolute right-1 top-1 cursor-pointer text-red-500"
                                   style={{ fontSize: '12px' }}
                                   onClick={() => {
-                                    setSelectedRoleItems((prev: any) => {
-                                      const exists = prev.some(
-                                        (prevItem: any) =>
-                                          prevItem === matchedZone.zone_id
-                                      );
-
-                                      if (exists) {
-                                        return prev.filter(
-                                          (prevItem: any) =>
-                                            prevItem !== matchedZone.zone_id
-                                        );
-                                      } else {
-                                        return [
-                                          ...prev,
-                                          Number(matchedZone.zone_id)
-                                        ];
-                                      }
-                                    });
+                                    setSelectedRoleItems((prev) =>
+                                      prev.filter((id) => id !== matchedZone.zone_id)
+                                    );
                                   }}
                                 >
                                   ✖
@@ -645,19 +615,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                               border: '1px solid #ccc'
                             }}
                             onClick={() => {
-                              setSelectedRoleItems((prev: any) => {
-                                const exists = prev.some(
-                                  (prevItem: any) => prevItem === zone.zone_id
-                                );
-
-                                if (exists) {
-                                  return prev.filter(
-                                    (prevItem: any) => prevItem !== zone.zone_id
-                                  );
-                                } else {
-                                  return [...prev, Number(zone.zone_id)];
-                                }
-                              });
+                              setSelectedRoleItems((prev) =>
+                                prev.includes(zone.zone_id)
+                                  ? prev.filter((id) => id !== zone.zone_id)
+                                  : [...prev, Number(zone.zone_id)]
+                              );
                             }}
                           >
                             {zone.name}

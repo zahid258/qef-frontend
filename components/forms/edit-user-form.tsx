@@ -417,51 +417,61 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             </div>
           )}
 
-          {/* TODO: Design changes as per figma */}
           {/* Assign Access Zone to user */}
           <div className="relative mb-4 rounded-lg bg-white px-4 py-2">
             <label className="block text-sm text-gray-500">Access Zones</label>
             <div className="flex items-start justify-between gap-2">
-              <div className="selectscroll flex max-h-[100px]  flex-wrap gap-2  overflow-y-auto">
-                {user?.accessZones?.map(
-                  (zone: {
-                    zone_id: React.Key | null | undefined;
-                    access_zone_color: any;
-                    name: string;
-                  }) => (
-                    <span
-                      key={zone.zone_id}
-                      className="relative cursor-pointer whitespace-nowrap text-center text-xs"
-                      style={{
-                        backgroundColor: zone.access_zone_color || '#FFFFFF',
-                        color: getTextColor(
-                          String(zone.access_zone_color || '#FFFFFF')
-                        ),
-                        padding: '4px 8px',
-                        borderRadius: '4px',
-                        border: '1px solid #ccc',
-                        display: 'inline-block',
-                        width: 120
-                      }}
-                    >
-                      <TruncatedName name={zone.name} />
-                      <span
-                        className="absolute right-1 top-1 cursor-pointer text-red-500"
-                        style={{ fontSize: '12px' }}
-                        onClick={() => {
-                          setSelectedRoleItems((prev) =>
-                            prev.filter((id) => id !== zone.zone_id)
-                          );
-                        }}
-                      >
-                        ✖
-                      </span>
-                    </span>
+              <div className="selectscroll flex max-h-[100px] flex-wrap gap-2 overflow-y-auto">
+                {selectedRoleItems
+                  .filter(
+                    (selectedItem) =>
+                      accessZones?.accessZones?.some(
+                        (zone) => zone.zone_id === selectedItem
+                      )
                   )
-                )}
+                  .map((selectedItem) => {
+                    const matchedZone = accessZones?.accessZones?.find(
+                      (zone) => zone.zone_id === selectedItem
+                    );
+
+                    if (matchedZone) {
+                      return (
+                        <span
+                          key={matchedZone.zone_id}
+                          className="relative cursor-pointer whitespace-nowrap text-center text-xs"
+                          style={{
+                            backgroundColor:
+                              matchedZone.access_zone_color || '#FFFFFF',
+                            color: getTextColor(
+                              String(matchedZone.access_zone_color || '#FFFFFF')
+                            ),
+                            padding: '4px 8px',
+                            borderRadius: '4px',
+                            border: '1px solid #ccc',
+                            display: 'inline-block',
+                            width: 120
+                          }}
+                        >
+                          <TruncatedName name={matchedZone.name} />
+                          <span
+                            className="absolute right-1 top-1 cursor-pointer text-red-500"
+                            style={{ fontSize: '12px' }}
+                            onClick={() => {
+                              setSelectedRoleItems((prev) =>
+                                prev.filter((id) => id !== matchedZone.zone_id)
+                              );
+                            }}
+                          >
+                            ✖
+                          </span>
+                        </span>
+                      );
+                    }
+                    return null;
+                  })}
               </div>
               <button
-                className="inline-flex items-center  text-lg font-medium text-gray-700"
+                className="inline-flex items-center text-lg font-medium text-gray-700"
                 onClick={(e) => {
                   e.preventDefault();
                   setOpenAccessZone(!openAccessZone);
@@ -475,7 +485,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               </button>
             </div>
             {openAccessZone && (
-              <div className="absolute left-0 right-0 top-[110%] z-40 overflow-hidden rounded-lg ">
+              <div className="absolute left-0 right-0 top-[110%] z-40 overflow-hidden rounded-lg">
                 <select
                   className="selectscroll w-full border bg-white px-4 py-2 text-gray-700 outline-none"
                   multiple
