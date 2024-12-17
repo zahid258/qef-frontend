@@ -364,6 +364,7 @@ const UserTable: React.FC<UserTableProps> = ({
   const handleCollectionStatusChange = async (user: IUser) => {
     console.log('Role:', role); // Debug log
     console.log('Token:', token); // Debug log
+
     if (role === 'Super Admin' || role === 'Admin') {
       try {
         console.log('Updating collection status for user:', user); // Debug log
