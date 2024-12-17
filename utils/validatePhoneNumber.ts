@@ -15,6 +15,11 @@ export const validatePhoneNumber = (phoneNumber: string): boolean => {
   // Check if it's 8 digits and starts with valid prefix
   const isValidQatarNumber = /^[3567]\d{7}$/.test(actualNumber);
 
+  if (!phoneNumber.trim()) {
+    toast.error('Phone number is required');
+    return false;
+  }
+
   if (!isValidQatarNumber) {
     toast.error('Please enter a valid Qatar phone number (8 digits starting with 3, 5, 6, or 7)');
     return false;

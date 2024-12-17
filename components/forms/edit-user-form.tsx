@@ -120,21 +120,59 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     setIsSubmitting(true);
     setIsSaveModalOpen(false);
 
-    if (!formData.lastName?.trim()) {
-      toast.error('Last Name is required');
-      setIsSubmitting(false);
-      return;
+    // First Name validation
+    if (fieldNames.includes('First Name')) {
+      if (!formData.firstName?.trim()) {
+        toast.error('First Name is required');
+        setIsSubmitting(false);
+        return;
+      }
     }
 
+    // Last Name validation
+    if (fieldNames.includes('Last Name')) {
+      if (!formData.lastName?.trim()) {
+        toast.error('Last Name is required');
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    // Arabic First Name validation
+    if (fieldNames.includes('Arabic First Name')) {
+      if (!formData.arbFirstName?.trim()) {
+        toast.error('Arabic First Name is required');
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    // Arabic Last Name validation
+    if (fieldNames.includes('Arabic Last Name')) {
+      if (!formData.arbLastName?.trim()) {
+        toast.error('Arabic Last Name is required');
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    // Email Address validation
     if (fieldNames.includes('Email Address')) {
-      if (!formData.email || !validateEmail(formData.email)) {
+      if (!formData.email || !validateEmail(formData.email.trim())) {
         toast.error('Invalid email address.');
         setIsSubmitting(false);
         return;
       }
     }
 
-    if (fieldNames.includes('Phone Number') && formData.phoneNumber) {
+    // Phone Number validation
+    if (fieldNames.includes('Phone Number')) {
+      if (!formData.phoneNumber?.trim()) {
+        toast.error('Phone number is required');
+        setIsSubmitting(false);
+        return;
+      }
+
       if (!validatePhoneNumber(formData.phoneNumber)) {
         toast.error('Please enter a valid phone number');
         setIsSubmitting(false);
@@ -142,9 +180,70 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       }
     }
 
-    if (fieldNames.includes('QID/Passport Number') && formData.passportNumber) {
+    // QID/Passport Number validation
+    if (fieldNames.includes('QID/Passport Number')) {
+      if (!formData.passportNumber?.trim()) {
+        toast.error('Passport number is required');
+        setIsSubmitting(false);
+        return;
+      }
+
       if (!validatePassportNumber(formData.passportNumber.trim())) {
         toast.error('Passport number must be 6-9 alphanumeric characters.');
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    // Sub Role validation
+    if (fieldNames.includes('Sub Role')) {
+      if (!formData.subRoleCategory?.trim()) {
+        toast.error('Sub-role category is required');
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    // Affiliation validation
+    if (fieldNames.includes('Affiliation')) {
+      if (!formData.affiliation?.trim()) {
+        toast.error('Affiliation is required');
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    // Designation validation
+    if (fieldNames.includes('Designation')) {
+      if (!formData.designation?.trim()) {
+        toast.error('Designation is required');
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    // Nationality validation
+    if (fieldNames.includes('Nationality')) {
+      if (!formData.nationality?.trim()) {
+        toast.error('Nationality is required');
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    // Gender validation
+    if (fieldNames.includes('Gender')) {
+      if (!formData.gender?.trim()) {
+        toast.error('Gender is required');
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    // Profile Image validation
+    if (fieldNames.includes('Profile Image')) {
+      if (!profileImage) {
+        toast.error('Profile image is required');
         setIsSubmitting(false);
         return;
       }
@@ -154,7 +253,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       email: formData.email || '',
       first_name: formData.firstName || '',
       last_name: formData.lastName || '',
-      arb_first_name: formData.arbLastName || '',
+      arb_first_name: formData.arbFirstName || '',
       arb_last_name: formData.arbLastName || '',
       phone_number: formData.phoneNumber || '',
       designation: formData.designation || '',
@@ -342,12 +441,17 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 <Input
                   label="First Name"
                   type="text"
+                  required
                   placeholder="First Name"
                   value={formData.firstName || ''}
                   onChange={(e) =>
                     handleInputChange('firstName', e.target.value)
                   }
                   className="text-gray-800"
+                  onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                    e.preventDefault();
+                    toast.error('First name is required');
+                  }}
                 />
                 <p className="mt-1 text-xs text-gray-500">
                   As per QID/Passport
@@ -361,12 +465,17 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 <Input
                   label="Last Name"
                   type="text"
+                  required
                   placeholder="Last Name"
                   value={formData.lastName || ''}
                   onChange={(e) =>
                     handleInputChange('lastName', e.target.value)
                   }
                   className="text-gray-800"
+                  onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                    e.preventDefault();
+                    toast.error('Last name is required');
+                  }}
                 />
                 <p className="mt-1 text-xs text-gray-500">
                   As per QID/Passport
@@ -379,10 +488,15 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <Input
                 label="Arabic First Name"
                 type="text"
+                required
                 placeholder="Arabic First Name"
                 value={formData.arbFirstName || ''}
                 onChange={(e) => handleArabicFirstNameChange(e)}
                 className="placeholder-left peer mt-2 text-right text-gray-800"
+                onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                  e.preventDefault();
+                  toast.error('Arabic first name is required');
+                }}
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
             </div>
@@ -392,10 +506,15 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <Input
                 label="Arabic Last Name"
                 type="text"
+                required
                 placeholder="Arabic Last Name"
                 value={formData.arbLastName || ''}
                 onChange={(e) => handleArabicLastNameChange(e)}
                 className="placeholder-left peer mt-2 text-right text-gray-800"
+                onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                  e.preventDefault();
+                  toast.error('Arabic last name is required');
+                }}
               />
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
             </div>
@@ -407,12 +526,17 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <Input
                 label="Email Address"
                 type="email"
+                required
                 placeholder="Email Address"
                 value={formData.email || ''}
                 onChange={(e) =>
                   handleInputChange('email', e.target.value.toLowerCase())
                 }
                 className="text-gray-800"
+                onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                  e.preventDefault();
+                  toast.error('Email address is required');
+                }}
               />
             </div>
           )}
@@ -530,12 +654,19 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
           {/* Phone Number */}
           {fieldNames.includes('Phone Number') && (
-            <div className="relative">
+            <div className="mb-2 rounded-lg bg-white px-3 py-2">
+              <label className="block text-sm text-gray-500">
+                Phone Number *
+              </label>
               <PhoneInput
                 country="qa"
+                inputProps={{
+                  name: 'phone',
+                  required: true
+                }}
                 excludeCountries={['il']}
                 value={formData.phoneNumber || ''}
-                placeholder="Phone Number"
+                placeholder="Phone Number *"
                 onChange={(value: string) =>
                   handleInputChange('phoneNumber', value)
                 }
@@ -549,12 +680,13 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           {fieldNames.includes('Sub Role') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
               <label className="block text-sm text-gray-500">
-                Sub-Role Category
+                Sub-Role Category *
               </label>
               <select
                 className="w-full rounded-lg border border-none bg-white text-gray-700"
                 onChange={handleSubRoleCategoryChange}
                 value={subRoleCategory}
+                required
               >
                 <option value="">Select a sub-role category</option>
                 {subroleCategories?.data?.map((subrole) => (
@@ -580,6 +712,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 onChange={(e) =>
                   handleInputChange('designation', e.target.value)
                 }
+                required
                 className="text-gray-800"
               />
             </div>
@@ -591,6 +724,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 label="QID"
                 type="text"
                 placeholder="00123456789"
+                required
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
               />
             </div>
@@ -603,6 +737,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 type="text"
                 placeholder="G61E74U52"
                 value={formData.passportNumber || ''}
+                required
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
                 onChange={(e) =>
                   handleInputChange('passportNumber', e.target.value)
@@ -618,6 +753,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 type="text"
                 placeholder="NovaLabs"
                 value={formData.affiliation || ''}
+                required
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
                 onChange={(e) =>
                   handleInputChange('affiliation', e.target.value)
@@ -626,10 +762,14 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             </div>
           )}
           {fieldNames.includes('Nationality') && (
-            <div className="relative w-full">
+            <div className="mb-2 rounded-lg bg-white px-3 py-2">
+              <label className="block text-sm text-gray-500">
+                Nationality *
+              </label>
               <select
-                title="Nationality"
-                className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+                title="Nationality *"
+                required
+                className="w-full rounded-lg border border-none bg-white text-gray-700"
                 onChange={(e) =>
                   handleInputChange('nationality', e.target.value)
                 }
@@ -646,27 +786,31 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               </select>
             </div>
           )}
+
           {fieldNames.includes('Gender') && (
-            <div className="relative w-full">
+            <div className="mb-2 rounded-lg bg-white px-3 py-2">
+              <label className="block text-sm text-gray-500">Gender *</label>
               <select
-                title="Gender"
-                className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+                title="Gender *"
+                required
+                className="w-full rounded-lg border border-none bg-white text-gray-700"
                 onChange={(e) => handleInputChange('gender', e.target.value)}
                 value={formData.gender || ''}
               >
                 <option value="">Select a Gender</option>
-                {GENDERS.map((gender, index) => (
-                  <option key={index} value={gender.code}>
-                    {`${gender.name} - ${gender.arabicName}`}
+                {GENDERS.map((genderOption, index) => (
+                  <option key={index} value={genderOption.code}>
+                    {`${genderOption.name} - ${genderOption.arabicName}`}
                   </option>
                 ))}
               </select>
             </div>
           )}
+
           {fieldNames.includes('Profile Image') && (
             <div className="mt-4">
               <label className="block text-sm font-semibold text-gray-700">
-                Upload Photo
+                Upload Photo *
               </label>
               <div
                 onDragOver={handleDragOver}
@@ -693,6 +837,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                       id="fileInput"
                       accept="image/*"
                       className="sr-only"
+                      required={!profileImage}
                       onChange={handleFileChange}
                     />
                   </p>
@@ -700,7 +845,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               </div>
 
               {/* Show file name if a file is selected */}
-              {profileImage && (
+              {profileImage ? (
                 <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
                   <p>File Selected: {profileImage.name}</p>
                   <button
@@ -710,6 +855,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                     Remove Image
                   </button>
                 </div>
+              ) : (
+                <p className="mt-2 text-sm text-red-500">
+                  Please upload a profile image
+                </p>
               )}
             </div>
           )}

@@ -16,7 +16,8 @@ const badgeVariants = cva(
         outline: 'text-foreground border border-gray-300',
         inactive: 'border border-gray-300 bg-gray-100 text-gray-500',
         active:
-          'bg-teal-100 px-9 py-2 text-base font-normal text-teal-700 border border-teal-300'
+          'bg-teal-100 px-9 py-2 text-base font-normal text-teal-700 border border-teal-300',
+        infinity: 'bg-gray-900 px-9 py-2 text-base font-normal text-white border-none shadow-sm hover:bg-gray-800'
       }
     },
     defaultVariants: {
