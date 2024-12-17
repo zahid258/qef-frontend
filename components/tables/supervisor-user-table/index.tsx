@@ -22,6 +22,10 @@ import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
 import RequestUser from '@/components/modal/request-accept';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import ProtectedModal from '@/components/modal/protected-modal';
+import Disable from '@/public/lock-slash.svg';
+import enableDisable from '@/public/enable-Disable.svg';
+import EnableUserModal from '@/components/modal/enable-user-modal';
+import DisableUserModal from '@/components/modal/disable-user-model';
 
 interface UserTableProps {
   searchText: string;
@@ -65,6 +69,10 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   const [isRejActionModalOpen, setRejActionModalOpen] = useState(false);
   const [protect, setIsProtected] = useState(false);
   const [selectedReason, setSelectedReason] = useState('');
+  const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
+  const [userId, setUserId] = useState<number>();
+  const [subRoleCategoryId, setSubRoleCategoryId] = useState<number>();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const isUserDetailsOpen = selectedUser !== null;
   const isEditUserOpen = editingUser !== null;
@@ -292,6 +300,53 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     setSelectedReason(reason);
   };
 
+  const handleDisableAdmin = (userId: any, subRoleCategoryId: any) => {
+    setIsEnableModalOpen(true);
+    setUserId(+userId);
+    setSubRoleCategoryId(+subRoleCategoryId);
+  };
+
+  const handleConfirmDisableAdmin = async () => {
+    if (!userId) {
+      return;
+    }
+
+    try {
+      await updateAdminStatus({
+        userId: +userId,
+        status: 'approved',
+        role: 'User',
+        subRoleCategoryId: subRoleCategoryId
+      });
+
+      toast.success('Individual Enable successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      setIsEnableModalOpen(false);
+    }
+  };
+
+  const handleDisableUser = (userId: any) => {
+    setIsModalOpen(true);
+    setUserId(+userId);
+  };
+
+  const handleConfirmDisableUser = async () => {
+    if (!userId) {
+      return;
+    }
+
+    try {
+      await updateAdminStatus({ userId: +userId, status: 'disabled' });
+      toast.success('Individual disabled successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      setIsModalOpen(false);
+    }
+  };
+
   return (
     <>
       <div className=" min-h-[79vh] rounded-xl  bg-charcoal">
@@ -301,6 +356,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
               <th className="pl-3 text-left ">
                 <div className="" onClick={(e) => e.stopPropagation()}>
                   <Checkbox
+                    disabled
                     checked={isSelectAll}
                     aria-label="Select All Users"
                     className={`h-[24px] w-[24px]  rounded-sm   border-gray-300 ${
@@ -328,7 +384,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
           <tbody className="overflow-hidden">
             {usersToDisplay.length === 0 ? (
               <tr className="border-t">
-                <td colSpan={8} className="p-3  text-center text-gray-400">
+                <td colSpan={8} className="p-3 text-center text-gray-400">
                   No available people.
                 </td>
               </tr>
@@ -343,7 +399,8 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                   <td className="p-3 text-left">
                     <div onClick={(e) => e.stopPropagation()}>
                       <Checkbox
-                        className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                        disabled
+                        className={`h-[24px] w-[24px] rounded border border-gray-300 ${
                           selectedUserIds.has(user.userId)
                             ? '!bg-gold'
                             : 'bg-none'
@@ -377,15 +434,15 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
 
                       <td className="p-3 text-center">
                         {user.status === 'approved' ? (
-                          <Badge className="tealGreen-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
+                          <Badge className="tealGreen-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#4DD4C340] ">
                             {user.status}
                           </Badge>
                         ) : user.status === 'invited' ? (
-                          <Badge className="gray-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
+                          <Badge className="gray-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#6C757D40] ">
                             {user.status}
                           </Badge>
                         ) : user.status === 'pending' ? (
-                          <Badge className="golden-style  inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#CF951740] ">
+                          <Badge className="golden-style inline-block min-w-[120px] rounded-xl px-3 py-1 text-[14px] font-normal hover:!bg-[#CF951740] ">
                             {user.status}
                           </Badge>
                         ) : user.status === 'rejected' ? (
@@ -448,6 +505,41 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                                 <span>Preview Badge</span>
                               </Link>
                             </li>
+                            {/* Show "Enable" or "Disable" based on user status */}
+                            {user.status === 'approved' ? (
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() => handleDisableUser(user.userId)}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Image
+                                    src={Disable}
+                                    alt="Disable"
+                                    className="h-4 w-4"
+                                  />
+                                  <span>Disable</span>
+                                </button>
+                              </li>
+                            ) : user.status === 'disabled' ? (
+                              <li className="hover:bg-gray-100">
+                                <button
+                                  onClick={() =>
+                                    handleDisableAdmin(
+                                      user.userId,
+                                      user.subRoleCategoryId
+                                    )
+                                  }
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Image
+                                    src={enableDisable}
+                                    alt=""
+                                    className="h-4 w-4"
+                                  />
+                                  <span>Enable</span>
+                                </button>
+                              </li>
+                            ) : null}
                           </ul>
                         </div>
                       )}
@@ -550,6 +642,18 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
       <ProtectedModal
         isModalOpen={protect}
         closeModal={() => setIsProtected(false)}
+      />
+      <EnableUserModal
+        isModalOpen={isEnableModalOpen}
+        closeModal={() => setIsEnableModalOpen(false)}
+        onConfirm={handleConfirmDisableAdmin}
+        isPending={isPending}
+      />
+      <DisableUserModal
+        isModalOpen={isModalOpen}
+        closeModal={() => setIsModalOpen(false)}
+        onConfirm={handleConfirmDisableUser}
+        isPending={isPending}
       />
     </>
   );
