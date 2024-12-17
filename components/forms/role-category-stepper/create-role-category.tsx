@@ -1688,7 +1688,7 @@ export const CreateRoleCategory: React.FC = () => {
                       field.field_name
                     );
                     const displayFieldName = isArabicName
-                      ? `${field.field_name}`
+                      ? `English ${field.field_name}`
                       : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&
@@ -1915,7 +1915,7 @@ const SortableRow: React.FC<SortableRowProps> = ({
   };
   const isArabicName = ['First Name', 'Last Name'].includes(field.field_name);
   const displayFieldName = isArabicName
-    ? `${field.field_name}`
+    ? `English ${field.field_name}`
     : field.field_name;
 
   return (

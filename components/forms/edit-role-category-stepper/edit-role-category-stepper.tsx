@@ -206,7 +206,10 @@ export const EditRoleCategory: React.FC = () => {
 
       // Initialize supervisor names and emails from existing data
       const initialSubRoleNames = roleCategory.SubRoleCategories.map(
-        (subRole) => `${subRole.supervisor?.first_name || ''} ${subRole.supervisor?.last_name || ''}`.trim()
+        (subRole) =>
+          `${subRole.supervisor?.first_name || ''} ${
+            subRole.supervisor?.last_name || ''
+          }`.trim()
       );
       const initialEmails = roleCategory.SubRoleCategories.map(
         (subRole) => subRole.supervisor?.email || ''
@@ -1062,10 +1065,11 @@ export const EditRoleCategory: React.FC = () => {
                                         const adminId = admin?.user_id;
 
                                         if (adminId) {
-                                          const currentValue =
-                                            Array.isArray(field.value)
-                                              ? field.value
-                                              : [];
+                                          const currentValue = Array.isArray(
+                                            field.value
+                                          )
+                                            ? field.value
+                                            : [];
 
                                           const updatedAdmins =
                                             currentValue.filter(
@@ -1842,20 +1846,16 @@ export const EditRoleCategory: React.FC = () => {
                           maxIndividuals: 0,
                           supervisorName: `${
                             roleCategoryDetails?.data?.roleCategory
-                              ?.SubRoleCategories[0]?.supervisor
-                              ?.first_name ||
+                              ?.SubRoleCategories[0]?.supervisor?.first_name ||
                             ''
                           } ${
                             roleCategoryDetails?.data?.roleCategory
-                              ?.SubRoleCategories[0]?.supervisor
-                              ?.last_name ||
+                              ?.SubRoleCategories[0]?.supervisor?.last_name ||
                             ''
                           }`,
                           supervisorEmail:
                             roleCategoryDetails?.data?.roleCategory
-                              ?.SubRoleCategories[0]?.supervisor
-                              ?.email ||
-                            '',
+                              ?.SubRoleCategories[0]?.supervisor?.email || '',
                           assignedZones: []
                         })
                       }
@@ -1945,7 +1945,7 @@ export const EditRoleCategory: React.FC = () => {
                       field.field_name
                     );
                     const displayFieldName = isArabicName
-                      ? `${field.field_name}`
+                      ? `English ${field.field_name}`
                       : field.field_name;
                     const isSelectedField =
                       selectedFields.includes(field.field_id) &&
@@ -2181,7 +2181,7 @@ const SortableRow: React.FC<SortableRowProps> = ({
   };
   const isArabicName = ['First Name', 'Last Name'].includes(field.field_name);
   const displayFieldName = isArabicName
-    ? `${field.field_name}`
+    ? `English ${field.field_name}`
     : field.field_name;
 
   return (
