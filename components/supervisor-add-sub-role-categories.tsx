@@ -1,5 +1,9 @@
 /* eslint-disable max-lines */
 'use client';
+import { X } from 'lucide-react';
+import React, { useState } from 'react';
+import toast from 'react-hot-toast';
+import PhoneInput from 'react-phone-input-2';
 import { COUNTRIES, GENDERS } from '@/constants/country';
 import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
@@ -7,10 +11,6 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { validateEmail } from '@/utils/validateEmail';
 import { validatePassportNumber } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
-import { X } from 'lucide-react';
-import React, { useState } from 'react';
-import toast from 'react-hot-toast';
-import PhoneInput from 'react-phone-input-2';
 import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import DiscardChangesModal from './modal/discard-changes-modal';
