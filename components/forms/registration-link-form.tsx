@@ -148,6 +148,7 @@ export default function RegistrationForm() {
         toast.error('Passport number is required');
         return;
       }
+
       if (!validatePassportNumber(formData.nationalId.trim())) {
         toast.error('Passport number must be 6-9 alphanumeric characters.');
         return;
@@ -159,6 +160,7 @@ export default function RegistrationForm() {
         toast.error('Phone number is required');
         return;
       }
+
       if (!validatePhoneNumber(formData.phoneNumber)) {
         toast.error('Please enter a valid phone number');
         return;
