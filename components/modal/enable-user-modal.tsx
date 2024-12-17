@@ -34,7 +34,11 @@ const EnableUserModal = ({
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Button onClick={handleConfirm} className="w-full">
+          <Button
+            onClick={handleConfirm}
+            className="w-full"
+            disabled={isPending}
+          >
             {isPending ? <ButtonLoader /> : 'Enable Individual'}
           </Button>
           <Button variant="faded" onClick={closeModal} className="w-full">

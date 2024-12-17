@@ -24,12 +24,10 @@ const DisableUserModal = ({
           </DialogTitle>
         </DialogHeader>
         <div className="text-sm text-gray-700">
-          <p>
-            Are you sure you want to disable this individual?
-          </p>
+          <p>Are you sure you want to disable this individual?</p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Button onClick={onConfirm} className="w-full">
+          <Button onClick={onConfirm} className="w-full" disabled={isPending}>
             {isPending ? <ButtonLoader /> : ' Disable Individual'}
           </Button>
           <Button variant="faded" onClick={closeModal} className="w-full">
