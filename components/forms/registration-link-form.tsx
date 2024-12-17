@@ -43,10 +43,10 @@ export default function RegistrationForm() {
     isSuccess: registrationSuccess
   } = useRegisterUser();
 
-  const { 
-    data: formFieldsData, 
-    isLoading, 
-    error 
+  const {
+    data: formFieldsData,
+    isLoading,
+    error
   } = useGetFormFieldsForRoleCategory({
     roleCategoryId: roleCategoryId || ''
   });
@@ -68,7 +68,7 @@ export default function RegistrationForm() {
       return;
     }
 
-    if(formFieldsData){
+    if (formFieldsData) {
       setSubRoleCategories(formFieldsData.subRoleCategories || []);
       setTournamentName(formFieldsData.tournamentName);
       setRoleCategory(formFieldsData.roleCategory);
@@ -83,7 +83,9 @@ export default function RegistrationForm() {
     return null;
   }
 
-  const fieldNames: string[] = formFieldsData.formFields.map((field) => field.field_name);
+  const fieldNames: string[] = formFieldsData.formFields.map(
+    (field) => field.field_name
+  );
 
   const handleInputChange = (field: string, value: string) => {
     setFormData((prevData) => ({ ...prevData, [field]: value }));
@@ -118,35 +120,88 @@ export default function RegistrationForm() {
       toast.error('First name is required');
       return;
     }
-
+    
     if (fieldNames.includes('Last Name') && (!formData.lastName || !formData.lastName.trim())) {
       toast.error('Last name is required');
       return;
     }
-
+    
+    if (fieldNames.includes('Arabic First Name') && (!formData.arabicFirstName || !formData.arabicFirstName.trim())) {
+      toast.error('Arabic first name is required');
+      return;
+    }
+    
+    if (fieldNames.includes('Arabic Last Name') && (!formData.arabicLastName || !formData.arabicLastName.trim())) {
+      toast.error('Arabic last name is required');
+      return;
+    }
+    
     if (fieldNames.includes('Email Address')) {
-      if (!formData.email || !validateEmail(formData.email)) {
-        toast.error('A valid email is required');
+      if (!formData.email || !validateEmail(formData.email.trim())) {
+        toast.error('Please enter a valid email address');
         return;
       }
     }
-
-    if (fieldNames.includes('Phone Number') && formData.phoneNumber) {
-      if (!validatePhoneNumber(formData.phoneNumber)) {
-        toast.error('Please enter a valid phone number');
+    
+    if (fieldNames.includes('QID/Passport Number')) {
+      if (!formData.nationalId || !formData.nationalId.trim()) {
+        toast.error('Passport number is required');
         return;
       }
-    }
 
-    if (fieldNames.includes('QID/Passport Number') && formData.nationalId) {
       if (!validatePassportNumber(formData.nationalId.trim())) {
         toast.error('Passport number must be 6-9 alphanumeric characters.');
         return;
       }
     }
+    
+    if (fieldNames.includes('Phone Number')) {
+      if (!formData.phoneNumber?.trim()) {
+        toast.error('Phone number is required');
+        return;
+      }
 
+      if (!validatePhoneNumber(formData.phoneNumber)) {
+        toast.error('Please enter a valid phone number');
+        return;
+      }
+    }
+    
     if (fieldNames.includes('Sub Role') && !formData.subRoleCategory) {
       toast.error('Sub-role category is required');
+      return;
+    }
+    
+    if (fieldNames.includes('Affiliation')) {
+      if (!formData.affiliation || !formData.affiliation.trim()) {
+        toast.error('Affiliation is required');
+        return;
+      }
+    }
+    
+    if (fieldNames.includes('Designation')) {
+      if (!formData.designation || !formData.designation.trim()) {
+        toast.error('Designation is required');
+        return;
+      }
+    }
+    
+    if (fieldNames.includes('Nationality')) {
+      if (!formData.nationality || !formData.nationality.trim()) {
+        toast.error('Nationality is required');
+        return;
+      }
+    }
+    
+    if (fieldNames.includes('Gender')) {
+      if (!formData.gender || !formData.gender.trim()) {
+        toast.error('Gender is required');
+        return;
+      }
+    }
+    
+    if (fieldNames.includes('Profile Image') && !profileImage) {
+      toast.error('Profile image is required');
       return;
     }
 
@@ -311,18 +366,23 @@ export default function RegistrationForm() {
         </div>
       )}
       {fieldNames.includes('Phone Number') && (
-        <div className="relative">
+        <div className="mb-2 rounded-lg bg-white px-3 py-2">
+          <label className="block text-sm text-gray-500">Phone Number *</label>
           <PhoneInput
             country="qa"
+            inputProps={{
+              name: 'phone',
+              required: true
+            }}
             value={formData.phoneNumber || ''}
             excludeCountries={['il']}
             placeholder="Phone Number"
             onChange={(value: string) => {
               handleInputChange('phoneNumber', value);
             }}
-            inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
-            buttonClass="!bg-white !border-r-2 !border-gray-300 !h-14 !pt-3 !rounded-l-lg"
-            containerClass="phone-input-container"
+            inputClass="!w-full !rounded-lg !border-none !bg-white !text-gray-700"
+            buttonClass="!bg-white !border-none !rounded-l-lg"
+            containerClass="!w-full !rounded-lg"
             dropdownStyle={{
               backgroundColor: 'white',
               color: 'black'
@@ -344,22 +404,32 @@ export default function RegistrationForm() {
         <div className="relative">
           <Input
             type="text"
+            required
             placeholder="Passport No."
             className="peer mt-2 text-gray-800"
             onChange={(e) => handleInputChange('nationalId', e.target.value)}
             value={formData.nationalId || ''}
+            onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+              e.preventDefault();
+              toast.error('Passport number is required');
+            }}
           />
         </div>
       )}
       {fieldNames.includes('Sub Role') && (
         <div className="relative">
           <select
-            title="subrole"
+            title="Sub-Role Category *"
+            required
             className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
             onChange={(e) =>
               handleInputChange('subRoleCategory', e.target.value)
             }
             value={formData.subRoleCategory || ''}
+            onInvalid={(e: React.InvalidEvent<HTMLSelectElement>) => {
+              e.preventDefault();
+              toast.error('Sub role is required');
+            }}
           >
             <option value="" disabled>
               Select SubRole Category
@@ -376,10 +446,15 @@ export default function RegistrationForm() {
         <div className="relative">
           <Input
             type="text"
+            required
             placeholder="Affiliation"
             className="peer mt-2 text-gray-800"
             onChange={(e) => handleInputChange('affiliation', e.target.value)}
             value={formData.affiliation || ''}
+            onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+              e.preventDefault();
+              toast.error('Affiliation is required');
+            }}
           />
         </div>
       )}
@@ -387,20 +462,31 @@ export default function RegistrationForm() {
         <div className="relative">
           <Input
             type="text"
+            required
             placeholder="Designation"
             className="peer mt-2 text-gray-800"
             value={formData.designation || ''}
             onChange={(e) => handleInputChange('designation', e.target.value)}
+            onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+              e.preventDefault();
+              toast.error('Designation is required');
+            }}
           />
         </div>
       )}
       {fieldNames.includes('Nationality') && (
-        <div className="relative w-full">
+        <div className="mb-2 rounded-lg bg-white px-3 py-2">
+          <label className="block text-sm text-gray-500">Nationality *</label>
           <select
-            title="Nationality"
-            className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+            title="Nationality *"
+            required
+            className="w-full rounded-lg border border-none bg-white text-gray-700"
             onChange={(e) => handleInputChange('nationality', e.target.value)}
             value={formData.nationality || ''}
+            onInvalid={(e: React.InvalidEvent<HTMLSelectElement>) => {
+              e.preventDefault();
+              toast.error('Nationality is required');
+            }}
           >
             <option value="" disabled>
               Select a Nationality
@@ -413,30 +499,38 @@ export default function RegistrationForm() {
           </select>
         </div>
       )}
+
       {fieldNames.includes('Gender') && (
-        <div className="relative w-full">
+        <div className="mb-2 rounded-lg bg-white px-3 py-2">
+          <label className="block text-sm text-gray-500">Gender *</label>
           <select
-            title="Gender"
-            className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+            title="Gender *"
+            required
+            className="w-full rounded-lg border border-none bg-white text-gray-700"
             onChange={(e) => handleInputChange('gender', e.target.value)}
             value={formData.gender || ''}
+            onInvalid={(e: React.InvalidEvent<HTMLSelectElement>) => {
+              e.preventDefault();
+              toast.error('Gender is required');
+            }}
           >
             <option value="">Select a Gender</option>
-            {GENDERS.map((gender, index) => (
-              <option key={index} value={gender.code}>
-                {`${gender.name} - ${gender.arabicName}`}
+            {GENDERS.map((genderOption, index) => (
+              <option key={index} value={genderOption.code}>
+                {`${genderOption.name} - ${genderOption.arabicName}`}
               </option>
             ))}
           </select>
         </div>
       )}
+
       {fieldNames.includes('Profile Image') && (
         <div
           className="mt-4 rounded-lg bg-white p-2"
           onDragOver={handleDragOver}
           onDrop={handleDrop}
         >
-          <label className="block text-sm  text-gray-400">Upload Photo</label>
+          <label className="block text-sm  text-gray-400">Upload Photo *</label>
           <div className="flex items-center justify-center ">
             <div className="text-center">
               <p className="text-black">Drag your .jpg or .png file here</p>
@@ -456,6 +550,7 @@ export default function RegistrationForm() {
                   id="fileInput"
                   accept="image/*"
                   className="sr-only"
+                  required={!profileImage}
                   onChange={handleFileChange}
                 />
               </p>
@@ -463,8 +558,8 @@ export default function RegistrationForm() {
           </div>
 
           {/* Show file name if a file is selected */}
-          {profileImage && (
-            <div className="mt-2 flex w-full items-start justify-between gap-2 text-sm text-gray-600 ">
+          {profileImage ? (
+            <div className="mt-2 flex w-full items-start justify-between gap-2 text-sm text-gray-600">
               <p>File Selected: {profileImage.name}</p>
               <button
                 onClick={handleRemoveImage}
@@ -473,66 +568,13 @@ export default function RegistrationForm() {
                 Remove Image
               </button>
             </div>
+          ) : (
+            <p className="mt-2 text-sm text-red-500">
+              Please upload a profile image
+            </p>
           )}
         </div>
       )}
-      {/* {fieldNames.map((fieldName) => {
-        const field = staticFields[fieldName.toLowerCase().replace(/ /g, '')];
-
-        if (!field) return null;
-
-        return (
-          <div key={fieldName} className="w-full">
-            {field.type === 'text' || field.type === 'email' ? (
-              <div className="relative">
-                <Input
-                  type={field.type}
-                  placeholder={field.placeholder}
-                  value={
-                    formData[fieldName.toLowerCase().replace(/ /g, '')] || ''
-                  }
-                  onChange={(e) =>
-                    handleInputChange(
-                      fieldName.toLowerCase().replace(/ /g, ''),
-                      e.target.value
-                    )
-                  }
-                  className="peer mt-2 text-gray-800"
-                />
-                {field.helperText && (
-                  <p className="mt-1 text-sm text-gray-500">
-                    {field.helperText}
-                  </p>
-                )}
-              </div>
-            ) : field.type === 'select' ? (
-              <div className="relative">
-                <select
-                  value={
-                    formData[fieldName.toLowerCase().replace(/ /g, '')] || ''
-                  }
-                  onChange={(e) =>
-                    handleInputChange(
-                      fieldName.toLowerCase().replace(/ /g, ''),
-                      e.target.value
-                    )
-                  }
-                  className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
-                >
-                  <option value="" disabled>
-                    Select {field.label}
-                  </option>
-                  {field.options?.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ) : null}
-          </div>
-        );
-      })} */}
       <Button
         type="submit"
         className="w-full bg-maroon py-3 text-white hover:bg-darkmaroon"

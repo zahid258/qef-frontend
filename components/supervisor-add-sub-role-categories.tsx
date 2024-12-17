@@ -253,34 +253,119 @@ const SupervisorAddSubRoleCategories: React.FC<
       const user = userBox[i];
 
       // First Name validation
-      if (!user.first_name?.trim()) {
-        toast.error(`First name is required for User ${i + 1}`);
-        return;
-      }
-
-      // Last Name validation
-      if (!user.last_name?.trim()) {
-        toast.error(`Last name is required for User ${i + 1}`);
-        return;
-      }
-
-      // Email validation
-      if (!user.email?.trim() || !validateEmail(user.email.trim())) {
-        toast.error(`A valid email is required for User ${i + 1}`);
-        return;
-      }
-
-      if (fieldNames.includes('QID/Passport Number') && user.national_id) {
-        if (!validatePassportNumber(user.national_id.trim())) {
-          toast.error('Passport number must be 6-9 alphanumeric characters.');
+      if (fieldNames.includes('First Name')) {
+        if (!user.first_name?.trim()) {
+          toast.error(`First name is required for User ${i + 1}`);
           return;
         }
       }
-      const phoneNumber = (user.phoneNumber || user.phone_number || '').trim();
 
-      if (!validatePhoneNumber(phoneNumber)) {
-        toast.error(`Invalid phone number format for User ${i + 1}`);
-        return;
+      // Last Name validation
+      if (fieldNames.includes('Last Name')) {
+        if (!user.last_name?.trim()) {
+          toast.error(`Last name is required for User ${i + 1}`);
+          return;
+        }
+      }
+
+      // Arabic First Name validation
+      if (fieldNames.includes('Arabic First Name')) {
+        if (!user.arb_first_name?.trim()) {
+          toast.error(`Arabic first name is required for User ${i + 1}`);
+          return;
+        }
+      }
+
+      // Arabic Last Name validation
+      if (fieldNames.includes('Arabic Last Name')) {
+        if (!user.arb_last_name?.trim()) {
+          toast.error(`Arabic last name is required for User ${i + 1}`);
+          return;
+        }
+      }
+
+      // Email validation
+      if (fieldNames.includes('Email Address')) {
+        if (!user.email?.trim() || !validateEmail(user.email.trim())) {
+          toast.error(`A valid email is required for User ${i + 1}`);
+          return;
+        }
+      }
+
+      // QID/Passport Number validation
+      if (fieldNames.includes('QID/Passport Number')) {
+        if (!user.national_id?.trim()) {
+          toast.error(`Passport number is required for User ${i + 1}`);
+          return;
+        }
+
+        if (!validatePassportNumber(user.national_id.trim())) {
+          toast.error(
+            `Passport number must be 6-9 alphanumeric characters for User ${
+              i + 1
+            }.`
+          );
+          return;
+        }
+      }
+
+      // Phone Number validation
+      if (fieldNames.includes('Phone Number')) {
+        const phoneNumber = (
+          user.phoneNumber ||
+          user.phone_number ||
+          ''
+        ).trim();
+
+        if (!phoneNumber) {
+          toast.error(`Phone number is required for User ${i + 1}`);
+          return;
+        }
+
+        if (!validatePhoneNumber(phoneNumber)) {
+          toast.error(`Invalid phone number format for User ${i + 1}`);
+          return;
+        }
+      }
+
+      // Affiliation validation
+      if (fieldNames.includes('Affiliation')) {
+        if (!user.affiliation?.trim()) {
+          toast.error(`Affiliation is required for User ${i + 1}`);
+          return;
+        }
+      }
+
+      // Designation validation
+      if (fieldNames.includes('Designation')) {
+        if (!user.designation?.trim()) {
+          toast.error(`Designation is required for User ${i + 1}`);
+          return;
+        }
+      }
+
+      // Nationality validation
+      if (fieldNames.includes('Nationality')) {
+        if (!user.nationality?.trim()) {
+          toast.error(`Nationality is required for User ${i + 1}`);
+          return;
+        }
+      }
+
+      // Gender validation
+      if (fieldNames.includes('Gender')) {
+        if (!user.gender?.trim()) {
+          toast.error(`Gender is required for User ${i + 1}`);
+          return;
+        }
+      }
+
+      // Profile Image validation
+      if (fieldNames.includes('Profile Image')) {
+        if (!user.profileImage) {
+          toast.error(`Profile image is required for User ${i + 1}`);
+          return;
+        }
       }
     }
 
@@ -506,6 +591,10 @@ const SupervisorAddSubRoleCategories: React.FC<
                     onChange={(e) =>
                       handleInputChange(index, 'first_name', e.target.value)
                     }
+                    onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                      e.preventDefault();
+                      toast.error('First name is required');
+                    }}
                   />
                   {errors[index]?.first_name && (
                     <p className="text-red-500">{errors[index].first_name}</p>
@@ -521,6 +610,10 @@ const SupervisorAddSubRoleCategories: React.FC<
                     onChange={(e) =>
                       handleInputChange(index, 'last_name', e.target.value)
                     }
+                    onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                      e.preventDefault();
+                      toast.error('Last name is required');
+                    }}
                   />
                   {errors[index]?.last_name && (
                     <p className="text-red-500">{errors[index].last_name}</p>
@@ -530,11 +623,18 @@ const SupervisorAddSubRoleCategories: React.FC<
                       <Input
                         label="Arabic First Name"
                         type="text"
+                        required
                         placeholder="Arabic First Name"
                         value={user?.arb_first_name || ''}
                         onChange={(e) => handleArabicFirstNameChange(e, index)}
                         className="placeholder-left peer mt-2 text-right text-gray-800"
                         style={{ textAlign: 'right' }}
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLInputElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('Arabic first name is required');
+                        }}
                       />
                     </div>
                   )}
@@ -543,11 +643,18 @@ const SupervisorAddSubRoleCategories: React.FC<
                       <Input
                         label="Arabic Last Name"
                         type="text"
+                        required
                         placeholder="Arabic Last Name"
                         value={user.arb_last_name || ''}
                         onChange={(e) => handleArabicLastNameChange(e, index)}
                         className="placeholder-left peer mt-2 text-right text-gray-800"
                         style={{ textAlign: 'right' }}
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLInputElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('Arabic last name is required');
+                        }}
                       />
                     </div>
                   )}
@@ -566,41 +673,50 @@ const SupervisorAddSubRoleCategories: React.FC<
                         e.target.value.toLowerCase()
                       )
                     }
+                    onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                      e.preventDefault();
+                      toast.error('Email address is required');
+                    }}
                   />
                   {errors[index]?.email && (
                     <p className="text-red-500">{errors[index].email}</p>
                   )}
-                  {!fieldNames.includes('Phone Number') && (
-                    <div className="relative">
+                  {fieldNames.includes('Phone Number') && (
+                    <div className="mb-2 rounded-lg bg-white px-3 py-2">
+                      <label className="block text-sm text-gray-500">
+                        Phone Number *
+                      </label>
                       <PhoneInput
                         country="qa"
+                        inputProps={{
+                          name: 'phone',
+                          required: true
+                        }}
                         value={user.phoneNumber || ''}
                         excludeCountries={['il']}
                         placeholder="Phone Number"
                         onChange={(value: string) => {
                           handleInputChange(index, 'phone_number', value);
                         }}
-                        inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
-                        buttonClass="!bg-white !border-r-2 !border-gray-300 !h-14 !pt-3 !rounded-l-lg"
-                        containerClass="phone-input-container"
-                        dropdownStyle={{
-                          backgroundColor: 'white',
-                          color: 'black'
-                        }}
+                        inputClass="!w-full !rounded-lg !border-none !bg-white !text-gray-700"
+                        buttonClass="!bg-white !border-none !h-14 !rounded-l-lg"
+                        containerClass="!w-full !rounded-lg"
                       />
                       {errors[index]?.phone_number && (
-                        <p className="text-red-500">
+                        <p className="mt-1 text-red-500">
                           {errors[index].phone_number}
                         </p>
                       )}
                     </div>
                   )}
+
                   {fieldNames.includes('QID/Passport Number') && (
                     <div className="relative">
                       <Input
                         label="Passport No"
                         type="text"
-                        placeholder="Passport No"
+                        placeholder="G61E74U52"
+                        required
                         className="peer mt-2 text-gray-800"
                         onChange={(e) =>
                           handleInputChange(
@@ -610,6 +726,12 @@ const SupervisorAddSubRoleCategories: React.FC<
                           )
                         }
                         value={user.nationalId || ''}
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLInputElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('Passport number is required');
+                        }}
                       />
                       {errors[index]?.national_id && (
                         <p className="text-red-500">
@@ -624,6 +746,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                         label="Affiliation"
                         type="text"
                         placeholder="Affiliation"
+                        required
                         className="peer mt-2 text-gray-800"
                         onChange={(e) =>
                           handleInputChange(
@@ -633,15 +756,22 @@ const SupervisorAddSubRoleCategories: React.FC<
                           )
                         }
                         value={user.affiliation || ''}
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLInputElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('Affiliation is required');
+                        }}
                       />
                     </div>
                   )}
                   {fieldNames.includes('Designation') && (
                     <div className="relative">
                       <Input
-                        type="text"
                         label="Designation"
+                        type="text"
                         placeholder="Designation"
+                        required
                         className="peer mt-2 text-gray-800"
                         value={user.designation || ''}
                         onChange={(e) =>
@@ -651,14 +781,24 @@ const SupervisorAddSubRoleCategories: React.FC<
                             e.target.value
                           )
                         }
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLInputElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('Designation is required');
+                        }}
                       />
                     </div>
                   )}
                   {fieldNames.includes('Nationality') && (
-                    <div className="relative w-full">
+                    <div className="mb-2 rounded-lg bg-white px-3 py-2">
+                      <label className="block text-sm text-gray-500">
+                        Nationality *
+                      </label>
                       <select
                         title="Nationality"
-                        className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+                        required
+                        className="w-full rounded-lg border border-none bg-white text-gray-700"
                         onChange={(e) =>
                           handleInputChange(
                             index,
@@ -667,32 +807,47 @@ const SupervisorAddSubRoleCategories: React.FC<
                           )
                         }
                         value={user.nationality || ''}
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLSelectElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('Nationality is required');
+                        }}
                       >
-                        <option value="" disabled>
-                          Select a Nationality
-                        </option>
-                        {COUNTRIES.map((country, index) => (
-                          <option key={index} value={country.code}>
+                        <option value="">Select a Nationality</option>
+                        {COUNTRIES.map((country, i) => (
+                          <option key={i} value={country.code}>
                             {`${country.name} - ${country.arabicName}`}
                           </option>
                         ))}
                       </select>
                     </div>
                   )}
+
                   {fieldNames.includes('Gender') && (
-                    <div className="relative w-full">
+                    <div className="mb-2 rounded-lg bg-white px-3 py-2">
+                      <label className="block text-sm text-gray-500">
+                        Gender *
+                      </label>
                       <select
                         title="Gender"
-                        className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+                        required
+                        className="w-full rounded-lg border border-none bg-white text-gray-700"
                         onChange={(e) =>
                           handleInputChange(index, 'gender', e.target.value)
                         }
                         value={user.gender || ''}
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLSelectElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('Gender is required');
+                        }}
                       >
                         <option value="">Select a Gender</option>
-                        {GENDERS.map((gender, index) => (
-                          <option key={index} value={gender.code}>
-                            {`${gender.name} - ${gender.arabicName}`}
+                        {GENDERS.map((genderOption, i) => (
+                          <option key={i} value={genderOption.code}>
+                            {`${genderOption.name} - ${genderOption.arabicName}`}
                           </option>
                         ))}
                       </select>
@@ -701,7 +856,7 @@ const SupervisorAddSubRoleCategories: React.FC<
 
                   <div className="mt-4">
                     <label className="block text-sm font-semibold text-gray-700">
-                      Upload Photo
+                      Upload Photo *
                     </label>
                     <div
                       onDragOver={handleDragOver}
@@ -730,6 +885,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                             id={`fileInput-${index}`}
                             accept="image/*"
                             className="sr-only"
+                            required={!user.profileImage}
                             onChange={(e) => handleFileChange(e, index)}
                           />
                         </p>
@@ -737,7 +893,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                     </div>
 
                     {/* Show file name if a file is selected */}
-                    {user.profileImage && (
+                    {user.profileImage ? (
                       <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
                         <p>File Selected: {user?.profileImage?.name}</p>
                         <button
@@ -747,6 +903,10 @@ const SupervisorAddSubRoleCategories: React.FC<
                           Remove Image
                         </button>
                       </div>
+                    ) : (
+                      <p className="mt-2 text-sm text-red-500">
+                        Please upload a profile image
+                      </p>
                     )}
                   </div>
                 </div>

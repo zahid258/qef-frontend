@@ -132,37 +132,120 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   const handleCreateUser = async () => {
     // Required field validations
-    if (fieldNames.includes('First Name') && (!firstName || !firstName.trim())) {
-      toast.error('First name is required.');
-      return;
+    if (fieldNames.includes('First Name')) {
+      if (!firstName?.trim()) {
+        toast.error('First name is required');
+        return;
+      }
     }
-
-    if (fieldNames.includes('Last Name') && (!lastName || !lastName.trim())) {
-      toast.error('Last name is required.');
-      return;
+  
+    // Validate Last Name
+    if (fieldNames.includes('Last Name')) {
+      if (!lastName?.trim()) {
+        toast.error('Last name is required');
+        return;
+      }
     }
-
-    if (fieldNames.includes('Email Address') && !email) {
-      toast.error('Email is required.');
-      return;
+  
+    // Validate Arabic First Name
+    if (fieldNames.includes('Arabic First Name')) {
+      if (!arabicFirstName?.trim()) {
+        toast.error('Arabic first name is required');
+        return;
+      }
     }
-
-    if (fieldNames.includes('Sub Role') && !subRoleCategory) {
-      toast.error('Sub-Role Category is required.');
-      return;
+  
+    // Validate Arabic Last Name
+    if (fieldNames.includes('Arabic Last Name')) {
+      if (!arabicLastName?.trim()) {
+        toast.error('Arabic last name is required');
+        return;
+      }
     }
+  
+    // Validate Email Address
+    if (fieldNames.includes('Email Address')) {
+      if (!email?.trim()) {
+        toast.error('Email address is required');
+        return;
+      }
 
-    if (fieldNames.includes('QID/Passport Number') && qidPassport) {
+      if (!validateEmail(email.trim())) {
+        toast.error('Please enter a valid email address');
+        return;
+      }
+    }
+  
+    // Validate QID/Passport Number
+    if (fieldNames.includes('QID/Passport Number')) {
+      if (!qidPassport?.trim()) {
+        toast.error('Passport number is required');
+        return;
+      }
+
       if (!validatePassportNumber(qidPassport.trim())) {
         toast.error('Passport number must be 6-9 alphanumeric characters.');
         return;
       }
     }
+  
+    // Validate Phone Number
+    if (fieldNames.includes('Phone Number')) {
+      if (!phoneNumber?.trim()) {
+        toast.error('Phone number is required');
+        return;
+      }
 
-    // Validate phone number if it's included in the form
-    if (fieldNames.includes('Phone Number') && phoneNumber) {
       if (!validatePhoneNumber(phoneNumber)) {
         toast.error('Please enter a valid phone number');
+        return;
+      }
+    }
+  
+    // Validate Sub Role
+    if (fieldNames.includes('Sub Role')) {
+      if (!subRoleCategory?.trim()) {
+        toast.error('Sub-Role Category is required');
+        return;
+      }
+    }
+  
+    // Validate Affiliation
+    if (fieldNames.includes('Affiliation')) {
+      if (!affiliation?.trim()) {
+        toast.error('Affiliation is required');
+        return;
+      }
+    }
+  
+    // Validate Designation
+    if (fieldNames.includes('Designation')) {
+      if (!designation?.trim()) {
+        toast.error('Designation is required');
+        return;
+      }
+    }
+  
+    // Validate Nationality
+    if (fieldNames.includes('Nationality')) {
+      if (!nationality?.trim()) {
+        toast.error('Nationality is required');
+        return;
+      }
+    }
+  
+    // Validate Gender
+    if (fieldNames.includes('Gender')) {
+      if (!gender?.trim()) {
+        toast.error('Gender is required');
+        return;
+      }
+    }
+  
+    // Validate Profile Image
+    if (fieldNames.includes('Profile Image')) {
+      if (!profileImage) {
+        toast.error('Profile image is required');
         return;
       }
     }
@@ -454,9 +537,14 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <Input
                       label="English First Name"
                       type="text"
+                      required
                       placeholder="Demetria"
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       onChange={(e) => setFirstName(e.target.value)}
+                      onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                        e.preventDefault();
+                        toast.error('First name is required');
+                      }}
                     />
                     <p className="text-xs text-gray-800">As per QID/Passport</p>
                   </div>
@@ -467,9 +555,14 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <Input
                       label="English Last Name"
                       type="text"
+                      required
                       placeholder="Virgoe"
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       onChange={(e) => setLastName(e.target.value)}
+                      onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                        e.preventDefault();
+                        toast.error('Last name is required');
+                      }}
                     />
                     <p className="text-xs text-gray-800">As per QID/Passport</p>
                   </div>
@@ -479,10 +572,15 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <Input
                       label="Arabic First Name"
                       type="text"
+                      required
                       placeholder="Arabic First Name"
                       value={arabicFirstName || ''}
                       onChange={(e) => handleArabicFirstNameChange(e)}
                       className="placeholder-left peer mt-2 text-right text-gray-800"
+                      onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                        e.preventDefault();
+                        toast.error('Arabic first name is required');
+                      }}
                     />
                     <p className="mt-1 text-sm text-gray-800">
                       As per QID/Passport
@@ -494,10 +592,15 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <Input
                       label="Arabic Last Name"
                       type="text"
+                      required
                       placeholder="Arabic Last Name"
                       value={arabicLastName || ''}
                       onChange={(e) => handleArabicLastNameChange(e)}
                       className="placeholder-left peer mt-2 text-right text-gray-800"
+                      onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                        e.preventDefault();
+                        toast.error('Arabic last name is required');
+                      }}
                     />
                     <p className="mt-1 text-sm text-gray-800">
                       As per QID/Passport
@@ -510,9 +613,14 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <Input
                       label="Email Address"
                       type="email"
+                      required
                       value={email.toLowerCase()}
                       className="border-gray w-full rounded-lg border text-gray-700"
                       readOnly
+                      onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                        e.preventDefault();
+                        toast.error('Email address is required');
+                      }}
                     />
                   </div>
                 )}
@@ -557,7 +665,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                                 }}
                                 onClick={() => {
                                   setSelectedRoleItems((prev) =>
-                                    prev.filter((id) => id !== matchedZone.zone_id)
+                                    prev.filter(
+                                      (id) => id !== matchedZone.zone_id
+                                    )
                                   );
                                 }}
                               >
@@ -567,7 +677,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                                   style={{ fontSize: '12px' }}
                                   onClick={() => {
                                     setSelectedRoleItems((prev) =>
-                                      prev.filter((id) => id !== matchedZone.zone_id)
+                                      prev.filter(
+                                        (id) => id !== matchedZone.zone_id
+                                      )
                                     );
                                   }}
                                 >
@@ -631,17 +743,24 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 </div>
 
                 {fieldNames.includes('Phone Number') && (
-                  <div className="mb-2">
+                  <div className="mb-2 rounded-lg bg-white px-3 py-2">
+                    <label className="block text-sm text-gray-500">
+                      Phone Number *
+                    </label>
                     <PhoneInput
                       country="qa"
-                      placeholder="Phone Number"
+                      inputProps={{
+                        name: 'phone',
+                        required: true
+                      }}
+                      placeholder="Phone Number *"
                       excludeCountries={['il']}
                       onChange={(value: string) => {
                         setPhoneNumber(value);
                       }}
-                      inputClass="!h-14 !w-full !rounded-lg !border !border-gray-300 !bg-white !pr-4 !pb-0 !pt-3 !text-base !text-gray-800 !shadow-sm !transition-colors !focus:border-indigo-500 !focus:ring-1 !focus:ring-indigo-500 !focus-visible:outline-none !placeholder-gray-400"
-                      buttonClass="!bg-white !border !border-gray-300 !h-14 !pt-3 !rounded-lg"
-                      containerClass="phone-input-container !rounded-lg"
+                      inputClass="!h-10 !w-full !rounded-lg !border !border-none !bg-white !text-gray-700"
+                      buttonClass="!bg-white !border-none !rounded-lg"
+                      containerClass="!rounded-lg"
                       dropdownStyle={{
                         backgroundColor: 'white',
                         color: 'black'
@@ -653,12 +772,13 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 {fieldNames.includes('Sub Role') && (
                   <div className="mb-2 rounded-lg bg-white px-3 py-2">
                     <label className="block text-sm text-gray-500">
-                      Sub-Role Category
+                      Sub-Role Category *
                     </label>
                     <select
                       className="w-full rounded-lg border border-none bg-white text-gray-700"
                       value={subRoleCategory}
                       onChange={handleSubRoleCategoryChange}
+                      required
                     >
                       <option value="">Select a sub-role category</option>
                       {subroleCategories?.data?.map((subrole) => (
@@ -679,6 +799,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       label="QID No."
                       type="text"
                       placeholder="00123456789"
+                      required
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                     />
                   </div>
@@ -689,6 +810,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       label="Passport No"
                       type="text"
                       placeholder="G61E74U52"
+                      required
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       onChange={(e) => setQidPassport(e.target.value)}
                     />
@@ -701,6 +823,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       label="Affiliation"
                       type="text"
                       placeholder="NovaLabs"
+                      required
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       onChange={(e) => setAffiliation(e.target.value)}
                     />
@@ -712,16 +835,21 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       label="Designation"
                       type="text"
                       placeholder="Senior IT Technician"
+                      required
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       onChange={(e) => setDesignation(e.target.value)}
                     />
                   </div>
                 )}
                 {fieldNames.includes('Nationality') && (
-                  <div className="relative w-full">
+                  <div className="mb-2 rounded-lg bg-white px-3 py-2">
+                    <label className="block text-sm text-gray-500">
+                      Nationality *
+                    </label>
                     <select
                       title="Nationality"
-                      className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+                      required
+                      className="w-full rounded-lg border border-none bg-white text-gray-700"
                       onChange={(e) => setNationality(e.target.value)}
                       value={nationality || ''}
                     >
@@ -736,18 +864,23 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     </select>
                   </div>
                 )}
+
                 {fieldNames.includes('Gender') && (
-                  <div className="relative w-full">
+                  <div className="mb-2 rounded-lg bg-white px-3 py-2">
+                    <label className="block text-sm text-gray-500">
+                      Gender *
+                    </label>
                     <select
                       title="Gender"
-                      className="mt-4 h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+                      required
+                      className="w-full rounded-lg border border-none bg-white text-gray-700"
                       onChange={(e) => setGender(e.target.value)}
                       value={gender || ''}
                     >
                       <option value="">Select a Gender</option>
-                      {GENDERS.map((gender, index) => (
-                        <option key={index} value={gender.code}>
-                          {`${gender.name} - ${gender.arabicName}`}
+                      {GENDERS.map((genderOption, index) => (
+                        <option key={index} value={genderOption.code}>
+                          {`${genderOption.name} - ${genderOption.arabicName}`}
                         </option>
                       ))}
                     </select>
@@ -756,7 +889,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
                 <div className="mt-4">
                   <label className="block text-sm font-semibold text-gray-700">
-                    Upload Photo
+                    Upload Photo *
                   </label>
                   <div
                     className="flex items-center justify-center rounded-lg border-2 border-dashed p-4"
@@ -783,6 +916,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                           id="fileInput"
                           accept="image/*"
                           className="sr-only"
+                          required={!profileImage}
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
@@ -800,7 +934,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
 
                   {/* Show file name if a file is selected */}
-                  {profileImage && (
+                  {profileImage ? (
                     <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
                       <p>File Selected: {profileImage.name}</p>
                       <button
@@ -810,6 +944,10 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                         Remove Image
                       </button>
                     </div>
+                  ) : (
+                    <p className="mt-2 text-sm text-red-500">
+                      Please upload a profile image
+                    </p>
                   )}
                 </div>
               </>
