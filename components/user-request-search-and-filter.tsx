@@ -105,13 +105,17 @@ const UserRequestSearchAndFilter = () => {
     setShowNewUserModal(false);
   };
 
+  const normalizeWhitespace = (str: string) => str.trim().replace(/\s+/g, ' ');
+
   const handleRoleCategoryChange = (
     e: React.ChangeEvent<HTMLSelectElement>
   ) => {
     const selectedRoleCategory = e.target.value;
 
     const selectedCategoryData = roleCategories?.data.find(
-      (category) => category.eng_name === selectedRoleCategory
+      (category) =>
+        normalizeWhitespace(category.eng_name) ===
+        normalizeWhitespace(selectedRoleCategory)
     );
 
     setFilters((prevFilters) => ({
@@ -168,7 +172,7 @@ const UserRequestSearchAndFilter = () => {
       <div className={`${isRightSideOpen ? 'col-span-1' : 'col-span-2'}`}>
         <div className="items-center justify-between md:flex">
           <div className="mb-6 flex space-x-6 text-lg text-black">
-          Individual Requests
+            Individual Requests
           </div>
 
           <div className="mb-6 flex items-center space-x-4">
@@ -208,8 +212,8 @@ const UserRequestSearchAndFilter = () => {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="end"
-                side='bottom'
-                className="w-64 rounded-lg border z-40 border-gray-300 bg-white p-4 shadow-lg"
+                side="bottom"
+                className="z-40 w-64 rounded-lg border border-gray-300 bg-white p-4 shadow-lg"
               >
                 <div className="space-y-4">
                   {/* Role Category Filter */}
@@ -240,11 +244,14 @@ const UserRequestSearchAndFilter = () => {
                       className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
                       value={filters.subRoleCategory}
                       onChange={(e) => {
-                        const selectedSubRoleCategory = e.target.value;
+                        const selectedSubRoleCategory = normalizeWhitespace(
+                          e.target.value
+                        );
 
                         const selectedSubRoleData = subRoleOptions.find(
                           (subRole) =>
-                            subRole.eng_name === selectedSubRoleCategory
+                            normalizeWhitespace(subRole.eng_name) ===
+                            selectedSubRoleCategory
                         );
 
                         setFilters((prevFilters) => ({
