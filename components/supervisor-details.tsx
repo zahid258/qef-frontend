@@ -39,7 +39,7 @@ const SupervisorDetails = ({ supervisor, onClose }: SupervisorDetailsProps) => {
   }, [deleteError, deleteSuccess]);
 
   return (
-    <>
+    <div className="h-[92vh] w-full">
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-xl text-gray-800">Supervisor Details</h2>
         <button className="focus:outline-none" onClick={onClose}>
@@ -132,7 +132,7 @@ const SupervisorDetails = ({ supervisor, onClose }: SupervisorDetailsProps) => {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
