@@ -362,13 +362,9 @@ const UserTable: React.FC<UserTableProps> = ({
   const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
 
   const handleCollectionStatusChange = async (user: IUser) => {
-    console.log('Role:', role); // Debug log
-    console.log('Token:', token); // Debug log
-
     if (role === 'Super Admin' || role === 'Admin') {
       try {
-        console.log('Updating collection status for user:', user); // Debug log
-        const response = await updateUserProfile({
+        await updateUserProfile({
           userId: String(user.userId),
           token: token,
           email: user.email,
@@ -387,7 +383,6 @@ const UserTable: React.FC<UserTableProps> = ({
           subRoleCategoryId: user.subRoleCategoryId,
           perviousSubCategoryId: user.subRoleCategoryId
         });
-        console.log('Update response:', response); // Debug log
         toast.success('Collection status updated successfully');
 
         if (onUpdate) {
@@ -397,11 +392,10 @@ const UserTable: React.FC<UserTableProps> = ({
           });
         }
       } catch (error: any) {
-        console.error('Update error:', error); // Debug log
         toast.error(error?.message);
       }
     } else {
-      console.log('User does not have permission to update collection status'); // Debug log
+      toast.error('User does not have permission to update collection status');
     }
   };
 
