@@ -126,12 +126,12 @@ export default function RegistrationForm() {
       return;
     }
     
-    if (fieldNames.includes('Arabic First Name') && (!formData.arabicFirstName || !formData.arabicFirstName.trim())) {
+    if (fieldNames.includes('Arabic First Name') && (!formData.arb_first_name || !formData.arb_first_name.trim())) {
       toast.error('Arabic first name is required');
       return;
     }
     
-    if (fieldNames.includes('Arabic Last Name') && (!formData.arabicLastName || !formData.arabicLastName.trim())) {
+    if (fieldNames.includes('Arabic Last Name') && (!formData.arb_last_name || !formData.arb_last_name.trim())) {
       toast.error('Arabic last name is required');
       return;
     }
@@ -298,7 +298,7 @@ export default function RegistrationForm() {
           <Input
             type="text"
             required
-            placeholder="First Name"
+            placeholder="English First Name"
             value={formData.firstName || ''}
             onChange={(e) => handleInputChange('firstName', e.target.value)}
             className="peer mt-2 text-gray-800"
@@ -315,7 +315,7 @@ export default function RegistrationForm() {
           <Input
             type="text"
             required
-            placeholder="Last Name"
+            placeholder="English Last Name"
             value={formData.lastName || ''}
             onChange={(e) => handleInputChange('lastName', e.target.value)}
             className="peer mt-2 text-gray-800"
@@ -331,6 +331,7 @@ export default function RegistrationForm() {
         <div className="relative">
           <Input
             type="text"
+            required
             placeholder="Arabic First Name"
             value={formData.arb_first_name || ''}
             onChange={(e) => handleArabicFirstNameChange(e)}
@@ -343,6 +344,7 @@ export default function RegistrationForm() {
         <div className="relative">
           <Input
             type="text"
+            required
             placeholder="Arabic Last Name"
             value={formData.arb_last_name || ''}
             onChange={(e) => handleArabicLastNameChange(e)}

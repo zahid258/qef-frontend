@@ -101,15 +101,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0.375rem;
-    background-color: #6b7280;
+    background-color: #F5C54B;
     font-size: ${scale * 5}rem;
     height: ${270 * scale}px;
     width: 55%;
     padding: ${8 * scale}px;
     color: white;
     font-weight: bold;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
   "
 >
 <img 
@@ -118,7 +116,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   width="${100 * scale}" 
   height="${100 * scale}" 
   style="
-    filter: invert(1);
+    filter: invert(1) brightness(10);
     width: ${100 * scale}px;
     height: ${100 * scale}px;
   "
@@ -138,7 +136,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           align-items: center;
           justify-content: center;
           overflow: hidden;
-          border-radius: 0.375rem;
           padding: ${scale * 8}px;
           font-size: ${scale * 0.75}rem;
           color: ${getTextColor(zone.access_zone_color || '#FFFFFF')};
@@ -156,7 +153,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     <span style="
       position: absolute;
       inset: 0;
-      border-radius: 2px;
       background-color: ${getTextColor(zone.access_zone_color || '#FFFFFF') === '#FFFFFF' 
         ? 'rgba(0, 0, 0, 0.4)' 
         : 'rgba(255, 255, 255, 0.4)'};
@@ -192,14 +188,12 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                         }" alt="Profile" style="
                           width: 100%;
                           height: ${220 * scale}px;
-                          border-radius: ${10 * scale}px;
                           object-fit: cover;
                         " />`
                       : `<div class="profile-image" style="
                           width: 100%;
                           height: ${220 * scale}px;
                           background-color: #6b7280;
-                          border-radius: ${10 * scale}px;
                           display: flex;
                           align-items: center;
                           justify-content: center;
@@ -233,7 +227,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                             selectedSize === 'A7' ? '4px' : '8px'
                           }; font-size: ${
                             selectedSize === 'A7' ? '0.8rem' : '1rem'
-                          }; background-color: #6b7280; border-radius: 5px; text-align: center; color: black; width: 99%;">
+                          }; text-align: center; color: #881439; width: 99%;">
                               ${field.value}
                             </div>`
                         : ''
@@ -315,7 +309,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             .profile-image {
               width: 160px;
               height: 160px;
-              border-radius: 10%;
               background-color: #e0e0e0;
               display: flex;
               align-items: center;
@@ -334,9 +327,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
               margin-right: 10px;
             }
             .detail-item {
-              background-color: rgba(0, 0, 0, 0.4);
               padding: 5px;
-              border-radius: 5px;
               color: white;
               text-align: center;
               width: 100%;
@@ -418,15 +409,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 0.375rem;
-    background-color: #6b7280;
+    background-color: #F5C54B;
     font-size: ${scale * 5}rem;
     height: ${270 * scale}px;
     width: 55%;
     padding: ${8 * scale}px;
     color: white;
     font-weight: bold;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
   "
 >
 <img 
@@ -435,7 +424,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   width="${100 * scale}" 
   height="${100 * scale}" 
   style="
-    filter: invert(1);
+    filter: invert(1) brightness(10);
     width: ${100 * scale}px;
     height: ${100 * scale}px;
   "
@@ -455,7 +444,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           align-items: center;
           justify-content: center;
           overflow: hidden;
-          border-radius: 0.375rem;
           padding: ${scale * 8}px;
           font-size: ${scale * 0.75}rem;
           color: ${getTextColor(zone.access_zone_color || '#FFFFFF')};
@@ -496,14 +484,12 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                         }" alt="Profile" style="
                           width: 100%;
                           height: ${220 * scale}px;
-                          border-radius: ${10 * scale}px;
                           object-fit: cover;
                         " />`
                       : `<div class="profile-image" style="
                           width: 100%;
                           height: ${220 * scale}px;
                           background-color: #6b7280;
-                          border-radius: ${10 * scale}px;
                           display: flex;
                           align-items: center;
                           justify-content: center;
@@ -539,7 +525,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                               selectedSize === 'A7' ? '4px' : '8px'
                             }; font-size: ${
                               selectedSize === 'A7' ? '0.8rem' : '1rem'
-                            }; background-color: #6b7280; border-radius: 5px; text-align: center; color: black; width: 99%;">
+                            }; text-align: center; color: #881439; width: 99%;">
                                 ${field.value}
                               </div>`
                           : ''
@@ -611,11 +597,8 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            border-radius: 0.375rem;
             padding: 8px;
             font-size: 0.75rem;
-            color: #000;
-            background-color: #fff;
           }
           .profile-info {
             display: flex;
@@ -626,8 +609,6 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           .profile-image {
             width: 160px;
             height: 160px;
-            border-radius: 10%;
-            background-color: #e0e0e0;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -645,9 +626,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             margin-right: 10px;
           }
           .detail-item {
-            background-color: rgba(0, 0, 0, 0.4);
             padding: 5px;
-            border-radius: 5px;
             color: white;
             text-align: center;
             width: 100%;

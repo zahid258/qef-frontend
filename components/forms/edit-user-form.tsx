@@ -10,6 +10,7 @@ import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import Image from 'next/image';
 import { COUNTRIES, GENDERS } from '@/constants/country';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
@@ -242,7 +243,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
     // Profile Image validation
     if (fieldNames.includes('Profile Image')) {
-      if (!profileImage) {
+      if (!profileImage && !user?.profileImage) {
         toast.error('Profile image is required');
         setIsSubmitting(false);
         return;
@@ -264,6 +265,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       roleCategoryId: selectedRoleCategory || '',
       subRoleCategoryId: subRoleCategory || '',
       perviousSubCategoryId: user.subRoleCategoryId,
+      collected: user.collected,
       profileImage,
       // accessZones: selectedAccessZones
       accessZones: selectedRoleItems,
@@ -439,7 +441,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             {fieldNames.includes('First Name') && (
               <div className="relative">
                 <Input
-                  label="First Name"
+                  label="English First Name"
                   type="text"
                   required
                   placeholder="First Name"
@@ -463,7 +465,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             {fieldNames.includes('Last Name') && (
               <div className="relative">
                 <Input
-                  label="Last Name"
+                  label="English Last Name"
                   type="text"
                   required
                   placeholder="Last Name"
@@ -812,6 +814,18 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <label className="block text-sm font-semibold text-gray-700">
                 Upload Photo *
               </label>
+              {user?.profileImage && !profileImage && (
+                <div className="mb-4 flex items-center gap-4">
+                  <Image 
+                    src={user.profileImage}
+                    alt="Current profile"
+                    width={100}
+                    height={100}
+                    className="rounded-lg object-cover"
+                  />
+                  <p className="text-sm text-gray-600">Current profile image</p>
+                </div>
+              )}
               <div
                 onDragOver={handleDragOver}
                 onDrop={handleDrop}
@@ -837,7 +851,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                       id="fileInput"
                       accept="image/*"
                       className="sr-only"
-                      required={!profileImage}
                       onChange={handleFileChange}
                     />
                   </p>
@@ -845,7 +858,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               </div>
 
               {/* Show file name if a file is selected */}
-              {profileImage ? (
+              {profileImage && (
                 <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
                   <p>File Selected: {profileImage.name}</p>
                   <button
@@ -855,10 +868,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                     Remove Image
                   </button>
                 </div>
-              ) : (
-                <p className="mt-2 text-sm text-red-500">
-                  Please upload a profile image
-                </p>
               )}
             </div>
           )}

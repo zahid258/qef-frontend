@@ -80,7 +80,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
               <div className="flex w-full max-w-[80%] items-start justify-between space-x-2 px-4 text-black">
                 {user?.accessZones?.some((zone) => zone.name === 'Infinity') ? (
                   <div
-                    className="flex h-[200px] w-[60%] items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
+                    className="flex h-[200px] w-[60%] items-center justify-center bg-[#F5C54B] p-2 text-xs"
                     style={{
                       fontSize: selectedSize === 'A7' ? '0.6rem' : '0.75rem',
                       padding: selectedSize === 'A7' ? '4px' : '8px'
@@ -99,7 +99,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                     {user?.accessZones?.map((zone, index) => (
                       <div
                         key={index}
-                        className="relative flex w-full items-center justify-center overflow-hidden rounded-md p-2 text-xs"
+                        className="relative flex w-full items-center justify-center overflow-hidden p-2 text-xs"
                         style={{
                           color: getTextColor(
                             zone.access_zone_color || '#ffffff'
@@ -167,7 +167,6 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                       height={180}
                       className="h-[180px] w-[130px] object-cover"
                       style={{
-                        borderRadius: '8px',
                         minWidth: '130px',
                         minHeight: '180px',
                         maxWidth: '130px',
@@ -176,7 +175,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                     />
                   ) : (
                     <div
-                      className="relative mb-1 flex items-center justify-center rounded-md bg-gray-500 text-center text-black"
+                      className="relative mb-1 flex items-center justify-center bg-gray-500 text-center text-black"
                       style={{
                         height: '180px',
                         width: '130px'
@@ -215,7 +214,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                         className={`w-full rounded-md ${
                           accreditation
                             ? ' bg-none text-white'
-                            : 'bg-gray-500 text-black'
+                            : 'text-maroon'
                         }  text-center`}
                         style={{
                           padding: selectedSize === 'A7' ? '4px' : '8px',
