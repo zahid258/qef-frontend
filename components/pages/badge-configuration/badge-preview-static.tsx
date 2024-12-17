@@ -98,7 +98,7 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                       {[...Array(10)].map((_, index) => (
                         <div
                           key={index}
-                          className="flex min-w-[120px] items-center justify-center rounded-md bg-gray-500 p-1 text-xs"
+                          className="flex min-w-[120px] items-center justify-center bg-gray-500 p-1 text-xs"
                           style={{
                             
                             fontSize:
@@ -123,7 +123,7 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                   </div> */}
                   <div className="flex flex-col items-center text-black">
                     <div
-                      className="relative mx-auto  mb-1 flex items-center justify-center  rounded-md border bg-gray-500 text-black"
+                      className="relative mx-auto  mb-1 flex items-center justify-center border bg-gray-500 text-black"
                       style={{
                         height: '160px',
                         width: '160px'
@@ -173,7 +173,7 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                       className={`w-full rounded-md text-center ${
                         accreditionPortal
                           ? 'bg-transparent text-white'
-                          : 'bg-gray-500 text-black'
+                          : 'text-maroon'
                       }`}
                       style={{
                         padding: selectedSize === 'A7' ? '4px' : '8px',
