@@ -7,12 +7,12 @@ interface TruncatedNameProps {
 
 const TruncatedName: React.FC<TruncatedNameProps> = ({
   name,
-  maxLength = 14
+  maxLength = 13
 }) => {
   const truncateName = (name: string, maxLength: number): string => {
     if (!name) return '';
     return name.length > maxLength
-      ? name.substring(0, maxLength).concat('...')
+      ? name.substring(0, maxLength).concat('')
       : name;
   };
 
