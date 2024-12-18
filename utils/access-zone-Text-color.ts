@@ -9,5 +9,5 @@ export const getTextColor = (backgroundColor: string): string => {
 
   const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 
-  return luminance > 0.179 ? '#000000' : '#FFFFFF';
+  return luminance > 0.5 ? '#000000' : '#FFFFFF';
 };

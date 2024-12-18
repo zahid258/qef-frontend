@@ -16,6 +16,7 @@ import {
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -24,11 +25,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+import { z } from 'zod';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  CustomTooltipContent,
+  CustomTooltipProvider,
+  CustomTooltipRoot,
+  CustomTooltipTrigger
+} from '@/components/ui/custom-tooltip';
 import {
   Dialog,
   DialogContent,
@@ -56,11 +64,11 @@ import { useGenerateForm } from '@/react-query/hooks/form/useGenerateForm';
 import { useGetFormFields } from '@/react-query/hooks/formFields/useGetFormFields';
 import { useCreateRoleCategory } from '@/react-query/hooks/roleCategories/useCreateRoleCategory';
 import { useCreateSubRoleCategory } from '@/react-query/hooks/roleCategories/useCreateSubRoleCategory';
+import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
-import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -100,7 +108,31 @@ export const CreateRoleCategory: React.FC = () => {
       assignedAdmins: [],
       subRoleCategories: []
     },
-    mode: 'onChange'
+    mode: 'onChange',
+    resolver: zodResolver(
+      z.object({
+        englishRoleName: z
+          .string()
+          .min(1, { message: 'English role name is required' }),
+        arabicRoleName: z.string().optional(),
+        assignedAdmins: z.array(z.string()).optional(),
+        subRoleCategories: z.array(
+          z.object({
+            subRoleCategoryName: z
+              .string()
+              .min(1, { message: 'English name is required' }),
+            arabicSubRoleCategoryName: z.string().optional(),
+            maxIndividuals: z.number().min(1, {
+              message: 'Maximum individuals must be greater than 0'
+            }),
+            supervisorName: z.string().optional(),
+            assignedZones: z
+              .array(z.string())
+              .min(1, { message: 'At least one access zone must be assigned' })
+          })
+        )
+      })
+    )
   });
 
   const {
@@ -139,10 +171,6 @@ export const CreateRoleCategory: React.FC = () => {
   const dropdownRefs = useRef<(HTMLDivElement | null)[]>([]);
   const ulRef = useRef<HTMLUListElement | null>(null);
   const [selectedSubRole, setSelectedSubRole] = useState<number[]>([]);
-  const [selectedItems, setSelectedItems] = useState<number[]>([]);
-  const [selectedRoleItems, setSelectedRoleItems] = useState<
-    Array<{ name: string; color: string; index: number; id: string }>
-  >([]);
   const [isDiscardModalOpen, setIsDiscardModalOpen] = useState(false);
   const [subRoleNames, setSubRoleNames] = useState(['']);
   const [emailSupervisor, setEmailSupervisor] = useState(['']);
@@ -568,6 +596,93 @@ export const CreateRoleCategory: React.FC = () => {
     }
   };
 
+  const validateCurrentStep = async () => {
+    if (currentStep === 0) {
+      // Validate step 0 fields
+      const result = await form.trigger('englishRoleName');
+
+      if (!result) {
+        toast.error('Please fix the validation errors before proceeding');
+        // Scroll to the first error field and open dropdown if needed
+        const errorField = document.querySelector<HTMLElement>(
+          '[aria-invalid="true"]'
+        );
+
+        if (errorField) {
+          errorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          // If the error is in a dropdown field (assigned admins or zones), open the dropdown
+          const parentFormItem = errorField.closest('.relative');
+
+          if (parentFormItem) {
+            const dropdownButton =
+              parentFormItem.querySelector<HTMLButtonElement>('button');
+
+            if (dropdownButton) {
+              dropdownButton.click(); // Open the dropdown
+            }
+          }
+        }
+        return false;
+      }
+
+      return true;
+    }
+
+    if (currentStep === 1 && fields.length > 0) {
+      // Validate all sub role fields
+      const promises = fields.map((_, index) =>
+        form.trigger([
+          `subRoleCategories.${index}.subRoleCategoryName` as const,
+          `subRoleCategories.${index}.maxIndividuals` as const,
+          `subRoleCategories.${index}.assignedZones` as const
+        ])
+      );
+
+      const results = await Promise.all(promises);
+      const isValid = results.every((result) => result);
+
+      if (!isValid) {
+        toast.error('Please fix the validation errors before proceeding');
+        // Scroll to the first error field and open dropdown if needed
+        const errorField = document.querySelector<HTMLElement>(
+          '[aria-invalid="true"]'
+        );
+
+        if (errorField) {
+          errorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          // If the error is in a dropdown field (assigned admins or zones), open the dropdown
+          const parentFormItem = errorField.closest('.relative');
+
+          if (parentFormItem) {
+            const dropdownButton =
+              parentFormItem.querySelector<HTMLButtonElement>('button');
+
+            if (dropdownButton) {
+              dropdownButton.click(); // Open the dropdown
+            }
+          }
+        }
+        return false;
+      }
+
+      return true;
+    }
+
+    return true;
+  };
+
+  const handleNextStep = async () => {
+    const isValid = await validateCurrentStep();
+
+    if (!isValid) {
+      // Highlight the fields with errors by triggering validation on all form fields
+      await form.trigger();
+      return;
+    }
+
+    nextStep();
+  };
+
   return (
     <div className="w-full ">
       {/* Stepper */}
@@ -738,7 +853,7 @@ export const CreateRoleCategory: React.FC = () => {
         <form
           onSubmit={form.handleSubmit(() => {})}
           className={`"  space-y-8 ${
-            currentStep === 0 && 'relative max-w-[50%]'
+            currentStep === 0 ? 'relative max-w-[50%]' : ''
           }`}
         >
           {/* General Information Step */}
@@ -759,7 +874,9 @@ export const CreateRoleCategory: React.FC = () => {
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage>{errors.englishRoleName?.message}</FormMessage>
+                    <FormMessage className="w-full text-left">
+                      {errors.englishRoleName?.message}
+                    </FormMessage>
                   </FormItem>
                 )}
               />
@@ -780,16 +897,20 @@ export const CreateRoleCategory: React.FC = () => {
                         onChange={(e) => {
                           const value = e.target.value;
                           const arabicRegex = /^[\u0600-\u06FF\s]+$/;
-                      
+
                           if (value === '' || arabicRegex.test(value)) {
                             field.onChange(value);
                           } else {
-                            toast.error('Only Arabic text is allowed for Arabic Role Category Name'); 
+                            toast.error(
+                              'Only Arabic text is allowed for Arabic Role Category Name'
+                            );
                           }
                         }}
                       />
                     </FormControl>
-                    <FormMessage>{errors.arabicRoleName?.message}</FormMessage>
+                    <FormMessage className="w-full text-left">
+                      {errors.arabicRoleName?.message}
+                    </FormMessage>
                   </FormItem>
                 )}
               />
@@ -806,109 +927,63 @@ export const CreateRoleCategory: React.FC = () => {
                     <FormControl>
                       <div ref={dropdownRef}>
                         <div className="flex items-start justify-between">
+                          {/* Selected Admins Display */}
                           <div className="flex max-w-full justify-between overflow-y-auto">
-                            <div
-                              className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab  active:cursor-grabbing"
-                              onMouseDown={(e) => {
-                                const ele = e.currentTarget;
-                                const pos = {
-                                  left: ele.scrollLeft,
-                                  x: e.clientX
-                                };
-
-                                const mouseMoveHandler = (e: MouseEvent) => {
-                                  const dx = e.clientX - pos.x;
-                                  ele.scrollLeft = pos.left - dx;
-                                };
-
-                                const mouseUpHandler = () => {
-                                  document.removeEventListener(
-                                    'mousemove',
-                                    mouseMoveHandler
+                            <div className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab active:cursor-grabbing">
+                              <div className="flex flex-wrap gap-2 pb-2 pr-4">
+                                {field.value?.map((adminId) => {
+                                  const admin = admins?.find(
+                                    (a) => String(a.user_id) === adminId
                                   );
-                                  document.removeEventListener(
-                                    'mouseup',
-                                    mouseUpHandler
-                                  );
-                                };
-                                document.addEventListener(
-                                  'mousemove',
-                                  mouseMoveHandler
-                                );
-                                document.addEventListener(
-                                  'mouseup',
-                                  mouseUpHandler
-                                );
-                              }}
-                            >
-                              <div className="flex  flex-wrap gap-2 pb-2 pr-4">
-                                {admins?.map((admin) => {
-                                  if (selectedItems.includes(admin.user_id)) {
-                                    return (
-                                      <button
-                                        key={admin.user_id}
-                                        className={cn(
-                                          'w-[120px] !text-nowrap rounded border px-3 py-1 text-xs text-black',
-                                          field.value.includes(String(admin))
-                                            ? 'bg-white'
-                                            : 'bg-gray-300'
-                                        )}
-                                        onClick={() => {
-                                          setSelectedItems((prev) =>
-                                            prev.filter(
-                                              (selectedItem) =>
-                                                selectedItem !== admin.user_id
-                                            )
-                                          );
-                                          field.onChange(
-                                            field.value.filter(
-                                              (id) =>
-                                                id !== String(admin.user_id)
-                                            )
-                                          );
-                                        }}
-                                        type="button"
-                                      >
-                                        <TruncatedName
-                                          name={admin.first_name}
-                                          maxLength={20}
-                                        />
-                                      </button>
-                                    );
-                                  }
-                                })}
-                              </div>
-                            </div>
-                          </div>
-
-                          {isOpen && (
-                            <div className="absolute left-0 top-[85%] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 ">
-                              {admins?.slice(0).map((admin) => {
-                                const fullName = `${admin.first_name} ${admin.last_name}`;
-                                return (
-                                  <button
-                                    key={admin.user_id}
-                                    className={cn(
-                                      ' w-full rounded px-3 py-1 text-start text-xs text-black',
-                                      field.value.includes(
-                                        String(admin.user_id)
-                                      )
-                                        ? 'bg-gray-300'
-                                        : 'bg-white'
-                                    )}
-                                    onClick={() => {
-                                      const adminId = String(admin.user_id);
-
-                                      if (field.value.includes(adminId)) {
+                                  if (!admin) return null;
+                                  return (
+                                    <button
+                                      key={admin.user_id}
+                                      className="w-[120px] !text-nowrap rounded border bg-gray-300 px-3 py-1 text-xs text-black"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
                                         field.onChange(
                                           field.value.filter(
                                             (id) => id !== adminId
                                           )
                                         );
+                                      }}
+                                      type="button"
+                                    >
+                                      <TruncatedName
+                                        name={admin.first_name}
+                                        maxLength={20}
+                                      />
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
 
-                                        setSelectedItems((prev) =>
-                                          prev.filter(
-                                            (item) => item !== admin.user_id
+                          {/* Dropdown Content */}
+                          {isOpen && (
+                            <div className="absolute left-0 top-[85%] z-40 flex w-full flex-col justify-start gap-y-4 rounded-xl bg-white p-3 shadow-lg">
+                              {admins?.map((admin) => {
+                                const fullName = `${admin.first_name} ${admin.last_name}`;
+                                const isSelected = field.value?.includes(
+                                  String(admin.user_id)
+                                );
+                                return (
+                                  <button
+                                    key={admin.user_id}
+                                    className={cn(
+                                      'w-full rounded px-3 py-1 text-start text-xs text-black hover:bg-gray-100',
+                                      isSelected ? 'bg-gray-300' : 'bg-white'
+                                    )}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      const adminId = String(admin.user_id);
+
+                                      if (isSelected) {
+                                        field.onChange(
+                                          field.value.filter(
+                                            (id) => id !== adminId
                                           )
                                         );
                                       } else {
@@ -916,37 +991,59 @@ export const CreateRoleCategory: React.FC = () => {
                                           ...field.value,
                                           adminId
                                         ]);
-
-                                        setSelectedItems((prev: any) => {
-                                          if (!prev.includes(admin.user_id)) {
-                                            return [...prev, admin.user_id];
-                                          }
-                                          return prev;
-                                        });
                                       }
                                     }}
                                     type="button"
                                   >
-                                    {fullName} {/* Display the full name */}
+                                    {fullName}
                                   </button>
                                 );
                               })}
                             </div>
                           )}
-                          <button
-                            className="inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700 "
-                            onClick={toggleDropdown}
-                          >
-                            {isOpen ? (
-                              <ChevronUp className="ml-2 h-6 w-6" />
-                            ) : (
-                              <ChevronDown className="ml-2 h-6 w-6" />
-                            )}
-                          </button>
+
+                          {/* Toggle Button */}
+                          {!admins || admins.length === 0 ? (
+                            <CustomTooltipProvider delayDuration={0}>
+                              <CustomTooltipRoot>
+                                <CustomTooltipTrigger asChild>
+                                  <button
+                                    className={cn(
+                                      'inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700',
+                                      'cursor-not-allowed opacity-50'
+                                    )}
+                                    disabled
+                                  >
+                                    <ChevronDown className="ml-2 h-6 w-6" />
+                                  </button>
+                                </CustomTooltipTrigger>
+                                <CustomTooltipContent>
+                                  No admins registered in the tournament
+                                </CustomTooltipContent>
+                              </CustomTooltipRoot>
+                            </CustomTooltipProvider>
+                          ) : (
+                            <button
+                              className="inline-flex items-center text-lg font-medium text-gray-700"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleDropdown();
+                              }}
+                              type="button"
+                            >
+                              {isOpen ? (
+                                <ChevronUp className="ml-2 h-6 w-6" />
+                              ) : (
+                                <ChevronDown className="ml-2 h-6 w-6" />
+                              )}
+                            </button>
+                          )}
                         </div>
                       </div>
                     </FormControl>
-                    <FormMessage>{errors.assignedAdmins?.message}</FormMessage>
+                    <FormMessage className="w-full text-left">
+                      {errors.assignedAdmins?.message}
+                    </FormMessage>
                   </FormItem>
                 )}
               />
@@ -1018,7 +1115,7 @@ export const CreateRoleCategory: React.FC = () => {
                                   {...field}
                                 />
                               </FormControl>
-                              <FormMessage>
+                              <FormMessage className="w-full text-left">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.subRoleCategoryName?.message
@@ -1043,16 +1140,21 @@ export const CreateRoleCategory: React.FC = () => {
                                   onChange={(e) => {
                                     const value = e.target.value;
                                     const arabicRegex = /^[\u0600-\u06FF\s]+$/;
-                                
-                                    if (value === '' || arabicRegex.test(value)) {
+
+                                    if (
+                                      value === '' ||
+                                      arabicRegex.test(value)
+                                    ) {
                                       field.onChange(value);
                                     } else {
-                                      toast.error('Only Arabic text is allowed for Arabic Sub-Role Category Name'); // Validation feedback
+                                      toast.error(
+                                        'Only Arabic text is allowed for Arabic Sub-Role Category Name'
+                                      ); // Validation feedback
                                     }
                                   }}
                                 />
                               </FormControl>
-                              <FormMessage>
+                              <FormMessage className="w-full text-left">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.arabicSubRoleCategoryName?.message
@@ -1090,7 +1192,7 @@ export const CreateRoleCategory: React.FC = () => {
                                   }}
                                 />
                               </FormControl>
-                              <FormMessage>
+                              <FormMessage className="w-full text-left">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.maxIndividuals?.message
@@ -1105,7 +1207,7 @@ export const CreateRoleCategory: React.FC = () => {
                           control={control}
                           name={`subRoleCategories.${index}.assignedZones`}
                           render={({ field }) => (
-                            <FormItem className="relative  flex  w-full flex-col items-start  rounded-lg bg-white px-3 pb-3 pt-1">
+                            <FormItem className="relative flex flex-col items-start rounded-lg bg-white px-3 pb-3 pt-1">
                               <FormLabel className="text-left font-normal text-gray-500">
                                 Assigned Access Zones
                               </FormLabel>
@@ -1116,94 +1218,41 @@ export const CreateRoleCategory: React.FC = () => {
                                   }
                                   className="flex w-full items-start justify-between gap-2"
                                 >
+                                  {/* Selected Zones Display */}
                                   <div className="flex max-w-full justify-between overflow-y-auto">
-                                    <div
-                                      className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab overflow-y-auto active:cursor-grabbing"
-                                      onMouseDown={(e) => {
-                                        const ele = e.currentTarget;
-                                        const pos = {
-                                          left: ele.scrollLeft,
-                                          x: e.clientX
-                                        };
-
-                                        const mouseMoveHandler = (
-                                          e: MouseEvent
-                                        ) => {
-                                          const dx = e.clientX - pos.x;
-                                          ele.scrollLeft = pos.left - dx;
-                                        };
-
-                                        const mouseUpHandler = () => {
-                                          document.removeEventListener(
-                                            'mousemove',
-                                            mouseMoveHandler
-                                          );
-                                          document.removeEventListener(
-                                            'mouseup',
-                                            mouseUpHandler
-                                          );
-                                        };
-
-                                        document.addEventListener(
-                                          'mousemove',
-                                          mouseMoveHandler
-                                        );
-                                        document.addEventListener(
-                                          'mouseup',
-                                          mouseUpHandler
-                                        );
-                                      }}
-                                    >
+                                    <div className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab overflow-y-auto active:cursor-grabbing">
                                       <div className="flex max-h-[100px] w-full flex-wrap gap-3 overflow-y-auto pb-2 pr-4">
-                                        {selectedRoleItems
-                                          .filter(
-                                            (item) => item.id === fields.id
-                                          )
-                                          .map((item, idx) => (
+                                        {field.value?.map((zoneId) => {
+                                          const zone =
+                                            accessZones?.accessZones?.find(
+                                              (z) =>
+                                                String(z.zone_id) === zoneId
+                                            );
+                                          if (!zone) return null;
+                                          return (
                                             <div
-                                              onClick={() => {
-                                                setSelectedRoleItems((prev) =>
-                                                  prev.filter(
-                                                    (prevItem) =>
-                                                      !(
-                                                        prevItem.name ===
-                                                          item.name &&
-                                                        prevItem.id ===
-                                                          fields.id
-                                                      )
+                                              key={zone.zone_id}
+                                              className="flex items-center"
+                                              onClick={(e) => {
+                                                e.stopPropagation();
+                                                field.onChange(
+                                                  field.value.filter(
+                                                    (id) => id !== zoneId
                                                   )
                                                 );
-
-                                                const zoneId =
-                                                  accessZones?.accessZones?.find(
-                                                    (zone) =>
-                                                      zone.name === item.name
-                                                  )?.zone_id;
-
-                                                if (zoneId) {
-                                                  const currentValue =
-                                                    Array.isArray(field.value)
-                                                      ? field.value
-                                                      : [];
-
-                                                  const updatedZones =
-                                                    currentValue.filter(
-                                                      (id) =>
-                                                        id !== String(zoneId)
-                                                    );
-
-                                                  field.onChange(updatedZones);
-                                                }
                                               }}
-                                              key={idx}
-                                              className="flex items-center"
                                             >
                                               <span
                                                 className="cursor-pointer whitespace-nowrap text-xs"
                                                 style={{
-                                                  backgroundColor: item.color,
+                                                  backgroundColor:
+                                                    zone.access_zone_color ||
+                                                    '#FFFFFF',
                                                   color: getTextColor(
-                                                    String(item.color)
+                                                    String(
+                                                      zone.access_zone_color ||
+                                                        '#FFFFFF'
+                                                    )
                                                   ),
                                                   padding: '4px 8px',
                                                   borderRadius: '4px',
@@ -1214,130 +1263,93 @@ export const CreateRoleCategory: React.FC = () => {
                                                 }}
                                               >
                                                 <TruncatedName
-                                                  name={item.name}
+                                                  name={zone.name}
                                                 />
                                               </span>
                                             </div>
-                                          ))}
+                                          );
+                                        })}
                                       </div>
                                     </div>
                                   </div>
+
+                                  {/* Dropdown Content */}
                                   {openDropdownIndex === index && (
-                                    <div className="absolute left-0 top-[110%] z-40 flex w-full flex-col gap-y-4  rounded-lg bg-white p-4">
-                                      {accessZones?.accessZones?.map(
-                                        (zone, zoneIndex) => {
-                                          const isSelected =
-                                            field.value?.includes(
-                                              String(zone.zone_id)
-                                            );
-
-                                          return (
-                                            <button
-                                              key={zone.zone_id}
-                                              className={cn(
-                                                'relative w-full rounded border px-3 py-1 text-xs font-medium',
-                                                isSelected
-                                                  ? 'border-black'
-                                                  : 'border-transparent'
-                                              )}
-                                              style={{
-                                                backgroundColor:
-                                                  zone.access_zone_color ||
-                                                  '#FFFFFF',
-                                                color: getTextColor(
-                                                  String(
-                                                    zone.access_zone_color ||
-                                                      '#FFFFFF'
-                                                  )
-                                                ),
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                gap: '4px',
-                                                boxShadow:
-                                                  '0 4px 8px rgba(0, 0, 0, 0.15)'
-                                              }}
-                                              onClick={() => {
-                                                setSelectedRoleItems(
-                                                  (prev: any) => {
-                                                    const exists = prev.some(
-                                                      (item: any) =>
-                                                        item.id === fields.id &&
-                                                        item.name === zone.name
-                                                    );
-
-                                                    if (exists) {
-                                                      return prev.filter(
-                                                        (item: any) =>
-                                                          !(
-                                                            item.id ===
-                                                              fields.id &&
-                                                            item.name ===
-                                                              zone.name
-                                                          )
-                                                      );
-                                                    } else {
-                                                      return [
-                                                        ...prev,
-                                                        {
-                                                          id: String(
-                                                            fields?.id
-                                                          ),
-                                                          name: zone.name,
-                                                          color:
-                                                            zone.access_zone_color ||
-                                                            '#FFFFFF',
-                                                          index: zoneIndex + 1
-                                                        }
-                                                      ];
-                                                    }
-                                                  }
-                                                );
-
-                                                const zoneId = String(
-                                                  zone.zone_id
-                                                );
-
-                                                if (isSelected) {
-                                                  field.onChange(
-                                                    field.value.filter(
-                                                      (id) => id !== zoneId
-                                                    )
-                                                  );
-                                                } else {
-                                                  field.onChange([
-                                                    ...(field.value || []),
-                                                    zoneId
-                                                  ]);
-                                                }
-                                                setOpenDropdowns((prev) => ({
-                                                  ...prev,
-                                                  [index]: false
-                                                }));
-                                              }}
-                                              type="button"
-                                            >
-                                              {zone.name}
-                                              {isSelected && (
-                                                <span
-                                                  className="absolute right-1 top-1 cursor-pointer text-red-500"
-                                                  style={{ fontSize: '12px' }}
-                                                >
-                                                  ✖
-                                                </span>
-                                              )}
-                                            </button>
+                                    <div className="absolute left-0 top-[110%] z-40 flex w-full flex-col gap-y-4 rounded-lg bg-white p-4 shadow-lg">
+                                      {accessZones?.accessZones?.map((zone) => {
+                                        const isSelected =
+                                          field.value?.includes(
+                                            String(zone.zone_id)
                                           );
-                                        }
-                                      )}
+                                        return (
+                                          <button
+                                            key={zone.zone_id}
+                                            className={cn(
+                                              'relative w-full rounded border px-3 py-1 text-xs font-medium hover:opacity-80',
+                                              isSelected
+                                                ? 'border-black'
+                                                : 'border-transparent'
+                                            )}
+                                            style={{
+                                              backgroundColor:
+                                                zone.access_zone_color ||
+                                                '#FFFFFF',
+                                              color: getTextColor(
+                                                String(
+                                                  zone.access_zone_color ||
+                                                    '#FFFFFF'
+                                                )
+                                              ),
+                                              display: 'flex',
+                                              alignItems: 'center',
+                                              gap: '4px',
+                                              boxShadow:
+                                                '0 4px 8px rgba(0, 0, 0, 0.15)'
+                                            }}
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+
+                                              if (isSelected) {
+                                                field.onChange(
+                                                  field.value.filter(
+                                                    (id) =>
+                                                      id !==
+                                                      String(zone.zone_id)
+                                                  )
+                                                );
+                                              } else {
+                                                field.onChange([
+                                                  ...field.value,
+                                                  String(zone.zone_id)
+                                                ]);
+                                              }
+                                            }}
+                                            type="button"
+                                          >
+                                            {zone.name}
+                                            {isSelected && (
+                                              <span
+                                                className="absolute right-1 top-1 cursor-pointer text-red-500"
+                                                style={{ fontSize: '12px' }}
+                                              >
+                                                ✖
+                                              </span>
+                                            )}
+                                          </button>
+                                        );
+                                      })}
                                     </div>
                                   )}
 
+                                  {/* Toggle Button */}
                                   <button
-                                    className="inline-flex items-center  text-lg font-medium text-gray-700"
-                                    onClick={() => {
+                                    className="inline-flex items-center text-lg font-medium text-gray-700"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
                                       toggleSubRoleDropdown(index);
                                       toggleDropdowns(index);
                                     }}
+                                    type="button"
                                   >
                                     {openDropdowns[index] ? (
                                       <ChevronUp className="ml-2 h-6 w-6" />
@@ -1347,7 +1359,7 @@ export const CreateRoleCategory: React.FC = () => {
                                   </button>
                                 </div>
                               </FormControl>
-                              <FormMessage>
+                              <FormMessage className="w-full text-left">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.assignedZones?.message
@@ -1452,6 +1464,7 @@ export const CreateRoleCategory: React.FC = () => {
                                       onClick={() => {
                                         setNoResults(index);
                                         setIsDropDown('name');
+                                        setFilteredUsers(supervisors);
                                       }}
                                     >
                                       {dropDown === 'name' &&
@@ -1463,7 +1476,7 @@ export const CreateRoleCategory: React.FC = () => {
                                     </button>
                                   </div>
                                 </FormControl>
-                                <FormMessage>
+                                <FormMessage className="w-full text-left">
                                   {
                                     errors.subRoleCategories?.[index]
                                       ?.supervisorName?.message
@@ -1570,6 +1583,7 @@ export const CreateRoleCategory: React.FC = () => {
                                       onClick={() => {
                                         setNoResults(index);
                                         setIsDropDown('email');
+                                        setFilteredUsers(supervisors);
                                       }}
                                     >
                                       {dropDown === 'email' &&
@@ -1581,7 +1595,7 @@ export const CreateRoleCategory: React.FC = () => {
                                     </button>
                                   </div>
                                 </FormControl>
-                                <FormMessage>
+                                <FormMessage className="w-full text-left">
                                   {
                                     errors.subRoleCategories?.[index]
                                       ?.supervisorEmail?.message
@@ -1786,7 +1800,7 @@ export const CreateRoleCategory: React.FC = () => {
                     </Button>
                     <Button
                       className="bg-maroon text-white"
-                      onClick={nextStep}
+                      onClick={handleNextStep}
                       disabled={isPending || isCreatingSubRole}
                     >
                       {isCreatingSubRole ? <ButtonLoader /> : 'Next'}
@@ -1796,7 +1810,7 @@ export const CreateRoleCategory: React.FC = () => {
                 {currentStep === 0 && (
                   <Button
                     className="bg-maroon text-white"
-                    onClick={nextStep}
+                    onClick={handleNextStep}
                     disabled={isPending}
                   >
                     {isPending ? <ButtonLoader /> : 'Next'}
@@ -1851,7 +1865,9 @@ export const CreateRoleCategory: React.FC = () => {
                 min={1}
                 max={3}
                 step={0.1}
-                onValueChange={(value: React.SetStateAction<number>[]) => setZoom(value[0])}
+                onValueChange={(value: React.SetStateAction<number>[]) =>
+                  setZoom(value[0])
+                }
                 className="mt-2 bg-maroon hover:bg-darkmaroon"
               />
             </div>
@@ -1862,7 +1878,9 @@ export const CreateRoleCategory: React.FC = () => {
                 min={0}
                 max={360}
                 step={1}
-                onValueChange={(value: React.SetStateAction<number>[]) => setRotation(value[0])}
+                onValueChange={(value: React.SetStateAction<number>[]) =>
+                  setRotation(value[0])
+                }
                 className="mt-2"
               />
             </div>
