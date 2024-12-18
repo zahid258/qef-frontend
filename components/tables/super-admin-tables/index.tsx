@@ -401,7 +401,7 @@ const SuperAdminTable = ({
                   } `}
                 >
                   <td className="p-4">
-                    <Checkbox />
+                    <Checkbox disabled/>
                   </td>
                   <td className="p-4 text-black">{`${admin.first_name} ${admin.last_name}`}</td>
                   <td className="p-4 text-black">{admin.email}</td>
