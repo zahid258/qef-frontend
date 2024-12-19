@@ -8,69 +8,31 @@ import {
   ChevronRight,
   Printer
 } from 'lucide-react';
-import {
-  useSession
-} from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import {
-  useRouter
-} from 'next/navigation';
-import React, {
-  useEffect,
-  useState
-} from 'react';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import {
-  CustomUser
-} from '@/auth.config';
+import { CustomUser } from '@/auth.config';
 import FloatingMenuUser from '@/components/floating-menu-user';
 import DisableUserModal from '@/components/modal/disable-user-model';
 import EnableUserModal from '@/components/modal/enable-user-modal';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
-import {
-  Badge
-} from '@/components/ui/badge';
-import {
-  Checkbox
-} from '@/components/ui/checkbox';
-import {
-  Table,
-  TableHeaders
-} from '@/components/ui/table';
-import {
-  Tabs,
-  TabsList,
-  TabsTrigger
-} from '@/components/ui/tabs';
-import {
-  useTournament
-} from '@/context/TournamentContext';
-import {
-  BadgeTemplate
-} from '@/interface/badges/getBadgeTemplates';
-import {
-  IUser
-} from '@/interface/role-categories/getRoleCategories';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Table, TableHeaders } from '@/components/ui/table';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useTournament } from '@/context/TournamentContext';
+import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
 import NotPrinted from '@/public/notPrint.svg';
-import {
-  useDeleteAdminUser
-} from '@/react-query/hooks/admin/useDeleteAdmin';
-import {
-  useEnableDisableAdminUser
-} from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import {
-  useGetAllBadgeTemplates
-} from '@/react-query/hooks/badges/useGetBadgeTemplates';
-import {
-  useGetAllUsers
-} from '@/react-query/hooks/users/useGetAllUsers';
-import {
-  useUpdateUserProfile
-} from '@/react-query/hooks/users/useUpdateUserProfile';
-import {
-  hasPermission
-} from '@/utils/hasPermission';
+import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
+import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
+import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
+import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
+import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
+import { hasPermission } from '@/utils/hasPermission';
 import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
@@ -128,6 +90,8 @@ const UserTable: React.FC<UserTableProps> = ({
   const [selectedTemplate, setSelectedTemplate] = useState<
     BadgeTemplate | undefined
   >();
+  const [pageSize] = useState(10); // Default items per page
+  const [paginatedData, setPaginatedData] = useState<IUser[]>([]);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -188,7 +152,7 @@ const UserTable: React.FC<UserTableProps> = ({
     user?.role == 'Admin'
       ? {
           token,
-          page: currentPage,
+          // page: currentPage,
           search: debouncedSearchText,
           tournamentId: String(tournamentId),
           roleCategoryId: String(filters.roleCategoryId),
@@ -199,7 +163,7 @@ const UserTable: React.FC<UserTableProps> = ({
         }
       : {
           token,
-          page: currentPage,
+          // page: currentPage,
           search: debouncedSearchText,
           tournamentId: String(tournamentId),
           roleCategoryId: String(filters.roleCategoryId),
@@ -209,8 +173,16 @@ const UserTable: React.FC<UserTableProps> = ({
         }
   );
 
+  useEffect(() => {
+    if (data?.data) {
+      const start = (currentPage - 1) * pageSize;
+      const end = start + pageSize;
+      setPaginatedData(data.data.slice(start, end));
+    }
+  }, [data, currentPage, pageSize]);
+
   // Handle pagination
-  const totalPages = data ? Math.ceil(data.total / data.limit) : 0;
+  const totalPages = Math.ceil((data?.data.length || 0) / pageSize);
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
@@ -219,21 +191,6 @@ const UserTable: React.FC<UserTableProps> = ({
   const handleNextPage = () => {
     if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
-
-  const openVerifyIdentityModal = (userId: string) => {
-    setSelectedUserId(userId);
-    setIsVerifyModalOpen(true);
-  };
-
-  const usersToDisplay = data
-    ? data.data
-        .slice()
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        )
-        .slice((currentPage - 1) * 10, currentPage * 10)
-    : [];
 
   const handleConfirmDisableUser = async () => {
     if (!userId) {
@@ -289,7 +246,7 @@ const UserTable: React.FC<UserTableProps> = ({
     }
     setIsSelectAll(checked);
     setSelectedUserIds(
-      new Set(checked ? usersToDisplay.map((user) => user.userId) : [])
+      new Set(checked ? paginatedData.map((user) => user.userId) : [])
     );
   };
 
@@ -311,7 +268,7 @@ const UserTable: React.FC<UserTableProps> = ({
         newSelected.delete(userId);
       }
 
-      const allCurrentUsersSelected = usersToDisplay.every((user) =>
+      const allCurrentUsersSelected = paginatedData.every((user) =>
         newSelected.has(user.userId)
       );
       setIsSelectAll(allCurrentUsersSelected);
@@ -397,6 +354,11 @@ const UserTable: React.FC<UserTableProps> = ({
     } else {
       toast.error('User does not have permission to update collection status');
     }
+  };
+
+  const openVerifyIdentityModal = (userId: string) => {
+    setSelectedUserId(userId);
+    setIsVerifyModalOpen(true);
   };
 
   return (
@@ -501,14 +463,14 @@ const UserTable: React.FC<UserTableProps> = ({
           ]}
         />
         <tbody className="overflow-hidden">
-          {usersToDisplay.length === 0 ? (
+          {paginatedData.length === 0 ? (
             <tr className="border-t">
               <td colSpan={8} className="p-3  text-center text-gray-400">
                 No available people.
               </td>
             </tr>
           ) : (
-            usersToDisplay.map((user, index) => (
+            paginatedData.map((user, index) => (
               <tr
                 key={String(user.userId)}
                 className={`border-t border-gray-300 hover:bg-gray-100 ${
@@ -608,10 +570,17 @@ const UserTable: React.FC<UserTableProps> = ({
                 <td className="p-3 text-center">
                   <Checkbox
                     checked={user.collected}
-                    disabled={role !== 'Super Admin' && role !== 'Admin' || user.printCount === 0}
+                    disabled={
+                      (role !== 'Super Admin' && role !== 'Admin') ||
+                      user.printCount === 0
+                    }
                     className={`h-[24px] w-[24px] rounded border border-gray-300 ${
                       user.collected ? '!bg-gold' : 'bg-none'
-                    } ${role === 'Super Admin' || role === 'Admin' ? 'cursor-pointer' : 'cursor-not-allowed opacity-60'}`}
+                    } ${
+                      role === 'Super Admin' || role === 'Admin'
+                        ? 'cursor-pointer'
+                        : 'cursor-not-allowed opacity-60'
+                    }`}
                     aria-label="User collected status indicator"
                     onCheckedChange={() => handleCollectionStatusChange(user)}
                   />
