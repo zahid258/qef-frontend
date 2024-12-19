@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
@@ -24,9 +24,16 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
   setSelectedType,
   roleCategories
 }) => {
-  const [selectedFormat, setSelectedFormat] = useState<'pdf' | 'csv' | 'excel'>(
-    'pdf'
-  );
+  const [selectedFormat, setSelectedFormat] = useState<'pdf' | 'csv' | 'excel'>('pdf');
+
+  // Set selectedType when reportLabel changes
+  useEffect(() => {
+    if (reportLabel === 'Access Zone' && selectedType === undefined) {
+      setSelectedType(1); // Default to 'General Access' if Access Zone is selected
+    } else if (reportLabel === 'Role Category' && selectedType === undefined) {
+      setSelectedType(0); // Default to 0 or any appropriate default for Role Category
+    }
+  }, [reportLabel, selectedType, setSelectedType]);
 
   const handleFormatChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const format = event.target.value as 'pdf' | 'csv' | 'excel';
@@ -57,7 +64,7 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
           <div className="mb-4">
             <label className="text-gray-500">Select {reportLabel}</label>
             <select
-              defaultValue={selectedType}
+              value={selectedType}
               onChange={(event) => {
                 setSelectedType(+event.target.value);
               }}
