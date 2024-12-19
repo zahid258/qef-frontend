@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
@@ -48,27 +48,21 @@ const TournamentTable = ({
 
   const { data, isLoading } = useGetAllTournaments(token, userId, role);
 
-  const { mutateAsync: updateTourment, isSuccess } = useUpdateTournament();
+  const { mutateAsync: updateTourment } = useUpdateTournament();
 
-  const {
-    mutate: deleteTournament,
-    isError: deleteError,
-    isSuccess: deleteSuccess
-  } = useDeleteTournament();
+  const { mutateAsync: deleteTournament } = useDeleteTournament();
 
-  const handleDeleteTournament = () => {
-    deleteTournament({ token, tournamentId: selectedTournamentId || '' });
-  };
-
-  useEffect(() => {
-    if (deleteError) {
-      toast.error('Failed to delete tournament.');
-    }
-
-    if (deleteSuccess) {
+  const handleDeleteTournament = async () => {
+    try {
+      await deleteTournament({
+        token,
+        tournamentId: selectedTournamentId || ''
+      });
       toast.success('Tournament deleted successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
     }
-  }, [deleteError, deleteSuccess]);
+  };
 
   const totalPages = Math.ceil((data?.tournaments.length || 0) / 10);
 
@@ -97,15 +91,15 @@ const TournamentTable = ({
     if (selectedTournament?.tournament_id && status) {
       selectedTournament.status = status;
 
-      await updateTourment({ ...selectedTournament, token });
+      try {
+        await updateTourment({ ...selectedTournament, token });
+
+        toast.success('Tournament status updated successfully');
+      } catch (error: any) {
+        toast.error(error.message);
+      }
     }
   };
-
-  useEffect(() => {
-    if (isSuccess) {
-      toast.success('Tournament status updated successfully');
-    }
-  }, [isSuccess]);
 
   const sortedTournaments =
     data?.tournaments.sort(

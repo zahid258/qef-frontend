@@ -39,7 +39,7 @@ const CreateTournamentForm = () => {
   const token = user?.token;
 
   const {
-    mutate: createTournament,
+    mutateAsync: createTournament,
     isPending,
     isSuccess
   } = useCreateTournament();
@@ -100,7 +100,7 @@ const CreateTournamentForm = () => {
     return newErrors;
   };
 
-  const handleCreateTournament = () => {
+  const handleCreateTournament = async () => {
     const val = validateForm();
 
     if (Object.keys(val).length > 0) {
@@ -138,7 +138,11 @@ const CreateTournamentForm = () => {
       status: 'active'
     };
 
-    createTournament({ ...requestBody, token });
+    try {
+      await createTournament({ ...requestBody, token });
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
   };
 
   useEffect(() => {
@@ -260,8 +264,9 @@ const CreateTournamentForm = () => {
               );
 
               // Prevent multiple consecutive special characters
-              const cleanedLocation = updatedLocation.replace(/[-,\s]+/g, (match) =>
-                match.length > 1 ? match[0] : match
+              const cleanedLocation = updatedLocation.replace(
+                /[-,\s]+/g,
+                (match) => (match.length > 1 ? match[0] : match)
               );
 
               setLocation(cleanedLocation);
@@ -271,10 +276,14 @@ const CreateTournamentForm = () => {
               }
 
               // Validate format
-              if (cleanedLocation && !/^[a-zA-Z0-9].*[a-zA-Z0-9]$/.test(cleanedLocation)) {
-                setErrors((prev) => ({ 
-                  ...prev, 
-                  location: 'Location must start and end with a letter or number' 
+              if (
+                cleanedLocation &&
+                !/^[a-zA-Z0-9].*[a-zA-Z0-9]$/.test(cleanedLocation)
+              ) {
+                setErrors((prev) => ({
+                  ...prev,
+                  location:
+                    'Location must start and end with a letter or number'
                 }));
               }
             }}
