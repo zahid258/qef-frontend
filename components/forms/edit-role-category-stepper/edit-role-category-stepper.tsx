@@ -16,6 +16,7 @@ import {
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronDown, ChevronUp, MinusIcon, PlusIcon } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -24,6 +25,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Cropper from 'react-easy-crop';
 import { useFieldArray, useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+import { z } from 'zod';
 import { CustomUser } from '@/auth.config';
 import ButtonLoader from '@/components/loaders/ButtonLoader';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
@@ -64,8 +66,8 @@ import { useGetRoleCategoryDetails } from '@/react-query/hooks/roleCategories/us
 import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervisors';
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
-import { validateEmail } from '@/utils/validateEmail';
 import 'react-phone-input-2/lib/style.css';
+import { CustomTooltipContent, CustomTooltipProvider, CustomTooltipRoot, CustomTooltipTrigger } from "@/components/ui/custom-tooltip";
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -106,7 +108,25 @@ export const EditRoleCategory: React.FC = () => {
       assignedAdmins: [],
       subRoleCategories: []
     },
-    mode: 'onChange'
+    mode: 'onChange',
+    resolver: zodResolver(
+      z.object({
+        englishRoleName: z.string().min(1, { message: 'English role name is required' }),
+        arabicRoleName: z.string().optional(),
+        assignedAdmins: z.array(z.string()).optional(),
+        subRoleCategories: z.array(
+          z.object({
+            subRoleCategoryId: z.string(),
+            subRoleCategoryName: z.string().min(1, { message: 'English name is required' }),
+            arabicSubRoleCategoryName: z.string().optional(),
+            maxIndividuals: z.number().min(1, { message: 'Maximum individuals must be greater than 0' }),
+            supervisorName: z.string().optional(),
+            supervisorEmail: z.string().email({ message: 'Invalid email format' }).optional(),
+            assignedZones: z.array(z.string()).min(1, { message: 'At least one access zone must be assigned' })
+          })
+        )
+      })
+    )
   });
 
   const { reset } = form;
@@ -163,7 +183,6 @@ export const EditRoleCategory: React.FC = () => {
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
-  const role = user?.role;
 
   const { data: roleCategoryDetails } = useGetRoleCategoryDetails({
     token,
@@ -342,7 +361,7 @@ export const EditRoleCategory: React.FC = () => {
     if (formError) {
       toast.error('Failed to update registration form.');
     }
-  }, [formSuccess, formError]);
+  }, [formSuccess, formError, router]);
 
   const handleUpdateForm = async () => {
     await updateForm({
@@ -354,8 +373,31 @@ export const EditRoleCategory: React.FC = () => {
 
   const nextStep = async () => {
     if (currentStep === 0) {
-      const { englishRoleName, arabicRoleName, assignedAdmins } =
-        form.getValues();
+      // Validate step 0 fields
+      const result = await form.trigger('englishRoleName');
+      
+      if (!result) {
+        toast.error('Please fix the validation errors before proceeding');
+        // Scroll to the first error field and open dropdown if needed
+        const errorField = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+
+        if (errorField) {
+          errorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          // If the error is in a dropdown field (assigned admins or zones), open the dropdown
+          const parentFormItem = errorField.closest('.relative');
+
+          if (parentFormItem) {
+            const dropdownButton = parentFormItem.querySelector<HTMLButtonElement>('button');
+
+            if (dropdownButton) {
+              dropdownButton.click(); // Open the dropdown
+            }
+          }
+        }
+        return;
+      }
+
+      const { englishRoleName, arabicRoleName, assignedAdmins } = form.getValues();
 
       try {
         await editRoleCategory({
@@ -371,31 +413,40 @@ export const EditRoleCategory: React.FC = () => {
         toast.error(err?.message);
       }
     } else if (currentStep === 1) {
-      const { subRoleCategories } = form.getValues();
+      // Validate all sub role fields
+      const promises = fields.map((_, index) => 
+        form.trigger([
+          `subRoleCategories.${index}.subRoleCategoryName` as const,
+          `subRoleCategories.${index}.maxIndividuals` as const,
+          `subRoleCategories.${index}.assignedZones` as const
+        ])
+      );
+      
+      const results = await Promise.all(promises);
+      const isValid = results.every(result => result);
+      
+      if (!isValid) {
+        toast.error('Please fix the validation errors before proceeding');
+        // Scroll to the first error field and open dropdown if needed
+        const errorField = document.querySelector<HTMLElement>('[aria-invalid="true"]');
 
-      // Validate sub-role categories
-      for (const subRole of subRoleCategories) {
-        // const [firstName, lastName = ''] = subRole.supervisorName.split(' ');
+        if (errorField) {
+          errorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          // If the error is in a dropdown field (assigned admins or zones), open the dropdown
+          const parentFormItem = errorField.closest('.relative');
 
-        // Validate supervisor email
-        if (
-          subRole.supervisorEmail &&
-          !validateEmail(subRole.supervisorEmail)
-        ) {
-          toast.error(
-            `Invalid email format for supervisor in sub-role: ${subRole.subRoleCategoryName}`
-          );
-          return; // Stop execution on invalid email
+          if (parentFormItem) {
+            const dropdownButton = parentFormItem.querySelector<HTMLButtonElement>('button');
+
+            if (dropdownButton) {
+              dropdownButton.click(); // Open the dropdown
+            }
+          }
         }
-
-        // Validate assigned zones
-        if (!subRole.assignedZones || subRole.assignedZones.length === 0) {
-          toast.error(
-            `Access zones are required for sub-role: ${subRole.subRoleCategoryName}`
-          );
-          return; // Stop execution on missing access zones
-        }
+        return;
       }
+
+      const { subRoleCategories } = form.getValues();
 
       // Prepare valid sub-role data
       const subRoleData = subRoleCategories.map((subRole) => {
@@ -942,7 +993,9 @@ export const EditRoleCategory: React.FC = () => {
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage>{errors.englishRoleName?.message}</FormMessage>
+                    <FormMessage className="text-left w-full">
+                      {errors.englishRoleName?.message}
+                    </FormMessage>
                   </FormItem>
                 )}
               />
@@ -974,7 +1027,9 @@ export const EditRoleCategory: React.FC = () => {
                         }}
                       />
                     </FormControl>
-                    <FormMessage>{errors.arabicRoleName?.message}</FormMessage>
+                    <FormMessage className="text-left w-full">
+                      {errors.arabicRoleName?.message}
+                    </FormMessage>
                   </FormItem>
                 )}
               />
@@ -991,10 +1046,14 @@ export const EditRoleCategory: React.FC = () => {
                     <FormControl>
                       <div ref={dropdownRef}>
                         <div className="flex items-start justify-between">
-                          <div className="flex max-w-full justify-between overflow-y-auto">
+                          <div className={cn(
+                            "flex max-w-full justify-between overflow-y-auto",
+                            (!admins || admins.length === 0) && "opacity-50"
+                          )}>
                             <div
-                              className="scrollbar-thin scrollbar-thumb-gray-400  scrollbar-track-gray-200 max-h-[150px] w-full cursor-grab overflow-y-auto active:cursor-grabbing"
+                              className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[150px] w-full cursor-grab overflow-y-auto active:cursor-grabbing"
                               onMouseDown={(e) => {
+                                if (!admins || admins.length === 0) return;
                                 const ele = e.currentTarget;
                                 const pos = {
                                   left: ele.scrollLeft,
@@ -1143,21 +1202,43 @@ export const EditRoleCategory: React.FC = () => {
                               })}
                             </div>
                           )}
-                          <button
-                            className=" z-50 inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700 "
-                            onClick={toggleDropdown}
-                            disabled={role === 'Admin'}
-                          >
-                            {isOpen ? (
-                              <ChevronUp className="ml-2 h-6 w-6" />
-                            ) : (
-                              <ChevronDown className="ml-2 h-6 w-6" />
-                            )}
-                          </button>
+                          {(!admins || admins.length === 0) ? (
+                            <CustomTooltipProvider delayDuration={0}>
+                              <CustomTooltipRoot>
+                                <CustomTooltipTrigger asChild>
+                                  <button
+                                    className={cn(
+                                      "inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700",
+                                      "cursor-not-allowed opacity-50"
+                                    )}
+                                    disabled
+                                  >
+                                    <ChevronDown className="ml-2 h-6 w-6" />
+                                  </button>
+                                </CustomTooltipTrigger>
+                                <CustomTooltipContent>
+                                  No admins registered in the tournament
+                                </CustomTooltipContent>
+                              </CustomTooltipRoot>
+                            </CustomTooltipProvider>
+                          ) : (
+                            <button
+                              className="inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700"
+                              onClick={toggleDropdown}
+                            >
+                              {isOpen ? (
+                                <ChevronUp className="ml-2 h-6 w-6" />
+                              ) : (
+                                <ChevronDown className="ml-2 h-6 w-6" />
+                              )}
+                            </button>
+                          )}
                         </div>
                       </div>
                     </FormControl>
-                    <FormMessage>{errors.assignedAdmins?.message}</FormMessage>
+                    <FormMessage className="text-left w-full">
+                      {errors.assignedAdmins?.message}
+                    </FormMessage>
                   </FormItem>
                 )}
               />
@@ -1236,7 +1317,7 @@ export const EditRoleCategory: React.FC = () => {
                                   {...field}
                                 />
                               </FormControl>
-                              <FormMessage>
+                              <FormMessage className="text-left w-full">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.subRoleCategoryName?.message
@@ -1275,7 +1356,7 @@ export const EditRoleCategory: React.FC = () => {
                                   }}
                                 />
                               </FormControl>
-                              <FormMessage>
+                              <FormMessage className="text-left w-full">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.arabicSubRoleCategoryName?.message
@@ -1313,7 +1394,7 @@ export const EditRoleCategory: React.FC = () => {
                                   }}
                                 />
                               </FormControl>
-                              <FormMessage>
+                              <FormMessage className="text-left w-full">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.maxIndividuals?.message
@@ -1410,8 +1491,7 @@ export const EditRoleCategory: React.FC = () => {
 
                                                   const updatedZones =
                                                     currentValue.filter(
-                                                      (id) =>
-                                                        id !== String(zoneId)
+                                                      (id) => id !== String(zoneId)
                                                     );
 
                                                   field.onChange(updatedZones);
@@ -1561,7 +1641,7 @@ export const EditRoleCategory: React.FC = () => {
                                   </button>
                                 </div>
                               </FormControl>
-                              <FormMessage>
+                              <FormMessage className="text-left w-full">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.assignedZones?.message
@@ -1677,7 +1757,7 @@ export const EditRoleCategory: React.FC = () => {
                                     </button>
                                   </div>
                                 </FormControl>
-                                <FormMessage>
+                                <FormMessage className="text-left w-full">
                                   {
                                     errors.subRoleCategories?.[index]
                                       ?.supervisorName?.message
@@ -1778,32 +1858,6 @@ export const EditRoleCategory: React.FC = () => {
                                           )}
                                         </ul>
                                       )}
-                                    {dropDown === 'email' &&
-                                      noResults === index &&
-                                      filteredUsers &&
-                                      filteredUsers.length > 0 && (
-                                        <ul
-                                          ref={ulRef}
-                                          className="absolute z-40 mt-1 max-h-40 w-full overflow-y-auto rounded-lg border bg-white shadow-lg"
-                                        >
-                                          {filteredUsers.map((user, idx) => (
-                                            <li
-                                              key={idx}
-                                              className="cursor-pointer p-2 text-left text-black hover:bg-gray-100"
-                                              onClick={() =>
-                                                handleSelectUser(user, index)
-                                              }
-                                            >
-                                              {user?.email}
-                                            </li>
-                                          ))}
-                                          {filteredUsers.length === 0 && (
-                                            <li className="p-2 text-gray-500">
-                                              No Individual found
-                                            </li>
-                                          )}
-                                        </ul>
-                                      )}
                                     <button
                                       className=" absolute  right-3 top-2  inline-flex items-center  text-lg font-medium text-gray-700"
                                       onClick={() => {
@@ -1821,7 +1875,7 @@ export const EditRoleCategory: React.FC = () => {
                                     </button>
                                   </div>
                                 </FormControl>
-                                <FormMessage>
+                                <FormMessage className="text-left w-full">
                                   {
                                     errors.subRoleCategories?.[index]
                                       ?.supervisorEmail?.message

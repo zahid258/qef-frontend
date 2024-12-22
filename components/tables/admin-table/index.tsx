@@ -277,7 +277,7 @@ const AdminTable = ({
           </Button>
         </div>
       </div>
-      <div className="w-full rounded-xl bg-white p-5">
+      <div className="h-[92vh] w-full overflow-auto rounded-xl bg-white p-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-1">
@@ -351,7 +351,7 @@ const AdminTable = ({
                   }`}
                 >
                   <td className="p-4" onClick={() => onDetailClick(admin)}>
-                    <Checkbox />
+                    <Checkbox disabled />
                   </td>
                   <td
                     className="p-4 text-black"
@@ -411,7 +411,7 @@ const AdminTable = ({
                           <Edit className="h-4 w-4" />
                           <span>Edit</span>
                         </DropdownMenuItem>
-                        
+
                         {admin.status === 'disabled' && (
                           <DropdownMenuItem
                             onClick={() => handleEnableAdmin(admin.user_id)}
@@ -421,7 +421,7 @@ const AdminTable = ({
                             <span>Enable Admin</span>
                           </DropdownMenuItem>
                         )}
-                        
+
                         {admin.status === 'approved' && (
                           <DropdownMenuItem
                             onClick={() => handleDisableAdmin(admin.user_id)}
@@ -448,7 +448,9 @@ const AdminTable = ({
 
                         {admin.status === 'disabled' && (
                           <DropdownMenuItem
-                            onClick={() => openVerifyIdentityModal(admin.user_id)}
+                            onClick={() =>
+                              openVerifyIdentityModal(admin.user_id)
+                            }
                             className="flex items-center space-x-2"
                           >
                             <Trash className="h-4 w-4" />
