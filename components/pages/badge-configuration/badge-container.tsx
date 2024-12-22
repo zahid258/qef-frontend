@@ -103,7 +103,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     justify-content: center;
     background-color: #F5C54B;
     font-size: ${scale * 5}rem;
-    height: ${270 * scale}px;
+    height:180px;
     width: 55%;
     padding: ${8 * scale}px;
     color: white;
@@ -187,12 +187,12 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                           user.profileImage
                         }" alt="Profile" style="
                           width: 100%;
-                          height: ${220 * scale}px;
+                          height:170px;
                           object-fit: cover;
                         " />`
                       : `<div class="profile-image" style="
                           width: 100%;
-                          height: ${220 * scale}px;
+                          height:170px;
                           background-color: #6b7280;
                           display: flex;
                           align-items: center;
@@ -411,7 +411,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     justify-content: center;
     background-color: #F5C54B;
     font-size: ${scale * 5}rem;
-    height: ${270 * scale}px;
+ height:180px;
     width: 55%;
     padding: ${8 * scale}px;
     color: white;
@@ -483,12 +483,12 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                           user.profileImage
                         }" alt="Profile" style="
                           width: 100%;
-                          height: ${220 * scale}px;
+                          height: 170px;
                           object-fit: cover;
                         " />`
                       : `<div class="profile-image" style="
                           width: 100%;
-                          height: ${220 * scale}px;
+                          height: 170px;
                           background-color: #6b7280;
                           display: flex;
                           align-items: center;

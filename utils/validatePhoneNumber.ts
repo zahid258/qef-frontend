@@ -1,6 +1,6 @@
 import toast from 'react-hot-toast';
 
-export const validatePhoneNumber = (phoneNumber: string, countryCode: string): boolean => {
+export const validatePhoneNumber = (phoneNumber: string): boolean => {
   const cleanNumber = phoneNumber.replace(/\D/g, '');
 
   if (!cleanNumber.trim()) {
@@ -8,7 +8,7 @@ export const validatePhoneNumber = (phoneNumber: string, countryCode: string): b
     return false;
   }
 
-  if (countryCode === '974') {
+  if (cleanNumber.startsWith('974')) {
     const actualNumber = cleanNumber.startsWith('974') 
       ? cleanNumber.slice(3) 
       : cleanNumber;

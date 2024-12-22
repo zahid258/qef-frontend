@@ -1634,11 +1634,7 @@ export const CreateRoleCategory: React.FC = () => {
                         });
 
                         setSelectedSubRole([]);
-
-                        const updatedFields = fields.filter(
-                          (_, index) => !selectedSubRole.includes(index)
-                        );
-                        form.setValue('subRoleCategories', updatedFields);
+                      
                       }}
                       disabled={selectedSubRole.length === 0}
                     >
