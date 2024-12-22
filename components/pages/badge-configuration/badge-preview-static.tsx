@@ -101,9 +101,8 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                           className="flex min-w-[120px] items-center justify-center bg-gray-500 p-1 text-xs"
                           style={{
                             
-                            fontSize:
-                              selectedSize === 'A7' ? '0.6rem' : '0.75rem',
-                            padding: selectedSize === 'A7' ? '4px' : '8px'
+                            fontSize: '0.75rem',
+                            padding: '12px',
                           }}
                         >
                           Access Zone
@@ -125,8 +124,8 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                     <div
                       className="relative mx-auto  mb-1 flex items-center justify-center border bg-gray-500 text-black"
                       style={{
-                        height: '160px',
-                        width: '160px'
+                        height: '153.3px',
+                        width: '195px'
                       }}
                     >
                       <span>Uploaded Image</span>
