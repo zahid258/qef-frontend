@@ -96,7 +96,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   ${
     user?.accessZones?.some((zone) => zone.name === 'Infinity')
       ? `
-<div 
+<div
   style="
     display: flex;
     align-items: center;
@@ -110,11 +110,11 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     font-weight: bold;
   "
 >
-<img 
-  src="/infinity.svg" 
-  alt="Infinity" 
-  width="${100 * scale}" 
-  height="${100 * scale}" 
+<img
+  src="/infinity.svg"
+  alt="Infinity"
+  width="${100 * scale}"
+  height="${100 * scale}"
   style="
     filter: invert(1) brightness(10);
     width: ${100 * scale}px;
@@ -139,9 +139,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           padding: ${scale * 8}px;
           font-size: ${scale * 0.75}rem;
           color: ${getTextColor(zone.access_zone_color || '#FFFFFF')};
-          background-color: ${zone.icon ? 'transparent' : zone.access_zone_color || '#FFFFFF'};
+          background-color: ${
+            zone.icon ? 'transparent' : zone.access_zone_color || '#FFFFFF'
+          };
         ">
- ${zone.icon ? `
+ ${
+   zone.icon
+     ? `
   <div style="
     position: absolute;
     inset: 0;
@@ -153,15 +157,18 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     <span style="
       position: absolute;
       inset: 0;
-      background-color: ${getTextColor(zone.access_zone_color || '#FFFFFF') === '#FFFFFF' 
-        ? 'rgba(0, 0, 0, 0.4)' 
-        : 'rgba(255, 255, 255, 0.4)'};
+      background-color: ${
+        getTextColor(zone.access_zone_color || '#FFFFFF') === '#FFFFFF'
+          ? 'rgba(0, 0, 0, 0.4)'
+          : 'rgba(255, 255, 255, 0.4)'
+      };
     "></span>
     <span style="position: relative;">
       ${zone.abbreviation}
     </span>
   </span>
-` : `
+`
+     : `
   <div style="
     position: absolute;
     inset: 0;
@@ -170,7 +177,8 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   <span style="position: relative; z-index: 10;">
     ${zone.abbreviation}
   </span>
-  `}
+  `
+ }
         </div>
       `
         )
@@ -183,9 +191,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                   <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: center; width:35%">
                   ${
                     user.profileImage
-                      ? `<img src="${
-                          user.profileImage
-                        }" alt="Profile" style="
+                      ? `<img src="${user.profileImage}" alt="Profile" style="
                           width: 100%;
                           height:170px;
                           object-fit: cover;
@@ -248,6 +254,26 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
         );
         printWindow.document.write(`
           <style>
+            @media print {
+              @page {
+                size: A4; /* Default to A4 */
+              }
+              @media print and (size: A5) {
+                @page {
+                  size: A5;
+                }
+              }
+              @media print and (size: A6) {
+                @page {
+                  size: A6;
+                }
+              }
+              @media print and (size: A7) {
+                @page {
+                  size: A7;
+                }
+              }
+            }
             @page {
               margin: 0;
               size: landscape;
@@ -404,7 +430,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
   ${
     user?.accessZones?.some((zone) => zone.name === 'Infinity')
       ? `
-<div 
+<div
   style="
     display: flex;
     align-items: center;
@@ -418,11 +444,11 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
     font-weight: bold;
   "
 >
-<img 
-  src="/infinity.svg" 
-  alt="Infinity" 
-  width="${100 * scale}" 
-  height="${100 * scale}" 
+<img
+  src="/infinity.svg"
+  alt="Infinity"
+  width="${100 * scale}"
+  height="${100 * scale}"
   style="
     filter: invert(1) brightness(10);
     width: ${100 * scale}px;
@@ -447,9 +473,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           padding: ${scale * 8}px;
           font-size: ${scale * 0.75}rem;
           color: ${getTextColor(zone.access_zone_color || '#FFFFFF')};
-          background-color: ${zone.icon ? 'transparent' : zone.access_zone_color || '#FFFFFF'};
+          background-color: ${
+            zone.icon ? 'transparent' : zone.access_zone_color || '#FFFFFF'
+          };
         ">
-          ${zone.icon ? `
+          ${
+            zone.icon
+              ? `
             <div style="
               position: absolute;
               inset: 0;
@@ -457,13 +487,15 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
               background-size: contain;
               background-position: contain;
             "></div>
-          ` : `
+          `
+              : `
             <div style="
               position: absolute;
               inset: 0;
               background-color: ${zone.access_zone_color}
             "></div>
-          `}
+          `
+          }
           <span style="position: relative; z-index: 10;">
             ${zone.abbreviation}
           </span>
@@ -479,9 +511,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                   <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: center; width:35%">
                   ${
                     user.profileImage
-                      ? `<img src="${
-                          user.profileImage
-                        }" alt="Profile" style="
+                      ? `<img src="${user.profileImage}" alt="Profile" style="
                           width: 100%;
                           height: 170px;
                           object-fit: cover;
