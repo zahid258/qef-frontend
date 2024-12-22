@@ -67,6 +67,8 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const [userStatus, setUserStatus] = useState('rejected,pending');
   const [selectedReason, setSelectedReason] = useState('');
   const [protect, setIsProtected] = useState(false);
+  const [pageSize] = useState(10);
+  const [paginatedData, setPaginatedData] = useState<IUser[]>([]);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -104,7 +106,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const userQueryParams = useMemo(() => {
     const baseParams = {
       token,
-      page: currentPage,
+      // page: currentPage,
       search: debouncedSearchText,
       tournamentId: String(tournamentId),
       roleCategoryId: String(filters.roleCategoryId),
@@ -117,7 +119,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       : baseParams;
   }, [
     token,
-    currentPage,
+    // currentPage,
     debouncedSearchText,
     tournamentId,
     filters.roleCategoryId,
@@ -135,8 +137,16 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       token
     });
 
+  useEffect(() => {
+    if (data?.data) {
+      const start = (currentPage - 1) * pageSize;
+      const end = start + pageSize;
+      setPaginatedData(data.data.slice(start, end));
+    }
+  }, [data, currentPage, pageSize]);
+
   // Handle pagination
-  const totalPages = data ? Math.ceil(data.total / data.limit) : 0;
+  const totalPages = Math.ceil((data?.data.length || 0) / pageSize);
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
@@ -157,16 +167,6 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     setDropdownStates({});
   };
 
-  const usersToDisplay = data
-    ? data.data
-        .slice()
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        )
-        .slice((currentPage - 1) * 10, currentPage * 10)
-    : [];
-
   const onEditClick = (user: IUser) => {
     onEditUser(user);
     closeAllDropdowns();
@@ -175,7 +175,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const handleSelectAllChange = (checked: boolean) => {
     setIsSelectAll(checked);
     setSelectedUserIds(
-      new Set(checked ? usersToDisplay.map((user) => user.userId) : [])
+      new Set(checked ? paginatedData.map((user) => user.userId) : [])
     );
   };
 
@@ -194,7 +194,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         newSelected.delete(userId);
       }
 
-      const allCurrentUsersSelected = usersToDisplay.every((user) =>
+      const allCurrentUsersSelected = paginatedData.every((user) =>
         newSelected.has(user.userId)
       );
       setIsSelectAll(allCurrentUsersSelected);
@@ -211,7 +211,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const onAccept = async () => {
     if (selectedUserIds.size === 1) {
       const userId = Array.from(selectedUserIds)[0];
-      const userDetails = usersToDisplay.find((user) => user.userId === userId);
+      const userDetails = paginatedData.find((user) => user.userId === userId);
 
       if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
         setActionModalOpen(true);
@@ -224,7 +224,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       handleCloseFloatingMenu();
     } else if (selectedUserIds.size > 1) {
       for (const userId of Array.from(selectedUserIds)) {
-        const userDetails = usersToDisplay.find(
+        const userDetails = paginatedData.find(
           (user) => user.userId === userId
         );
 
@@ -249,7 +249,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const onReject = async () => {
     if (selectedUserIds.size === 1) {
       const userId = Array.from(selectedUserIds)[0];
-      const userDetails = usersToDisplay.find((user) => user.userId === userId);
+      const userDetails = paginatedData.find((user) => user.userId === userId);
 
       if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
         setActionModalOpen(true);
@@ -262,7 +262,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       handleCloseFloatingMenu();
     } else if (selectedUserIds.size > 1) {
       for (const userId of Array.from(selectedUserIds)) {
-        const userDetails = usersToDisplay.find(
+        const userDetails = paginatedData.find(
           (user) => user.userId === userId
         );
 
@@ -407,14 +407,14 @@ const UserRequestTable: React.FC<UserTableProps> = ({
               </tr>
             </thead>
             <tbody className="overflow-hidden">
-              {usersToDisplay.length === 0 ? (
+              {paginatedData.length === 0 ? (
                 <tr className="border-t">
                   <td colSpan={8} className="p-3  text-center text-gray-400">
                     No available people.
                   </td>
                 </tr>
               ) : (
-                usersToDisplay.map((user, index) => (
+                paginatedData.map((user, index) => (
                   <tr
                     key={String(user.userId)}
                     className={`border-t border-gray-300 hover:bg-gray-100 ${
@@ -473,8 +473,9 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                                     width={20}
                                     height={20}
                                   />
-                                  <div className="absolute left-1/2 z-40 hidden w-64 whitespace-normal -translate-x-1/2 rounded-lg border bg-gray-100 p-2 text-center shadow-lg group-hover:block">
-                                    people with icons are assigned to a protected access zone
+                                  <div className="absolute left-1/2 z-40 hidden w-64 -translate-x-1/2 whitespace-normal rounded-lg border bg-gray-100 p-2 text-center shadow-lg group-hover:block">
+                                    people with icons are assigned to a
+                                    protected access zone
                                   </div>
                                 </div>
                               ) : (

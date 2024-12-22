@@ -173,8 +173,8 @@ const DuplicateTournamentForm = ({
 
       toast.success('Tournament duplicated successfully');
       router.push('/portal');
-    } catch (error) {
-      toast.error('Failed to duplicate tournament. Please try again.');
+    } catch (error: any) {
+      toast.error(error?.message);
       setIsModalOpen(false);
     }
   };
@@ -299,15 +299,21 @@ const DuplicateTournamentForm = ({
               );
 
               // Prevent multiple consecutive special characters
-              const cleanedLocation = updatedLocation.replace(/[-,\s]+/g, (match) =>
-                match.length > 1 ? match[0] : match
+              const cleanedLocation = updatedLocation.replace(
+                /[-,\s]+/g,
+                (match) => (match.length > 1 ? match[0] : match)
               );
 
               setLocation(cleanedLocation);
 
               // Validate format
-              if (cleanedLocation && !/^[a-zA-Z0-9].*[a-zA-Z0-9]$/.test(cleanedLocation)) {
-                toast.error('Location must start and end with a letter or number');
+              if (
+                cleanedLocation &&
+                !/^[a-zA-Z0-9].*[a-zA-Z0-9]$/.test(cleanedLocation)
+              ) {
+                toast.error(
+                  'Location must start and end with a letter or number'
+                );
               }
             }}
           />

@@ -28,12 +28,10 @@ export const updateTournamentById = async (
 
     return response.data;
   } catch (error: any) {
-    console.error('Error creating tournament:', error);
-    if (error?.response?.status === 409 && error?.response?.data?.message) {
-      toast.error(`${error?.response?.data?.message}`);
-    } else {
-      toast.error('An error occurred while updating tournament status.');
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
     }
-    throw new Error('Failed to create tournament');
+
+    throw new Error(error.message || 'Failed to update tournament');
   }
 };

@@ -23,8 +23,11 @@ export const deleteTournament = async (
     }
 
     return response.data;
-  } catch (error) {
-    console.error('Error deleting tournament:', error);
-    throw new Error('Failed to delete tournament');
+  } catch (error: any) {
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    throw new Error(error.message || 'Failed to delete tournament');
   }
 };
