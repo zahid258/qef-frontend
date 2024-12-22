@@ -15,6 +15,7 @@ export const useGetFormFieldsForRoleCategory = ({
   return useQuery({
     queryKey: ['formFields', roleCategoryId],
     queryFn: () => getFormFieldsForRoleCategory(roleCategoryId),
-    enabled: !!roleCategoryId
+    enabled: !!roleCategoryId,
+    staleTime: 1000 * 60 * 10
   });
 };
