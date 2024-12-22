@@ -83,7 +83,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           dimensions.widthPercentage
         }%; height: ${
           dimensions.heightPercentage
-        }%;  transform-origin: top left;">
+        }%;  transform-origin: top left; left: 0; right: 0; overflow: hidden">
           <div style="display: flex; width: 50%; height: 100%; justify-content: start; align-items: flex-start; transform: scale(${scale}); ">
             <div class="badge-background" style="border-radius: 10px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;">
 
@@ -254,26 +254,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
         );
         printWindow.document.write(`
           <style>
-            @media print {
-              @page {
-                size: A4; /* Default to A4 */
-              }
-              @media print and (size: A5) {
-                @page {
-                  size: A5;
-                }
-              }
-              @media print and (size: A6) {
-                @page {
-                  size: A6;
-                }
-              }
-              @media print and (size: A7) {
-                @page {
-                  size: A7;
-                }
-              }
-            }
+
             @page {
               margin: 0;
               size: landscape;
@@ -357,7 +338,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
               color: white;
               text-align: center;
               width: 100%;
-            }
+          }
           </style>
         `);
         printWindow.document.write('</head><body>');
@@ -417,7 +398,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             dimensions.widthPercentage
           }%; height: ${
             dimensions.heightPercentage
-          }%; transform-origin: top left; page-break-after: always;">
+          }%; transform-origin: top left; page-break-after: always;  left: 0; right: 0; overflow: hidden">
             <div style="display: flex; width: 50%; height: 100%; justify-content: start; align-items: flex-start; transform: scale(${scale});">
               <div class="badge-background" style="border-radius: 10px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;">
 
@@ -583,26 +564,7 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       );
       printWindow.document.write(`
         <style>
-        @media print {
-              @page {
-                size: A4; /* Default to A4 */
-              }
-              @media print and (size: A5) {
-                @page {
-                  size: A5;
-                }
-              }
-              @media print and (size: A6) {
-                @page {
-                  size: A6;
-                }
-              }
-              @media print and (size: A7) {
-                @page {
-                  size: A7;
-                }
-              }
-            }
+
          @page {
               margin: 0;
               size: landscape;
