@@ -192,13 +192,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                   ${
                     user.profileImage
                       ? `<img src="${user.profileImage}" alt="Profile" style="
-                          width: 100%;
-                          height:170px;
+                          width: 153.3px;
+                          height: 195px;
                           object-fit: cover;
                         " />`
                       : `<div class="profile-image" style="
-                          width: 100%;
-                          height:170px;
+                          width: 153.3px;
+                          height: 195px;
                           background-color: #6b7280;
                           display: flex;
                           align-items: center;
@@ -493,13 +493,13 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
                   ${
                     user.profileImage
                       ? `<img src="${user.profileImage}" alt="Profile" style="
-                          width: 100%;
-                          height: 170px;
+                          width: 153.3px;
+                          height: 195px;
                           object-fit: cover;
                         " />`
                       : `<div class="profile-image" style="
-                          width: 100%;
-                          height: 170px;
+                          width: 153.3px;
+                          height: 195px;
                           background-color: #6b7280;
                           display: flex;
                           align-items: center;

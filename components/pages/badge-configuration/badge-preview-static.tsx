@@ -124,8 +124,8 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                     <div
                       className="relative mx-auto  mb-1 flex items-center justify-center border bg-gray-500 text-black"
                       style={{
-                        height: '153.3px',
-                        width: '195px'
+                        height: '195px',
+                        width: '153.3px'
                       }}
                     >
                       <span>Uploaded Image</span>
