@@ -1141,7 +1141,7 @@ export const EditRoleCategory: React.FC = () => {
                                     >
                                       <TruncatedName
                                         name={item}
-                                        maxLength={20}
+                                        maxLength={11}
                                       />
                                     </button>
                                   );

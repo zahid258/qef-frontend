@@ -553,6 +553,26 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
       );
       printWindow.document.write(`
         <style>
+        @media print {
+              @page {
+                size: A4; /* Default to A4 */
+              }
+              @media print and (size: A5) {
+                @page {
+                  size: A5;
+                }
+              }
+              @media print and (size: A6) {
+                @page {
+                  size: A6;
+                }
+              }
+              @media print and (size: A7) {
+                @page {
+                  size: A7;
+                }
+              }
+            }
          @page {
               margin: 0;
               size: landscape;
