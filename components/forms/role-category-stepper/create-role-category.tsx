@@ -140,7 +140,11 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const { fields, append, remove } = useFieldArray({
+  const {
+    fields,
+    append,
+    remove
+  } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -952,7 +956,7 @@ export const CreateRoleCategory: React.FC = () => {
                                     >
                                       <TruncatedName
                                         name={admin.first_name}
-                                        maxLength={20}
+                                        maxLength={11}
                                       />
                                     </button>
                                   );
@@ -1391,6 +1395,8 @@ export const CreateRoleCategory: React.FC = () => {
                                 const updatedEmails = [...emailSupervisor];
                                 updatedEmails[index] = user.email;
                                 setEmailSupervisor(updatedEmails);
+
+                                // Update email in form state
                                 form.setValue(
                                   `subRoleCategories.${index}.supervisorEmail`,
                                   user.email
@@ -1509,6 +1515,8 @@ export const CreateRoleCategory: React.FC = () => {
                                 const updatedEmails = [...emailSupervisor];
                                 updatedEmails[index] = user.email;
                                 setEmailSupervisor(updatedEmails);
+
+                                // Update email in form state
                                 form.setValue(
                                   `subRoleCategories.${index}.supervisorEmail`,
                                   user.email
