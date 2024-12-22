@@ -70,11 +70,11 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
         selectedSize === 'A4'
           ? 1
           : selectedSize === 'A5'
-          ? 0.85
+          ? 0.707
           : selectedSize === 'A6'
-          ? 0.7
-          : selectedSize === 'A7'
           ? 0.5
+          : selectedSize === 'A7'
+          ? 0.354
           : 1;
       const dimensions = badgeDimensions[(selectedSize as BadgeSize) || 'A4'];
 
@@ -377,11 +377,11 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           selectedSize === 'A4'
             ? 1
             : selectedSize === 'A5'
-            ? 0.85
+            ? 0.707
             : selectedSize === 'A6'
-            ? 0.7
-            : selectedSize === 'A7'
             ? 0.5
+            : selectedSize === 'A7'
+            ? 0.354
             : 1;
 
         const dimensions = badgeDimensions[(selectedSize as BadgeSize) || 'A4'];
