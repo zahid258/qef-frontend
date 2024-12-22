@@ -1,4 +1,5 @@
 import fetcher from '@/lib/axios/axiosFetcher';
+import toast from 'react-hot-toast';
 
 interface RegisterUserPayload {
   email: string;
@@ -67,9 +68,12 @@ export const registerUser = async (data: RegisterUserPayload) => {
       }
     );
 
+    toast.success(response.data.message || 'User registered successfully!');
+
     return response.data;
   } catch (error: any) {
-    const errorMessage = error?.response?.data?.message || 'Failed to create individual';
+    const errorMessage =
+      error?.response?.data?.message || 'Failed to create individual';
     throw new Error(errorMessage);
   }
 };

@@ -17,6 +17,7 @@ import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
 import { validateFileSize } from '../pages/badge-configuration/utils';
+import { useRouter } from 'next/navigation';
 
 interface FormData {
   [key: string]: string;
@@ -30,6 +31,8 @@ export default function RegistrationForm() {
   const [subRoleCategories, setSubRoleCategories] = useState<any[]>([]);
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
 
+  const router = useRouter();
+
   // Get roleCategory from URL on mount
   useEffect(() => {
     const queryParams = new URLSearchParams(window.location.search);
@@ -37,11 +40,7 @@ export default function RegistrationForm() {
     setRoleCategoryId(id);
   }, []);
 
-  const {
-    mutateAsync: registerUser,
-    isPending,
-    isSuccess: registrationSuccess
-  } = useRegisterUser();
+  const { mutateAsync: registerUser, isPending } = useRegisterUser();
 
   const {
     data: formFieldsData,
@@ -50,13 +49,6 @@ export default function RegistrationForm() {
   } = useGetFormFieldsForRoleCategory({
     roleCategoryId: roleCategoryId || ''
   });
-
-  useEffect(() => {
-    if (registrationSuccess) {
-      toast.success('Individual registered successfully.');
-      window.location.href = '/registration-filled';
-    }
-  }, [registrationSuccess]);
 
   useEffect(() => {
     if (isLoading) {
@@ -116,33 +108,45 @@ export default function RegistrationForm() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (fieldNames.includes('First Name') && (!formData.firstName || !formData.firstName.trim())) {
+    if (
+      fieldNames.includes('First Name') &&
+      (!formData.firstName || !formData.firstName.trim())
+    ) {
       toast.error('First name is required');
       return;
     }
-    
-    if (fieldNames.includes('Last Name') && (!formData.lastName || !formData.lastName.trim())) {
+
+    if (
+      fieldNames.includes('Last Name') &&
+      (!formData.lastName || !formData.lastName.trim())
+    ) {
       toast.error('Last name is required');
       return;
     }
-    
-    if (fieldNames.includes('Arabic First Name') && (!formData.arb_first_name || !formData.arb_first_name.trim())) {
+
+    if (
+      fieldNames.includes('Arabic First Name') &&
+      (!formData.arb_first_name || !formData.arb_first_name.trim())
+    ) {
       toast.error('Arabic first name is required');
       return;
     }
-    
-    if (fieldNames.includes('Arabic Last Name') && (!formData.arb_last_name || !formData.arb_last_name.trim())) {
+
+    if (
+      fieldNames.includes('Arabic Last Name') &&
+      (!formData.arb_last_name || !formData.arb_last_name.trim())
+    ) {
       toast.error('Arabic last name is required');
       return;
     }
-    
+
     if (fieldNames.includes('Email Address')) {
       if (!formData.email || !validateEmail(formData.email.trim())) {
         toast.error('Please enter a valid email address');
         return;
       }
     }
-    
+
     if (fieldNames.includes('QID/Passport Number')) {
       if (!formData.nationalId || !formData.nationalId.trim()) {
         toast.error('Passport number is required');
@@ -154,7 +158,7 @@ export default function RegistrationForm() {
         return;
       }
     }
-    
+
     if (fieldNames.includes('Phone Number')) {
       if (!formData.phoneNumber?.trim()) {
         toast.error('Phone number is required');
@@ -166,40 +170,40 @@ export default function RegistrationForm() {
         return;
       }
     }
-    
+
     if (fieldNames.includes('Sub Role') && !formData.subRoleCategory) {
       toast.error('Sub-role category is required');
       return;
     }
-    
+
     if (fieldNames.includes('Affiliation')) {
       if (!formData.affiliation || !formData.affiliation.trim()) {
         toast.error('Affiliation is required');
         return;
       }
     }
-    
+
     if (fieldNames.includes('Designation')) {
       if (!formData.designation || !formData.designation.trim()) {
         toast.error('Designation is required');
         return;
       }
     }
-    
+
     if (fieldNames.includes('Nationality')) {
       if (!formData.nationality || !formData.nationality.trim()) {
         toast.error('Nationality is required');
         return;
       }
     }
-    
+
     if (fieldNames.includes('Gender')) {
       if (!formData.gender || !formData.gender.trim()) {
         toast.error('Gender is required');
         return;
       }
     }
-    
+
     if (fieldNames.includes('Profile Image') && !profileImage) {
       toast.error('Profile image is required');
       return;
@@ -227,6 +231,8 @@ export default function RegistrationForm() {
 
     try {
       await registerUser(registrationData);
+
+      router.push('/registration-filled');
     } catch (error: any) {
       toast.error(error?.message);
     }
