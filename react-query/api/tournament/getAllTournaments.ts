@@ -41,8 +41,6 @@ export const getAllTournaments = async (
 
     return response.data;
   } catch (error) {
-    // Log the actual error message for debugging
-    console.error('Error fetching tournaments:', error);
     throw new Error('Failed to fetch tournaments');
   }
 };

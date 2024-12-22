@@ -29,12 +29,10 @@ export const duplicateTournament = async (
 
     return response.data;
   } catch (error: any) {
-    console.error('Error duplicating tournament:', error);
-    if (error?.response?.status === 409 && error?.response?.data?.message) {
-      toast.error(`${error?.response?.data?.message}`);
-    } else {
-      toast.error('An error occurred while duplicating the tournament.');
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
     }
-    throw new Error('Failed to duplicate tournament');
+
+    throw new Error(error.message || 'Failed to duplicate tournament');
   }
 };
