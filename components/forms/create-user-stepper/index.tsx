@@ -24,6 +24,7 @@ import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { getTextColor } from '@/utils/access-zone-Text-color';
+import { countryPhoneNumberLengths } from '@/utils/CountryphoneNumberLength';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import { validatePassportNumber } from '@/utils/validatePassportNo';
@@ -196,9 +197,18 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
 
-      if (!validatePhoneNumber(phoneNumber)) {
-        toast.error('Please enter a valid phone number');
-        return;
+      if (phoneNumber.startsWith('974')) {
+        if (!validatePhoneNumber(phoneNumber)) {
+          toast.error('Please enter a valid phone number');
+          return;
+        }
+      } else {
+        const num = String(phoneNumber.trim());
+        const checkCouterycode = countryPhoneNumberLengths(num);
+
+        if (checkCouterycode) {
+          toast.error(`${checkCouterycode}`);
+        }
       }
     }
   
@@ -811,8 +821,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       type="text"
                       placeholder="G61E74U52"
                       required
+                      value={qidPassport}
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
-                      onChange={(e) => setQidPassport(e.target.value)}
+                      onChange={(e) =>
+                        setQidPassport(e.target.value.toUpperCase())
+                      }
                     />
                   </div>
                 )}

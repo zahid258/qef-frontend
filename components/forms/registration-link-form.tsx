@@ -1,10 +1,10 @@
 /* eslint-disable max-lines */
 'use client';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
-import { useRouter } from 'next/navigation';
 import Loading from '@/app/loading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,7 @@ import { COUNTRIES, GENDERS } from '@/constants/country';
 import Logo from '@/public/logo.svg';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
+import { countryPhoneNumberLengths } from '@/utils/CountryphoneNumberLength';
 import { validateEmail } from '@/utils/validateEmail';
 import { validatePassportNumber } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
@@ -32,7 +33,6 @@ export default function RegistrationForm() {
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
 
   const router = useRouter();
-
   // Get roleCategory from URL on mount
   useEffect(() => {
     const queryParams = new URLSearchParams(window.location.search);
@@ -165,9 +165,18 @@ export default function RegistrationForm() {
         return;
       }
 
-      if (!validatePhoneNumber(formData.phoneNumber)) {
-        toast.error('Please enter a valid phone number');
-        return;
+      if (formData.phoneNumber.startsWith('974')) {
+        if (!validatePhoneNumber(formData.phoneNumber)) {
+          toast.error('Please enter a valid phone number');
+          return;
+        }
+      } else {
+        const num = String(formData.phoneNumber.trim());
+        const checkCouterycode = countryPhoneNumberLengths(num);
+
+        if (checkCouterycode) {
+          toast.error(`${checkCouterycode}`);
+        }
       }
     }
 
@@ -415,7 +424,9 @@ export default function RegistrationForm() {
             required
             placeholder="Passport No."
             className="peer mt-2 text-gray-800"
-            onChange={(e) => handleInputChange('nationalId', e.target.value)}
+            onChange={(e) =>
+              handleInputChange('nationalId', e.target.value.toUpperCase())
+            }
             value={formData.nationalId || ''}
             onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
               e.preventDefault();
