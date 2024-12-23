@@ -496,30 +496,37 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                                 <span>Preview Individual Details</span>
                               </button>
                             </li>
-                            <li className="hover:bg-gray-100">
-                              <Link
-                                href={`/users/${user.userId}`}
-                                className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                              >
-                                <Image src={personalCard} alt="personal Card" />
-                                <span>Preview Badge</span>
-                              </Link>
-                            </li>
                             {/* Show "Enable" or "Disable" based on user status */}
                             {user.status === 'approved' ? (
-                              <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => handleDisableUser(user.userId)}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Image
-                                    src={Disable}
-                                    alt="Disable"
-                                    className="h-4 w-4"
-                                  />
-                                  <span>Disable</span>
-                                </button>
-                              </li>
+                              <>
+                                <li className="hover:bg-gray-100">
+                                  <Link
+                                    href={`/users/${user.userId}`}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <Image
+                                      src={personalCard}
+                                      alt="personal Card"
+                                    />
+                                    <span>Preview Badge</span>
+                                  </Link>
+                                </li>
+                                <li className="hover:bg-gray-100">
+                                  <button
+                                    onClick={() =>
+                                      handleDisableUser(user.userId)
+                                    }
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <Image
+                                      src={Disable}
+                                      alt="Disable"
+                                      className="h-4 w-4"
+                                    />
+                                    <span>Disable</span>
+                                  </button>
+                                </li>
+                              </>
                             ) : user.status === 'disabled' ? (
                               <li className="hover:bg-gray-100">
                                 <button
