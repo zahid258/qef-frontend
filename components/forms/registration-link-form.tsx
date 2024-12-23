@@ -230,9 +230,16 @@ export default function RegistrationForm() {
     };
 
     try {
-      await registerUser(registrationData);
+      const response = await registerUser(registrationData);
 
-      router.push('/registration-filled');
+      // Access the registration number from the response
+      const registrationNumber = response.registrationNumber;
+
+      const queryParams = new URLSearchParams({
+        registrationNumber: String(registrationNumber)
+      }).toString();
+
+      router.push(`/registration-filled?${queryParams}`);
     } catch (error: any) {
       toast.error(error?.message);
     }
