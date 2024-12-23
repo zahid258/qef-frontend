@@ -1,11 +1,11 @@
 'use client';
 
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import Logo from '@/public/logo.svg';
 import AuthLayout from '@/components/layout/AuthLayout';
-import { useSearchParams } from 'next/navigation';
-import { useRouter } from 'next/navigation';
 
 export default function RegistrationFilled() {
   // Get the query parameters from the URL
