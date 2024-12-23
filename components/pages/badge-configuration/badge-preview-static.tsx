@@ -81,28 +81,34 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
             >
               {/* Overlay Access Zones and Badge Information */}
               <div className=" absolute left-0 w-full max-w-[50%] flex-row">
-                <div className="flex items-start justify-between space-x-1 text-black">
+                <div className="flex items-start w-full" style={{ gap: '0.5rem' }}>
                   {accreditionPortal ? (
-                    <div className="grid grid-cols-2 gap-1">
+                    <div className="grid grid-cols-2 gap-1 flex-1 max-w-[60%]">
                       {btn.map((item: any, index: number) => (
                         <button
                           key={index}
-                          className={`${item.color} rounded-xl px-8  py-2 uppercase`}
+                          className={`${item.color} rounded-xl px-8 py-2 uppercase`}
                         >
                           {item.text}
                         </button>
                       ))}
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-1">
+                    <div 
+                      className="grid grid-cols-2 gap-1 flex-1 max-w-[60%]" 
+                      style={{ 
+                        height: '195px',
+                        gridTemplateRows: 'repeat(5, 1fr)'
+                      }}
+                    >
                       {[...Array(10)].map((_, index) => (
                         <div
                           key={index}
-                          className="flex min-w-[100px] items-center justify-center bg-gray-500 p-1 text-xs"
+                          className="flex text-black items-center justify-center bg-gray-500 text-xs"
                           style={{
-                            
                             fontSize: '0.75rem',
-                            padding: '10px',
+                            width: '100%',
+                            height: '100%'
                           }}
                         >
                           Access Zone
@@ -110,37 +116,22 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                       ))}
                     </div>
                   )}
-                  {/* TODO */}
-                  {/* <div
-                    className="flex h-[180px] w-[240px]  items-center justify-center rounded-md bg-gray-500 p-2 text-xs"
-                    style={{
-                      fontSize: selectedSize === 'A7' ? '0.6rem' : '0.75rem',
-                      padding: selectedSize === 'A7' ? '4px' : '8px'
-                    }}
-                  >
-                    <img src="/infinity.svg" alt="infinity" />
-                  </div> */}
-                  <div className="flex flex-col items-center text-black">
+                  <div className="flex flex-col items-center text-black" style={{ width: '35%' }}>
                     <div
-                      className="relative mx-auto  mb-1 flex items-center justify-center border bg-gray-500 text-black"
+                      className="relative flex items-center justify-center border bg-gray-500 text-black"
                       style={{
-                        height: '176px',
-                        width: '138.3px'
+                        height: '100%',
+                        width: '100%',
+                        aspectRatio: '153.3/195'
                       }}
                     >
-                      <span className="absolute text-sm">Uploaded Image</span>
+                      <span className="absolute" style={{ fontSize: 'clamp(0.75rem, 1vw, 0.875rem)' }}>Uploaded Image</span>
                     </div>
-                    <span className="flex">
-                      <p
-                        className="text-xs text-gray-500 "
-                        style={{ fontSize: '0.75rem' }}
-                      >
+                    <span className="flex mt-1">
+                      <p className="text-xs text-gray-500" style={{ fontSize: '0.75rem' }}>
                         ID: 000000000
                       </p>
-                      <p
-                        className="ml-1 text-xs text-gray-500"
-                        style={{ fontSize: '0.75rem' }}
-                      >
+                      <p className="ml-1 text-xs text-gray-500" style={{ fontSize: '0.75rem' }}>
                         Badge #000
                       </p>
                     </span>
