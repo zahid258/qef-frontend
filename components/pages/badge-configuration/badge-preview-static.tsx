@@ -80,8 +80,8 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
               }}
             >
               {/* Overlay Access Zones and Badge Information */}
-              <div className=" absolute left-0 w-full max-w-[60%] flex-row">
-                <div className="flex items-start justify-between space-x-1 px-4 text-black">
+              <div className=" absolute left-0 w-full max-w-[50%] flex-row">
+                <div className="flex items-start justify-between space-x-1 text-black">
                   {accreditionPortal ? (
                     <div className="grid grid-cols-2 gap-1">
                       {btn.map((item: any, index: number) => (
@@ -98,11 +98,11 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                       {[...Array(10)].map((_, index) => (
                         <div
                           key={index}
-                          className="flex min-w-[120px] items-center justify-center bg-gray-500 p-1 text-xs"
+                          className="flex min-w-[100px] items-center justify-center bg-gray-500 p-1 text-xs"
                           style={{
                             
                             fontSize: '0.75rem',
-                            padding: '12px',
+                            padding: '10px',
                           }}
                         >
                           Access Zone
@@ -124,11 +124,11 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
                     <div
                       className="relative mx-auto  mb-1 flex items-center justify-center border bg-gray-500 text-black"
                       style={{
-                        height: '195px',
-                        width: '153.3px'
+                        height: '176px',
+                        width: '138.3px'
                       }}
                     >
-                      <span>Uploaded Image</span>
+                      <span className="absolute text-sm">Uploaded Image</span>
                     </div>
                     <span className="flex">
                       <p

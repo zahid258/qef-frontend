@@ -77,7 +77,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                   : 'absolute left-0 flex-row'
               }`}
             >
-              <div className="flex w-full max-w-[80%] items-start justify-between space-x-2 px-4 text-black">
+              <div className="flex w-full items-start justify-between space-x-2 px-4 text-black">
                 {user?.accessZones?.some((zone) => zone.name === 'Infinity') ? (
                   <div
                     className="flex h-[200px] w-[60%] items-center justify-center bg-[#F5C54B] p-2 text-xs"
@@ -109,7 +109,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                             : zone.access_zone_color,
                           fontSize:
                             selectedSize === 'A7' ? '0.6rem' : '0.75rem',
-                          padding: selectedSize === 'A7' ? '4px' : '8px'
+                          padding: selectedSize === 'A7' ? '4px' : '6.9px'
                         }}
                       >
                         {zone.icon ? (
@@ -198,7 +198,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                   </span>
                 </div>
               </div>
-              <div className="mt-4 flex w-full max-w-[80%] flex-col items-start space-y-2 px-4 text-black">
+              <div className="mt-4 flex w-full flex-col items-start space-y-2 px-4 text-black">
                 {[
                   /* eslint-disable @typescript-eslint/no-unused-vars */
                   { label: 'FULL NAME', value: user.name },

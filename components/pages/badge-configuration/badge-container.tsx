@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { getTextColor } from '@/utils/access-zone-Text-color';
-import BadgePreview, { badgeDimensions, BadgeSize } from './badge-preview';
+import BadgePreview, { badgeDimensions } from './badge-preview';
 
 interface BadgeContainerProps {
   onClose: () => void;
@@ -76,144 +76,137 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
           : selectedSize === 'A7'
           ? 0.354
           : 1;
-      const dimensions = badgeDimensions[(selectedSize as BadgeSize) || 'A4'];
 
       const badgeContent = `
-        <div class="badge-container" style="background-image: url(${previewImage}); background-size: cover; background-position: center; display: flex; margin: auto; width: ${
-          dimensions.widthPercentage
-        }%; height: ${
-          dimensions.heightPercentage
-        }%;  transform-origin: top left; left: 0; right: 0; overflow: hidden">
-          <div style="display: flex; width: 50%; height: 100%; justify-content: start; align-items: flex-start; transform: scale(${scale}); ">
-            <div class="badge-background" style="border-radius: 10px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;">
-
+        <div style="position: relative; display: flex; height: 100%; width: 100%; margin: 0 auto; flex-direction: column; align-items: center; justify-content: center; color: white; transform-origin: top left; overflow: hidden;">
+          <div style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; background-image: url(${previewImage}); background-color: transparent; background-size: cover; background-position: center center; width: 100%; height: 100%;">
+            <div style="position: absolute; left: 0; width: 100%; max-width: 50%; height: 72.5%; align-items: center; display: flex; flex-direction: row;">
               <!-- Overlay Access Zones and Badge Information -->
-              <div class="overlay" style="display: flex; flex-direction: column; gap: 10px; width: 80%">
-
-               <!-- Access Zones and Profile Image Section -->
-<div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;">
-  <!-- Access Zones -->
-  ${
-    user?.accessZones?.some((zone) => zone.name === 'Infinity')
-      ? `
-<div
-  style="
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #F5C54B;
-    font-size: ${scale * 5}rem;
-    height:180px;
-    width: 55%;
-    padding: ${8 * scale}px;
-    color: white;
-    font-weight: bold;
-  "
->
-<img
-  src="/infinity.svg"
-  alt="Infinity"
-  width="${100 * scale}"
-  height="${100 * scale}"
-  style="
-    filter: invert(1) brightness(10);
-    width: ${100 * scale}px;
-    height: ${100 * scale}px;
-  "
-/>
-</div>
-  `
-      : `
-    <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; width: 55%">
-      ${user?.accessZones
-        ?.slice(0, 8)
-        .map(
-          (zone) => `
-        <div style="
-          position: relative;
-          display: flex;
-          width: 90%;
-          align-items: center;
-          justify-content: center;
-          overflow: hidden;
-          padding: ${scale * 8}px;
-          font-size: ${scale * 0.75}rem;
-          color: ${getTextColor(zone.access_zone_color || '#FFFFFF')};
-          background-color: ${
-            zone.icon ? 'transparent' : zone.access_zone_color || '#FFFFFF'
-          };
-        ">
- ${
-   zone.icon
-     ? `
-  <div style="
-    position: absolute;
-    inset: 0;
-    background-image: url(${zone.icon});
-    background-size: contain;
-    background-position: contain;
-  "></div>
-  <span style="position: relative; z-index: 10; padding: 0 4px; border-radius: 2px;">
-    <span style="
-      position: absolute;
-      inset: 0;
-      background-color: ${
-        getTextColor(zone.access_zone_color || '#FFFFFF') === '#FFFFFF'
-          ? 'rgba(0, 0, 0, 0.4)'
-          : 'rgba(255, 255, 255, 0.4)'
-      };
-    "></span>
-    <span style="position: relative;">
-      ${zone.abbreviation}
-    </span>
-  </span>
-`
-     : `
-  <div style="
-    position: absolute;
-    inset: 0;
-    background-color: ${zone.access_zone_color}
-  "></div>
-  <span style="position: relative; z-index: 10;">
-    ${zone.abbreviation}
-  </span>
-  `
- }
-        </div>
-      `
-        )
-        .join('')}
-    </div>
-  `
-  }
+              <div class="overlay" style="display: flex; flex-direction: column; gap: 10px; width: 100%; transform: scale(${scale});">
+                <!-- Access Zones and Profile Image Section -->
+                <div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;">
+                  <!-- Access Zones -->
+                  ${
+                    user?.accessZones?.some((zone) => zone.name === 'Infinity')
+                      ? `
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      background-color: #F5C54B;
+                      font-size: ${scale * 5}rem;
+                      height: 195px;
+                      width: 55%;
+                      padding: ${8 * scale}px;
+                      color: white;
+                      font-weight: bold;
+                    "
+                  >
+                    <img
+                      src="/infinity.svg"
+                      alt="Infinity"
+                      width="${100 * scale}"
+                      height="${100 * scale}"
+                      style="
+                        filter: invert(1) brightness(10);
+                        width: ${100 * scale}px;
+                        height: ${100 * scale}px;
+                      "
+                    />
+                  </div>
+                  `
+                      : `
+                  <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; width: 55%">
+                    ${user?.accessZones
+                      ?.slice(0, 10)
+                      .map(
+                        (zone) => `
+                      <div style="
+                        position: relative;
+                        display: flex;
+                        width: 90%;
+                        align-items: center;
+                        justify-content: center;
+                        overflow: hidden;
+                        padding: ${0.95 * 10}px ${0.95 * 8}px;
+                        font-size: ${0.95 * 0.75}rem;
+                        color: ${getTextColor(zone.access_zone_color || '#FFFFFF')};
+                        background-color: ${
+                          zone.icon ? 'transparent' : zone.access_zone_color || '#FFFFFF'
+                        };
+                      ">
+                        ${
+                          zone.icon
+                            ? `
+                          <div style="
+                            position: absolute;
+                            inset: 0;
+                            background-image: url(${zone.icon});
+                            background-size: contain;
+                            background-position: contain;
+                          "></div>
+                          <span style="position: relative; z-index: 10; padding: 0 4px; border-radius: 2px;">
+                            <span style="
+                              position: absolute;
+                              inset: 0;
+                              background-color: ${
+                                getTextColor(zone.access_zone_color || '#FFFFFF') === '#FFFFFF'
+                                  ? 'rgba(0, 0, 0, 0.4)'
+                                  : 'rgba(255, 255, 255, 0.4)'
+                              };
+                            "></span>
+                            <span style="position: relative;">
+                              ${zone.abbreviation}
+                            </span>
+                          </span>
+                          `
+                            : `
+                          <div style="
+                            position: absolute;
+                            inset: 0;
+                            background-color: ${zone.access_zone_color}
+                          "></div>
+                          <span style="position: relative; z-index: 10;">
+                            ${zone.abbreviation}
+                          </span>
+                          `
+                        }
+                      </div>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                  `
+                  }
 
                   <!-- Profile Image and Badge Information -->
                   <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: center; width:35%">
-                  ${
-                    user.profileImage
-                      ? `<img src="${user.profileImage}" alt="Profile" style="
-                          width: 100%;
-                          height: 170px;
-                          object-fit: cover;
-                        " />`
-                      : `<div class="profile-image" style="
-                          width: 100%;
-                          height: 170px;
-                          background-color: #6b7280;
-                          display: flex;
-                          align-items: center;
-                          justify-content: center;
-                          font-size: ${scale * 0.75}rem;
-                          color: black;
-                        ">
-                        <span>Uploaded Image</span>
-                    </div>`
-                  }
-                  <div class="profile-details" style="display: flex; font-size: ${
-                    scale * 0.75
-                  }rem; color: #808080; margin-top: ${10 * scale}px;">
-                    ${user.regNumber}
-                  </div>
+                    ${
+                      user.profileImage
+                        ? `<img src="${user.profileImage}" alt="Profile" style="
+                            width: 153.3px;
+                            height: 195px;
+                            object-fit: cover;
+                          " />`
+                        : `<div class="profile-image" style="
+                            width: 153.3px;
+                            height: 195px;
+                            background-color: #6b7280;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-size: ${scale * 0.75}rem;
+                            color: black;
+                          ">
+                          <span>Uploaded Image</span>
+                      </div>`
+                    }
+                    <div class="profile-details" style="display: flex; font-size: ${
+                      scale * 0.75
+                    }rem; color: #808080; margin-top: ${10 * scale}px;">
+                      ${user.regNumber}
+                    </div>
                   </div>
 
                 </div>
@@ -391,130 +384,136 @@ const BadgeContainer: React.FC<BadgeContainerProps> = ({
             ? 0.354
             : 1;
 
-        const dimensions = badgeDimensions[(selectedSize as BadgeSize) || 'A4'];
-
         return `
-          <div class="badge-container" style="background-image: url(${previewImage}); background-size: cover; background-position: center; display: flex; margin: auto; width: ${
-            dimensions.widthPercentage
-          }%; height: ${
-            dimensions.heightPercentage
-          }%; transform-origin: top left; page-break-after: always;  left: 0; right: 0; overflow: hidden">
-            <div style="display: flex; width: 50%; height: 100%; justify-content: start; align-items: flex-start; transform: scale(${scale});">
-              <div class="badge-background" style="border-radius: 10px; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;">
-
-        <!-- Overlay Access Zones and Badge Information -->
-              <div class="overlay" style="display: flex; flex-direction: column; gap: 10px; width: 80%">
-
-               <!-- Access Zones and Profile Image Section -->
-<div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;">
-  <!-- Access Zones -->
-  ${
-    user?.accessZones?.some((zone) => zone.name === 'Infinity')
-      ? `
-<div
-  style="
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #F5C54B;
-    font-size: ${scale * 5}rem;
- height:180px;
-    width: 55%;
-    padding: ${8 * scale}px;
-    color: white;
-    font-weight: bold;
-  "
->
-<img
-  src="/infinity.svg"
-  alt="Infinity"
-  width="${100 * scale}"
-  height="${100 * scale}"
-  style="
-    filter: invert(1) brightness(10);
-    width: ${100 * scale}px;
-    height: ${100 * scale}px;
-  "
-/>
-</div>
-  `
-      : `
-    <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; width: 55%">
-      ${user?.accessZones
-        ?.slice(0, 8)
-        .map(
-          (zone) => `
-        <div style="
-          position: relative;
-          display: flex;
-          width: 90%;
-          align-items: center;
-          justify-content: center;
-          overflow: hidden;
-          padding: ${scale * 8}px;
-          font-size: ${scale * 0.75}rem;
-          color: ${getTextColor(zone.access_zone_color || '#FFFFFF')};
-          background-color: ${
-            zone.icon ? 'transparent' : zone.access_zone_color || '#FFFFFF'
-          };
-        ">
-          ${
-            zone.icon
-              ? `
-            <div style="
-              position: absolute;
-              inset: 0;
-              background-image: url(${zone.icon});
-              background-size: contain;
-              background-position: contain;
-            "></div>
-          `
-              : `
-            <div style="
-              position: absolute;
-              inset: 0;
-              background-color: ${zone.access_zone_color}
-            "></div>
-          `
-          }
-          <span style="position: relative; z-index: 10;">
-            ${zone.abbreviation}
-          </span>
-        </div>
-      `
-        )
-        .join('')}
-    </div>
-  `
-  }
+     <div style="position: relative; display: flex; height: 100%; width: 100%; margin: 0 auto; flex-direction: column; align-items: center; justify-content: center; color: white; transform-origin: top left; overflow: hidden;">
+          <div style="display: flex; flex-direction: column; align-items: flex-start; justify-content: center; background-image: url(${previewImage}); background-color: transparent; background-size: cover; background-position: center center; width: 100%; height: 100%;">
+            <div style="position: absolute; left: 0; width: 100%; max-width: 50%; height: 72.5%; align-items: center; display: flex; flex-direction: row;">
+              <!-- Overlay Access Zones and Badge Information -->
+              <div class="overlay" style="display: flex; flex-direction: column; gap: 10px; width: 100%; transform: scale(${scale});">
+                <!-- Access Zones and Profile Image Section -->
+                <div class="access-profile-container" style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;">
+                  <!-- Access Zones -->
+                  ${
+                    user?.accessZones?.some((zone) => zone.name === 'Infinity')
+                      ? `
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      background-color: #F5C54B;
+                      font-size: ${scale * 5}rem;
+                      height: 195px;
+                      width: 55%;
+                      padding: ${8 * scale}px;
+                      color: white;
+                      font-weight: bold;
+                    "
+                  >
+                    <img
+                      src="/infinity.svg"
+                      alt="Infinity"
+                      width="${100 * scale}"
+                      height="${100 * scale}"
+                      style="
+                        filter: invert(1) brightness(10);
+                        width: ${100 * scale}px;
+                        height: ${100 * scale}px;
+                      "
+                    />
+                  </div>
+                  `
+                      : `
+                  <div class="zone-container" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; width: 55%">
+                    ${user?.accessZones
+                      ?.slice(0, 10)
+                      .map(
+                        (zone) => `
+                      <div style="
+                        position: relative;
+                        display: flex;
+                        width: 90%;
+                        align-items: center;
+                        justify-content: center;
+                        overflow: hidden;
+                        padding: ${0.95 * 10}px ${0.95 * 8}px;
+                        font-size: ${0.95 * 0.75}rem;
+                        color: ${getTextColor(zone.access_zone_color || '#FFFFFF')};
+                        background-color: ${
+                          zone.icon ? 'transparent' : zone.access_zone_color || '#FFFFFF'
+                        };
+                      ">
+                        ${
+                          zone.icon
+                            ? `
+                          <div style="
+                            position: absolute;
+                            inset: 0;
+                            background-image: url(${zone.icon});
+                            background-size: contain;
+                            background-position: contain;
+                          "></div>
+                          <span style="position: relative; z-index: 10; padding: 0 4px; border-radius: 2px;">
+                            <span style="
+                              position: absolute;
+                              inset: 0;
+                              background-color: ${
+                                getTextColor(zone.access_zone_color || '#FFFFFF') === '#FFFFFF'
+                                  ? 'rgba(0, 0, 0, 0.4)'
+                                  : 'rgba(255, 255, 255, 0.4)'
+                              };
+                            "></span>
+                            <span style="position: relative;">
+                              ${zone.abbreviation}
+                            </span>
+                          </span>
+                          `
+                            : `
+                          <div style="
+                            position: absolute;
+                            inset: 0;
+                            background-color: ${zone.access_zone_color}
+                          "></div>
+                          <span style="position: relative; z-index: 10;">
+                            ${zone.abbreviation}
+                          </span>
+                          `
+                        }
+                      </div>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                  `
+                  }
 
                   <!-- Profile Image and Badge Information -->
                   <div class="profile-info" style="display: flex; flex-direction: column; align-items: center; text-align: center; width:35%">
-                  ${
-                    user.profileImage
-                      ? `<img src="${user.profileImage}" alt="Profile" style="
-                          width: 100%;
-                          height: 170px;
-                          object-fit: cover;
-                        " />`
-                      : `<div class="profile-image" style="
-                          width: 100%;
-                          height: 170px;
-                          background-color: #6b7280;
-                          display: flex;
-                          align-items: center;
-                          justify-content: center;
-                          font-size: ${scale * 0.75}rem;
-                          color: black;
-                        ">
-                        <span>Uploaded Image</span>
-                    </div>`
-                  }
-                  <div class="profile-details" style="display: flex; font-size: ${
-                    scale * 0.75
-                  }rem; color: #808080; margin-top: ${10 * scale}px;">
+                    ${
+                      user.profileImage
+                        ? `<img src="${user.profileImage}" alt="Profile" style="
+                            width: 153.3px;
+                            height: 195px;
+                            object-fit: cover;
+                          " />`
+                        : `<div class="profile-image" style="
+                            width: 153.3px;
+                            height: 195px;
+                            background-color: #6b7280;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-size: ${scale * 0.75}rem;
+                            color: black;
+                          ">
+                          <span>Uploaded Image</span>
+                      </div>`
+                    }
+                    <div class="profile-details" style="display: flex; font-size: ${
+                      scale * 0.75
+                    }rem; color: #808080; margin-top: ${10 * scale}px;">
                       ${user.regNumber}
-                  </div>
+                    </div>
                   </div>
 
                 </div>
