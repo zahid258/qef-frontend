@@ -178,9 +178,10 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
       .then(() => {
         toast.success('Link copied to clipboard!');
       })
-      .catch((error) => {
-        toast.error('Failed to copy the link. Please try again!');
-        console.error('Clipboard copy failed', error);
+      .catch((error: any) => {
+        const message =
+          error?.message || 'Failed to copy the link. Please try again!';
+        toast.error(message);
       });
   };
 
@@ -391,7 +392,9 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                             <>
                               <DropdownMenuItem
                                 onClick={() => {
-                                  onEditClick(String(category.role_category_id));
+                                  onEditClick(
+                                    String(category.role_category_id)
+                                  );
                                 }}
                                 className="flex items-center space-x-2"
                               >
