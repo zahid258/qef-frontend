@@ -514,18 +514,20 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                             {/* Show "Enable" or "Disable" based on user status */}
                             {user.status === 'approved' ? (
                               <li className="hover:bg-gray-100">
-                                <button
-                                  onClick={() => handleDisableUser(user.userId)}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Image
-                                    src={Disable}
-                                    alt="Disable"
-                                    className="h-4 w-4"
-                                  />
-                                  <span>Disable</span>
-                                </button>
-                              </li>
+                                  <button
+                                    onClick={() =>
+                                      handleDisableUser(user.userId)
+                                    }
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <Image
+                                      src={Disable}
+                                      alt="Disable"
+                                      className="h-4 w-4"
+                                    />
+                                    <span>Disable</span>
+                                  </button>
+                                </li>
                             ) : user.status === 'disabled' ? (
                               <li className="hover:bg-gray-100">
                                 <button

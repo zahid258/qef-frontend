@@ -374,7 +374,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           </button>
         </div>
         <p className="text-black">
-          {currentPage}-{totalPages} of {data?.total}
+          {currentPage}-{totalPages} of {data?.data?.length}
         </p>
       </div>
 
