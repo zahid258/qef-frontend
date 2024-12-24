@@ -22,7 +22,6 @@ export const getUserById = async (
 
     return response.data;
   } catch (error) {
-    console.error('Error fetching user:', error);
     throw new Error('Failed to fetch user');
   }
 };
