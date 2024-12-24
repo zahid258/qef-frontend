@@ -56,8 +56,8 @@ export const useGetAllUsers = ({
         status,
         adminId
       ),
-    enabled: !!token,
+    enabled: !!token && tournamentId !== 'null',
     staleTime: 0,
-    gcTime: 0,
+    gcTime: 0
   });
 };
