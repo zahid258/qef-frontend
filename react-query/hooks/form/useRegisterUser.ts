@@ -29,6 +29,7 @@ export interface UseRegisterUserOptions {
 }
 
 interface RegisterUserResponse {
+  registrationNumber: any;
   message: string;
 }
 
