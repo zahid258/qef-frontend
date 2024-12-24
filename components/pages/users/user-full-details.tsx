@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -10,9 +11,7 @@ import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import { CustomUser } from '@/auth.config';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useTournament } from '@/context/TournamentContext';
-import BadgePreview, {
-  badgeDimensions
-} from '../badge-configuration/badge-preview';
+import BadgePreview from '@/components/Badge/BadgePreview';
 
 export interface UserFullDetailsProps {
   redirect?: boolean;
@@ -220,7 +219,7 @@ const UserFullDetails = ({
       )}
 
       {/* Right Side: Badge Preview */}
-      <div className={`flex flex-col ${redirect ? 'w-[40%]' : ' w-[100%]'} `}>
+      <div className={`flex flex-col ${redirect ? 'w-[40%]' : ' w-[100%]'}`}>
         {/* Title for Badge Preview */}
         {!accreditation && (
           <div className="mb-4 flex items-center justify-between">
@@ -234,16 +233,31 @@ const UserFullDetails = ({
           </div>
         )}
         {/* BadgePreview Component */}
-        <BadgePreview
-          ref={badgeRef}
-          previewImage={user?.badge?.logo}
-          isEditing={false}
-          selectedSize="A4"
-          badgeDimensions={badgeDimensions}
-          user={user}
-          hide={true}
-          accreditation={accreditation}
-        />
+        <div className="w-[100%] overflow-scroll">
+          <BadgePreview
+            printRef={badgeRef}
+            bgImage={user?.badge?.logo}
+            paperSize="A4"
+            infoList={[
+              user.name,
+              user.affiliation,
+              user.designation,
+              user.roleCategory,
+              user.subRoleCategory
+            ]}
+            isInfinity={user?.accessZones?.some(
+              (zone) => zone.name === 'Infinity'
+            )}
+            accessZoneList={user?.accessZones}
+            profileImage={user?.profileImage}
+
+            // badgeDimensions={badgeDimensions}
+            // user={user}
+            // hide={true}
+            // accreditation={accreditation}
+          />
+        </div>
+
         {!accreditation && user?.badge?.logo && (
           <button
             className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"

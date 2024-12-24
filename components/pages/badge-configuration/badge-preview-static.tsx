@@ -1,4 +1,5 @@
 import { forwardRef } from 'react';
+import BadgePreview from '@/components/Badge/BadgePreview';
 import { BadgeSize } from './badge-preview';
 
 interface BadgePreviewStaticProps {
@@ -20,24 +21,6 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
     { previewImage, isEditing, selectedSize, hideTitle, accreditionPortal },
     ref
   ) => {
-    const btn = [
-      {
-        text: 'Ser', // Button text
-        color: 'bg-blue-200 text-white',
-        onClick: () => {}
-      },
-      {
-        text: 'It',
-        color: 'bg-[#3EAA9C] text-white',
-        onClick: () => {}
-      },
-      {
-        text: 'Cr',
-        color: 'bg-green-300 text-black',
-        onClick: () => {}
-      }
-    ];
-
     return (
       <div className="flex h-full w-full flex-col overflow-hidden rounded-md rounded-t-none bg-black">
         {!hideTitle && (
@@ -47,141 +30,17 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
             </span>
           </div>
         )}
-        <div
-          ref={ref}
-          className={`relative flex ${
-            !hideTitle ? 'h-[580.474px]' : 'h-[535px]'
-          } w-full ${
-            selectedSize == 'A4'
-              ? 'scale-100'
-              : selectedSize == 'A5'
-              ? 'scale-95'
-              : selectedSize == 'A6'
-              ? 'scale-75'
-              : selectedSize == 'A7'
-              ? 'scale-50'
-              : null
-          }  mx-auto flex-col items-center justify-center ${
-            isEditing ? 'bg-maroon' : 'bg-black'
-          } border border-gray-300 text-white`}
-        >
+        <div style={{ width: '100%', height: '29rem', overflow: 'scroll' }}>
           {previewImage || isEditing ? (
-            <div
-              className=" flex flex-col  items-start justify-center"
-              style={{
-                backgroundImage: accreditionPortal
-                  ? 'none'
-                  : `url(${previewImage})`,
-                backgroundColor: accreditionPortal ? '#374151' : 'transparent',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                width: '100%',
-                height: '100%'
-              }}
-            >
-              {/* Overlay Access Zones and Badge Information */}
-              <div className=" absolute left-0 w-full max-w-[50%] flex-row">
-                <div className="flex items-start w-full" style={{ gap: '0.5rem' }}>
-                  {accreditionPortal ? (
-                    <div className="grid grid-cols-2 gap-1 flex-1 max-w-[60%]">
-                      {btn.map((item: any, index: number) => (
-                        <button
-                          key={index}
-                          className={`${item.color} rounded-xl px-8 py-2 uppercase`}
-                        >
-                          {item.text}
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <div 
-                      className="grid grid-cols-2 gap-1 flex-1 max-w-[60%]" 
-                      style={{ 
-                        height: '195px',
-                        gridTemplateRows: 'repeat(5, 1fr)'
-                      }}
-                    >
-                      {[...Array(10)].map((_, index) => (
-                        <div
-                          key={index}
-                          className="flex text-black items-center justify-center bg-gray-500 text-xs"
-                          style={{
-                            fontSize: '0.75rem',
-                            width: '100%',
-                            height: '100%'
-                          }}
-                        >
-                          Access Zone
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <div className="flex flex-col items-center text-black" style={{ width: '35%' }}>
-                    <div
-                      className="relative flex items-center justify-center border bg-gray-500 text-black"
-                      style={{
-                        height: '100%',
-                        width: '100%',
-                        aspectRatio: '153.3/195'
-                      }}
-                    >
-                      <span className="absolute" style={{ fontSize: 'clamp(0.75rem, 1vw, 0.875rem)' }}>Uploaded Image</span>
-                    </div>
-                    <span className="flex mt-1">
-                      <p className="text-xs text-gray-500" style={{ fontSize: '0.75rem' }}>
-                        ID: 000000000
-                      </p>
-                      <p className="ml-1 text-xs text-gray-500" style={{ fontSize: '0.75rem' }}>
-                        Badge #000
-                      </p>
-                    </span>
-                  </div>
-                </div>
-                <div
-                  className={`mt-4 flex w-full ${
-                    accreditionPortal ? 'mx-auto' : ''
-                  }   flex-col items-start space-y-1 px-4 text-black`}
-                >
-                  {(accreditionPortal
-                    ? [
-                        'ADRIEN FORTIER',
-                        'Novalabs',
-                        'senior it technician',
-                        'it support',
-                        'nova labs'
-                      ]
-                    : [
-                        'FULL NAME',
-                        'AFFILIATION',
-                        'DESIGNATION',
-                        'Role Category',
-                        'Sub-Role Category'
-                      ]
-                  ).map((field, index) => (
-                    <div
-                      key={index}
-                      className={`w-full rounded-md text-center ${
-                        accreditionPortal
-                          ? 'bg-transparent text-white'
-                          : 'text-maroon'
-                      }`}
-                      style={{
-                        padding: selectedSize === 'A7' ? '4px' : '8px',
-                        fontSize: selectedSize === 'A7' ? '0.8rem' : '1rem'
-                      }}
-                    >
-                      <p
-                        className={`text-sm font-bold ${
-                          accreditionPortal && index === 0 && ' !text-2xl'
-                        } `}
-                      >
-                        {field}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <BadgePreview
+              printRef={ref}
+              isBadgeConfiguration
+              isAccreditation={accreditionPortal}
+              bgImage={previewImage}
+              paperSize={selectedSize}
+              // hideTitle={hideTitle}
+              // isEditing={isEditing}
+            />
           ) : (
             <div className="flex h-full w-full items-center justify-center">
               <p className="px-4 text-center">
