@@ -1,11 +1,19 @@
 'use client';
 
 import Image from 'next/image';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import Logo from '@/public/logo.svg';
 import AuthLayout from '@/components/layout/AuthLayout';
 
 export default function RegistrationFilled() {
+  // Get the query parameters from the URL
+  const searchParams = useSearchParams();
+  const registrationNumber = searchParams.get('registrationNumber'); // Get the registration number from the query
+
+  const router = useRouter();
+
   return (
     <AuthLayout>
       {/* Registration Success Form */}
@@ -23,9 +31,17 @@ export default function RegistrationFilled() {
           track the status of your registration.
         </p>
 
+        {/* Display the registration number if available */}
+        {registrationNumber && (
+          <p className="mt-4 text-lg font-semibold text-gray-700">
+            Your registration number is:{' '}
+            <span className="text-blue-600">{registrationNumber}</span>
+          </p>
+        )}
+
         <Button
           onClick={() => {
-            window.location.href = '/';
+            router.push(`/`);
           }}
           className="mt-6 w-full"
         >

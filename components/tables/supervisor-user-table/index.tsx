@@ -7,25 +7,25 @@ import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
+import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
+import DisableUserModal from '@/components/modal/disable-user-model';
+import EnableUserModal from '@/components/modal/enable-user-modal';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
+import ProtectedModal from '@/components/modal/protected-modal';
+import RequestUser from '@/components/modal/request-accept';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { TABLE_VIEW } from '@/constants/tabs';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import enableDisable from '@/public/enable-Disable.svg';
+import Disable from '@/public/lock-slash.svg';
 import personalCard from '@/public/personalcardIcon.svg';
 import profileCard from '@/public/profileIcon.svg';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
-import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
-import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
-import RequestUser from '@/components/modal/request-accept';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
-import ProtectedModal from '@/components/modal/protected-modal';
-import Disable from '@/public/lock-slash.svg';
-import enableDisable from '@/public/enable-Disable.svg';
-import EnableUserModal from '@/components/modal/enable-user-modal';
-import DisableUserModal from '@/components/modal/disable-user-model';
+import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 
 interface UserTableProps {
   searchText: string;
@@ -496,21 +496,24 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                                 <span>Preview Individual Details</span>
                               </button>
                             </li>
+                            {(user.status === 'approved' ||
+                              user.status === 'invited') && (
+                              <li className="hover:bg-gray-100">
+                                <Link
+                                  href={`/users/${user.userId}`}
+                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                >
+                                  <Image
+                                    src={personalCard}
+                                    alt="personal Card"
+                                  />
+                                  <span>Preview Badge</span>
+                                </Link>
+                              </li>
+                            )}
                             {/* Show "Enable" or "Disable" based on user status */}
                             {user.status === 'approved' ? (
                               <>
-                                <li className="hover:bg-gray-100">
-                                  <Link
-                                    href={`/users/${user.userId}`}
-                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                  >
-                                    <Image
-                                      src={personalCard}
-                                      alt="personal Card"
-                                    />
-                                    <span>Preview Badge</span>
-                                  </Link>
-                                </li>
                                 <li className="hover:bg-gray-100">
                                   <button
                                     onClick={() =>
