@@ -1,11 +1,5 @@
 /* eslint-disable max-lines */
 'use client';
-import { Key } from 'readline';
-import { useSession } from 'next-auth/react';
-import Image from 'next/image';
-import Link from 'next/link';
-import React, { useEffect, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
 import DisableUserModal from '@/components/modal/disable-user-model';
@@ -26,6 +20,12 @@ import profileCard from '@/public/profileIcon.svg';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
+import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import Link from 'next/link';
+import React, { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
+import { Key } from 'readline';
 
 interface UserTableProps {
   searchText: string;
@@ -496,24 +496,23 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                                 <span>Preview Individual Details</span>
                               </button>
                             </li>
-                            {(user.status === 'approved' ||
-                              user.status === 'invited') && (
-                              <li className="hover:bg-gray-100">
-                                <Link
-                                  href={`/users/${user.userId}`}
-                                  className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
-                                >
-                                  <Image
-                                    src={personalCard}
-                                    alt="personal Card"
-                                  />
-                                  <span>Preview Badge</span>
-                                </Link>
-                              </li>
-                            )}
-                            {/* Show "Enable" or "Disable" based on user status */}
+
+                            {/* Show "Enable" or "Disable , Preview Badge" based on user status */}
                             {user.status === 'approved' ? (
-                              <li className="hover:bg-gray-100">
+                              <>
+                                <li className="hover:bg-gray-100">
+                                  <Link
+                                    href={`/users/${user.userId}`}
+                                    className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
+                                  >
+                                    <Image
+                                      src={personalCard}
+                                      alt="personal Card"
+                                    />
+                                    <span>Preview Badge</span>
+                                  </Link>
+                                </li>
+                                <li className="hover:bg-gray-100">
                                   <button
                                     onClick={() =>
                                       handleDisableUser(user.userId)
@@ -528,6 +527,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                                     <span>Disable</span>
                                   </button>
                                 </li>
+                              </>
                             ) : user.status === 'disabled' ? (
                               <li className="hover:bg-gray-100">
                                 <button
