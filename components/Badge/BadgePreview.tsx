@@ -34,20 +34,22 @@ const BadgePreview = ({
   const otherSize = BadgeOtherSizes[paperSize];
 
   // Data for the badge
-  const badge = {
-    infoList: [
-      user.name,
-      user.affiliation,
-      user.designation,
-      user.roleCategory
-    ],
-    isInfinity: user?.accessZones?.some(
-      (zone: any) => zone.name === 'Infinity'
-    ),
-    accessZoneList: user?.accessZones,
-    profileImage: user?.profileImage,
-    regNumber: user?.regNumber
-  };
+  const badge = user
+    ? {
+        infoList: [
+          user.name,
+          user.affiliation,
+          user.designation,
+          user.roleCategory
+        ],
+        isInfinity: user?.accessZones?.some(
+          (zone: any) => zone.name === 'Infinity'
+        ),
+        accessZoneList: user?.accessZones,
+        profileImage: user?.profileImage,
+        regNumber: user?.regNumber
+      }
+    : {};
 
   // To fill access zones completely in the available area
   const fillSpaceInAccessZone = isBadgeConfiguration || badge?.isInfinity;
