@@ -303,7 +303,7 @@ const AccessZoneTable = ({
                             }}
                           >
                             {zone.abbreviation?.length > 6
-                              ? `${zone.abbreviation.slice(0, 6)}...`
+                              ? `${zone.abbreviation.slice(0, 6)}`
                               : zone.abbreviation}
                           </span>
                         </span>
