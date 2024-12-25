@@ -38,9 +38,9 @@ const BadgePreview = ({
     ? {
         infoList: [
           user.name,
-          user.affiliation,
           user.designation,
-          user.roleCategory
+          user.roleCategory,
+          user.subRoleCategory
         ],
         isInfinity: user?.accessZones?.some(
           (zone: any) => zone.name === 'Infinity'

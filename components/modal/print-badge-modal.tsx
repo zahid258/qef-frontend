@@ -12,7 +12,6 @@ import PrintViewSingle from '../Badge/PrintViewSingle';
 interface PrintUserBadgeModalProps {
   isModalOpen: boolean;
   onClose: () => void;
-  onPrint: () => void;
   userId: string;
 }
 

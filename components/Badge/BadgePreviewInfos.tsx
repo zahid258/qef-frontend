@@ -17,7 +17,7 @@ type StyledProps = {
 const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
   const info = infoList
     ? infoList
-    : ['Full Name', 'Affiliation', 'Designation', 'Role Category'];
+    : ['Full Name', 'Designation', 'Role Category', 'Sub Role Category'];
 
   const [firstInfo, ...restInfo] = info;
 

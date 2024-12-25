@@ -1,5 +1,5 @@
 export const PaperSizes = {
-  A4: { width: '297mm', height: '210mm' }, // Landscape dimensions
+  A4: { width: '297mm', height: '210mm' },
   A5: { width: '210mm', height: '148mm' },
   A6: { width: '148mm', height: '105mm' },
   A7: { width: '105mm', height: '74mm' }

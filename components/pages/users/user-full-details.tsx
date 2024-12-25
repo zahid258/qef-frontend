@@ -3,9 +3,7 @@ import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRef, useState, useEffect } from 'react';
-import { useReactToPrint } from 'react-to-print';
 import toast from 'react-hot-toast';
-import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import { CustomUser } from '@/auth.config';
@@ -13,7 +11,7 @@ import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeT
 import { useTournament } from '@/context/TournamentContext';
 import BadgePreview from '@/components/Badge/BadgePreview';
 
-export interface UserFullDetailsProps {
+interface UserFullDetailsProps {
   redirect?: boolean;
   user: IUser;
   onClose: () => void;
@@ -34,10 +32,6 @@ const UserFullDetails = ({
   const token = person?.token;
 
   const { tournamentId } = useTournament();
-
-  const { mutate: incrementPrint } = useIncrementPrintCount({
-    token
-  });
 
   const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
@@ -64,17 +58,6 @@ const UserFullDetails = ({
 
     return true;
   };
-
-  const handlePrint = useReactToPrint({
-    contentRef: badgeRef,
-    documentTitle: `${user.first_name}_${user.last_name}_Badge`,
-    onAfterPrint: () => {
-      incrementPrint({
-        userId: Number(user.userId),
-        subRoleCategoryId: Number(user.subRoleCategoryId)
-      });
-    }
-  });
 
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [collectionStatus, setCollectionStatus] =
@@ -266,7 +249,6 @@ const UserFullDetails = ({
       <PrintBadgeModal
         isModalOpen={isPrintModalOpen}
         onClose={() => setIsPrintModalOpen(false)}
-        onPrint={handlePrint}
         userId={user.userId as string}
       />
     </div>
