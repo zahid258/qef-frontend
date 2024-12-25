@@ -23,7 +23,11 @@ type StyledProps = {
 const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
   const router = useRouter();
   const badgesRef = useRef<HTMLDivElement>(null);
-  const handlePrint = useReactToPrint({ contentRef: badgesRef });
+  const doPrint = useReactToPrint({ contentRef: badgesRef });
+
+  // const { mutate: incrementPrint } = useIncrementPrintCount({
+  //   token
+  // });
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -37,7 +41,7 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
   //user with status not approved
   const approvedUsers = users.filter((user: any) => user.status === 'approved');
 
-  const handleMultiPrint = () => {
+  const handlePrint = () => {
     if (!approvedUsers.length) {
       toast.error(
         'Badges cannot be printed. Not a single user status is approved.'
@@ -51,7 +55,7 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
       );
     }
 
-    handlePrint();
+    doPrint();
     return;
 
     // const allBadges = approvedUsers
@@ -110,7 +114,7 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
           Add More
         </Button>
         {profileRoute !== '/supervisor' && (
-          <Button className="bg-maroon" onClick={handleMultiPrint}>
+          <Button className="bg-maroon" onClick={handlePrint}>
             Print Badges
           </Button>
         )}
