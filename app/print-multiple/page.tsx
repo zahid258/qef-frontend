@@ -10,7 +10,7 @@ import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetUsersByIds } from '@/react-query/hooks/users/useGetUsersByIds';
-import PrintMultipleView from '@/components/pages/print-multiple/PrintMultipleView';
+import PrintViewMultiple from '@/components/Badge/PrintViewMultiple';
 
 const SupervisorPrintMultipleBadges = () => {
   const badgeRefs = useRef<(HTMLDivElement | null)[]>([]); // Array to hold refs for each badge
@@ -121,7 +121,7 @@ const SupervisorPrintMultipleBadges = () => {
       </div>
 
       <div className="col-span-12 lg:col-span-4">
-        <PrintMultipleView
+        <PrintViewMultiple
           users={fetchedUsers}
           selectedTemplate={selectedTemplate}
           subRefs={badgeRefs}

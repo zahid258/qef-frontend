@@ -7,8 +7,8 @@ import styled from 'styled-components';
 import BadgeMultiple from '@/components/Badge/BadgeMultiple';
 import { Button } from '@/components/ui/button';
 import { CustomUser } from '@/auth.config';
-import { PaperScaleSize } from '@/components/Badge/Badge.helper';
-import { BadgeSize } from '../badge-configuration/badge-preview';
+import { BadgeSize } from '../pages/badge-configuration/badge-preview';
+import { PaperScaleSize } from './Badge.helper';
 
 type Props = {
   users: any;
@@ -20,7 +20,7 @@ type StyledProps = {
   $paperSize?: BadgeSize;
 };
 
-const PrintMultipleView = ({ users, selectedTemplate, subRefs }: Props) => {
+const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
   const router = useRouter();
   const badgesRef = useRef<HTMLDivElement>(null);
   const handlePrint = useReactToPrint({ contentRef: badgesRef });
@@ -134,4 +134,4 @@ const PreviewWrapper = styled.div<StyledProps>`
   }
 `;
 
-export default PrintMultipleView;
+export default PrintViewMultiple;
