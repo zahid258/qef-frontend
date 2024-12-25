@@ -1,11 +1,13 @@
-import styled from 'styled-components';
 import Image from 'next/image';
+import styled from 'styled-components';
 import { getTextColor } from '@/utils/access-zone-Text-color';
+import { InfinityIconSize } from './Badge.helper';
 
 type Props = {
   otherSize: any;
   textSize: any;
   badge?: any;
+  paperSize: 'A4' | 'A5' | 'A6' | 'A7';
 };
 
 type StyledProps = {
@@ -19,7 +21,7 @@ type StyledProps = {
   $zone_padding?: string;
 };
 
-const BadgePreviewAccessZones = ({ otherSize, textSize, badge }: Props) => {
+const BadgePreviewAccessZones = ({ otherSize, textSize, badge, paperSize }: Props) => {
   const renderAccessZones = (zone: any, index: number) => {
     const textColor = getTextColor(zone.access_zone_color || '#ffffff');
     const backgroundColor = zone.icon ? 'transparent' : zone.access_zone_color;
@@ -58,12 +60,12 @@ const BadgePreviewAccessZones = ({ otherSize, textSize, badge }: Props) => {
       $isInfinity={badge?.isInfinity}
     >
       {badge?.isInfinity ? (
-        <div className="flex h-[100%] w-[100%] items-center justify-center bg-[#F5C54B]">
+        <div className="flex items-center justify-center bg-[#F5C54B]">
           <Image
             src="/infinity.svg"
             alt="infinity"
-            width={56}
-            height={56}
+            width={InfinityIconSize[paperSize]}
+            height={InfinityIconSize[paperSize]}
             className="brightness-0 invert"
           />
         </div>
@@ -89,7 +91,7 @@ const AccessZoneWrapper = styled.div<StyledProps>`
   grid-template-columns: ${(props) =>
     props?.$isInfinity ? `repeat(1, 1fr)` : `repeat(2, 1fr)`};
   width: calc(60% - ${(props) => props.$main_gap} / 2);
-  max-height: calc(100% - ${(props) => props?.$image_footer_height});
+  max-height: 100%;
   gap: ${(props) => props?.$main_gap};
   justify-content: flex-start;
 `;
@@ -100,7 +102,7 @@ const AccessZoneItem = styled.div<StyledProps>`
   justify-content: center;
   color: ${(props) => (props?.$color ? props.$color : '#000')};
   font-size: ${(props) => props.$fontSize};
-  background-color: ${(props) => (props?.$bg ? props.$bg : '#DDD')};
+  background-color: ${(props) => (props?.$bg ? props.$bg : '#6b7280')};
   padding: ${(props) => props?.$zone_padding};
   ${(props) =>
     props.$bgIcon &&

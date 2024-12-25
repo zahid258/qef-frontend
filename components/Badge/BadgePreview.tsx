@@ -1,9 +1,9 @@
 import styled from 'styled-components';
 import { BadgeSize } from '../pages/badge-configuration/badge-preview';
-import BadgePreviewInfos from './BadgePreviewInfos';
-import BadgePreviewAccessZones from './BadgePreviewAccessZones';
-import BadgePreviewProfileImage from './BadgePreviewProfileImage';
 import { BadgeOtherSizes, BadgeTextSizes, PaperSizes } from './Badge.helper';
+import BadgePreviewAccessZones from './BadgePreviewAccessZones';
+import BadgePreviewInfos from './BadgePreviewInfos';
+import BadgePreviewProfileImage from './BadgePreviewProfileImage';
 
 type Props = {
   printRef: any;
@@ -11,9 +11,7 @@ type Props = {
   isAccreditation?: boolean;
   bgImage?: string | null;
   paperSize: BadgeSize;
-  user: any;
-  // hideTitle?: boolean;
-  // isEditing?: boolean;
+  user?: any;
 };
 
 type StyledProps = {
@@ -37,17 +35,17 @@ const BadgePreview = ({
   const badge = user
     ? {
         infoList: [
-          user.name,
+          [user.firstName, user.lastName].filter(Boolean).join('|'),
           user.designation,
           user.roleCategory,
           user.subRoleCategory
         ],
-        isInfinity: user?.accessZones?.some(
+        isInfinity: user.accessZones?.some(
           (zone: any) => zone.name === 'Infinity'
         ),
-        accessZoneList: user?.accessZones,
-        profileImage: user?.profileImage,
-        regNumber: user?.regNumber
+        accessZoneList: user.accessZones,
+        profileImage: user.profileImage,
+        regNumber: user.regNumber
       }
     : {};
 
@@ -69,7 +67,10 @@ const BadgePreview = ({
         }}
       >
         {/* Left Side Content */}
-        <ContentWrapper className="px-5 py-3">
+        <ContentWrapper
+          className="px-5 py-3"
+          style={{ gap: otherSize.content_gap }}
+        >
           {/* Row 1 : Profile Picture and Access Zone */}
           <Row1Wrapper
             $main_gap={otherSize.main_gap}
@@ -79,12 +80,14 @@ const BadgePreview = ({
               otherSize={otherSize}
               textSize={textSize}
               badge={badge}
+              paperSize={paperSize}
             />
 
             <BadgePreviewAccessZones
               otherSize={otherSize}
               textSize={textSize}
               badge={badge}
+              paperSize={paperSize}
             />
           </Row1Wrapper>
 

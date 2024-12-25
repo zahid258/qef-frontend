@@ -17,13 +17,30 @@ type StyledProps = {
 const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
   const info = infoList
     ? infoList
-    : ['Full Name', 'Designation', 'Role Category', 'Sub Role Category'];
+    : ['Full Name', 'Designation', 'Role Category', 'Sub-Role Category'];
 
-  const [firstInfo, ...restInfo] = info;
+  const [nameInfo, ...restInfo] = info;
+  
+  const [firstName = '', lastName = ''] = nameInfo ? nameInfo.split('|') : [];
+  
+  let displayName: string[] = [];
+
+  if (firstName === lastName && firstName.includes(' ')) {
+    const nameParts = firstName.split(' ');
+    displayName = [nameParts[0], nameParts.slice(1).join(' ')];
+  } else if (firstName === lastName) {
+    displayName = [firstName];
+  } else {
+    displayName = [firstName, lastName].filter(Boolean);
+  }
 
   return (
     <InfoWrapper $info_gap={otherSize.info_gap}>
-      <InfoText $fontSize={textSize.info_title}>{firstInfo || ''}</InfoText>
+      {displayName.map((namePart: string, index: number) => (
+        <InfoText key={index} $fontSize={textSize.info_title}>
+          {namePart}
+        </InfoText>
+      ))}
       {restInfo.map((field: string, index: number) => (
         <InfoText key={index} $fontSize={textSize.info}>
           {field || ''}
@@ -38,14 +55,16 @@ const InfoWrapper = styled.div<StyledProps>`
   flex-direction: column;
   gap: ${(props) => props.$info_gap};
   height: ${BadgeOtherSizes.Information.height};
-  justify-content: flex-end;
+  justify-content: flex-start;
 `;
 
 const InfoText = styled.p<StyledProps>`
   color: #881439;
   font-weight: bold;
-  font-family: 'Poppins', Arial, sans-serif;
   font-size: ${(props) => props.$fontSize};
+  width: 100%;
+  margin: 0;
+  line-height: 1.2;
 `;
 
 export default BadgePreviewInfos;

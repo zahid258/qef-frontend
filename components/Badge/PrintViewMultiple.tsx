@@ -1,11 +1,12 @@
-import toast from 'react-hot-toast';
-import { useRef } from 'react';
-import { useReactToPrint } from 'react-to-print';
-import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { useRef } from 'react';
+import toast from 'react-hot-toast';
+import { useReactToPrint } from 'react-to-print';
 import styled from 'styled-components';
-import BadgeMultiple from '@/components/Badge/BadgeMultiple';
+import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { Button } from '@/components/ui/button';
+import BadgeMultiple from '@/components/Badge/BadgeMultiple';
 import { CustomUser } from '@/auth.config';
 import { BadgeSize } from '../pages/badge-configuration/badge-preview';
 import { PaperScaleSize } from './Badge.helper';
@@ -23,14 +24,53 @@ type StyledProps = {
 const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
   const router = useRouter();
   const badgesRef = useRef<HTMLDivElement>(null);
-  const doPrint = useReactToPrint({ contentRef: badgesRef });
-
-  // const { mutate: incrementPrint } = useIncrementPrintCount({
-  //   token
-  // });
-
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
+  const token = person?.token;
+
+  const { mutate: incrementPrint } = useIncrementPrintCount({
+    token: token || ''
+  });
+
+  const doPrint = useReactToPrint({
+    contentRef: badgesRef,
+    onAfterPrint: async () => {
+      if (approvedUsers.length === 0) {
+        toast.error('No approved users to print badges for.');
+        return;
+      }
+
+      const toastId = toast.loading('Starting the printing process...');
+
+      try {
+        for (const user of approvedUsers) {
+          if (user) {
+            await new Promise((resolve, reject) => {
+              incrementPrint(
+                {
+                  userId: Number(user.userId),
+                  subRoleCategoryId: Number(user.subRoleCategoryId)
+                },
+                {
+                  onSuccess: resolve,
+                  onError: reject
+                }
+              );
+            });
+          }
+        }
+        toast.success('Printing process completed successfully!', {
+          id: toastId
+        });
+      } catch (error) {
+        console.error('Error during the printing process:', error);
+        toast.error('An error occurred while printing badges.', {
+          id: toastId
+        });
+      }
+    }
+  });
+
   const role = person?.role;
 
   //user with status not approved
@@ -57,20 +97,6 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
 
     doPrint();
     return;
-
-    // const allBadges = approvedUsers
-    //   .map((_, index) => printUserBadges(index))
-    //   .join('');
-
-    // // Increment the print count for each user
-    // approvedUsers.forEach((user) => {
-    //   if (user) {
-    //     incrementPrint({
-    //       userId: Number(user.userId),
-    //       subRoleCategoryId: Number(user.subRoleCategoryId)
-    //     });
-    //   }
-    // });
   };
 
   const profileRoute =

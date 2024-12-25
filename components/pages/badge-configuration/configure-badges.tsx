@@ -460,7 +460,7 @@ export default function BadgeConfigurationPreview({
   }, [templates]);
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-12 h-[calc(100vh-10rem)] items-start content-start">
       {/* Show editing form only if in edit mode or not created yet */}
       <div className="col-span-1 gap-4 sm:col-span-12 lg:col-span-4 2xl:col-span-3">
         {!isCreated ? (
@@ -528,7 +528,7 @@ export default function BadgeConfigurationPreview({
         )}
       </div>
 
-      <div className="col-span-1 gap-4 sm:col-span-12 lg:col-span-8 2xl:col-span-9">
+      <div className="col-span-1 gap-4 sm:col-span-12 lg:col-span-8 2xl:col-span-9 h-[calc(100vh-10rem)]">
         <BadgePreviewStatic
           previewImage={previewImage}
           isEditing={isEditing}

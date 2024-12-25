@@ -575,7 +575,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
       <PrintBadgeModal
         isModalOpen={isPrintBadgeModalOpen}
         onClose={() => setIsPrintBadgeModalOpen(false)}
-        onPrint={() => toast.success('Badge printed successfully')}
         userId={String(Array.from(selectedUserIds)[0])}
       />
 

@@ -1,33 +1,36 @@
 import Image from 'next/image';
 import styled from 'styled-components';
+import { ProfileImageMaxHeight } from './Badge.helper';
 
 type Props = {
   otherSize: any;
   textSize: any;
   badge?: any;
-};
+  paperSize: 'A4' | 'A5' | 'A6' | 'A7';
+}
 
 type StyledProps = {
   $main_gap?: string;
   $image_footer_height?: string;
   $info_gap?: string;
-};
+  $paperSize: 'A4' | 'A5' | 'A6' | 'A7';
+}
 
-const BadgePreviewProfileImage = ({ otherSize, textSize, badge }: Props) => {
+const BadgePreviewProfileImage = ({ otherSize, textSize, badge, paperSize }: Props) => {
   return (
-    <ProfileWrapper $main_gap={otherSize.main_gap}>
+    <ProfileWrapper $main_gap={otherSize.main_gap} $paperSize={paperSize}>
       {badge?.profileImage ? (
         <ProfileImage
           src={badge?.profileImage}
           alt="Profile"
-          width={130}
-          height={165.3}
+          width={205}
+          height={250}
         />
       ) : (
         <div
           className="relative flex items-center justify-center bg-gray-500 text-black"
           style={{
-            height: `calc(100% - ${otherSize.image_footer_height})`,
+            height: `100%`,
             width: '100%',
             fontSize: textSize.access_zones
           }}
@@ -52,12 +55,13 @@ const BadgePreviewProfileImage = ({ otherSize, textSize, badge }: Props) => {
 
 const ProfileWrapper = styled.div<StyledProps>`
   width: calc(40% - ${(props) => props.$main_gap} / 2);
-  height: 100%;
+  aspect-ratio: 205/250;
+  max-height: ${(props) => `${ProfileImageMaxHeight[props.$paperSize]}px`};
 `;
 
 const ProfileImage = styled(Image)`
   width: 100%;
-  max-height: 100%;
+  height: 100%;
   object-fit: cover;
   margin: auto;
 `;

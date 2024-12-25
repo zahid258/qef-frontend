@@ -38,7 +38,7 @@ const BadgeCreateSection = ({
   return Object.keys(badgeFiles).map((size) => (
     <div
       key={size}
-      className="flex flex-col space-y-2 rounded-md border bg-gray-50 p-4"
+      className="flex h-[calc(100vh-10rem)] flex-col space-y-2 rounded-md border bg-gray-50 p-4"
     >
       <h3
         className={`${cssSmallText} mb-2 font-normal capitalize text-gray-500`}

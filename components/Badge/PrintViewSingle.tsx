@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import styled from 'styled-components';
 import { CustomUser } from '@/auth.config';
+import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { Button } from '../ui/button';
 import { BadgeSize } from '../pages/badge-configuration/badge-preview';
 import BadgePreview from './BadgePreview';
@@ -21,15 +22,26 @@ type StyledProps = {
 
 const PrintViewSingle = ({ user, selectedTemplate, onClose }: Props) => {
   const badgeRef = useRef<HTMLDivElement>(null);
-  const doPrint = useReactToPrint({ contentRef: badgeRef });
-
-  // const { mutate: incrementPrint } = useIncrementPrintCount({
-  //   token
-  // });
-
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
-  // const token = person?.token;
+  const token = person?.token;
+
+  const { mutate: incrementPrint } = useIncrementPrintCount({
+    token: token || ''
+  });
+
+  const doPrint = useReactToPrint({ 
+    contentRef: badgeRef,
+    onAfterPrint: () => {
+      if (user && user?.status === 'approved') {
+        incrementPrint({
+          userId: Number(user.id) || Number(user.userId),
+          subRoleCategoryId: Number(user.subRoleCategoryId)
+        });
+      }
+    }
+  });
+
   const role = person?.role;
 
   const profileRoute =
@@ -53,12 +65,6 @@ const PrintViewSingle = ({ user, selectedTemplate, onClose }: Props) => {
       doPrint();
       return;
     }
-
-    // // Increment the print count for the user
-    // incrementPrint({
-    //   userId: Number(user.id) || Number(user.userId),
-    //   subRoleCategoryId: Number(user.subRoleCategoryId)
-    // });
   };
 
   return (

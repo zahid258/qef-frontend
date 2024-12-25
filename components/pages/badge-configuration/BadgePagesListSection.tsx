@@ -30,7 +30,7 @@ const BadgePagesListSection = ({
   const role = user?.role;
 
   return (
-    <div className="no-scrollbar flex h-full flex-row gap-4 overflow-auto rounded-md border bg-gray-50 p-4 lg:flex-col">
+    <div className="no-scrollbar flex h-[calc(100vh-10rem)] flex-row gap-4 overflow-auto rounded-md border bg-gray-50 p-4 lg:flex-col">
       <div className="flex min-w-[300px] flex-col gap-3 rounded-md bg-white p-4 shadow-sm lg:min-w-full">
         <div className="flex items-center justify-between">
           <h3 className={cssSmallText}>Badge Information</h3>
