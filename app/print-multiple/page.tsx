@@ -1,20 +1,20 @@
 'use client';
 import { ChevronDown } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import BaseLayout from '@/components/layout/BaseLayout';
-import BadgeContainer from '@/components/pages/badge-configuration/badge-container';
 import PrintMultipleTable from '@/components/tables/print-multiple-table';
 import { useTournament } from '@/context/TournamentContext';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { IUserResponse } from '@/interface/users/mutliUsers';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetUsersByIds } from '@/react-query/hooks/users/useGetUsersByIds';
+import PrintMultipleView from '@/components/pages/print-multiple/PrintMultipleView';
 
 const SupervisorPrintMultipleBadges = () => {
-  const [showBadgeContainer, setShowBadgeContainer] = useState(true);
-  const [selectedUser, setSelectedUser] = useState<IUserResponse | null>();
+  const badgeRefs = useRef<(HTMLDivElement | null)[]>([]); // Array to hold refs for each badge
+
   const [userIds, setUserIds] = useState<string[]>([]);
   const [fetchedUsers, setFetchedUsers] = useState<IUserResponse[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -22,19 +22,11 @@ const SupervisorPrintMultipleBadges = () => {
     BadgeTemplate | undefined
   >();
 
-  const { tournamentId } = useTournament();
-
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  useEffect(() => {
-    const storedUserIds = sessionStorage.getItem('selectedUserIds');
-
-    if (storedUserIds) {
-      setUserIds(JSON.parse(storedUserIds));
-    }
-  }, []);
+  const { tournamentId } = useTournament();
 
   const { data } = useGetUsersByIds({
     token,
@@ -42,23 +34,17 @@ const SupervisorPrintMultipleBadges = () => {
     tournamentId: String(tournamentId)
   });
 
-  useEffect(() => {
-    if (data?.users) {
-      setFetchedUsers(data.users);
-      setSelectedUser(data.users[0]);
-    }
-  }, [data]);
-
   const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
-  const handleUserClick = (user: IUserResponse) => {
-    setSelectedUser(user);
-    setShowBadgeContainer(true);
-  };
+  // Function to scroll to the specific badge based on user ID
+  const handleRowClick = (user: any) => {
+    const targetRef = badgeRefs.current.find(
+      (ref) => ref && ref.dataset.userId === user?.userId.toString()
+    );
 
-  const handleCloseBadgeContainer = () => {
-    setShowBadgeContainer(false);
-    setSelectedUser(null);
+    if (targetRef) {
+      targetRef.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
 
   const handleRemoveUser = (userId: string) => {
@@ -66,10 +52,6 @@ const SupervisorPrintMultipleBadges = () => {
       prevUsers.filter((user) => user.userId != userId)
     );
     setUserIds((prevIds) => prevIds.filter((id) => id != userId));
-
-    if (selectedUser?.userId == userId) {
-      setShowBadgeContainer(false);
-    }
   };
 
   const handleTemplateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -81,6 +63,20 @@ const SupervisorPrintMultipleBadges = () => {
   };
 
   useEffect(() => {
+    const storedUserIds = sessionStorage.getItem('selectedUserIds');
+
+    if (storedUserIds) {
+      setUserIds(JSON.parse(storedUserIds));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (data?.users) {
+      setFetchedUsers(data.users);
+    }
+  }, [data]);
+
+  useEffect(() => {
     if (templates?.templates && templates.templates.length > 0) {
       setSelectedTemplate(templates.templates[0]);
     }
@@ -88,12 +84,12 @@ const SupervisorPrintMultipleBadges = () => {
 
   return (
     <BaseLayout title="NovaLabs - People List">
-      <div className="flex w-[60%] flex-col space-y-4">
+      <div className="col-span-12 lg:col-span-8">
         <h1 className="text-xl font-normal text-gray-900">
           Print Multiple Individual Badges
         </h1>
 
-        <div className="relative w-full">
+        <div className="relative mb-2 w-full">
           <select
             className="w-full appearance-none rounded-lg border border-gray-300 bg-charcoal p-3 pt-6 text-gray-800 focus:outline-none focus:ring-2 focus:ring-gray-300"
             value={selectedTemplate?.template_name || ''}
@@ -119,21 +115,18 @@ const SupervisorPrintMultipleBadges = () => {
           users={fetchedUsers}
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
-          onRowClick={handleUserClick}
+          onRowClick={handleRowClick}
           onRemoveUser={handleRemoveUser}
         />
       </div>
 
-      {showBadgeContainer && selectedUser && (
-        <BadgeContainer
-          onClose={handleCloseBadgeContainer}
+      <div className="col-span-12 lg:col-span-4">
+        <PrintMultipleView
           users={fetchedUsers}
-          user={selectedUser}
-          previewImage={selectedTemplate?.fields.logo}
-          singleBadge={false}
-          selectedSize={selectedTemplate?.fields.size}
+          selectedTemplate={selectedTemplate}
+          subRefs={badgeRefs}
         />
-      )}
+      </div>
     </BaseLayout>
   );
 };

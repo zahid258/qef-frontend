@@ -5,6 +5,13 @@ export const PaperSizes = {
   A7: { width: '105mm', height: '74mm' }
 };
 
+export const PaperScaleSize = {
+  A4: 0.5,
+  A5: 0.7,
+  A6: 0.9,
+  A7: 1
+};
+
 export const BadgeTextSizes = {
   A4: {
     image_footer: '9px',
@@ -21,7 +28,7 @@ export const BadgeTextSizes = {
   A6: {
     image_footer: '5px',
     access_zones: '8px',
-    info_title: '18px',
+    info_title: '14px',
     info: '10px'
   },
   A7: {
