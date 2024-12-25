@@ -26,13 +26,11 @@ const SupervisorUserDetailsPage = ({ params }: { params: { id: string } }) => {
 
   return (
     <BaseLayout title={officialFullName || 'Tournament Dashboard'}>
-      <div className="flex min-h-screen w-full flex-col p-6">
+      <div className="flex min-h-screen w-full flex-col">
         {data?.user && (
           <SupervisorUserFullDetails
             user={data.user}
             onClose={() => router.back()}
-            redirect
-            onEditClick={() => router.push(`/users/${id}/edit`)}
           />
         )}
       </div>

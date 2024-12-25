@@ -8,6 +8,7 @@ interface Props {
   user: IUser;
   onClose: () => void;
 }
+
 const SupervisorUserFullDetails = ({ user, onClose }: Props) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
@@ -21,14 +22,13 @@ const SupervisorUserFullDetails = ({ user, onClose }: Props) => {
   }, [user]);
 
   return (
-    <div className="grid w-full  grid-cols-2 space-x-4 ">
+    <div className="grid w-full grid-cols-2 gap-5">
       {/* Left Side: User Details */}
-
-      <div className="flex w-[100%] flex-col">
+      <div className="col-span-2 lg:col-span-1">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-xl font-normal text-gray-800">
+          <h1 className="text-xl font-normal text-gray-900">
             Individual Details
-          </h2>
+          </h1>
           <button
             onClick={onClose}
             className="text-gray-600 hover:text-gray-800"
@@ -146,7 +146,7 @@ const SupervisorUserFullDetails = ({ user, onClose }: Props) => {
       </div>
 
       {/* Right Side: Badge Preview */}
-      <div className={` flex  w-[100%] flex-col `}>
+      <div className="col-span-2 lg:col-span-1">
         {/* Title for Badge Preview */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
@@ -159,18 +159,20 @@ const SupervisorUserFullDetails = ({ user, onClose }: Props) => {
         </div>
 
         {/* BadgePreview Component */}
-        <BadgePreview
-          printRef={badgeRef}
-          bgImage={user?.badge?.logo}
-          paperSize="A4"
-          user={user}
+        <div className="h-[100%] w-[100%] overflow-scroll">
+          <BadgePreview
+            printRef={badgeRef}
+            bgImage={user?.badge?.logo}
+            paperSize="A4"
+            user={user}
 
-          // isEditing={false}
-          // badgeDimensions={badgeDimensions}
-          // user={user}
-          // hide={true}
-          // accreditation={accreditation}
-        />
+            // isEditing={false}
+            // badgeDimensions={badgeDimensions}
+            // user={user}
+            // hide={true}
+            // accreditation={accreditation}
+          />
+        </div>
       </div>
     </div>
   );
