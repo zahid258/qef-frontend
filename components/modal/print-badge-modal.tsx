@@ -7,7 +7,7 @@ import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeT
 import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import { CustomUser } from '@/auth.config';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
-import BadgeContainer from '../pages/badge-configuration/badge-container';
+import PrintViewSingle from '../Badge/PrintViewSingle';
 
 interface PrintUserBadgeModalProps {
   isModalOpen: boolean;
@@ -66,15 +66,18 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
 
   return (
     <Dialog open={isModalOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl bg-white text-black">
+      <DialogContent className="max-w-3xl bg-white text-black md:max-w-4xl xl:max-w-6xl">
         <DialogHeader className="!flex-row">
-          <DialogTitle className="text-xl font-medium text-black">
-            Print Individual Badge
-          </DialogTitle>
+          <DialogTitle className="text-xl font-medium text-black" />
         </DialogHeader>
-        <div className="flex space-x-0 lg:flex-row lg:space-x-4">
+
+        <div className="flex space-x-0 overflow-scroll md:!flex-row lg:space-x-4">
           {/* Left Section */}
           <div className="flex w-[40%] flex-col space-y-4 rounded-lg">
+            <h1 className="text-xl font-medium text-gray-900">
+              Print Individual Badge
+            </h1>
+
             <div className="flex min-w-[266px] max-w-[715px] flex-col items-start self-stretch">
               <div className="relative w-full">
                 <select
@@ -129,14 +132,13 @@ const PrintBadgeModal: React.FC<PrintUserBadgeModalProps> = ({
               </div>
             </div>
           </div>
-          <BadgeContainer
-            user={user}
-            previewImage={selectedTemplate?.fields.logo}
-            onClose={onClose}
-            users={[]}
-            singleBadge={true}
-            selectedSize={selectedTemplate?.fields.size}
-          />
+          <div className="w-[60%]">
+            <PrintViewSingle
+              user={user}
+              selectedTemplate={selectedTemplate}
+              onClose={onClose}
+            />
+          </div>
         </div>
       </DialogContent>
     </Dialog>

@@ -6,7 +6,7 @@ export const PaperSizes = {
 };
 
 export const PaperScaleSize = {
-  A4: 0.5,
+  A4: 0.55,
   A5: 0.7,
   A6: 0.9,
   A7: 1
