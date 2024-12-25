@@ -6,10 +6,30 @@ export const PaperSizes = {
 };
 
 export const BadgeTextSizes = {
-  A4: { image_footer: '9px', access_zones: '12px', info: '18px' },
-  A5: { image_footer: '8px', access_zones: '10px', info: '14px' },
-  A6: { image_footer: '5px', access_zones: '8px', info: '10px' },
-  A7: { image_footer: '4px', access_zones: '6px', info: '7px' }
+  A4: {
+    image_footer: '9px',
+    access_zones: '12px',
+    info_title: '26px',
+    info: '18px'
+  },
+  A5: {
+    image_footer: '8px',
+    access_zones: '10px',
+    info_title: '22px',
+    info: '14px'
+  },
+  A6: {
+    image_footer: '5px',
+    access_zones: '8px',
+    info_title: '18px',
+    info: '10px'
+  },
+  A7: {
+    image_footer: '4px',
+    access_zones: '6px',
+    info_title: '12px',
+    info: '7px'
+  }
 };
 
 export const BadgeOtherSizes = {
@@ -23,7 +43,7 @@ export const BadgeOtherSizes = {
     main_gap: '8px',
     zone_padding: '8px',
     image_footer_height: '20px',
-    info_gap: '6%'
+    info_gap: '5%'
   },
   A5: {
     main_gap: '6px',

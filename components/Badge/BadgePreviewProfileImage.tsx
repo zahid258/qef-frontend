@@ -3,8 +3,8 @@ import styled from 'styled-components';
 
 type Props = {
   otherSize: any;
-  profileImage?: string | null;
   textSize: any;
+  badge?: any;
 };
 
 type StyledProps = {
@@ -13,16 +13,12 @@ type StyledProps = {
   $info_gap?: string;
 };
 
-const BadgePreviewProfileImage = ({
-  otherSize,
-  profileImage,
-  textSize
-}: Props) => {
+const BadgePreviewProfileImage = ({ otherSize, textSize, badge }: Props) => {
   return (
     <ProfileWrapper $main_gap={otherSize.main_gap}>
-      {profileImage ? (
+      {badge?.profileImage ? (
         <ProfileImage
-          src={profileImage}
+          src={badge?.profileImage}
           alt="Profile"
           width={130}
           height={165.3}
@@ -44,10 +40,11 @@ const BadgePreviewProfileImage = ({
         className="pt-[2px] text-gray-500"
         style={{
           height: otherSize.image_footer_height,
-          fontSize: textSize.image_footer
+          fontSize: textSize.image_footer,
+          textAlign: 'center'
         }}
       >
-        ID: 000000000 Badge #000
+        {badge?.regNumber || 'REG - 00000000'}
       </p>
     </ProfileWrapper>
   );

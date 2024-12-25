@@ -11,24 +11,22 @@ type StyledProps = {
   $main_gap?: string;
   $image_footer_height?: string;
   $info_gap?: string;
+  $fontSize?: string;
 };
 
 const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
   const info = infoList
     ? infoList
-    : [
-        'Full Name',
-        'Affiliation',
-        'Designation',
-        'Role Category',
-        'Sub-Role Category'
-      ];
+    : ['Full Name', 'Affiliation', 'Designation', 'Role Category'];
+
+  const [firstInfo, ...restInfo] = info;
 
   return (
     <InfoWrapper $info_gap={otherSize.info_gap}>
-      {info.map((field: string, index: number) => (
-        <InfoText key={index} style={{ fontSize: textSize?.info }}>
-          {field}
+      <InfoText $fontSize={textSize.info_title}>{firstInfo || ''}</InfoText>
+      {restInfo.map((field: string, index: number) => (
+        <InfoText key={index} $fontSize={textSize.info}>
+          {field || ''}
         </InfoText>
       ))}
     </InfoWrapper>
@@ -43,10 +41,11 @@ const InfoWrapper = styled.div<StyledProps>`
   justify-content: flex-end;
 `;
 
-const InfoText = styled.p`
+const InfoText = styled.p<StyledProps>`
   color: #881439;
-  text-align: center;
   font-weight: bold;
+  font-family: 'Poppins', Arial, sans-serif;
+  font-size: ${(props) => props.$fontSize};
 `;
 
 export default BadgePreviewInfos;

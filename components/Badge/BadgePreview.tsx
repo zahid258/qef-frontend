@@ -11,12 +11,14 @@ type Props = {
   isAccreditation?: boolean;
   bgImage?: string | null;
   paperSize: BadgeSize;
-  infoList?: any;
-  isInfinity?: boolean;
-  accessZoneList?: any;
-  profileImage?: string | null;
+  user: any;
   // hideTitle?: boolean;
   // isEditing?: boolean;
+};
+
+type StyledProps = {
+  $main_gap?: string;
+  $fillSpace?: boolean;
 };
 
 const BadgePreview = ({
@@ -25,69 +27,105 @@ const BadgePreview = ({
   bgImage,
   printRef,
   paperSize,
-  isInfinity,
-  profileImage,
-  infoList,
-  accessZoneList
+  user
 }: Props) => {
   const { width, height } = PaperSizes[paperSize];
   const textSize = BadgeTextSizes[paperSize];
   const otherSize = BadgeOtherSizes[paperSize];
 
+  // Data for the badge
+  const badge = {
+    infoList: [
+      user.name,
+      user.affiliation,
+      user.designation,
+      user.roleCategory
+    ],
+    isInfinity: user?.accessZones?.some(
+      (zone: any) => zone.name === 'Infinity'
+    ),
+    accessZoneList: user?.accessZones,
+    profileImage: user?.profileImage,
+    regNumber: user?.regNumber
+  };
+
   // To fill access zones completely in the available area
-  const fillSpaceInAccessZone = isBadgeConfiguration || isInfinity;
+  const fillSpaceInAccessZone = isBadgeConfiguration || badge?.isInfinity;
 
   return (
-    <Paper ref={printRef} style={{ width, height }}>
-      <div
-        className="flex flex-col items-start justify-center"
+    <Paper
+      ref={printRef}
+      className="badge-preview-paper"
+      style={{ width, height }}
+    >
+      <MainWrapper
         style={{
           backgroundImage: isAccreditation ? 'none' : `url(${bgImage})`,
           backgroundColor: isAccreditation ? '#374151' : 'transparent',
           backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          width: '100%',
-          height: '100%'
+          backgroundPosition: 'center'
         }}
       >
-        <div
-          className={`flex h-[${BadgeOtherSizes.MainContent.height}] w-[${BadgeOtherSizes.MainContent.width}] flex-col px-5 py-3`}
-        >
-          <div
-            className={`flex h-[${
-              BadgeOtherSizes.ProfileAndAccessZone.height
-            }] flex-row gap-[${otherSize.main_gap}] ${
-              fillSpaceInAccessZone ? '' : 'items-start'
-            } justify-between`}
+        {/* Left Side Content */}
+        <ContentWrapper className="px-5 py-3">
+          {/* Row 1 : Profile Picture and Access Zone */}
+          <Row1Wrapper
+            $main_gap={otherSize.main_gap}
+            $fillSpace={fillSpaceInAccessZone}
           >
             <BadgePreviewProfileImage
               otherSize={otherSize}
               textSize={textSize}
-              profileImage={profileImage}
+              badge={badge}
             />
 
             <BadgePreviewAccessZones
               otherSize={otherSize}
               textSize={textSize}
-              isInfinity={isInfinity}
-              accessZoneList={accessZoneList}
+              badge={badge}
             />
-          </div>
+          </Row1Wrapper>
 
+          {/* Row 2 : Information */}
           <BadgePreviewInfos
             otherSize={otherSize}
             textSize={textSize}
-            infoList={infoList}
+            infoList={badge?.infoList}
           />
-        </div>
-      </div>
+        </ContentWrapper>
+      </MainWrapper>
     </Paper>
   );
 };
 
 const Paper = styled.div`
   overflow: hidden;
-  border: 1px solid #eee;
+  /* border: 1px solid #eee; */
+  /* clip-path: inset(0 50% 0 0);  */
+`;
+
+const MainWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+`;
+
+const ContentWrapper = styled.div`
+  display: flex;
+  flex-direction: column;
+  height: ${BadgeOtherSizes.MainContent.height};
+  width: ${BadgeOtherSizes.MainContent.width};
+`;
+
+const Row1Wrapper = styled.div<StyledProps>`
+  display: flex;
+  height: ${BadgeOtherSizes.ProfileAndAccessZone.height};
+  gap: ${(props) => props.$main_gap};
+  ${(props) => (props.$fillSpace ? `` : `align-items: flex-start;`)};
+  justify-content: space-between;
 `;
 
 export default BadgePreview;

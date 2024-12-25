@@ -238,19 +238,9 @@ const UserFullDetails = ({
             printRef={badgeRef}
             bgImage={user?.badge?.logo}
             paperSize="A4"
-            infoList={[
-              user.name,
-              user.affiliation,
-              user.designation,
-              user.roleCategory,
-              user.subRoleCategory
-            ]}
-            isInfinity={user?.accessZones?.some(
-              (zone) => zone.name === 'Infinity'
-            )}
-            accessZoneList={user?.accessZones}
-            profileImage={user?.profileImage}
+            user={user}
 
+            // isEditing={false}
             // badgeDimensions={badgeDimensions}
             // user={user}
             // hide={true}

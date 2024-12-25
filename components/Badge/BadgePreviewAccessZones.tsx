@@ -5,8 +5,7 @@ import { getTextColor } from '@/utils/access-zone-Text-color';
 type Props = {
   otherSize: any;
   textSize: any;
-  isInfinity?: boolean;
-  accessZoneList?: any;
+  badge?: any;
 };
 
 type StyledProps = {
@@ -20,12 +19,7 @@ type StyledProps = {
   $zone_padding?: string;
 };
 
-const BadgePreviewAccessZones = ({
-  otherSize,
-  textSize,
-  isInfinity,
-  accessZoneList
-}: Props) => {
+const BadgePreviewAccessZones = ({ otherSize, textSize, badge }: Props) => {
   const renderAccessZones = (zone: any, index: number) => {
     const textColor = getTextColor(zone.access_zone_color || '#ffffff');
     const backgroundColor = zone.icon ? 'transparent' : zone.access_zone_color;
@@ -61,9 +55,9 @@ const BadgePreviewAccessZones = ({
     <AccessZoneWrapper
       $main_gap={otherSize.main_gap}
       $image_footer_height={otherSize.image_footer_height}
-      $isInfinity={isInfinity}
+      $isInfinity={badge?.isInfinity}
     >
-      {isInfinity ? (
+      {badge?.isInfinity ? (
         <div className="flex h-[100%] w-[100%] items-center justify-center bg-[#F5C54B]">
           <Image
             src="/infinity.svg"
@@ -73,8 +67,8 @@ const BadgePreviewAccessZones = ({
             className="brightness-0 invert"
           />
         </div>
-      ) : accessZoneList ? (
-        accessZoneList.map(renderAccessZones)
+      ) : badge?.accessZoneList ? (
+        badge?.accessZoneList.map(renderAccessZones)
       ) : (
         [...Array(10)].map((_, index) => (
           <AccessZoneItem
