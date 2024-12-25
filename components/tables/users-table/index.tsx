@@ -113,7 +113,7 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   }, [filters]);
 
-  const { mutate: deleteUser } = useDeleteAdminUser();
+  const { mutateAsync: deleteUser } = useDeleteAdminUser();
 
   const { mutateAsync: updateAdminStatus, isPending } =
     useEnableDisableAdminUser({
@@ -637,9 +637,13 @@ const UserTable: React.FC<UserTableProps> = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Individual"
-        onDelete={() => {
-          deleteUser({ token, userId: +selectedUserId });
-          toast.success('Individual deleted successfully');
+        onDelete={async () => {
+          try {
+            await deleteUser({ token, userId: +selectedUserId });
+            toast.success('Individual deleted successfully');
+          } catch (error: any) {
+            toast.error(error?.message);
+          }
         }}
       />
       {isFloatingMenuVisible && (
