@@ -44,7 +44,7 @@ const SupervisorUserFullDetails = ({ user, onClose }: Props) => {
               height={80}
               src={user.profileImage}
               alt={user.name}
-              className="mr-4 h-20 w-20 rounded-full"
+              className="mr-4 h-20 w-20 rounded-full object-cover"
             />
             <div className="flex-grow">
               <div className="flex items-center space-x-3">
@@ -146,7 +146,7 @@ const SupervisorUserFullDetails = ({ user, onClose }: Props) => {
       </div>
 
       {/* Right Side: Badge Preview */}
-      <div className="col-span-2 lg:col-span-1">
+      <div className="flex max-w-[1024px] flex-col">
         {/* Title for Badge Preview */}
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
@@ -165,12 +165,6 @@ const SupervisorUserFullDetails = ({ user, onClose }: Props) => {
             bgImage={user?.badge?.logo}
             paperSize="A4"
             user={user}
-
-            // isEditing={false}
-            // badgeDimensions={badgeDimensions}
-            // user={user}
-            // hide={true}
-            // accreditation={accreditation}
           />
         </div>
       </div>

@@ -1,6 +1,13 @@
 import styled from 'styled-components';
-import { BadgeSize } from '../pages/badge-configuration/badge-preview';
-import { BadgeOtherSizes, BadgeTextSizes, PaperSizes } from './Badge.helper';
+import { useMemo } from 'react';
+import {
+  BadgeOtherSizes,
+  BadgeTextSizes,
+  BadgePaperSizesTypes,
+  PaperSizes,
+  formatBadgeNameString,
+  createBadgeData
+} from './Badge.helper';
 import BadgePreviewAccessZones from './BadgePreviewAccessZones';
 import BadgePreviewInfos from './BadgePreviewInfos';
 import BadgePreviewProfileImage from './BadgePreviewProfileImage';
@@ -10,13 +17,14 @@ type Props = {
   isBadgeConfiguration?: boolean;
   isAccreditation?: boolean;
   bgImage?: string | null;
-  paperSize: BadgeSize;
+  paperSize: BadgePaperSizesTypes;
   user?: any;
 };
 
 type StyledProps = {
   $main_gap?: string;
   $fillSpace?: boolean;
+  $content_gap?: string;
 };
 
 const BadgePreview = ({
@@ -28,26 +36,18 @@ const BadgePreview = ({
   user
 }: Props) => {
   const { width, height } = PaperSizes[paperSize];
-  const textSize = BadgeTextSizes[paperSize];
   const otherSize = BadgeOtherSizes[paperSize];
+  const textSize = BadgeTextSizes[paperSize];
 
-  // Data for the badge
-  const badge = user
-    ? {
-        infoList: [
-          [user.firstName, user.lastName].filter(Boolean).join('|'),
-          user.designation,
-          user.roleCategory,
-          user.subRoleCategory
-        ],
-        isInfinity: user.accessZones?.some(
-          (zone: any) => zone.name === 'Infinity'
-        ),
-        accessZoneList: user.accessZones,
-        profileImage: user.profileImage,
-        regNumber: user.regNumber
-      }
-    : {};
+  const formattedNameString = useMemo(() => 
+    formatBadgeNameString(user?.firstName, user?.lastName),
+    [user?.firstName, user?.lastName]
+  );
+
+  const badge = useMemo(() => 
+    createBadgeData(user, formattedNameString),
+    [user, formattedNameString]
+  );
 
   // To fill access zones completely in the available area
   const fillSpaceInAccessZone = isBadgeConfiguration || badge?.isInfinity;
@@ -69,7 +69,7 @@ const BadgePreview = ({
         {/* Left Side Content */}
         <ContentWrapper
           className="px-5 py-3"
-          style={{ gap: otherSize.content_gap }}
+          $content_gap={otherSize.content_gap}
         >
           {/* Row 1 : Profile Picture and Access Zone */}
           <Row1Wrapper
@@ -118,11 +118,12 @@ const MainWrapper = styled.div`
   height: 100%;
 `;
 
-const ContentWrapper = styled.div`
+const ContentWrapper = styled.div<StyledProps>`
   display: flex;
   flex-direction: column;
   height: ${BadgeOtherSizes.MainContent.height};
   width: ${BadgeOtherSizes.MainContent.width};
+  gap: ${(props) => props.$content_gap};
 `;
 
 const Row1Wrapper = styled.div<StyledProps>`

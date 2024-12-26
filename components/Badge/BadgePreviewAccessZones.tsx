@@ -1,13 +1,13 @@
 import Image from 'next/image';
 import styled from 'styled-components';
 import { getTextColor } from '@/utils/access-zone-Text-color';
-import { InfinityIconSize } from './Badge.helper';
+import { BadgeInfinityIconSize, BadgePaperSizesTypes } from './Badge.helper';
 
 type Props = {
   otherSize: any;
   textSize: any;
   badge?: any;
-  paperSize: 'A4' | 'A5' | 'A6' | 'A7';
+  paperSize: BadgePaperSizesTypes;
 };
 
 type StyledProps = {
@@ -19,9 +19,15 @@ type StyledProps = {
   $bg?: string;
   $bgIcon?: any;
   $zone_padding?: string;
+  $paperSize: BadgePaperSizesTypes;
 };
 
-const BadgePreviewAccessZones = ({ otherSize, textSize, badge, paperSize }: Props) => {
+const BadgePreviewAccessZones = ({
+  otherSize,
+  textSize,
+  badge,
+  paperSize
+}: Props) => {
   const renderAccessZones = (zone: any, index: number) => {
     const textColor = getTextColor(zone.access_zone_color || '#ffffff');
     const backgroundColor = zone.icon ? 'transparent' : zone.access_zone_color;
@@ -39,6 +45,7 @@ const BadgePreviewAccessZones = ({ otherSize, textSize, badge, paperSize }: Prop
         $bgIcon={zone.icon}
         $main_gap={otherSize.main_gap}
         $zone_padding={otherSize.zone_padding}
+        $paperSize={paperSize}
       >
         <span
           style={
@@ -58,14 +65,15 @@ const BadgePreviewAccessZones = ({ otherSize, textSize, badge, paperSize }: Prop
       $main_gap={otherSize.main_gap}
       $image_footer_height={otherSize.image_footer_height}
       $isInfinity={badge?.isInfinity}
+      $paperSize={paperSize}
     >
       {badge?.isInfinity ? (
         <div className="flex items-center justify-center bg-[#F5C54B]">
           <Image
             src="/infinity.svg"
             alt="infinity"
-            width={InfinityIconSize[paperSize]}
-            height={InfinityIconSize[paperSize]}
+            width={BadgeInfinityIconSize[paperSize]}
+            height={BadgeInfinityIconSize[paperSize]}
             className="brightness-0 invert"
           />
         </div>
@@ -77,6 +85,7 @@ const BadgePreviewAccessZones = ({ otherSize, textSize, badge, paperSize }: Prop
             key={index}
             $fontSize={textSize.access_zones}
             $zone_padding={otherSize.zone_padding}
+            $paperSize={paperSize}
           >
             Access Zone
           </AccessZoneItem>

@@ -1,19 +1,19 @@
 import Image from 'next/image';
 import styled from 'styled-components';
-import { ProfileImageMaxHeight } from './Badge.helper';
+import { BadgePaperSizesTypes, BadgeProfileImageMaxHeight  } from './Badge.helper';
 
 type Props = {
   otherSize: any;
   textSize: any;
   badge?: any;
-  paperSize: 'A4' | 'A5' | 'A6' | 'A7';
+  paperSize: BadgePaperSizesTypes;
 }
 
 type StyledProps = {
   $main_gap?: string;
   $image_footer_height?: string;
   $info_gap?: string;
-  $paperSize: 'A4' | 'A5' | 'A6' | 'A7';
+  $paperSize: BadgePaperSizesTypes;
 }
 
 const BadgePreviewProfileImage = ({ otherSize, textSize, badge, paperSize }: Props) => {
@@ -56,7 +56,7 @@ const BadgePreviewProfileImage = ({ otherSize, textSize, badge, paperSize }: Pro
 const ProfileWrapper = styled.div<StyledProps>`
   width: calc(40% - ${(props) => props.$main_gap} / 2);
   aspect-ratio: 205/250;
-  max-height: ${(props) => `${ProfileImageMaxHeight[props.$paperSize]}px`};
+  max-height: ${(props) => BadgeProfileImageMaxHeight[props.$paperSize]};
 `;
 
 const ProfileImage = styled(Image)`

@@ -5,6 +5,8 @@ export const PaperSizes = {
   A7: { width: '105mm', height: '74mm' }
 };
 
+export type BadgePaperSizesTypes = keyof typeof PaperSizes;
+
 export const PaperScaleSize = {
   A4: 0.55,
   A5: 0.7,
@@ -12,14 +14,14 @@ export const PaperScaleSize = {
   A7: 1
 };
 
-export const ProfileImageMaxHeight = {
-  A4: 250,
-  A5: 171,
-  A6: 114,
-  A7: 76
+export const BadgeProfileImageMaxHeight = {
+  A4: '250px',
+  A5: '171px',
+  A6: '114px',
+  A7: '76px'
 };
 
-export const InfinityIconSize = {
+export const BadgeInfinityIconSize = {
   A4: 65,
   A5: 45,
   A6: 35,
@@ -88,4 +90,57 @@ export const BadgeOtherSizes = {
     info_gap: '2%',
     content_gap: '12px'
   }
+};
+
+export const getBadgeName = (nameInfo?: string): string[] => {
+  if (!nameInfo) return [];
+
+  const [firstName = '', lastName = ''] = nameInfo.split('|');
+
+  if (firstName === lastName && firstName.includes(' ')) {
+    const nameParts = firstName.split(' ');
+    return [nameParts[0], nameParts.slice(1).join(' ')];
+  }
+
+  if (firstName === lastName) {
+    return [firstName];
+  }
+
+  return [firstName, lastName].filter(Boolean);
+};
+
+export const formatBadgeNameString = (firstName?: string, lastName?: string): string => {
+  if (!firstName && !lastName) return '';
+  return [firstName, lastName].filter(Boolean).join('|');
+};
+
+interface BadgeData {
+  infoList: string[];
+  isInfinity: boolean;
+  accessZoneList: any[];
+  profileImage?: string;
+  regNumber?: string;
+}
+
+export const createBadgeData = (
+  user: any,
+  formattedNameString: string
+): BadgeData | Record<string, never> => {
+  if (!user) return {};
+
+  return {
+    infoList: [
+      formattedNameString,
+      user.designation,
+      user.affiliation,
+      user.nationality,
+      user.passportNumber
+    ].filter(Boolean),
+    isInfinity: user.accessZones?.some(
+      (zone: any) => zone.name === 'Infinity'
+    ),
+    accessZoneList: user.accessZones || [],
+    profileImage: user.profileImage,
+    regNumber: user.regNumber
+  };
 };

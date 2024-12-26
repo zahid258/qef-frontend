@@ -1,7 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
 import React from 'react';
-import UserFullDetails from './pages/users/user-full-details';
+import BadgePreview from './Badge/BadgePreview';
 
 interface AccreditationStatusProps {
   onClose: () => void;
@@ -18,7 +18,7 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
     'Your registration has been approved. Please proceed to collect your badge at the registration counter during office hours (9 AM - 5 PM).';
 
   return (
-    <div className=" w-full ">
+    <div className="w-[50%]">
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <h2 className="pt-2 text-lg text-black">Registration Status</h2>
@@ -78,12 +78,12 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
             <p className="mb-2 text-xs font-medium uppercase text-gray-500">
               Badge Preview
             </p>
-            <div className="h-full bg-black">
-              <UserFullDetails
-                redirect={false}
+            <div className="overflow-scroll">
+              <BadgePreview
+                bgImage={userDetails?.badge?.logo}
+                paperSize="A4"
                 user={userDetails}
-                onClose={() => {}}
-                accreditation={true}
+                printRef={undefined}
               />
             </div>
           </div>

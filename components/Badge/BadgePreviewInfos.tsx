@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { BadgeOtherSizes } from './Badge.helper';
+import { BadgeOtherSizes, getBadgeName } from './Badge.helper';
 
 type Props = {
   otherSize: any;
@@ -21,18 +21,7 @@ const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
 
   const [nameInfo, ...restInfo] = info;
   
-  const [firstName = '', lastName = ''] = nameInfo ? nameInfo.split('|') : [];
-  
-  let displayName: string[] = [];
-
-  if (firstName === lastName && firstName.includes(' ')) {
-    const nameParts = firstName.split(' ');
-    displayName = [nameParts[0], nameParts.slice(1).join(' ')];
-  } else if (firstName === lastName) {
-    displayName = [firstName];
-  } else {
-    displayName = [firstName, lastName].filter(Boolean);
-  }
+  const displayName = getBadgeName(nameInfo);
 
   return (
     <InfoWrapper $info_gap={otherSize.info_gap}>
@@ -64,7 +53,6 @@ const InfoText = styled.p<StyledProps>`
   font-size: ${(props) => props.$fontSize};
   width: 100%;
   margin: 0;
-  line-height: 1.2;
 `;
 
 export default BadgePreviewInfos;
