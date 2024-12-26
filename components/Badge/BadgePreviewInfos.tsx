@@ -49,7 +49,7 @@ const InfoWrapper = styled.div<StyledProps>`
 
 const InfoText = styled.p<StyledProps>`
   color: #881439;
-  font-weight: bolder;
+  font-weight: bold;
   font-size: ${(props) => props.$fontSize};
 `;
 
