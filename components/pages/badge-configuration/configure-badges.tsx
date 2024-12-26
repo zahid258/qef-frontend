@@ -20,7 +20,6 @@ import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableB
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadgeTemplate';
 import { BadgePaperTypes } from '@/components/Badge/Badge.helper';
-import { badgeDimensions } from './badge-preview';
 import BadgePreviewStatic from './badge-preview-static';
 import BadgeCreateSection from './BadgeCreateSection';
 import BadgeEditSection from './BadgeEditSection';
@@ -538,7 +537,6 @@ export default function BadgeConfigurationPreview({
           previewImage={previewImage}
           isEditing={isEditing}
           selectedSize={selectedSize || 'A4'}
-          badgeDimensions={badgeDimensions}
         />
       </div>
 
