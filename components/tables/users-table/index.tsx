@@ -432,7 +432,7 @@ const UserTable: React.FC<UserTableProps> = ({
         </p>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="relative h-[calc(92vh-120px)] overflow-x-auto">
         <Table showMinHeight minWidth="60rem">
           <TableHeaders
             headers={[
