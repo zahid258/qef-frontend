@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import BadgePreview from '@/components/Badge/BadgePreview';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import BadgePreviewWrapper from '@/components/Badge/BadgePreviewWrapper';
 
 interface Props {
   user: IUser;
@@ -44,7 +45,7 @@ const SupervisorUserFullDetails = ({ user, onClose }: Props) => {
               height={80}
               src={user.profileImage}
               alt={user.name}
-              className="mr-4 h-20 w-20 rounded-full"
+              className="mr-4 h-20 w-20 rounded-full object-cover"
             />
             <div className="flex-grow">
               <div className="flex items-center space-x-3">
@@ -159,20 +160,18 @@ const SupervisorUserFullDetails = ({ user, onClose }: Props) => {
         </div>
 
         {/* BadgePreview Component */}
-        <div className="h-[100%] w-[100%] overflow-scroll">
+        <BadgePreviewWrapper
+          paperSize="A4"
+          scale={0.95}
+          height="calc(100vh - 3.5rem)"
+        >
           <BadgePreview
             printRef={badgeRef}
             bgImage={user?.badge?.logo}
             paperSize="A4"
             user={user}
-
-            // isEditing={false}
-            // badgeDimensions={badgeDimensions}
-            // user={user}
-            // hide={true}
-            // accreditation={accreditation}
           />
-        </div>
+        </BadgePreviewWrapper>
       </div>
     </div>
   );

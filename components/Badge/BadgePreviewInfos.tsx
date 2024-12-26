@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { BadgeOtherSizes } from './Badge.helper';
+import { BadgeOtherSizes, getBadgeName } from './Badge.helper';
 
 type Props = {
   otherSize: any;
@@ -17,13 +17,19 @@ type StyledProps = {
 const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
   const info = infoList
     ? infoList
-    : ['Full Name', 'Designation', 'Role Category', 'Sub Role Category'];
+    : ['Full Name', 'Designation', 'Role Category', 'Sub-Role Category'];
 
-  const [firstInfo, ...restInfo] = info;
+  const [nameInfo, ...restInfo] = info;
+
+  const displayName = getBadgeName(nameInfo);
 
   return (
     <InfoWrapper $info_gap={otherSize.info_gap}>
-      <InfoText $fontSize={textSize.info_title}>{firstInfo || ''}</InfoText>
+      {displayName.map((namePart: string, index: number) => (
+        <InfoText key={index} $fontSize={textSize.info_title}>
+          {namePart}
+        </InfoText>
+      ))}
       {restInfo.map((field: string, index: number) => (
         <InfoText key={index} $fontSize={textSize.info}>
           {field || ''}
@@ -38,13 +44,12 @@ const InfoWrapper = styled.div<StyledProps>`
   flex-direction: column;
   gap: ${(props) => props.$info_gap};
   height: ${BadgeOtherSizes.Information.height};
-  justify-content: flex-end;
+  justify-content: flex-start;
 `;
 
 const InfoText = styled.p<StyledProps>`
   color: #881439;
   font-weight: bold;
-  font-family: 'Poppins', Arial, sans-serif;
   font-size: ${(props) => props.$fontSize};
 `;
 

@@ -17,14 +17,12 @@ interface UserFullDetailsProps {
   user: IUser;
   onClose: () => void;
   onEditClick?: () => void;
-  accreditation?: boolean;
 }
 
 const UserFullDetails = ({
   user,
   onClose,
   redirect,
-  accreditation = false
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
@@ -72,9 +70,7 @@ const UserFullDetails = ({
 
   return (
     <div
-      className={`flex ${
-        accreditation ? 'h-[600px] p-4' : 'h-screen'
-      }    w-full space-x-4 `}
+      className="flex h-screen w-full space-x-4"
     >
       {/* Left Side: User Details */}
       {redirect && (
@@ -98,7 +94,7 @@ const UserFullDetails = ({
                 height={80}
                 src={user.profileImage || '/user.jpeg'}
                 alt={user.name}
-                className="mr-4 h-20 w-20 rounded-full"
+                className="mr-4 h-20 w-20 rounded-full object-cover"
               />
               <div className="flex-grow">
                 <div className="flex items-center space-x-3">
@@ -205,7 +201,6 @@ const UserFullDetails = ({
       {/* Right Side: Badge Preview */}
       <div className={`flex flex-col ${redirect ? 'w-[40%]' : ' w-[100%]'}`}>
         {/* Title for Badge Preview */}
-        {!accreditation && (
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
             <button
@@ -215,7 +210,6 @@ const UserFullDetails = ({
               <X />
             </button>
           </div>
-        )}
         {/* BadgePreview Component */}
         <BadgePreviewWrapper height="calc(100vh - 16rem)" paperSize="A4">
           <BadgePreview
@@ -226,7 +220,7 @@ const UserFullDetails = ({
           />
         </BadgePreviewWrapper>
 
-        {!accreditation && user?.badge?.logo && (
+        {user?.badge?.logo && (
           <button
             className="mt-3 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
             onClick={() => {

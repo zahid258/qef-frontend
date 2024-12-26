@@ -1,11 +1,11 @@
-import { BadgeSize } from '../pages/badge-configuration/badge-preview';
+import { BadgePaperTypes } from './Badge.helper';
 import BadgePreview from './BadgePreview';
 
 type Props = {
   printRef: any;
   allUsers: any[];
   bgImage?: string | null;
-  paperSize?: BadgeSize;
+  paperSize?: BadgePaperTypes;
   subRefs?: any; // only for scrolling purposes
 };
 
