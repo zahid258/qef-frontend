@@ -108,11 +108,3 @@ export const getBadgeName = (nameInfo?: string): string[] => {
 
   return [firstName, lastName].filter(Boolean);
 };
-
-export const formatBadgeNameString = (
-  firstName?: string,
-  lastName?: string
-): string => {
-  if (!firstName && !lastName) return '';
-  return [firstName, lastName].filter(Boolean).join('|');
-};

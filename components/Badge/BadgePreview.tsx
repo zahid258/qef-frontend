@@ -1,11 +1,10 @@
 import styled from 'styled-components';
-import { useMemo } from 'react';
+import { useCallback } from 'react';
 import {
   BadgeOtherSizes,
   BadgeTextSizes,
   BadgePaperTypes,
-  PaperSizes,
-  formatBadgeNameString
+  PaperSizes
 } from './Badge.helper';
 import BadgePreviewAccessZones from './BadgePreviewAccessZones';
 import BadgePreviewInfos from './BadgePreviewInfos';
@@ -36,20 +35,17 @@ const BadgePreview = ({
   const otherSize = BadgeOtherSizes[paperSize];
   const textSize = BadgeTextSizes[paperSize];
 
-  const formattedNameString = useMemo(
-    () => formatBadgeNameString(user?.firstName, user?.lastName),
-    [user?.firstName, user?.lastName]
-  );
+  const getBadge = useCallback(() => {
+    if (!user) return {};
 
-  const hasInfiniteSpace = useMemo(
-    () => user.accessZones?.some((zone: any) => zone.name === 'Infinity'),
-    [user.accessZones]
-  );
+    const name = [user?.firstName, user?.lastName].filter(Boolean).join('|');
+    const hasInfiniteSpace = user?.accessZones?.some(
+      (zone: any) => zone.name === 'Infinity'
+    );
 
-  const badge = useMemo(
-    () => ({
+    return {
       infoList: [
-        formattedNameString,
+        name,
         user.designation,
         user.affiliation,
         user.nationality,
@@ -59,9 +55,10 @@ const BadgePreview = ({
       accessZoneList: user.accessZones || [],
       profileImage: user.profileImage,
       regNumber: user.regNumber
-    }),
-    [formattedNameString, user, hasInfiniteSpace]
-  );
+    };
+  }, [user]);
+
+  const badge = getBadge();
 
   // To fill access zones completely in the available area
   const fillSpaceInAccessZone = isBadgeConfiguration || badge?.isInfinity;
