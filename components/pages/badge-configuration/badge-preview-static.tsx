@@ -7,12 +7,6 @@ interface BadgePreviewStaticProps {
   previewImage: string | null;
   isEditing: boolean;
   selectedSize: BadgePaperTypes;
-  badgeDimensions: Record<
-    BadgePaperTypes,
-    { widthPercentage: number; heightPercentage: number }
-  >;
-  hide?: boolean;
-  onPrint?: () => void;
 }
 
 const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
