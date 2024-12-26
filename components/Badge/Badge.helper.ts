@@ -29,7 +29,7 @@ export const InfinityIconSize = {
 export const BadgeTextSizes = {
   A4: {
     image_footer: '12px',
-    access_zones: '13px',
+    access_zones: '12px',
     info_title: '32px',
     info: '22px'
   },
@@ -62,7 +62,7 @@ export const BadgeOtherSizes = {
   // Paper based
   A4: {
     main_gap: '8px',
-    zone_padding: '14px',
+    zone_padding: '14.5px',
     image_footer_height: '28px',
     info_gap: '5%',
     content_gap: '24px'
