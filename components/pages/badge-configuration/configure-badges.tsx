@@ -19,7 +19,8 @@ import { useSetBadgeTemplateInactive } from '@/react-query/hooks/badges/useDisab
 import { useSetBadgeTemplateActive } from '@/react-query/hooks/badges/useEnableBadgeTemplate';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useUpdateBadgeTemplate } from '@/react-query/hooks/badges/useUpdateBadgeTemplate';
-import { badgeDimensions, BadgeSize } from './badge-preview';
+import { BadgePaperTypes } from '@/components/Badge/Badge.helper';
+import { badgeDimensions } from './badge-preview';
 import BadgePreviewStatic from './badge-preview-static';
 import BadgeCreateSection from './BadgeCreateSection';
 import BadgeEditSection from './BadgeEditSection';
@@ -34,7 +35,9 @@ export default function BadgeConfigurationPreview({
   isCreated,
   setIsCreated
 }: BadgeConfigurationPreviewProps) {
-  const [badgeFiles, setBadgeFiles] = useState<Record<BadgeSize, File | null>>({
+  const [badgeFiles, setBadgeFiles] = useState<
+    Record<BadgePaperTypes, File | null>
+  >({
     A4: null,
     A5: null,
     A6: null,
@@ -42,7 +45,9 @@ export default function BadgeConfigurationPreview({
   });
 
   const [previewImage, setPreviewImage] = useState<string | null>(null);
-  const [selectedSize, setSelectedSize] = useState<BadgeSize | null>(null);
+  const [selectedSize, setSelectedSize] = useState<BadgePaperTypes | null>(
+    null
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
@@ -146,7 +151,7 @@ export default function BadgeConfigurationPreview({
 
   const handleFileChange = (
     e: React.ChangeEvent<HTMLInputElement>,
-    size: BadgeSize,
+    size: BadgePaperTypes,
     template?: BadgeTemplate
   ) => {
     const file = e.target.files?.[0];
@@ -167,7 +172,7 @@ export default function BadgeConfigurationPreview({
   };
 
   const handleSaveSingleTemplate = async (template: BadgeTemplate) => {
-    const size = template.fields.size as BadgeSize;
+    const size = template.fields.size as BadgePaperTypes;
     const file = badgeFiles[size];
 
     const formData = new FormData();
@@ -202,7 +207,7 @@ export default function BadgeConfigurationPreview({
     }
   };
 
-  const handlePreview = (size: BadgeSize, template?: BadgeTemplate) => {
+  const handlePreview = (size: BadgePaperTypes, template?: BadgeTemplate) => {
     // Check if a new file has been uploaded for this size
     const file = badgeFiles[size];
 
@@ -225,7 +230,7 @@ export default function BadgeConfigurationPreview({
     setIsActive(template.fields.status === 'active' ? true : false);
 
     const logoUrl = template.fields.logo;
-    const size = template.fields.size as BadgeSize;
+    const size = template.fields.size as BadgePaperTypes;
 
     if (logoUrl) {
       setPreviewImage(logoUrl);
@@ -347,7 +352,7 @@ export default function BadgeConfigurationPreview({
 
       if (firstTemplate.fields.logo) {
         setPreviewImage(firstTemplate.fields.logo);
-        setSelectedSize(firstTemplate.fields.size as BadgeSize);
+        setSelectedSize(firstTemplate.fields.size as BadgePaperTypes);
       }
     }
 
@@ -418,7 +423,7 @@ export default function BadgeConfigurationPreview({
     }
   };
 
-  const handleCreateSingleClick = async (size: BadgeSize) => {
+  const handleCreateSingleClick = async (size: BadgePaperTypes) => {
     const file = badgeFiles[size];
 
     if (!file) {
@@ -450,7 +455,7 @@ export default function BadgeConfigurationPreview({
       setSelectedTemplate(templates.templates[0]);
 
       const logoUrl = templates?.templates[0].fields.logo;
-      const size = templates.templates[0].fields.size as BadgeSize;
+      const size = templates.templates[0].fields.size as BadgePaperTypes;
 
       if (logoUrl) {
         setPreviewImage(logoUrl);
@@ -460,7 +465,7 @@ export default function BadgeConfigurationPreview({
   }, [templates]);
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-12 h-[calc(100vh-10rem)] items-start content-start">
+    <div className="grid h-[calc(100vh-10rem)] grid-cols-1 content-start items-start gap-4 md:grid-cols-12">
       {/* Show editing form only if in edit mode or not created yet */}
       <div className="col-span-1 gap-4 sm:col-span-12 lg:col-span-4 2xl:col-span-3">
         {!isCreated ? (
@@ -528,7 +533,7 @@ export default function BadgeConfigurationPreview({
         )}
       </div>
 
-      <div className="col-span-1 gap-4 sm:col-span-12 lg:col-span-8 2xl:col-span-9 h-[calc(100vh-10rem)]">
+      <div className="col-span-1 h-[calc(100vh-10rem)] gap-4 sm:col-span-12 lg:col-span-8 2xl:col-span-9">
         <BadgePreviewStatic
           previewImage={previewImage}
           isEditing={isEditing}

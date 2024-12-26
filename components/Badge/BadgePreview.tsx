@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import {
   BadgeOtherSizes,
   BadgeTextSizes,
-  BadgePaperSizesTypes,
+  BadgePaperTypes,
   PaperSizes,
   formatBadgeNameString,
   createBadgeData
@@ -17,7 +17,7 @@ type Props = {
   isBadgeConfiguration?: boolean;
   isAccreditation?: boolean;
   bgImage?: string | null;
-  paperSize: BadgePaperSizesTypes;
+  paperSize: BadgePaperTypes;
   user?: any;
 };
 
@@ -39,13 +39,13 @@ const BadgePreview = ({
   const otherSize = BadgeOtherSizes[paperSize];
   const textSize = BadgeTextSizes[paperSize];
 
-  const formattedNameString = useMemo(() => 
-    formatBadgeNameString(user?.firstName, user?.lastName),
+  const formattedNameString = useMemo(
+    () => formatBadgeNameString(user?.firstName, user?.lastName),
     [user?.firstName, user?.lastName]
   );
 
-  const badge = useMemo(() => 
-    createBadgeData(user, formattedNameString),
+  const badge = useMemo(
+    () => createBadgeData(user, formattedNameString),
     [user, formattedNameString]
   );
 

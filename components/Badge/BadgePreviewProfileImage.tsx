@@ -1,22 +1,27 @@
 import Image from 'next/image';
 import styled from 'styled-components';
-import { BadgePaperSizesTypes, BadgeProfileImageMaxHeight  } from './Badge.helper';
+import { BadgePaperTypes, BadgeProfileImageMaxHeight } from './Badge.helper';
 
 type Props = {
   otherSize: any;
   textSize: any;
   badge?: any;
-  paperSize: BadgePaperSizesTypes;
-}
+  paperSize: BadgePaperTypes;
+};
 
 type StyledProps = {
   $main_gap?: string;
   $image_footer_height?: string;
   $info_gap?: string;
-  $paperSize: BadgePaperSizesTypes;
-}
+  $paperSize: BadgePaperTypes;
+};
 
-const BadgePreviewProfileImage = ({ otherSize, textSize, badge, paperSize }: Props) => {
+const BadgePreviewProfileImage = ({
+  otherSize,
+  textSize,
+  badge,
+  paperSize
+}: Props) => {
   return (
     <ProfileWrapper $main_gap={otherSize.main_gap} $paperSize={paperSize}>
       {badge?.profileImage ? (

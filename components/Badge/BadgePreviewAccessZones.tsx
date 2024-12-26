@@ -1,13 +1,13 @@
 import Image from 'next/image';
 import styled from 'styled-components';
 import { getTextColor } from '@/utils/access-zone-Text-color';
-import { BadgeInfinityIconSize, BadgePaperSizesTypes } from './Badge.helper';
+import { BadgeInfinityIconSize, BadgePaperTypes } from './Badge.helper';
 
 type Props = {
   otherSize: any;
   textSize: any;
   badge?: any;
-  paperSize: BadgePaperSizesTypes;
+  paperSize: BadgePaperTypes;
 };
 
 type StyledProps = {
@@ -19,7 +19,7 @@ type StyledProps = {
   $bg?: string;
   $bgIcon?: any;
   $zone_padding?: string;
-  $paperSize: BadgePaperSizesTypes;
+  $paperSize: BadgePaperTypes;
 };
 
 const BadgePreviewAccessZones = ({

@@ -1,14 +1,14 @@
 import { forwardRef } from 'react';
 import BadgePreview from '@/components/Badge/BadgePreview';
 import BadgePreviewWrapper from '@/components/Badge/BadgePreviewWrapper';
-import { BadgeSize } from './badge-preview';
+import { BadgePaperTypes } from '@/components/Badge/Badge.helper';
 
 interface BadgePreviewStaticProps {
   previewImage: string | null;
   isEditing: boolean;
-  selectedSize: BadgeSize;
+  selectedSize: BadgePaperTypes;
   badgeDimensions: Record<
-    BadgeSize,
+    BadgePaperTypes,
     { widthPercentage: number; heightPercentage: number }
   >;
   hide?: boolean;
