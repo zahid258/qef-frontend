@@ -247,7 +247,7 @@ const SupervisorTable = ({
                       setSelectedRow(tournament.tournament_id);
                       onStatusClick(tournament);
                       setTournamentDetails(
-                        tournament.tournament_id,
+                        +tournament.tournament_id,
                         tournament.official_full_name
                       );
                     }}
@@ -260,7 +260,7 @@ const SupervisorTable = ({
                       setSelectedRow(tournament.tournament_id);
                       onStatusClick(tournament);
                       setTournamentDetails(
-                        tournament.tournament_id,
+                        +tournament.tournament_id,
                         tournament.official_full_name
                       );
                     }}
@@ -273,7 +273,7 @@ const SupervisorTable = ({
                       setSelectedRow(tournament.tournament_id);
                       onStatusClick(tournament);
                       setTournamentDetails(
-                        tournament.tournament_id,
+                        +tournament.tournament_id,
                         tournament.official_full_name
                       );
                     }}
@@ -286,7 +286,7 @@ const SupervisorTable = ({
                       setSelectedRow(tournament.tournament_id);
                       onStatusClick(tournament);
                       setTournamentDetails(
-                        tournament.tournament_id,
+                        +tournament.tournament_id,
                         tournament.official_full_name
                       );
                     }}

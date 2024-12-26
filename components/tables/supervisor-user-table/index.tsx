@@ -60,7 +60,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
-  const [id, setId] = useState(null);
+  const [id, setId] = useState();
   const [roleId, setRoleId] = useState(null);
   const [subRoleId, setSubRoleId] = useState(null);
   const [isRejectModalOpen, setRejectModalOpen] = useState(false);
@@ -112,7 +112,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   const { data } = useGetAllUsers({
     token,
     search: debouncedSearchText,
-    tournamentId: String(id),
+    tournamentId: id,
     roleCategoryId: String(roleId),
     subRoleCategoryId: String(subRoleId)
   });

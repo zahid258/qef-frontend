@@ -108,7 +108,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       token,
       // page: currentPage,
       search: debouncedSearchText,
-      tournamentId: String(tournamentId),
+      tournamentId: tournamentId,
       roleCategoryId: String(filters.roleCategoryId),
       subRoleCategoryId: String(filters.subRoleCategoryId),
       status: userStatus

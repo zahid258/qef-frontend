@@ -23,8 +23,6 @@ export const createAccessZone = async (
 
     return response.data;
   } catch (error: any) {
-    console.error('Error creating access zone:', error);
-
     if (error.response && error.response.data && error.response.data.message) {
       throw new Error(error.response.data.message);
     }
