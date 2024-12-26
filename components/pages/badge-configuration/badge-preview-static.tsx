@@ -1,5 +1,6 @@
 import { forwardRef } from 'react';
 import BadgePreview from '@/components/Badge/BadgePreview';
+import BadgePreviewWrapper from '@/components/Badge/BadgePreviewWrapper';
 import { BadgeSize } from './badge-preview';
 
 interface BadgePreviewStaticProps {
@@ -16,18 +17,16 @@ interface BadgePreviewStaticProps {
 }
 
 const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
-  (
-    { previewImage, isEditing, selectedSize, accreditionPortal },
-    ref
-  ) => {
+  ({ previewImage, isEditing, selectedSize, accreditionPortal }, ref) => {
     return (
       <div className="flex h-full w-full flex-col overflow-hidden rounded-md rounded-t-none bg-black">
-          <div className="flex w-full items-center justify-start bg-black px-4 py-2">
-            <span className="text-lg font-normal text-white">
-              Design Preview
-            </span>
-          </div>
-        <div style={{ width: '100%', height: '42rem', overflow: 'scroll' }}>
+        <div className="flex w-full items-center justify-start bg-black px-4 py-2">
+          <span className="text-lg font-normal text-white">Badge Preview</span>
+        </div>
+        <BadgePreviewWrapper
+          height="calc(100vh - 16rem)"
+          paperSize={selectedSize}
+        >
           {previewImage || isEditing ? (
             <BadgePreview
               printRef={ref}
@@ -44,7 +43,7 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
               </p>
             </div>
           )}
-        </div>
+        </BadgePreviewWrapper>
       </div>
     );
   }
