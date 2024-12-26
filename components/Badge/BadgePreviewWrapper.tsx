@@ -52,7 +52,7 @@ const PreviewWrapper = styled.div<StyledProps>`
     }
   }
 
-  scrollbar-color: #e7e7e7 transparent;
+  scrollbar-color: rgba(4, 4, 4, 0.115) transparent;
   -ms-overflow-style: none;
   &::-webkit-scrollbar {
     background: transparent;
@@ -61,7 +61,7 @@ const PreviewWrapper = styled.div<StyledProps>`
     scrollbar-width: 5px;
   }
   &::-webkit-scrollbar-thumb {
-    background: #e7e7e7;
+    background: rgba(4, 4, 4, 0.115);
     border-radius: 20px;
   }
 `;
