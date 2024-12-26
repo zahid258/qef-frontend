@@ -40,7 +40,7 @@ const BadgeEditSection: React.FC<Props> = ({
   return templates?.templates.map((template: BadgeTemplate) => (
     <div
       key={template.badge_template_id}
-      className="flex h-[calc(100vh-10rem)] max-w-[400px] flex-col space-y-2 rounded-md border bg-gray-50 p-4 lg:max-w-full"
+      className="flex max-w-[400px] flex-col space-y-2 rounded-md border bg-gray-50 p-4 lg:max-w-full"
     >
       <h3
         className={`${cssSmallText} mb-2 font-normal capitalize text-gray-500`}
