@@ -11,9 +11,7 @@ type Props = {
 
 type StyledProps = {
   $main_gap?: string;
-  $image_footer_height?: string;
-  $info_gap?: string;
-  $paperSize: BadgePaperTypes;
+  $maxHeight: any;
 };
 
 const BadgePreviewProfileImage = ({
@@ -23,7 +21,10 @@ const BadgePreviewProfileImage = ({
   paperSize
 }: Props) => {
   return (
-    <ProfileWrapper $main_gap={otherSize.main_gap} $paperSize={paperSize}>
+    <ProfileWrapper
+      $main_gap={otherSize.main_gap}
+      $maxHeight={BadgeProfileImageMaxHeight[paperSize]}
+    >
       {badge?.profileImage ? (
         <ProfileImage
           src={badge?.profileImage}
@@ -61,7 +62,7 @@ const BadgePreviewProfileImage = ({
 const ProfileWrapper = styled.div<StyledProps>`
   width: calc(40% - ${(props) => props.$main_gap} / 2);
   aspect-ratio: 205/250;
-  max-height: ${(props) => BadgeProfileImageMaxHeight[props.$paperSize]};
+  max-height: ${(props) => props.$maxHeight};
 `;
 
 const ProfileImage = styled(Image)`
