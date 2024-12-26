@@ -20,7 +20,7 @@ const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
     : ['Full Name', 'Designation', 'Role Category', 'Sub-Role Category'];
 
   const [nameInfo, ...restInfo] = info;
-  
+
   const displayName = getBadgeName(nameInfo);
 
   return (
@@ -51,8 +51,6 @@ const InfoText = styled.p<StyledProps>`
   color: #881439;
   font-weight: bold;
   font-size: ${(props) => props.$fontSize};
-  width: 100%;
-  margin: 0;
 `;
 
 export default BadgePreviewInfos;
