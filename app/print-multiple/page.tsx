@@ -13,7 +13,7 @@ import { useGetUsersByIds } from '@/react-query/hooks/users/useGetUsersByIds';
 import PrintViewMultiple from '@/components/Badge/PrintViewMultiple';
 
 const SupervisorPrintMultipleBadges = () => {
-  const badgeRefs = useRef<(HTMLDivElement | null)[]>([]); // Array to hold refs for each badge
+  const badgeRefs = useRef<(HTMLDivElement | null)[]>([]); // for scrolling
 
   const [userIds, setUserIds] = useState<string[]>([]);
   const [fetchedUsers, setFetchedUsers] = useState<IUserResponse[]>([]);

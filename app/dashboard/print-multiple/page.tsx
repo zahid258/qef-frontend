@@ -12,7 +12,7 @@ import { CustomUser } from '@/auth.config';
 import PrintViewMultiple from '@/components/Badge/PrintViewMultiple';
 
 const PrintMultipleBadges = () => {
-  const badgeRefs = useRef<(HTMLDivElement | null)[]>([]); // Array to hold refs for each badge
+  const badgeRefs = useRef<(HTMLDivElement | null)[]>([]); // for scrolling
 
   const [userIds, setUserIds] = useState<string[]>([]);
   const [fetchedUsers, setFetchedUsers] = useState<IUserResponse[]>([]);
