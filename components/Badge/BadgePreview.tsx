@@ -11,7 +11,7 @@ type Props = {
   isAccreditation?: boolean;
   bgImage?: string | null;
   paperSize: BadgeSize;
-  user: any;
+  user?: any;
   // hideTitle?: boolean;
   // isEditing?: boolean;
 };
