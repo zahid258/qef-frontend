@@ -15,7 +15,6 @@ import BadgePreviewProfileImage from './BadgePreviewProfileImage';
 type Props = {
   printRef: any;
   isBadgeConfiguration?: boolean;
-  isAccreditation?: boolean;
   bgImage?: string | null;
   paperSize: BadgePaperTypes;
   user?: any;
@@ -29,7 +28,6 @@ type StyledProps = {
 
 const BadgePreview = ({
   isBadgeConfiguration,
-  isAccreditation,
   bgImage,
   printRef,
   paperSize,
@@ -60,8 +58,8 @@ const BadgePreview = ({
     >
       <MainWrapper
         style={{
-          backgroundImage: isAccreditation ? 'none' : `url(${bgImage})`,
-          backgroundColor: isAccreditation ? '#374151' : 'transparent',
+          backgroundImage: `url(${bgImage})`,
+          backgroundColor: 'transparent',
           backgroundSize: 'cover',
           backgroundPosition: 'center'
         }}

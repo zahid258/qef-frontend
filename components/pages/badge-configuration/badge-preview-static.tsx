@@ -13,11 +13,10 @@ interface BadgePreviewStaticProps {
   >;
   hide?: boolean;
   onPrint?: () => void;
-  accreditionPortal?: boolean;
 }
 
 const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
-  ({ previewImage, isEditing, selectedSize, accreditionPortal }, ref) => {
+  ({ previewImage, isEditing, selectedSize }, ref) => {
     return (
       <div className="flex h-full w-full flex-col overflow-hidden rounded-md rounded-t-none bg-black">
         <div className="flex w-full items-center justify-start bg-black px-4 py-2">
@@ -31,7 +30,6 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
             <BadgePreview
               printRef={ref}
               isBadgeConfiguration
-              isAccreditation={accreditionPortal}
               bgImage={previewImage}
               paperSize={selectedSize}
             />
