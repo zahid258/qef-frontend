@@ -47,6 +47,7 @@ export const useRegisterUser = (): UseMutationResult<
       queryClient.refetchQueries({
         queryKey: ['users']
       });
+      queryClient.refetchQueries({ queryKey: ['AllUserRole'] });
     }
   });
 };
