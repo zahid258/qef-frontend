@@ -212,20 +212,6 @@ const SupervisorAddSubRoleCategories: React.FC<
       }
     }
 
-    // QID/Passport Number validation
-    if (fieldNames.includes('QID/Passport Number')) {
-      if (!user.national_id?.trim()) {
-        toast.error(`Passport number is required for User ${index + 1}`);
-        isValid = false;
-      } else if (!validatePassportNumber(user.national_id.trim())) {
-        toast.error(
-          `Passport number must be 6-9 alphanumeric characters for User ${
-            index + 1
-          }.`
-        );
-        isValid = false;
-      }
-    }
 
     // Phone Number validation
     if (fieldNames.includes('Phone Number')) {
