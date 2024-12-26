@@ -23,7 +23,6 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
           {previewImage || isEditing ? (
             <BadgePreview
               printRef={ref}
-              isBadgeConfiguration
               bgImage={previewImage}
               paperSize={selectedSize}
             />

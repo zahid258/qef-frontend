@@ -12,7 +12,6 @@ import BadgePreviewProfileImage from './BadgePreviewProfileImage';
 
 type Props = {
   printRef: any;
-  isBadgeConfiguration?: boolean;
   bgImage?: string | null;
   paperSize: BadgePaperTypes;
   user?: any;
@@ -25,13 +24,7 @@ type StyledProps = {
   $margin_top?: string;
 };
 
-const BadgePreview = ({
-  isBadgeConfiguration,
-  bgImage,
-  printRef,
-  paperSize,
-  user
-}: Props) => {
+const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
   const { width, height } = PaperSizes[paperSize];
   const otherSize = BadgeOtherSizes[paperSize];
   const textSize = BadgeTextSizes[paperSize];
@@ -62,7 +55,7 @@ const BadgePreview = ({
   const badge = getBadge();
 
   // To fill access zones completely in the available area
-  const fillSpaceInAccessZone = isBadgeConfiguration || badge?.isInfinity;
+  const fillSpaceInAccessZone = badge?.isInfinity;
 
   return (
     <Paper
