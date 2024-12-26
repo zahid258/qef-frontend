@@ -10,6 +10,7 @@ import { CustomUser } from '@/auth.config';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useTournament } from '@/context/TournamentContext';
 import BadgePreview from '@/components/Badge/BadgePreview';
+import BadgePreviewWrapper from '@/components/Badge/BadgePreviewWrapper';
 
 interface UserFullDetailsProps {
   redirect?: boolean;
@@ -73,7 +74,7 @@ const UserFullDetails = ({
     >
       {/* Left Side: User Details */}
       {redirect && (
-        <div className="flex w-[60%] flex-col">
+        <div className="flex h-[100%] w-[60%] flex-col">
           <div className="  flex items-center justify-between">
             <h2 className="text-xl font-normal text-gray-800">
               Individual Details
@@ -210,18 +211,18 @@ const UserFullDetails = ({
             </button>
           </div>
         {/* BadgePreview Component */}
-        <div className="w-[100%] overflow-scroll">
+        <BadgePreviewWrapper height="calc(100vh - 16rem)" paperSize="A4">
           <BadgePreview
             printRef={badgeRef}
             bgImage={user?.badge?.logo}
             paperSize="A4"
             user={user}
           />
-        </div>
+        </BadgePreviewWrapper>
 
         {user?.badge?.logo && (
           <button
-            className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
+            className="mt-3 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
             onClick={() => {
               if (!handleCheckBadge()) {
                 return;

@@ -8,10 +8,10 @@ export const PaperSizes = {
 export type BadgePaperSizesTypes = keyof typeof PaperSizes;
 
 export const PaperScaleSize = {
-  A4: 0.55,
-  A5: 0.7,
-  A6: 0.9,
-  A7: 1
+  A4: 0.7,
+  A5: 0.9,
+  A6: 1.1,
+  A7: 1.4
 };
 
 export const BadgeProfileImageMaxHeight = {
