@@ -2,15 +2,15 @@ import React from 'react';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { cssSmallText } from '@/utils/CSS.util';
-import { BadgeSize } from './badge-preview';
+import { BadgePaperTypes } from '@/components/Badge/Badge.helper';
 import { validateFileSize } from './utils';
 
 type Props = {
   isPending: boolean;
   badgeFiles: any;
-  handleFileChange: (e: any, size: BadgeSize) => void;
-  handleCreateSingleClick: (size: BadgeSize) => void;
-  handlePreview: (size: BadgeSize) => void;
+  handleFileChange: (e: any, size: BadgePaperTypes) => void;
+  handleCreateSingleClick: (size: BadgePaperTypes) => void;
+  handlePreview: (size: BadgePaperTypes) => void;
 };
 
 const BadgeCreateSection = ({
@@ -22,7 +22,7 @@ const BadgeCreateSection = ({
 }: Props) => {
   const handleFileChangeWithValidation = (
     e: React.ChangeEvent<HTMLInputElement>,
-    size: BadgeSize
+    size: BadgePaperTypes
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -47,13 +47,15 @@ const BadgeCreateSection = ({
       <input
         type="file"
         accept=".jpg, .jpeg, .png"
-        onChange={(e) => handleFileChangeWithValidation(e, size as BadgeSize)}
+        onChange={(e) =>
+          handleFileChangeWithValidation(e, size as BadgePaperTypes)
+        }
         className="text-13px mb-2 text-gray-500"
       />
       <div className="h-5 w-full overflow-hidden">
-        {badgeFiles[size as BadgeSize] ? (
+        {badgeFiles[size as BadgePaperTypes] ? (
           <p className="max-w-full truncate text-sm text-black">
-            {badgeFiles[size as BadgeSize]?.name}
+            {badgeFiles[size as BadgePaperTypes]?.name}
           </p>
         ) : (
           <p className="text-sm">No File Chosen</p>
@@ -62,15 +64,15 @@ const BadgeCreateSection = ({
       <Button
         variant="maroon"
         disabled={isPending}
-        onClick={() => handleCreateSingleClick(size as BadgeSize)}
+        onClick={() => handleCreateSingleClick(size as BadgePaperTypes)}
       >
         Upload
       </Button>
       <Button
         variant="faded"
         className="mt-2"
-        onClick={() => handlePreview(size as BadgeSize)}
-        disabled={!badgeFiles[size as BadgeSize]}
+        onClick={() => handlePreview(size as BadgePaperTypes)}
+        disabled={!badgeFiles[size as BadgePaperTypes]}
       >
         Preview
       </Button>

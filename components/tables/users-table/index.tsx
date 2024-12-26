@@ -432,206 +432,208 @@ const UserTable: React.FC<UserTableProps> = ({
         </p>
       </div>
 
-      <Table showMinHeight minWidth="60rem">
-        <TableHeaders
-          headers={[
-            {
-              title: (
-                <div onClick={(e) => e.stopPropagation()}>
-                  <Checkbox
-                    checked={isSelectAll}
-                    disabled={activeTab === 'Inactive'}
-                    onCheckedChange={handleSelectAllChange}
-                    aria-label="Select All Users"
-                    className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
-                      isSelectAll ? '!bg-gold' : 'bg-none'
-                    }`}
-                  />
-                </div>
-              ),
-              className: 'text-left'
-            },
-            { title: 'Registration ID & Name', className: 'text-left' },
-            { title: 'Role Category', className: 'text-left' },
-            { title: 'Sub-Role Category', className: 'text-left' },
-            { title: 'Status', className: 'text-center' },
-            { title: 'Print Status', className: 'text-center' },
-            { title: 'Print Count', className: 'text-center' },
-            { title: 'Collected', className: 'text-center' },
-            { title: '', className: 'text-center' },
-            { title: '', className: 'text-right' }
-          ]}
-        />
-        <tbody className="overflow-hidden">
-          {paginatedData.length === 0 ? (
-            <tr className="border-t">
-              <td colSpan={8} className="p-3  text-center text-gray-400">
-                No available people.
-              </td>
-            </tr>
-          ) : (
-            paginatedData.map((user, index) => (
-              <tr
-                key={String(user.userId)}
-                className={`border-t border-gray-300 hover:bg-gray-100 ${
-                  index > 8 ? '' : 'border-b'
-                }`}
-              >
-                {Array.from({ length: 7 }, (_, tdIndex) => (
-                  <td
-                    key={tdIndex}
-                    className={`p-3 ${
-                      tdIndex >= 1 ? 'cursor-pointer' : ''
-                    } text-gray-800`}
-                    onClick={() => {
-                      setBadge(user);
-                      setBadgeOpen(true);
-                    }}
-                  >
-                    {tdIndex === 0 && (
-                      <div onClick={(e) => e.stopPropagation()}>
-                        <Checkbox
-                          disabled={activeTab === 'Inactive'}
-                          className={`h-[24px] w-[24px] rounded border border-gray-300 ${
-                            selectedUserIds.has(user.userId)
-                              ? '!bg-gold'
-                              : 'bg-none'
-                          }`}
-                          checked={selectedUserIds.has(user.userId)}
-                          onCheckedChange={(checked) =>
-                            handleIndividualCheckboxChange(
-                              user.userId,
-                              checked as boolean
-                            )
-                          }
-                          aria-label={`Select user ${user.firstName} ${user.lastName}`}
-                        />
-                      </div>
-                    )}
-                    {tdIndex === 1 && (
-                      <>
-                        <div className="text-[#ADB5BD]">{user.regNumber}</div>
-                        <div>
-                          {user.firstName} {user.lastName}
-                        </div>
-                      </>
-                    )}
-                    {tdIndex === 2 && (user.roleCategoryName || 'N/A')}
-                    {tdIndex === 3 && (user.subRoleName || 'N/A')}
-                    {tdIndex === 4 && (
-                      <Badge
-                        className={`flex min-w-[100px] items-center justify-center border ${
-                          user.status === 'approved'
-                            ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
-                            : user.status === 'pending'
-                            ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
-                            : user.status === 'disabled'
-                            ? 'border-gray-500 bg-gray-100 text-gray-500'
-                            : 'border-red-500 bg-red-100 text-red-500'
-                        }`}
-                        variant={
-                          user.status === 'approved'
-                            ? 'secondary'
-                            : user.status === 'pending'
-                            ? 'outline'
-                            : user.status === 'disabled'
-                            ? 'outline'
-                            : 'outline'
-                        }
-                      >
-                        {user.status === 'approved'
-                          ? 'Approved'
-                          : user.status === 'pending'
-                          ? 'Pending'
-                          : user.status === 'disabled'
-                          ? 'Disabled'
-                          : 'Rejected'}
-                      </Badge>
-                    )}
-                    {tdIndex === 5 && (
-                      <div className="flex items-center justify-center">
-                        {user.printStatus ? (
-                          <Printer className="text-tealGreen" />
-                        ) : (
-                          <Image
-                            src={NotPrinted}
-                            alt="not printed"
-                            width={24}
-                            height={24}
+      <div className="relative h-[calc(92vh-120px)] overflow-x-auto">
+        <Table showMinHeight minWidth="60rem">
+          <TableHeaders
+            headers={[
+              {
+                title: (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                      checked={isSelectAll}
+                      disabled={activeTab === 'Inactive'}
+                      onCheckedChange={handleSelectAllChange}
+                      aria-label="Select All Users"
+                      className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
+                        isSelectAll ? '!bg-gold' : 'bg-none'
+                      }`}
+                    />
+                  </div>
+                ),
+                className: 'text-left'
+              },
+              { title: 'Registration ID & Name', className: 'text-left' },
+              { title: 'Role Category', className: 'text-left' },
+              { title: 'Sub-Role Category', className: 'text-left' },
+              { title: 'Status', className: 'text-center' },
+              { title: 'Print Status', className: 'text-center' },
+              { title: 'Print Count', className: 'text-center' },
+              { title: 'Collected', className: 'text-center' },
+              { title: '', className: 'text-center' },
+              { title: '', className: 'text-right' }
+            ]}
+          />
+          <tbody className="overflow-hidden">
+            {paginatedData.length === 0 ? (
+              <tr className="border-t">
+                <td colSpan={8} className="p-3  text-center text-gray-400">
+                  No available people.
+                </td>
+              </tr>
+            ) : (
+              paginatedData.map((user, index) => (
+                <tr
+                  key={String(user.userId)}
+                  className={`border-t border-gray-300 hover:bg-gray-100 ${
+                    index > 8 ? '' : 'border-b'
+                  }`}
+                >
+                  {Array.from({ length: 7 }, (_, tdIndex) => (
+                    <td
+                      key={tdIndex}
+                      className={`p-3 ${
+                        tdIndex >= 1 ? 'cursor-pointer' : ''
+                      } text-gray-800`}
+                      onClick={() => {
+                        setBadge(user);
+                        setBadgeOpen(true);
+                      }}
+                    >
+                      {tdIndex === 0 && (
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <Checkbox
+                            disabled={activeTab === 'Inactive'}
+                            className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                              selectedUserIds.has(user.userId)
+                                ? '!bg-gold'
+                                : 'bg-none'
+                            }`}
+                            checked={selectedUserIds.has(user.userId)}
+                            onCheckedChange={(checked) =>
+                              handleIndividualCheckboxChange(
+                                user.userId,
+                                checked as boolean
+                              )
+                            }
+                            aria-label={`Select user ${user.firstName} ${user.lastName}`}
                           />
-                        )}
-                      </div>
-                    )}
-                    {tdIndex === 6 && (
-                      <div className="text-center">{user.printCount}</div>
-                    )}
-                  </td>
-                ))}
-                <td className="p-3 text-center">
-                  <Checkbox
-                    checked={user.collected}
-                    disabled={
-                      (role !== 'Super Admin' && role !== 'Admin') ||
-                      user.printCount === 0
-                    }
-                    className={`h-[24px] w-[24px] rounded border border-gray-300 ${
-                      user.collected ? '!bg-gold' : 'bg-none'
-                    } ${
-                      role === 'Super Admin' || role === 'Admin'
-                        ? 'cursor-pointer'
-                        : 'cursor-not-allowed opacity-60'
-                    }`}
-                    aria-label="User collected status indicator"
-                    onCheckedChange={() => handleCollectionStatusChange(user)}
-                  />
-                </td>
-                <td className="p-3 text-center">
-                  <Badge
-                    onClick={() => {
-                      setBadgeOpen(!setBadge);
-                      onRowClick(user);
-                    }}
-                    className="cursor-pointer bg-transparent text-black hover:bg-transparent"
-                  >
-                    VIEW
-                  </Badge>
-                </td>
-                {hasPermission(permissions, ['Create Users']) && (
-                  <td className="relative p-3 text-right">
-                    <UsersTableDropdown
-                      user={user}
-                      collected={user.collected}
-                      status={user.status}
-                      openVerifyIdentityModal={() =>
-                        openVerifyIdentityModal(String(user.userId))
+                        </div>
+                      )}
+                      {tdIndex === 1 && (
+                        <>
+                          <div className="text-[#ADB5BD]">{user.regNumber}</div>
+                          <div>
+                            {user.firstName} {user.lastName}
+                          </div>
+                        </>
+                      )}
+                      {tdIndex === 2 && (user.roleCategoryName || 'N/A')}
+                      {tdIndex === 3 && (user.subRoleName || 'N/A')}
+                      {tdIndex === 4 && (
+                        <Badge
+                          className={`flex min-w-[100px] items-center justify-center border ${
+                            user.status === 'approved'
+                              ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
+                              : user.status === 'pending'
+                              ? 'border-yellow-500 bg-yellow-100 text-yellow-500'
+                              : user.status === 'disabled'
+                              ? 'border-gray-500 bg-gray-100 text-gray-500'
+                              : 'border-red-500 bg-red-100 text-red-500'
+                          }`}
+                          variant={
+                            user.status === 'approved'
+                              ? 'secondary'
+                              : user.status === 'pending'
+                              ? 'outline'
+                              : user.status === 'disabled'
+                              ? 'outline'
+                              : 'outline'
+                          }
+                        >
+                          {user.status === 'approved'
+                            ? 'Approved'
+                            : user.status === 'pending'
+                            ? 'Pending'
+                            : user.status === 'disabled'
+                            ? 'Disabled'
+                            : 'Rejected'}
+                        </Badge>
+                      )}
+                      {tdIndex === 5 && (
+                        <div className="flex items-center justify-center">
+                          {user.printStatus ? (
+                            <Printer className="text-tealGreen" />
+                          ) : (
+                            <Image
+                              src={NotPrinted}
+                              alt="not printed"
+                              width={24}
+                              height={24}
+                            />
+                          )}
+                        </div>
+                      )}
+                      {tdIndex === 6 && (
+                        <div className="text-center">{user.printCount}</div>
+                      )}
+                    </td>
+                  ))}
+                  <td className="p-3 text-center">
+                    <Checkbox
+                      checked={user.collected}
+                      disabled={
+                        (role !== 'Super Admin' && role !== 'Admin') ||
+                        user.printCount === 0
                       }
-                      onEditClick={() => onEditUser(user)}
-                      handleDisableUser={() => {
-                        setIsModalOpen(true);
-                        setUserId(+user.userId);
-                      }}
-                      handleDisableAdmin={() => {
-                        setIsEnableModalOpen(true);
-                        setUserId(+user.userId);
-                        setSubRoleCategoryId(+user.subRoleCategoryId);
-                      }}
-                      onUpdate={(updatedUser) => {
-                        setUsers((prevUsers) =>
-                          prevUsers.map((u) =>
-                            u.userId === updatedUser.userId
-                              ? { ...u, ...updatedUser }
-                              : u
-                          )
-                        );
-                      }}
+                      className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                        user.collected ? '!bg-gold' : 'bg-none'
+                      } ${
+                        role === 'Super Admin' || role === 'Admin'
+                          ? 'cursor-pointer'
+                          : 'cursor-not-allowed opacity-60'
+                      }`}
+                      aria-label="User collected status indicator"
+                      onCheckedChange={() => handleCollectionStatusChange(user)}
                     />
                   </td>
-                )}
-              </tr>
-            ))
-          )}
-        </tbody>
-      </Table>
+                  <td className="p-3 text-center">
+                    <Badge
+                      onClick={() => {
+                        setBadgeOpen(!setBadge);
+                        onRowClick(user);
+                      }}
+                      className="cursor-pointer bg-transparent text-black hover:bg-transparent"
+                    >
+                      VIEW
+                    </Badge>
+                  </td>
+                  {hasPermission(permissions, ['Create Users']) && (
+                    <td className="relative p-3 text-right">
+                      <UsersTableDropdown
+                        user={user}
+                        collected={user.collected}
+                        status={user.status}
+                        openVerifyIdentityModal={() =>
+                          openVerifyIdentityModal(String(user.userId))
+                        }
+                        onEditClick={() => onEditUser(user)}
+                        handleDisableUser={() => {
+                          setIsModalOpen(true);
+                          setUserId(+user.userId);
+                        }}
+                        handleDisableAdmin={() => {
+                          setIsEnableModalOpen(true);
+                          setUserId(+user.userId);
+                          setSubRoleCategoryId(+user.subRoleCategoryId);
+                        }}
+                        onUpdate={(updatedUser) => {
+                          setUsers((prevUsers) =>
+                            prevUsers.map((u) =>
+                              u.userId === updatedUser.userId
+                                ? { ...u, ...updatedUser }
+                                : u
+                            )
+                          );
+                        }}
+                      />
+                    </td>
+                  )}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </Table>
+      </div>
 
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
@@ -658,7 +660,6 @@ const UserTable: React.FC<UserTableProps> = ({
       <PrintBadgeModal
         isModalOpen={isPrintBadgeModalOpen}
         onClose={() => setIsPrintBadgeModalOpen(false)}
-        onPrint={() => toast.success('Badge printed successfully')}
         userId={String(Array.from(selectedUserIds)[0])}
       />
       <DisableUserModal

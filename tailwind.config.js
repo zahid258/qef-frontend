@@ -26,6 +26,9 @@ module.exports = {
         black60: '#6C757D',
         black40: '#CED4DA'
       },
+      fontFamily: {
+        poppins: ['Poppins', 'sans-serif'],
+      },
       colors: {
         tealGreen: '#3EAA9C',
         black: '#212529',

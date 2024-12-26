@@ -1,32 +1,28 @@
+/* eslint-disable max-lines */
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRef, useState, useEffect } from 'react';
-import { useReactToPrint } from 'react-to-print';
 import toast from 'react-hot-toast';
-import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import PrintBadgeModal from '@/components/modal/print-badge-modal';
 import { CustomUser } from '@/auth.config';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useTournament } from '@/context/TournamentContext';
-import BadgePreview, {
-  badgeDimensions
-} from '../badge-configuration/badge-preview';
+import BadgePreview from '@/components/Badge/BadgePreview';
+import BadgePreviewWrapper from '@/components/Badge/BadgePreviewWrapper';
 
-export interface UserFullDetailsProps {
+interface UserFullDetailsProps {
   redirect?: boolean;
   user: IUser;
   onClose: () => void;
   onEditClick?: () => void;
-  accreditation?: boolean;
 }
 
 const UserFullDetails = ({
   user,
   onClose,
   redirect,
-  accreditation = false
 }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
@@ -35,10 +31,6 @@ const UserFullDetails = ({
   const token = person?.token;
 
   const { tournamentId } = useTournament();
-
-  const { mutate: incrementPrint } = useIncrementPrintCount({
-    token
-  });
 
   const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
@@ -66,17 +58,6 @@ const UserFullDetails = ({
     return true;
   };
 
-  const handlePrint = useReactToPrint({
-    contentRef: badgeRef,
-    documentTitle: `${user.first_name}_${user.last_name}_Badge`,
-    onAfterPrint: () => {
-      incrementPrint({
-        userId: Number(user.userId),
-        subRoleCategoryId: Number(user.subRoleCategoryId)
-      });
-    }
-  });
-
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [collectionStatus, setCollectionStatus] =
     useState<string>('Not Collected');
@@ -89,13 +70,11 @@ const UserFullDetails = ({
 
   return (
     <div
-      className={`flex ${
-        accreditation ? 'h-[600px] p-4' : 'h-screen'
-      }    w-full space-x-4 `}
+      className="flex h-screen w-full space-x-4"
     >
       {/* Left Side: User Details */}
       {redirect && (
-        <div className="flex w-[60%] flex-col">
+        <div className="flex h-[100%] w-[60%] flex-col">
           <div className="  flex items-center justify-between">
             <h2 className="text-xl font-normal text-gray-800">
               Individual Details
@@ -115,7 +94,7 @@ const UserFullDetails = ({
                 height={80}
                 src={user.profileImage || '/user.jpeg'}
                 alt={user.name}
-                className="mr-4 h-20 w-20 rounded-full"
+                className="mr-4 h-20 w-20 rounded-full object-cover"
               />
               <div className="flex-grow">
                 <div className="flex items-center space-x-3">
@@ -220,9 +199,8 @@ const UserFullDetails = ({
       )}
 
       {/* Right Side: Badge Preview */}
-      <div className={`flex flex-col ${redirect ? 'w-[40%]' : ' w-[100%]'} `}>
+      <div className={`flex flex-col ${redirect ? 'w-[40%]' : ' w-[100%]'}`}>
         {/* Title for Badge Preview */}
-        {!accreditation && (
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
             <button
@@ -232,21 +210,19 @@ const UserFullDetails = ({
               <X />
             </button>
           </div>
-        )}
         {/* BadgePreview Component */}
-        <BadgePreview
-          ref={badgeRef}
-          previewImage={user?.badge?.logo}
-          isEditing={false}
-          selectedSize="A4"
-          badgeDimensions={badgeDimensions}
-          user={user}
-          hide={true}
-          accreditation={accreditation}
-        />
-        {!accreditation && user?.badge?.logo && (
+        <BadgePreviewWrapper height="calc(100vh - 16rem)" paperSize="A4">
+          <BadgePreview
+            printRef={badgeRef}
+            bgImage={user?.badge?.logo}
+            paperSize="A4"
+            user={user}
+          />
+        </BadgePreviewWrapper>
+
+        {user?.badge?.logo && (
           <button
-            className="mt-4 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
+            className="mt-3 w-full rounded-lg bg-maroon py-3 font-semibold text-white hover:bg-darkmaroon"
             onClick={() => {
               if (!handleCheckBadge()) {
                 return;
@@ -262,7 +238,6 @@ const UserFullDetails = ({
       <PrintBadgeModal
         isModalOpen={isPrintModalOpen}
         onClose={() => setIsPrintModalOpen(false)}
-        onPrint={handlePrint}
         userId={user.userId as string}
       />
     </div>

@@ -52,18 +52,16 @@ const BadgeConfigurationTable: React.FC<BadgeConfigurationTableProps> = () => {
   };
 
   return (
-    <div className="flex h-full w-full items-center justify-center md:flex">
+    <div className="flex h-auto w-full items-center justify-center md:flex">
       <div className="h-full w-full flex-grow">
         <h2 className="mb-4 text-lg font-normal text-black">
           Badge Configuration
         </h2>
         {showPreview ? (
-          <div className="h-full">
-            <BadgeConfigurationPreview
-              isCreated={isCreated}
-              setIsCreated={setIsCreated}
-            />
-          </div>
+          <BadgeConfigurationPreview
+            isCreated={isCreated}
+            setIsCreated={setIsCreated}
+          />
         ) : isLoading ? (
           <div className="fixed inset-0 flex items-center justify-center">
             <div className="scale-150">

@@ -43,7 +43,7 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
   };
 
   return (
-    <div className="flex h-[84vh] flex-col rounded-lg bg-charcoal p-5">
+    <div className="flex h-[80vh] flex-col rounded-lg bg-charcoal p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -91,7 +91,10 @@ const PrintMultipleTable: React.FC<PrintMultipleTableProps> = ({
                 title: supervisor ? 'full name' : 'Registration ID & Name',
                 className: 'text-left sticky top-0 bg-charcoal'
               },
-              { title: 'Print Count', className: 'text-center sticky top-0 bg-charcoal' },
+              {
+                title: 'Print Count',
+                className: 'text-center sticky top-0 bg-charcoal'
+              },
               { title: '', className: 'text-right sticky top-0 bg-charcoal' }
             ]}
           />
