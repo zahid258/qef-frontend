@@ -116,32 +116,3 @@ export const formatBadgeNameString = (
   if (!firstName && !lastName) return '';
   return [firstName, lastName].filter(Boolean).join('|');
 };
-
-interface BadgeData {
-  infoList: string[];
-  isInfinity: boolean;
-  accessZoneList: any[];
-  profileImage?: string;
-  regNumber?: string;
-}
-
-export const createBadgeData = (
-  user: any,
-  formattedNameString: string
-): BadgeData | Record<string, never> => {
-  if (!user) return {};
-
-  return {
-    infoList: [
-      formattedNameString,
-      user.designation,
-      user.affiliation,
-      user.nationality,
-      user.passportNumber
-    ].filter(Boolean),
-    isInfinity: user.accessZones?.some((zone: any) => zone.name === 'Infinity'),
-    accessZoneList: user.accessZones || [],
-    profileImage: user.profileImage,
-    regNumber: user.regNumber
-  };
-};

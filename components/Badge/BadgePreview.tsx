@@ -5,8 +5,7 @@ import {
   BadgeTextSizes,
   BadgePaperTypes,
   PaperSizes,
-  formatBadgeNameString,
-  createBadgeData
+  formatBadgeNameString
 } from './Badge.helper';
 import BadgePreviewAccessZones from './BadgePreviewAccessZones';
 import BadgePreviewInfos from './BadgePreviewInfos';
@@ -42,9 +41,26 @@ const BadgePreview = ({
     [user?.firstName, user?.lastName]
   );
 
+  const hasInfiniteSpace = useMemo(
+    () => user.accessZones?.some((zone: any) => zone.name === 'Infinity'),
+    [user.accessZones]
+  );
+
   const badge = useMemo(
-    () => createBadgeData(user, formattedNameString),
-    [user, formattedNameString]
+    () => ({
+      infoList: [
+        formattedNameString,
+        user.designation,
+        user.affiliation,
+        user.nationality,
+        user.passportNumber
+      ].filter(Boolean),
+      isInfinity: hasInfiniteSpace,
+      accessZoneList: user.accessZones || [],
+      profileImage: user.profileImage,
+      regNumber: user.regNumber
+    }),
+    [formattedNameString, user, hasInfiniteSpace]
   );
 
   // To fill access zones completely in the available area
