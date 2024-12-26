@@ -34,7 +34,7 @@ const BadgePreviewProfileImage = ({
         />
       ) : (
         <div
-          className="relative flex items-center justify-center bg-gray-500 text-black"
+          className="relative flex items-center justify-center bg-gray-500 text-[#fff]"
           style={{
             height: `100%`,
             width: '100%',

@@ -19,7 +19,7 @@ type StyledProps = {
   $bg?: string;
   $bgIcon?: any;
   $zone_padding?: string;
-  $paperSize: BadgePaperTypes;
+  $paperSize?: BadgePaperTypes;
 };
 
 const BadgePreviewAccessZones = ({
@@ -33,29 +33,25 @@ const BadgePreviewAccessZones = ({
     const backgroundColor = zone.icon ? 'transparent' : zone.access_zone_color;
     const textBackgroundColor =
       textColor === '#FFFFFF'
-        ? 'rgba(0, 0, 0, 0.4)'
-        : 'rgba(255, 255, 255, 0.4)';
+        ? 'rgba(0, 0, 0, 0.3)'
+        : 'rgba(255, 255, 255, 0.3)';
 
     return (
       <AccessZoneItem
         key={index}
         $fontSize={textSize.access_zones}
         $color={textColor}
-        $bg={backgroundColor}
+        $bg={zone.icon ? textBackgroundColor : backgroundColor}
         $bgIcon={zone.icon}
         $main_gap={otherSize.main_gap}
-        $zone_padding={otherSize.zone_padding}
         $paperSize={paperSize}
       >
-        <span
-          style={
-            zone.icon
-              ? { padding: '1px', backgroundColor: textBackgroundColor }
-              : {}
-          }
+        <AccessZoneItemOverlay
+          $zone_padding={otherSize.zone_padding}
+          style={zone.icon ? { backgroundColor: textBackgroundColor } : {}}
         >
           {zone?.abbreviation || '-'}
-        </span>
+        </AccessZoneItemOverlay>
       </AccessZoneItem>
     );
   };
@@ -68,7 +64,7 @@ const BadgePreviewAccessZones = ({
       $paperSize={paperSize}
     >
       {badge?.isInfinity ? (
-        <div className="flex items-center justify-center bg-[#F5C54B]">
+        <div className="flex items-center justify-center bg-[#000]">
           <Image
             src="/infinity.svg"
             alt="infinity"
@@ -109,17 +105,26 @@ const AccessZoneItem = styled.div<StyledProps>`
   display: flex;
   align-items: center;
   justify-content: center;
-  color: ${(props) => (props?.$color ? props.$color : '#000')};
+  color: ${(props) => (props?.$color ? props.$color : '#fff')};
   font-size: ${(props) => props.$fontSize};
   background-color: ${(props) => (props?.$bg ? props.$bg : '#6b7280')};
-  padding: ${(props) => props?.$zone_padding};
+  font-weight: 600;
   ${(props) =>
     props.$bgIcon &&
     `
       background-image: url(${props?.$bgIcon});
       background-size: contain;
-      background-position: contain;
   `}
+`;
+
+const AccessZoneItemOverlay = styled.div<StyledProps>`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: ${(props) => props?.$zone_padding};
+  line-height: 1;
 `;
 
 export default BadgePreviewAccessZones;

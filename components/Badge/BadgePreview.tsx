@@ -12,7 +12,6 @@ import BadgePreviewProfileImage from './BadgePreviewProfileImage';
 
 type Props = {
   printRef: any;
-  isBadgeConfiguration?: boolean;
   bgImage?: string | null;
   paperSize: BadgePaperTypes;
   user?: any;
@@ -22,15 +21,10 @@ type StyledProps = {
   $main_gap?: string;
   $fillSpace?: boolean;
   $content_gap?: string;
+  $margin_top?: string;
 };
 
-const BadgePreview = ({
-  isBadgeConfiguration,
-  bgImage,
-  printRef,
-  paperSize,
-  user
-}: Props) => {
+const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
   const { width, height } = PaperSizes[paperSize];
   const otherSize = BadgeOtherSizes[paperSize];
   const textSize = BadgeTextSizes[paperSize];
@@ -61,7 +55,7 @@ const BadgePreview = ({
   const badge = getBadge();
 
   // To fill access zones completely in the available area
-  const fillSpaceInAccessZone = isBadgeConfiguration || badge?.isInfinity;
+  const fillSpaceInAccessZone = badge?.isInfinity;
 
   return (
     <Paper
@@ -81,6 +75,7 @@ const BadgePreview = ({
         <ContentWrapper
           className="px-5 py-3"
           $content_gap={otherSize.content_gap}
+          $margin_top={otherSize.margin_top}
         >
           {/* Row 1 : Profile Picture and Access Zone */}
           <Row1Wrapper
@@ -135,6 +130,7 @@ const ContentWrapper = styled.div<StyledProps>`
   height: ${BadgeOtherSizes.MainContent.height};
   width: ${BadgeOtherSizes.MainContent.width};
   gap: ${(props) => props.$content_gap};
+  ${(props) => (props.$margin_top ? `margin-top: ${props.$margin_top};` : '')};
 `;
 
 const Row1Wrapper = styled.div<StyledProps>`
