@@ -8,6 +8,7 @@ import { COUNTRIES, GENDERS } from '@/constants/country';
 import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
+import { countryPhoneNumberLengths } from '@/utils/CountryphoneNumberLength';
 import { validateEmail } from '@/utils/validateEmail';
 import { validatePassportNumber } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
@@ -211,20 +212,6 @@ const SupervisorAddSubRoleCategories: React.FC<
       }
     }
 
-    // QID/Passport Number validation
-    if (fieldNames.includes('QID/Passport Number')) {
-      if (!user.national_id?.trim()) {
-        toast.error(`Passport number is required for User ${index + 1}`);
-        isValid = false;
-      } else if (!validatePassportNumber(user.national_id.trim())) {
-        toast.error(
-          `Passport number must be 6-9 alphanumeric characters for User ${
-            index + 1
-          }.`
-        );
-        isValid = false;
-      }
-    }
 
     // Phone Number validation
     if (fieldNames.includes('Phone Number')) {
@@ -233,9 +220,21 @@ const SupervisorAddSubRoleCategories: React.FC<
       if (!phoneNumber) {
         toast.error(`Phone number is required for User ${index + 1}`);
         isValid = false;
-      } else if (!validatePhoneNumber(phoneNumber)) {
-        toast.error(`Invalid phone number format for User ${index + 1}`);
-        isValid = false;
+      }
+
+      if (phoneNumber.startsWith('974')) {
+        if (!validatePhoneNumber(phoneNumber)) {
+          toast.error(`Invalid phone number format for User ${index + 1}`);
+          isValid = false;
+        }
+      } else {
+        const num = String(phoneNumber.trim());
+        const checkCouterycode = countryPhoneNumberLengths(num);
+
+        if (checkCouterycode) {
+          toast.error(`${checkCouterycode} ${index + 1}`);
+          isValid = false;
+        }
       }
     }
 
@@ -813,7 +812,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                           handleInputChange(
                             index,
                             'national_id',
-                            e.target.value
+                            e.target.value.toUpperCase()
                           )
                         }
                         value={user.national_id || ''}

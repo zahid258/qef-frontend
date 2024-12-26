@@ -11,11 +11,11 @@ interface UseGetUserByIdOptions {
 export const useGetUserById = ({
   token,
   userId,
-  tournamentId
+  tournamentId,
 }: UseGetUserByIdOptions): UseQueryResult<ISingleUserResponse, Error> => {
   return useQuery({
     queryKey: ['user', userId],
     queryFn: () => getUserById(token, userId, tournamentId),
-    enabled: !!token && !!userId
+    enabled: !!token && !!userId 
   });
 };

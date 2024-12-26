@@ -23,7 +23,6 @@ export const getAccessZonesByTournament = async (
 
     return response.data;
   } catch (error) {
-    console.error('Error fetching access zones:', error);
     throw new Error('Failed to fetch access zones');
   }
 };

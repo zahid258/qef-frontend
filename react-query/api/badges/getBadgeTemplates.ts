@@ -2,7 +2,7 @@ import fetcher from '@/lib/axios/axiosFetcher';
 import { GetBadgeTemplatesResponse } from '@/interface/badges/getBadgeTemplates';
 
 export const getAllBadgeTemplates = async (
-  tournamentId: number | null,
+  tournamentId: number | undefined,
   token: string
 ): Promise<GetBadgeTemplatesResponse> => {
   try {

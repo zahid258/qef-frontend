@@ -8,7 +8,7 @@ import React, {
 } from 'react';
 
 interface TournamentContextType {
-  tournamentId: number | null;
+  tournamentId: number | undefined;
   officialFullName: string | null;
   setTournamentDetails: (id: number, name: string) => void;
 }
@@ -18,7 +18,7 @@ const TournamentContext = createContext<TournamentContextType | undefined>(
 );
 
 export const TournamentProvider = ({ children }: { children: ReactNode }) => {
-  const [tournamentId, setTournamentId] = useState<number | null>(null);
+  const [tournamentId, setTournamentId] = useState<number | undefined>();
   const [officialFullName, setOfficialFullName] = useState<string | null>(null);
 
   useEffect(() => {

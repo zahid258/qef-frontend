@@ -11,7 +11,7 @@ interface UseGetAllUsersOptions {
   page?: number;
   limit?: number;
   search?: string;
-  tournamentId?: string;
+  tournamentId?: number;
   roleCategoryId?: string;
   subRoleCategoryId?: string;
   printed?: boolean;
@@ -56,8 +56,8 @@ export const useGetAllUsers = ({
         status,
         adminId
       ),
-    enabled: !!token,
+    enabled: !!token && !!tournamentId,
     staleTime: 0,
-    gcTime: 0,
+    gcTime: 0
   });
 };

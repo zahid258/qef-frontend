@@ -28,7 +28,6 @@ export const updateAccessZoneStatus = async (
 
     return response.data.accessZone;
   } catch (error) {
-    console.error('Error updating access zone status:', error);
     throw new Error('Failed to update access zone status');
   }
 };

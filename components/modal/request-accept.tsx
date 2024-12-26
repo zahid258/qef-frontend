@@ -47,7 +47,6 @@ const RequestUser = ({
   const handleReasonChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const selectedReason = event.target.value;
     setReasons(selectedReason);
-    console.log('Selected Reason:', selectedReason);
 
     if (onReasonChange) {
       onReasonChange(selectedReason);

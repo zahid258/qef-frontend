@@ -2,10 +2,10 @@
 'use client';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
+import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
-import Image from 'next/image';
 import { CustomUser } from '@/auth.config';
 import DiscardChangesModal from '@/components/modal/discard-changes-modal';
 import SaveChangesModal from '@/components/modal/save-changes-modal';
@@ -20,6 +20,7 @@ import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllR
 import { useGetSubrolesByRole } from '@/react-query/hooks/roleCategories/useGetSubRoleCategoriesByRoleCategory';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { getTextColor } from '@/utils/access-zone-Text-color';
+import { countryPhoneNumberLengths } from '@/utils/CountryphoneNumberLength';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import { validatePassportNumber } from '@/utils/validatePassportNo';
@@ -174,10 +175,19 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
         return;
       }
 
-      if (!validatePhoneNumber(formData.phoneNumber)) {
-        toast.error('Please enter a valid phone number');
-        setIsSubmitting(false);
-        return;
+      if (formData.phoneNumber.startsWith('974')) {
+        if (!validatePhoneNumber(formData.phoneNumber)) {
+          toast.error('Please enter a valid phone number');
+          setIsSubmitting(false);
+          return;
+        }
+      } else {
+        const num = String(formData.phoneNumber.trim());
+        const checkCouterycode = countryPhoneNumberLengths(num);
+
+        if (checkCouterycode) {
+          toast.error(`${checkCouterycode}`);
+        }
       }
     }
 
@@ -742,7 +752,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 required
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
                 onChange={(e) =>
-                  handleInputChange('passportNumber', e.target.value)
+                  handleInputChange(
+                    'passportNumber',
+                    e.target.value.toUpperCase()
+                  )
                 }
               />
             </div>
@@ -816,7 +829,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               </label>
               {user?.profileImage && !profileImage && (
                 <div className="mb-4 flex items-center gap-4">
-                  <Image 
+                  <Image
                     src={user.profileImage}
                     alt="Current profile"
                     width={100}

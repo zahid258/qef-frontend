@@ -32,8 +32,6 @@ const SupervisorProfile = () => {
   const [editUserDetail, setIsEditUserDetail] = useState<IUser | null>(null);
   const { officialFullName } = useTournament();
 
-  console.log(activeTournament,'haha')
-
   // subRole Category
   const subRoleCategoryModal = (tournament: any) => {
     setActiveTournament(tournament);
