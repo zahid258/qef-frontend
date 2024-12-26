@@ -16,6 +16,6 @@ export const useGetUserById = ({
   return useQuery({
     queryKey: ['user', userId],
     queryFn: () => getUserById(token, userId, tournamentId),
-    enabled: !!token && userId !== 'undefined' 
+    enabled: !!token && !!userId 
   });
 };
