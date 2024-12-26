@@ -15,10 +15,10 @@ export const PaperScaleSize = {
 };
 
 export const BadgeProfileImageMaxHeight = {
-  A4: '250px',
-  A5: '171px',
-  A6: '114px',
-  A7: '76px'
+  A4: '220px',
+  A5: '168px',
+  A6: '110px',
+  A7: '78px'
 };
 
 export const BadgeInfinityIconSize = {
@@ -31,13 +31,13 @@ export const BadgeInfinityIconSize = {
 export const BadgeTextSizes = {
   A4: {
     image_footer: '12px',
-    access_zones: '12px',
+    access_zones: '16px',
     info_title: '32px',
     info: '22px'
   },
   A5: {
     image_footer: '10px',
-    access_zones: '10px',
+    access_zones: '12px',
     info_title: '22px',
     info: '14px'
   },
@@ -57,38 +57,42 @@ export const BadgeTextSizes = {
 
 export const BadgeOtherSizes = {
   // General
-  MainContent: { width: '50%', height: '70%' },
+  MainContent: { width: '50%', height: '65%' },
   ProfileAndAccessZone: { height: '50%', width: '100%' },
-  Information: { height: '40%', width: '100%' },
+  Information: { height: '50%', width: '100%' },
 
   // Paper based
   A4: {
     main_gap: '8px',
-    zone_padding: '14.5px',
+    zone_padding: '2px',
     image_footer_height: '28px',
-    info_gap: '5%',
-    content_gap: '24px'
+    info_gap: '3%',
+    content_gap: '24px',
+    margin_top: '1%'
   },
   A5: {
     main_gap: '6px',
-    zone_padding: '8.5px',
+    zone_padding: '2px',
     image_footer_height: '24px',
     info_gap: '4%',
-    content_gap: '20px'
+    content_gap: '20px',
+    margin_top: '0%'
   },
   A6: {
     main_gap: '4px',
-    zone_padding: '5px',
+    zone_padding: '2px',
     image_footer_height: '20px',
     info_gap: '3%',
-    content_gap: '16px'
+    content_gap: '16px',
+    margin_top: '-1%'
   },
   A7: {
     main_gap: '2px',
-    zone_padding: '3px',
+    zone_padding: '1.5px',
     image_footer_height: '16px',
     info_gap: '2%',
-    content_gap: '12px'
+    content_gap: '12px',
+    margin_top: '-3%'
   }
 };
 

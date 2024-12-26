@@ -22,6 +22,7 @@ type StyledProps = {
   $main_gap?: string;
   $fillSpace?: boolean;
   $content_gap?: string;
+  $margin_top?: string;
 };
 
 const BadgePreview = ({
@@ -81,6 +82,7 @@ const BadgePreview = ({
         <ContentWrapper
           className="px-5 py-3"
           $content_gap={otherSize.content_gap}
+          $margin_top={otherSize.margin_top}
         >
           {/* Row 1 : Profile Picture and Access Zone */}
           <Row1Wrapper
@@ -135,6 +137,7 @@ const ContentWrapper = styled.div<StyledProps>`
   height: ${BadgeOtherSizes.MainContent.height};
   width: ${BadgeOtherSizes.MainContent.width};
   gap: ${(props) => props.$content_gap};
+  ${(props) => (props.$margin_top ? `margin-top: ${props.$margin_top};` : '')};
 `;
 
 const Row1Wrapper = styled.div<StyledProps>`
