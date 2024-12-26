@@ -3,7 +3,7 @@ import { getAllBadgeTemplates } from '@/react-query/api/badges/getBadgeTemplates
 import { GetBadgeTemplatesResponse } from '@/interface/badges/getBadgeTemplates';
 
 export const useGetAllBadgeTemplates = (
-  tournamentId: number | null,
+  tournamentId: number | undefined,
   token: string
 ): UseQueryResult<GetBadgeTemplatesResponse, Error> => {
   return useQuery({

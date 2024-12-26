@@ -76,8 +76,6 @@ export default function UserAuthForm() {
         // window.location.href = callbackUrl || '/portal';
       }
     } catch (error) {
-      console.error('Error during sign-in:', error);
-
       if (error instanceof Error) {
         toast.error('Error during sign-in: ' + error.message);
       } else {

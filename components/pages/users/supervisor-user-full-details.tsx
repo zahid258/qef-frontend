@@ -54,7 +54,9 @@ const SupervisorUserFullDetails = ({
       {redirect && (
         <div className="flex w-[100%] flex-col">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xl font-normal text-gray-800">Individual Details</h2>
+            <h2 className="text-xl font-normal text-gray-800">
+              Individual Details
+            </h2>
             <button
               onClick={onClose}
               className="text-gray-600 hover:text-gray-800"
@@ -68,7 +70,7 @@ const SupervisorUserFullDetails = ({
               <Image
                 width={80}
                 height={80}
-                src={user.profileImage}
+                src={user.profileImage || '/user.jpeg'}
                 alt={user.name}
                 className="mr-4 h-20 w-20 rounded-full"
               />

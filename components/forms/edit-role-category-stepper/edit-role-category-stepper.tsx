@@ -725,7 +725,6 @@ export const EditRoleCategory: React.FC = () => {
       toast.success('Selected sub-role categories deleted successfully.');
       setSelectedSubRole([]);
     } catch (error) {
-      console.error('Error during bulk deletion:', error);
       toast.error('Failed to delete some sub-role categories.');
     }
   };

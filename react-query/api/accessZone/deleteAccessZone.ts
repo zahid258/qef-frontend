@@ -25,7 +25,6 @@ export const deleteAccessZone = async (
 
     return response.data.message;
   } catch (error) {
-    console.error('Error deleting access zone:', error);
     throw new Error('Failed to delete access zone');
   }
 };
