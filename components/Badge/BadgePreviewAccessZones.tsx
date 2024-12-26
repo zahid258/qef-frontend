@@ -105,7 +105,7 @@ const AccessZoneItem = styled.div<StyledProps>`
   display: flex;
   align-items: center;
   justify-content: center;
-  color: ${(props) => (props?.$color ? props.$color : '#000')};
+  color: ${(props) => (props?.$color ? props.$color : '#fff')};
   font-size: ${(props) => props.$fontSize};
   background-color: ${(props) => (props?.$bg ? props.$bg : '#6b7280')};
   font-weight: 600;
