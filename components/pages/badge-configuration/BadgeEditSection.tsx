@@ -3,15 +3,19 @@ import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { cssSmallText } from '@/utils/CSS.util';
-import { BadgeSize } from './badge-preview';
+import { BadgePaperTypes } from '@/components/Badge/Badge.helper';
 import { validateFileSize } from './utils';
 
 type Props = {
   templates?: any;
   updating: boolean;
-  handleFileChange: (e: any, size: BadgeSize, template: BadgeTemplate) => void;
+  handleFileChange: (
+    e: any,
+    size: BadgePaperTypes,
+    template: BadgeTemplate
+  ) => void;
   handleSaveSingleTemplate: (template: BadgeTemplate) => void;
-  handlePreview: (size: BadgeSize, template: BadgeTemplate) => void;
+  handlePreview: (size: BadgePaperTypes, template: BadgeTemplate) => void;
 };
 
 const BadgeEditSection: React.FC<Props> = ({
@@ -23,7 +27,7 @@ const BadgeEditSection: React.FC<Props> = ({
 }) => {
   const handleFileChangeWithValidation = (
     e: React.ChangeEvent<HTMLInputElement>,
-    size: BadgeSize,
+    size: BadgePaperTypes,
     template: BadgeTemplate
   ) => {
     const file = e.target.files?.[0];
@@ -49,7 +53,11 @@ const BadgeEditSection: React.FC<Props> = ({
         type="file"
         accept=".jpg, .jpeg, .png"
         onChange={(e) =>
-          handleFileChangeWithValidation(e, template.fields.size as BadgeSize, template)
+          handleFileChangeWithValidation(
+            e,
+            template.fields.size as BadgePaperTypes,
+            template
+          )
         }
         className="text-13px mb-2 text-gray-500"
       />
@@ -79,7 +87,7 @@ const BadgeEditSection: React.FC<Props> = ({
         variant="faded"
         className="mt-2"
         onClick={() =>
-          handlePreview(template.fields.size as BadgeSize, template)
+          handlePreview(template.fields.size as BadgePaperTypes, template)
         }
         disabled={!template.fields.logo}
       >

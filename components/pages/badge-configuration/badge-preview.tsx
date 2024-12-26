@@ -2,11 +2,10 @@ import Image from 'next/image';
 import { forwardRef } from 'react';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import { getTextColor } from '@/utils/access-zone-Text-color';
-
-export type BadgeSize = 'A4' | 'A5' | 'A6' | 'A7';
+import { BadgePaperTypes } from '@/components/Badge/Badge.helper';
 
 export const badgeDimensions: Record<
-  BadgeSize,
+  BadgePaperTypes,
   { widthPercentage: number; heightPercentage: number }
 > = {
   A4: { widthPercentage: 100, heightPercentage: 100 },
@@ -18,9 +17,9 @@ export const badgeDimensions: Record<
 interface BadgePreviewProps {
   previewImage: string | null;
   isEditing: boolean;
-  selectedSize: BadgeSize;
+  selectedSize: BadgePaperTypes;
   badgeDimensions: Record<
-    BadgeSize,
+    BadgePaperTypes,
     { widthPercentage: number; heightPercentage: number }
   >;
   hide?: boolean;
@@ -212,9 +211,7 @@ const BadgePreview = forwardRef<HTMLDivElement, BadgePreviewProps>(
                       <div
                         key={index}
                         className={`w-full rounded-md ${
-                          accreditation
-                            ? ' bg-none text-white'
-                            : 'text-maroon'
+                          accreditation ? ' bg-none text-white' : 'text-maroon'
                         }  text-center`}
                         style={{
                           padding: selectedSize === 'A7' ? '4px' : '8px',

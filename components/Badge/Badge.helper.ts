@@ -5,7 +5,7 @@ export const PaperSizes = {
   A7: { width: '105mm', height: '74mm' }
 };
 
-export type BadgePaperSizesTypes = keyof typeof PaperSizes;
+export type BadgePaperTypes = keyof typeof PaperSizes;
 
 export const PaperScaleSize = {
   A4: 0.7,
@@ -109,7 +109,10 @@ export const getBadgeName = (nameInfo?: string): string[] => {
   return [firstName, lastName].filter(Boolean);
 };
 
-export const formatBadgeNameString = (firstName?: string, lastName?: string): string => {
+export const formatBadgeNameString = (
+  firstName?: string,
+  lastName?: string
+): string => {
   if (!firstName && !lastName) return '';
   return [firstName, lastName].filter(Boolean).join('|');
 };
@@ -136,9 +139,7 @@ export const createBadgeData = (
       user.nationality,
       user.passportNumber
     ].filter(Boolean),
-    isInfinity: user.accessZones?.some(
-      (zone: any) => zone.name === 'Infinity'
-    ),
+    isInfinity: user.accessZones?.some((zone: any) => zone.name === 'Infinity'),
     accessZoneList: user.accessZones || [],
     profileImage: user.profileImage,
     regNumber: user.regNumber

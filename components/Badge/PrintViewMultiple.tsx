@@ -8,8 +8,7 @@ import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPr
 import { Button } from '@/components/ui/button';
 import BadgeMultiple from '@/components/Badge/BadgeMultiple';
 import { CustomUser } from '@/auth.config';
-import { BadgeSize } from '../pages/badge-configuration/badge-preview';
-import { PaperScaleSize } from './Badge.helper';
+import { BadgePaperTypes, PaperScaleSize } from './Badge.helper';
 
 type Props = {
   users: any;
@@ -18,7 +17,7 @@ type Props = {
 };
 
 type StyledProps = {
-  $paperSize?: BadgeSize;
+  $paperSize?: BadgePaperTypes;
 };
 
 const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
