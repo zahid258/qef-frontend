@@ -117,7 +117,7 @@ export default function UserAuthForm() {
           </TabsTrigger>
         </TabsList>
 
-        <div className="h-[55vh] min-h-[25rem] p-5">
+        <div className="h-[55vh] min-h-[25rem] max-h-[30rem] p-5">
           <div className="mt-6 flex flex-col items-center space-y-1">
             <Image src={Logo} alt="Logo" className="h-24 w-24" />
             <h1 className="text-xl text-black md:text-2xl">
