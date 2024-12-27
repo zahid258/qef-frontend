@@ -655,7 +655,8 @@ const SupervisorAddSubRoleCategories: React.FC<
                   {fieldNames.includes('First Name') && (
                     <>
                       <Input
-                        label="First Name"
+                        label="English First Name"
+                        arabicLabel=".الاسم الأول باللغة الإنجليزية."
                         required
                         type="text"
                         placeholder="English First Name"
@@ -681,7 +682,8 @@ const SupervisorAddSubRoleCategories: React.FC<
                   {fieldNames.includes('Last Name') && (
                     <>
                       <Input
-                        label="Last Name"
+                        label="English Last Name"
+                        arabicLabel=".اسم العائلة باللغة الإنجليزية "
                         required
                         type="text"
                         placeholder="English Last Name"
@@ -708,6 +710,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                     <div className="relative">
                       <Input
                         label="Arabic First Name"
+                        arabicLabel=".الاسم الأول باللغة العربية."
                         type="text"
                         required
                         placeholder="Arabic First Name"
@@ -728,6 +731,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                     <div className="relative">
                       <Input
                         label="Arabic Last Name"
+                        arabicLabel=".اسم العائلة باللغة العربية"
                         type="text"
                         required
                         placeholder="Arabic Last Name"
@@ -748,6 +752,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                     <>
                       <Input
                         label="Email"
+                        arabicLabel=".البريد الالكتروني  "
                         required
                         type="email"
                         placeholder="Email Address"
@@ -774,8 +779,11 @@ const SupervisorAddSubRoleCategories: React.FC<
                   )}
                   {fieldNames.includes('Phone Number') && (
                     <div className="mb-2 rounded-lg bg-white px-3 py-2">
-                      <label className="block text-sm text-gray-500">
-                        Phone Number *
+                      <label className="flex justify-between text-sm text-gray-500">
+                        <span>
+                          Phone Number <span className=" text-red-500">*</span>
+                        </span>
+                        <span>.رقم الجوال</span>
                       </label>
                       <PhoneInput
                         country="qa"
@@ -804,6 +812,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                     <div className="relative">
                       <Input
                         label="Passport No"
+                        arabicLabel=".رقم البطاقة الشخصية"
                         type="text"
                         placeholder="G61E74U52"
                         required
@@ -834,6 +843,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                     <div className="relative">
                       <Input
                         label="Affiliation"
+                        arabicLabel=".جهة العمل"
                         type="text"
                         placeholder="Affiliation"
                         required
@@ -859,6 +869,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                     <div className="relative">
                       <Input
                         label="Designation"
+                                        arabicLabel=".المسمى الوظيفي في البطولة  "
                         type="text"
                         placeholder="Designation"
                         required
@@ -882,8 +893,11 @@ const SupervisorAddSubRoleCategories: React.FC<
                   )}
                   {fieldNames.includes('Nationality') && (
                     <div className="mb-2 rounded-lg bg-white px-3 py-2">
-                      <label className="block text-sm text-gray-500">
-                        Nationality *
+                      <label className="flex justify-between text-sm text-gray-500">
+                        <span>
+                          Nationality <span className=" text-red-500">*</span>
+                        </span>
+                        <span>.الجنسية</span>
                       </label>
                       <select
                         title="Nationality"
@@ -915,8 +929,11 @@ const SupervisorAddSubRoleCategories: React.FC<
                   )}
                   {fieldNames.includes('Gender') && (
                     <div className="mb-2 rounded-lg bg-white px-3 py-2">
-                      <label className="block text-sm text-gray-500">
-                        Gender *
+                      <label className="flex justify-between text-sm text-gray-500">
+                        <span>
+                          Gender <span className=" text-red-500">*</span>
+                        </span>
+                        <span>. الجنس</span>
                       </label>
                       <select
                         title="Gender"
@@ -943,8 +960,12 @@ const SupervisorAddSubRoleCategories: React.FC<
                     </div>
                   )}
                   <div className="mt-4">
-                    <label className="block text-sm font-semibold text-gray-700">
-                      Upload Photo *
+                    <label className="flex justify-between text-sm text-gray-200">
+                      <span>
+                        Upload Photo
+                        <span className=" text-red-500">*</span>
+                      </span>
+                      <span>.صورة شخصية</span>
                     </label>
                     <div
                       onDragOver={handleDragOver}
@@ -992,9 +1013,15 @@ const SupervisorAddSubRoleCategories: React.FC<
                         </button>
                       </div>
                     ) : (
-                      <p className="mt-2 text-sm text-red-500">
-                        Please upload a profile image
-                      </p>
+                      <label className="flex flex-col  text-sm text-gray-200 ">
+                      <span>
+                        Please upload a clear portrait photo that focuses on
+                        your face only.
+                      </span>
+                      <span className="self-end">
+                        .الرجاء تحميل صورة شخصية واضحة تبرز ملامح الوجه فقط
+                      </span>
+                    </label>
                     )}
                   </div>
                 </div>

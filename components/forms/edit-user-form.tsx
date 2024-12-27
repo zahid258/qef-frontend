@@ -446,59 +446,52 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {/* First Name */}
-            {fieldNames.includes('First Name') && (
-              <div className="relative">
-                <Input
-                  label="English First Name"
-                  type="text"
-                  required
-                  placeholder="First Name"
-                  value={formData.firstName || ''}
-                  onChange={(e) =>
-                    handleInputChange('firstName', e.target.value)
-                  }
-                  className="text-gray-800"
-                  onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
-                    e.preventDefault();
-                    toast.error('First name is required');
-                  }}
-                />
-                <p className="mt-1 text-xs text-gray-500">
-                  As per QID/Passport
-                </p>
-              </div>
-            )}
+          {/* First Name */}
+          {fieldNames.includes('First Name') && (
+            <div className="relative">
+              <Input
+                label="English First Name"
+                arabicLabel=".الاسم الأول باللغة الإنجليزية."
+                type="text"
+                required
+                placeholder="First Name"
+                value={formData.firstName || ''}
+                onChange={(e) => handleInputChange('firstName', e.target.value)}
+                className="text-gray-800"
+                onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                  e.preventDefault();
+                  toast.error('First name is required');
+                }}
+              />
+              <p className="mt-1 text-xs text-gray-500">As per QID/Passport</p>
+            </div>
+          )}
 
-            {/* Last Name */}
-            {fieldNames.includes('Last Name') && (
-              <div className="relative">
-                <Input
-                  label="English Last Name"
-                  type="text"
-                  required
-                  placeholder="Last Name"
-                  value={formData.lastName || ''}
-                  onChange={(e) =>
-                    handleInputChange('lastName', e.target.value)
-                  }
-                  className="text-gray-800"
-                  onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
-                    e.preventDefault();
-                    toast.error('Last name is required');
-                  }}
-                />
-                <p className="mt-1 text-xs text-gray-500">
-                  As per QID/Passport
-                </p>
-              </div>
-            )}
-          </div>
+          {/* Last Name */}
+          {fieldNames.includes('Last Name') && (
+            <div className="relative">
+              <Input
+                label="English Last Name"
+                arabicLabel=".اسم العائلة باللغة الإنجليزية "
+                type="text"
+                required
+                placeholder="Last Name"
+                value={formData.lastName || ''}
+                onChange={(e) => handleInputChange('lastName', e.target.value)}
+                className="text-gray-800"
+                onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                  e.preventDefault();
+                  toast.error('Last name is required');
+                }}
+              />
+              <p className="mt-1 text-xs text-gray-500">As per QID/Passport</p>
+            </div>
+          )}
           {fieldNames.includes('Arabic First Name') && (
             <div className="relative">
               <Input
                 label="Arabic First Name"
+                arabicLabel=".الاسم الأول باللغة العربية."
                 type="text"
                 required
                 placeholder="Arabic First Name"
@@ -517,6 +510,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             <div className="relative">
               <Input
                 label="Arabic Last Name"
+                arabicLabel=".اسم العائلة باللغة العربية"
                 type="text"
                 required
                 placeholder="Arabic Last Name"
@@ -537,6 +531,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             <div className="relative">
               <Input
                 label="Email Address"
+                arabicLabel=".البريد الالكتروني  "
                 type="email"
                 required
                 placeholder="Email Address"
@@ -555,7 +550,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
           {/* Assign Access Zone to user */}
           <div className="relative mb-4 rounded-lg bg-white px-4 py-2">
-            <label className="block text-sm text-gray-500">Access Zones</label>
+            <label className="flex justify-between text-sm text-gray-500">
+              <span>
+                Access Zones <span className=" text-red-500">*</span>
+              </span>
+            </label>{' '}
             <div className="flex items-start justify-between gap-2">
               <div className="selectscroll flex max-h-[100px] flex-wrap gap-2 overflow-y-auto">
                 {selectedRoleItems
@@ -667,8 +666,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           {/* Phone Number */}
           {fieldNames.includes('Phone Number') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
-              <label className="block text-sm text-gray-500">
-                Phone Number *
+              <label className="flex justify-between text-sm text-gray-500">
+                <span>
+                  Phone Number <span className=" text-red-500">*</span>
+                </span>
+                <span>.رقم الجوال</span>
               </label>
               <PhoneInput
                 country="qa"
@@ -691,8 +693,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           {/* Sub role category dropdown*/}
           {fieldNames.includes('Sub Role') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
-              <label className="block text-sm text-gray-500">
-                Sub-Role Category *
+              <label className="flex justify-between text-sm text-gray-500">
+                <span>
+                  Sub-Role Category <span className=" text-red-500">*</span>
+                </span>
+                <span>.الفئة الفرعية </span>
               </label>
               <select
                 className="w-full rounded-lg border border-none bg-white text-gray-700"
@@ -718,6 +723,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             <div className="relative">
               <Input
                 label="Designation"
+                arabicLabel=".المسمى الوظيفي في البطولة  "
                 type="text"
                 placeholder="Designation"
                 value={formData.designation || ''}
@@ -734,6 +740,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             <div className="mb-2">
               <Input
                 label="QID"
+                arabicLabel="رقم البطاقة الشخصية.  "
                 type="text"
                 placeholder="00123456789"
                 required
@@ -746,6 +753,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             <div className="mb-2">
               <Input
                 label="Passport No."
+                arabicLabel=".رقم البطاقة الشخصية"
                 type="text"
                 placeholder="G61E74U52"
                 value={formData.passportNumber || ''}
@@ -765,6 +773,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             <div className="mb-2">
               <Input
                 label="Affiliation"
+                arabicLabel=".جهة العمل"
                 type="text"
                 placeholder="NovaLabs"
                 value={formData.affiliation || ''}
@@ -778,8 +787,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           )}
           {fieldNames.includes('Nationality') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
-              <label className="block text-sm text-gray-500">
-                Nationality *
+              <label className="flex justify-between text-sm text-gray-500">
+                <span>
+                  Nationality <span className=" text-red-500">*</span>
+                </span>
+                <span>.الجنسية</span>
               </label>
               <select
                 title="Nationality *"
@@ -804,7 +816,12 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
           {fieldNames.includes('Gender') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
-              <label className="block text-sm text-gray-500">Gender *</label>
+              <label className="flex justify-between text-sm text-gray-500">
+                <span>
+                  Gender <span className=" text-red-500">*</span>
+                </span>
+                <span>. الجنس</span>
+              </label>
               <select
                 title="Gender *"
                 required
@@ -824,8 +841,12 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
           {fieldNames.includes('Profile Image') && (
             <div className="mt-4">
-              <label className="block text-sm font-semibold text-gray-700">
-                Upload Photo *
+              <label className="flex justify-between text-sm text-gray-200">
+                <span>
+                  Upload Photo
+                  <span className=" text-red-500">*</span>
+                </span>
+                <span>.صورة شخصية</span>
               </label>
               {user?.profileImage && !profileImage && (
                 <div className="mb-4 flex items-center gap-4">
@@ -871,7 +892,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               </div>
 
               {/* Show file name if a file is selected */}
-              {profileImage && (
+              {profileImage ? (
                 <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
                   <p>File Selected: {profileImage.name}</p>
                   <button
@@ -881,6 +902,16 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                     Remove Image
                   </button>
                 </div>
+              ):(
+                <label className="flex flex-col  text-sm text-gray-200 ">
+                <span>
+                  Please upload a clear portrait photo that focuses on your face
+                  only.
+                </span>
+                <span className="self-end">
+                  .الرجاء تحميل صورة شخصية واضحة تبرز ملامح الوجه فقط
+                </span>
+              </label>
               )}
             </div>
           )}
