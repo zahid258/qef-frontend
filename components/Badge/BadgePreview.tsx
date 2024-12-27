@@ -40,9 +40,9 @@ const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
     return {
       infoList: [
         name,
-        user.designation,
         user.roleCategory,
-        user.subRoleCategory
+        user.subRoleCategory,
+        user.designation,
       ].filter(Boolean),
       isInfinity: hasInfiniteSpace,
       accessZoneList: user.accessZones || [],
