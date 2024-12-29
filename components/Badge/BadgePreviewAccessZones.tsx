@@ -12,6 +12,7 @@ type Props = {
   textSize: any;
   badge?: any;
   paperSize: BadgePaperTypes;
+  allAccessZones?: any[];
 };
 
 type StyledProps = {
@@ -32,16 +33,19 @@ const BadgePreviewAccessZones = ({
   otherSize,
   textSize,
   badge,
-  paperSize
+  paperSize,
+  allAccessZones
 }: Props) => {
-  const renderAccessZones = (zone: any, index: number) => {
-    const isActive = zone?.status === 'active';
+  const renderAccessZones = (zone: any) => {
+    const isAssigned = badge?.accessZoneList?.some(
+      (userZone: any) => userZone.zone_id === zone.zone_id
+    );
 
-    // Inactive Access Zone
-    if (!isActive) {
+    // Unassigned Access Zones
+    if (!isAssigned) {
       return (
         <AccessZoneItem
-          key={index}
+          key={zone.zone_id}
           $bg="#FFFFFF"
           $border_radius={otherSize.access_zone_border_radius}
           style={{ border: '1px solid #c1c1c1' }}
@@ -59,7 +63,7 @@ const BadgePreviewAccessZones = ({
 
     return (
       <AccessZoneItem
-        key={index}
+        key={zone.zone_id}
         $fontSize={textSize.access_zones}
         $color={textColor}
         $bg={backgroundColor}
@@ -83,7 +87,7 @@ const BadgePreviewAccessZones = ({
       $image_footer_height={otherSize.image_footer_height}
       $isInfinity={badge?.isInfinity}
       $paperSize={paperSize}
-      $border_radius={otherSize.access_zone_border_radius} // for infinity
+      $border_radius={otherSize.access_zone_border_radius}
     >
       {badge?.isInfinity ? (
         <Image
@@ -92,8 +96,8 @@ const BadgePreviewAccessZones = ({
           width={BadgeInfinityIconSize[paperSize]}
           height={BadgeInfinityIconSize[paperSize]}
         />
-      ) : badge?.accessZoneList ? (
-        badge?.accessZoneList.map(renderAccessZones)
+      ) : allAccessZones ? (
+        allAccessZones.map(renderAccessZones)
       ) : (
         [...Array(13)].map((_, index) => (
           <AccessZoneItem

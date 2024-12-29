@@ -1,5 +1,9 @@
 import styled from 'styled-components';
 import { useCallback } from 'react';
+import { useSession } from 'next-auth/react';
+import { useGetAllAccessZones } from '@/react-query/hooks/accessZone/useGetAllAccessZone';
+import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
 import {
   BadgeOtherSizes,
   BadgeTextSizes,
@@ -26,6 +30,20 @@ type StyledProps = {
 };
 
 const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
+  const { tournamentId } = useTournament();
+  const { data: session } = useSession();
+  const sessionUser = session?.user as CustomUser;
+  const token = sessionUser?.token;
+
+  const { data } = useGetAllAccessZones({
+    token,
+    tournamentId: tournamentId?.toString() || '',
+    page: 1,
+    limit: 13
+  });
+
+  const allAccessZones = data?.accessZones.accessZones;
+
   const { width, height } = PaperSizes[paperSize];
   const otherSize = BadgeOtherSizes[paperSize];
   const textSize = BadgeTextSizes[paperSize];
@@ -102,6 +120,7 @@ const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
             otherSize={otherSize}
             textSize={textSize}
             badge={badge}
+            allAccessZones={allAccessZones}
             paperSize={paperSize}
           />
         </ContentWrapper>
