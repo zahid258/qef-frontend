@@ -24,7 +24,7 @@ const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
   const displayName = getBadgeName(nameInfo);
 
   return (
-    <InfoWrapper $info_gap={otherSize.info_gap}>
+    <InfoWrapper $info_gap={otherSize.info_gap} $main_gap={otherSize.main_gap}>
       {displayName.map((namePart: string, index: number) => (
         <InfoText key={index} $fontSize={textSize.info_title}>
           {namePart}

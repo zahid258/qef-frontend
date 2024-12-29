@@ -22,10 +22,10 @@ export const BadgeProfileImageMaxHeight = {
 };
 
 export const BadgeInfinityIconSize = {
-  A4: 65,
-  A5: 45,
-  A6: 35,
-  A7: 25
+  A4: 300,
+  A5: 200,
+  A6: 150,
+  A7: 100
 };
 
 export const BadgeTextSizes = {
@@ -71,36 +71,36 @@ export const BadgeOtherSizes = {
     zone_padding: '2px',
     image_footer_height: '28px',
     info_gap: '3%',
-    main_content_gap: '24px',
+    main_content_rows_gap: '24px',
     main_content_margin_top: '4%',
-    access_zone_border_radius: '10px'
+    access_zone_border_radius: '12px'
   },
   A5: {
     main_gap: '6px',
     zone_padding: '2px',
     image_footer_height: '24px',
     info_gap: '4%',
-    main_content_gap: '20px',
+    main_content_rows_gap: '20px',
     main_content_margin_top: '3%',
-    access_zone_border_radius: '8px'
+    access_zone_border_radius: '10px'
   },
   A6: {
     main_gap: '4px',
     zone_padding: '2px',
     image_footer_height: '20px',
     info_gap: '3%',
-    main_content_gap: '16px',
+    main_content_rows_gap: '16px',
     main_content_margin_top: '2%',
-    access_zone_border_radius: '6px'
+    access_zone_border_radius: '7px'
   },
   A7: {
     main_gap: '2px',
     zone_padding: '1.5px',
     image_footer_height: '16px',
     info_gap: '2%',
-    main_content_gap: '12px',
+    main_content_rows_gap: '12px',
     main_content_margin_top: '1%',
-    access_zone_border_radius: '3px'
+    access_zone_border_radius: '4px'
   }
 };
 

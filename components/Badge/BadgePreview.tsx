@@ -22,7 +22,8 @@ type Props = {
 };
 
 type StyledProps = {
-  $main_gap?: string;
+  $row_1_col_gap?: string;
+  $rows_gap?: string;
   $fillSpace?: boolean;
   $content_gap?: string;
   $margin_top?: string;
@@ -41,7 +42,7 @@ const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
     limit: 13
   });
 
-  const accessZoneList = data?.accessZones.accessZones;
+  const allAccessZones = data?.accessZones.accessZones;
 
   const { width, height } = PaperSizes[paperSize];
   const otherSize = BadgeOtherSizes[paperSize];
@@ -92,12 +93,12 @@ const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
         {/* Left Side Content */}
         <ContentWrapper
           className="px-5 py-3"
-          $content_gap={otherSize.main_content_gap}
+          $rows_gap={otherSize.main_content_rows_gap}
           $margin_top={otherSize.main_content_margin_top}
         >
           {/* Row 1 : Profile Picture and Information */}
           <Row1Wrapper
-            $main_gap={otherSize.main_gap}
+            $row_1_col_gap={otherSize.main_gap}
             $fillSpace={fillSpaceInAccessZone}
           >
             <BadgePreviewProfileImage
@@ -118,7 +119,8 @@ const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
           <BadgePreviewAccessZones
             otherSize={otherSize}
             textSize={textSize}
-            badge={{ ...user?.badge, accessZoneList: accessZoneList }}
+            badge={badge}
+            allAccessZones={allAccessZones}
             paperSize={paperSize}
           />
         </ContentWrapper>
@@ -147,14 +149,14 @@ const ContentWrapper = styled.div<StyledProps>`
   flex-direction: column;
   height: ${BadgeOtherSizes.MainContent.height};
   width: ${BadgeOtherSizes.MainContent.width};
-  gap: ${(props) => props.$content_gap};
+  gap: ${(props) => props.$rows_gap};
   ${(props) => (props.$margin_top ? `margin-top: ${props.$margin_top};` : '')};
 `;
 
 const Row1Wrapper = styled.div<StyledProps>`
   display: flex;
   height: ${BadgeOtherSizes.ProfileAndAccessZone.height};
-  gap: ${(props) => props.$main_gap};
+  gap: ${(props) => props.$row_1_col_gap};
   ${(props) => (props.$fillSpace ? `` : `align-items: flex-start;`)};
 `;
 

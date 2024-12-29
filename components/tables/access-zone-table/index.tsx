@@ -162,8 +162,6 @@ const AccessZoneTable = ({
   }, [statusSuccess, statusError]);
 
   const handleCreateClick = () => {
-    console.log(data)
-
     if ((data?.accessZones.totalItems ?? 0) >= 14) {
       toast.error('Maximum limit of 13 access zones reached.');
       return;
