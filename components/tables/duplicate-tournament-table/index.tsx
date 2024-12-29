@@ -42,16 +42,6 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
       onRowClick(row);
     }
   };
-  // Sort tournaments by latest first (e.g., descending `start_date`)
-  const sortedTournaments = data?.tournaments?.sort(
-    (a, b) =>
-      new Date(b.start_date).getTime() - new Date(a.start_date).getTime()
-  );
-
-  // Filter sorted tournaments based on search text
-  const filteredTournaments = sortedTournaments?.filter((row) =>
-    row.official_full_name.toLowerCase().includes(searchText.toLowerCase())
-  );
 
   const toggleSearch = () => {
     setSearchActive((prev) => !prev);
@@ -110,8 +100,8 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
           ]}
         />
         <tbody className="overflow-y-auto">
-          {filteredTournaments && filteredTournaments.length > 0 ? (
-            filteredTournaments.map((row, rowIndex) => (
+          {data?.tournaments && data?.tournaments?.length > 0 ? (
+            data?.tournaments.map((row, rowIndex) => (
               <tr
                 key={rowIndex}
                 className={`cursor-pointer gap-4 border-b p-4 hover:bg-gray-100 ${
