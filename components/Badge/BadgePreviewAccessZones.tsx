@@ -82,11 +82,12 @@ const BadgePreviewAccessZones = ({
       ) : badge?.accessZoneList ? (
         badge?.accessZoneList.map(renderAccessZones)
       ) : (
-        [...Array(10)].map((_, index) => (
+        [...Array(13)].map((_, index) => (
           <AccessZoneItem
             key={index}
-            $fontSize={textSize.access_zones}
-            $zone_padding={otherSize.zone_padding}
+            $fontSize={textSize.access_zones_placeholder}
+            $main_gap={otherSize.main_gap}
+            $border_radius={otherSize.access_zone_border_radius}
             $paperSize={paperSize}
           >
             Access Zone
@@ -117,6 +118,7 @@ const AccessZoneItem = styled.div<StyledProps>`
   display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   color: ${(props) => (props?.$color ? props.$color : '#fff')};
   font-size: ${(props) => props.$fontSize};
   background-color: ${(props) => (props?.$bg ? props.$bg : '#6b7280')};

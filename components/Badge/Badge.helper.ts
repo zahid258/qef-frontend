@@ -32,24 +32,28 @@ export const BadgeTextSizes = {
   A4: {
     image_footer: '12px',
     access_zones: '25px',
+    access_zones_placeholder: '16px',
     info_title: '32px',
     info: '22px'
   },
   A5: {
     image_footer: '10px',
     access_zones: '19px',
+    access_zones_placeholder: '12px',
     info_title: '22px',
     info: '14px'
   },
   A6: {
     image_footer: '8px',
     access_zones: '14px',
+    access_zones_placeholder: '8px',
     info_title: '16px',
     info: '11px'
   },
   A7: {
     image_footer: '6px',
     access_zones: '9px',
+    access_zones_placeholder: '6px',
     info_title: '12px',
     info: '8px'
   }
