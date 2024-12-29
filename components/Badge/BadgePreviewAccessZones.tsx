@@ -1,16 +1,22 @@
 import Image from 'next/image';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { getTextColor } from '@/utils/access-zone-Text-color';
-import { BadgeInfinityIconSize, BadgePaperTypes } from './Badge.helper';
+import {
+  BadgeInfinityIconSize,
+  BadgeOtherSizes,
+  BadgePaperTypes
+} from './Badge.helper';
 
 type Props = {
   otherSize: any;
   textSize: any;
   badge?: any;
   paperSize: BadgePaperTypes;
+  allAccessZones?: any[];
 };
 
 type StyledProps = {
+  $border_radius?: string;
   $main_gap?: string;
   $image_footer_height?: string;
   $isInfinity?: boolean;
@@ -20,15 +26,34 @@ type StyledProps = {
   $bgIcon?: any;
   $zone_padding?: string;
   $paperSize?: BadgePaperTypes;
+  $isActive?: boolean;
 };
 
 const BadgePreviewAccessZones = ({
   otherSize,
   textSize,
   badge,
-  paperSize
+  paperSize,
+  allAccessZones
 }: Props) => {
-  const renderAccessZones = (zone: any, index: number) => {
+  const renderAccessZones = (zone: any) => {
+    const isAssigned = badge?.accessZoneList?.some(
+      (userZone: any) => userZone.zone_id === zone.zone_id
+    );
+
+    // Unassigned Access Zones
+    if (!isAssigned) {
+      return (
+        <AccessZoneItem
+          key={zone.zone_id}
+          $bg="#FFFFFF"
+          $border_radius={otherSize.access_zone_border_radius}
+          style={{ border: '1px solid #c1c1c1' }}
+        />
+      );
+    }
+
+    // Active Access Zone
     const textColor = getTextColor(zone.access_zone_color || '#ffffff');
     const backgroundColor = zone.icon ? 'transparent' : zone.access_zone_color;
     const textBackgroundColor =
@@ -38,16 +63,16 @@ const BadgePreviewAccessZones = ({
 
     return (
       <AccessZoneItem
-        key={index}
+        key={zone.zone_id}
         $fontSize={textSize.access_zones}
         $color={textColor}
-        $bg={zone.icon ? textBackgroundColor : backgroundColor}
+        $bg={backgroundColor}
         $bgIcon={zone.icon}
-        $main_gap={otherSize.main_gap}
-        $paperSize={paperSize}
+        $border_radius={otherSize.access_zone_border_radius}
       >
         <AccessZoneItemOverlay
           $zone_padding={otherSize.zone_padding}
+          $border_radius={otherSize.access_zone_border_radius}
           style={zone.icon ? { backgroundColor: textBackgroundColor } : {}}
         >
           {zone?.abbreviation || '-'}
@@ -62,26 +87,23 @@ const BadgePreviewAccessZones = ({
       $image_footer_height={otherSize.image_footer_height}
       $isInfinity={badge?.isInfinity}
       $paperSize={paperSize}
+      $border_radius={otherSize.access_zone_border_radius}
     >
       {badge?.isInfinity ? (
-        <div className="flex items-center justify-center bg-[#000]">
-          <Image
-            src="/infinity.svg"
-            alt="infinity"
-            width={BadgeInfinityIconSize[paperSize]}
-            height={BadgeInfinityIconSize[paperSize]}
-            className="brightness-0 invert"
-          />
-        </div>
-      ) : badge?.accessZoneList ? (
-        badge?.accessZoneList.map(renderAccessZones)
+        <Image
+          src="/infinity.svg"
+          alt="infinity"
+          width={BadgeInfinityIconSize[paperSize]}
+          height={BadgeInfinityIconSize[paperSize]}
+        />
+      ) : allAccessZones ? (
+        allAccessZones.map(renderAccessZones)
       ) : (
-        [...Array(10)].map((_, index) => (
+        [...Array(13)].map((_, index) => (
           <AccessZoneItem
             key={index}
-            $fontSize={textSize.access_zones}
-            $zone_padding={otherSize.zone_padding}
-            $paperSize={paperSize}
+            $fontSize={textSize.access_zones_placeholder}
+            $border_radius={otherSize.access_zone_border_radius}
           >
             Access Zone
           </AccessZoneItem>
@@ -93,27 +115,40 @@ const BadgePreviewAccessZones = ({
 
 const AccessZoneWrapper = styled.div<StyledProps>`
   display: grid;
-  grid-template-columns: ${(props) =>
-    props?.$isInfinity ? `repeat(1, 1fr)` : `repeat(2, 1fr)`};
-  width: calc(60% - ${(props) => props.$main_gap} / 2);
-  max-height: 100%;
+  ${(props) =>
+    props?.$isInfinity
+      ? css`
+          grid-template-columns: repeat(1, 1fr);
+          justify-items: center;
+          background-color: #000000;
+          align-items: center;
+          border-radius: ${props?.$border_radius};
+        `
+      : css`
+          grid-template-columns: repeat(5, 1fr);
+          grid-template-rows: repeat(3, 1fr);
+        `};
   gap: ${(props) => props?.$main_gap};
   justify-content: flex-start;
+  height: ${BadgeOtherSizes.Information.height};
 `;
 
 const AccessZoneItem = styled.div<StyledProps>`
   display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   color: ${(props) => (props?.$color ? props.$color : '#fff')};
   font-size: ${(props) => props.$fontSize};
   background-color: ${(props) => (props?.$bg ? props.$bg : '#6b7280')};
   font-weight: 600;
+  border-radius: ${(props) => props?.$border_radius};
   ${(props) =>
     props.$bgIcon &&
     `
       background-image: url(${props?.$bgIcon});
       background-size: contain;
+      background-repeat: repeat;
   `}
 `;
 
@@ -125,6 +160,7 @@ const AccessZoneItemOverlay = styled.div<StyledProps>`
   height: 100%;
   padding: ${(props) => props?.$zone_padding};
   line-height: 1;
+  border-radius: ${(props) => props?.$border_radius};
 `;
 
 export default BadgePreviewAccessZones;
