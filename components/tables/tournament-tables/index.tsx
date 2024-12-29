@@ -115,6 +115,7 @@ const TournamentTable = ({
   ) => {
     if (selectedTournament?.tournament_id && status) {
       selectedTournament.status = status;
+
       try {
         await updateTournament({ ...selectedTournament, token });
         toast.success('Tournament status updated successfully');
@@ -235,7 +236,7 @@ const TournamentTable = ({
             tournaments?.tournaments?.map((tournament, index) => (
               <tr
                 key={tournament.tournament_id}
-                className={`border-t border-gray-300`}
+                className="border-t border-gray-300"
               >
                 <td
                   className="cursor-pointer p-3 text-gray-400"
