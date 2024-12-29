@@ -15,6 +15,9 @@ interface Tournament {
 
 interface ITournamentResponse {
   tournaments: Tournament[];
+  totalItems: number;
+  totalPages: number;
+  currentPage: number;
   ok: boolean;
 }
 
@@ -23,11 +26,25 @@ export const useGetAllTournaments = (
   userId: string | undefined,
   role: string | undefined,
   status?: string,
-  shouldFetch?: boolean
+  page: number = 1,
+  limit: number = 10,
+  searchText?: string,
+  activeTab?: string,
+  shouldFetch: boolean = true
 ): UseQueryResult<ITournamentResponse, Error> => {
   return useQuery<ITournamentResponse, Error>({
-    queryKey: ['tournaments', `tournaments-${status}`],
-    queryFn: () => getAllTournaments(token, userId, role, status),
+    queryKey: ['tournaments', status, page, limit, searchText, activeTab],
+    queryFn: () =>
+      getAllTournaments(
+        token,
+        userId,
+        role,
+        status,
+        page,
+        limit,
+        searchText,
+        activeTab
+      ),
     enabled: !!token && shouldFetch,
     staleTime: 0,
     gcTime: 0

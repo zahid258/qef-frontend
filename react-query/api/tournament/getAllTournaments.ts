@@ -14,6 +14,9 @@ interface Tournament {
 
 interface ITournamentResponse {
   tournaments: Tournament[];
+  totalItems: number;
+  totalPages: number;
+  currentPage: number;
   ok: boolean;
 }
 
@@ -21,7 +24,11 @@ export const getAllTournaments = async (
   token: string,
   userId: string | undefined,
   role: string | undefined,
-  status?: string
+  status?: string,
+  page: number = 1,
+  limit: number = 10,
+  searchText?: string,
+  activeTab?: string
 ): Promise<ITournamentResponse> => {
   const modifiedStatus = status === 'Accepted' ? 'approved' : status;
   try {
@@ -31,7 +38,15 @@ export const getAllTournaments = async (
         headers: {
           Authorization: `Bearer ${token}`
         },
-        params: { userId, role, status: modifiedStatus }
+        params: {
+          userId,
+          role,
+          status: modifiedStatus,
+          page,
+          limit,
+          search: searchText,
+          activeTab
+        }
       }
     );
 

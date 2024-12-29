@@ -2,7 +2,7 @@
 
 import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableHeaders } from '@/components/ui/table';
@@ -13,6 +13,9 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
   const [searchText, setSearchText] = useState('');
   const [searchActive, setSearchActive] = useState(false);
   const [selectedRow, setSelectedRow] = useState<any>(null);
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+  const [pageSize] = useState(10);
+  const [currentPage] = useState(1);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -22,7 +25,15 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
   const role = user?.role;
   const userId = user?.user_id;
 
-  const { data } = useGetAllTournaments(token, userId, role);
+  const { data } = useGetAllTournaments(
+    token,
+    userId,
+    role,
+    undefined,
+    currentPage,
+    pageSize,
+    debouncedSearchText
+  );
 
   const handleRowClick = (row: any) => {
     setSelectedRow(row.tournament_id);
@@ -52,6 +63,17 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
       }, 0);
     }
   };
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
+
   return (
     <div className="min-w-screen flex flex-col  items-end  rounded-xl bg-charcoal p-4">
       <div className="flex items-center space-x-4">

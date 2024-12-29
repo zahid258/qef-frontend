@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
@@ -32,10 +32,13 @@ const TournamentTable = ({
   searchText: string;
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(10);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedTournamentId, setSelectedTournamentId] = useState<
     string | null
   >(null);
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+
   const { setTournamentDetails } = useTournament();
   const router = useRouter();
 
@@ -46,10 +49,34 @@ const TournamentTable = ({
   const permissions = user?.permissions;
   const userId = user?.user_id;
 
-  const { data, isLoading } = useGetAllTournaments(token, userId, role);
+  const {
+    data: tournaments,
+    isLoading,
+    isError
+  } = useGetAllTournaments(
+    token,
+    userId,
+    role,
+    undefined,
+    currentPage,
+    pageSize,
+    debouncedSearchText,
+    activeTab
+  );
 
-  const { mutateAsync: updateTourment } = useUpdateTournament();
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
 
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
+
+  const totalPages = tournaments?.totalPages || 0;
+
+  const { mutateAsync: updateTournament } = useUpdateTournament();
   const { mutateAsync: deleteTournament } = useDeleteTournament();
 
   const handleDeleteTournament = async () => {
@@ -64,14 +91,12 @@ const TournamentTable = ({
     }
   };
 
-  const totalPages = Math.ceil((data?.tournaments.length || 0) / 10);
-
   const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
+    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
 
   const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
 
   const openVerifyIdentityModal = (tournamentId: number) => {
@@ -90,10 +115,8 @@ const TournamentTable = ({
   ) => {
     if (selectedTournament?.tournament_id && status) {
       selectedTournament.status = status;
-
       try {
-        await updateTourment({ ...selectedTournament, token });
-
+        await updateTournament({ ...selectedTournament, token });
         toast.success('Tournament status updated successfully');
       } catch (error: any) {
         toast.error(error.message);
@@ -101,65 +124,18 @@ const TournamentTable = ({
     }
   };
 
-  const sortedTournaments =
-    data?.tournaments.sort(
-      (a, b) =>
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    ) || [];
-
-  // Helper function to strip time from date
-  const stripTime = (date: string | number | Date) => {
-    const strippedDate = new Date(date);
-    strippedDate.setHours(0, 0, 0, 0); // Set time to midnight
-    return strippedDate;
-  };
-
-  // Filter for current tournaments: active or disabled but not expired
-  const currentTournaments =
-    sortedTournaments.filter((t) => {
-      const today = stripTime(new Date()); // Today's date without time
-      const tournamentEnd = stripTime(new Date(t.end_date));
-      const isNotExpired = tournamentEnd >= today; // Check if end_date is today or later
-      const isCurrent =
-        ['active', 'disabled'].includes(t.status) &&
-        isNotExpired &&
-        t.official_full_name.toLowerCase().includes(searchText.toLowerCase());
-      return isCurrent;
-    }) || [];
-
-  // Filter for past tournaments: expired tournaments
-  const pastTournaments =
-    sortedTournaments.filter((t) => {
-      const today = stripTime(new Date()); // Today's date without time
-      const tournamentEnd = stripTime(new Date(t.end_date));
-      const isExpired = tournamentEnd < today; // Check if end_date is before today
-      const isPast = t.official_full_name
-        .toLowerCase()
-        .includes(searchText.toLowerCase());
-      return isExpired && isPast;
-    }) || [];
-
-  // Determine which tournaments to display based on activeTab
-  const tournamentsToDisplay =
-    activeTab === 'current' ? currentTournaments : pastTournaments;
-
   const handleTournamentClick = (
     tournament_id: number,
     official_full_name: string
   ) => {
     setTournamentDetails(tournament_id, official_full_name);
-
-    if (role === 'Super Admin') {
-      router.push('/dashboard');
-    }
-
-    if (role === 'Admin') {
-      router.push('/dashboard');
-    }
+    const path =
+      role === 'Super Admin' || role === 'Admin' ? '/dashboard' : '/';
+    router.push(path);
   };
 
   return (
-    <div className="min-w-screen  rounded-xl bg-white p-5">
+    <div className="min-w-screen rounded-xl bg-white p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
@@ -246,7 +222,7 @@ const TournamentTable = ({
                 <Spinner />
               </td>
             </tr>
-          ) : tournamentsToDisplay.length === 0 ? (
+          ) : isError || !tournaments ? (
             <tr>
               <td
                 colSpan={activeTab === 'current' ? 7 : 6}
@@ -256,101 +232,94 @@ const TournamentTable = ({
               </td>
             </tr>
           ) : (
-            tournamentsToDisplay
-              .slice((currentPage - 1) * 10, currentPage * 10)
-              .map((tournament, index) => (
-                <tr
-                  key={tournament.tournament_id}
-                  className={`border-t border-gray-300 ${
-                    tournamentsToDisplay.length === 10 ||
-                    index !== tournamentsToDisplay.length - 1
-                      ? ''
-                      : 'border-b'
-                  }`}
+            tournaments?.tournaments?.map((tournament, index) => (
+              <tr
+                key={tournament.tournament_id}
+                className={`border-t border-gray-300`}
+              >
+                <td
+                  className="cursor-pointer p-3 text-gray-400"
+                  onClick={() =>
+                    handleTournamentClick(
+                      tournament.tournament_id,
+                      tournament.official_full_name
+                    )
+                  }
                 >
-                  <td
-                    className={`cursor-pointer p-3 text-gray-400 `}
-                    onClick={() =>
-                      handleTournamentClick(
-                        tournament.tournament_id,
-                        tournament.official_full_name
-                      )
-                    }
-                  >
-                    {index + 1 + (currentPage - 1) * 10}
+                  {index + 1 + (currentPage - 1) * pageSize}
+                </td>
+                <td
+                  className="cursor-pointer p-3 text-gray-800 hover:text-blue-500"
+                  onClick={() =>
+                    handleTournamentClick(
+                      tournament.tournament_id,
+                      tournament.official_full_name
+                    )
+                  }
+                >
+                  {tournament.official_full_name}
+                </td>
+                <td
+                  className="cursor-pointer p-3 text-left text-gray-800"
+                  onClick={() =>
+                    handleTournamentClick(
+                      tournament.tournament_id,
+                      tournament.official_full_name
+                    )
+                  }
+                >
+                  {formatDate(tournament.start_date)}
+                </td>
+                <td
+                  className="cursor-pointer p-3 text-left text-gray-800"
+                  onClick={() =>
+                    handleTournamentClick(
+                      tournament.tournament_id,
+                      tournament.official_full_name
+                    )
+                  }
+                >
+                  {formatDate(tournament.end_date)}
+                </td>
+                <td
+                  className="cursor-pointer p-3 text-left text-gray-800"
+                  onClick={() =>
+                    handleTournamentClick(
+                      tournament.tournament_id,
+                      tournament.official_full_name
+                    )
+                  }
+                >
+                  {tournament.location}
+                </td>
+                {activeTab === 'current' && (
+                  <td className="p-3 text-center">
+                    {tournament.status === 'active' ? (
+                      <Badge variant="active">Active</Badge>
+                    ) : (
+                      <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700">
+                        Disabled
+                      </Badge>
+                    )}
                   </td>
-                  <td
-                    className="cursor-pointer p-3 text-gray-800 hover:text-blue-500"
-                    onClick={() =>
-                      handleTournamentClick(
-                        tournament.tournament_id,
-                        tournament.official_full_name
-                      )
-                    }
-                  >
-                    {tournament.official_full_name}
+                )}
+                {hasPermission(permissions, [
+                  'Delete Tournaments',
+                  'Duplicate Tournaments'
+                ]) && (
+                  <td className="relative p-4 text-right">
+                    <TournamentTableDropdown
+                      tournament={tournament}
+                      handleDuplicateTournament={handleDuplicateTournament}
+                      openVerifyIdentityModal={openVerifyIdentityModal}
+                      handleTournamentStatusUpdate={
+                        handleTournamentStatusUpdate
+                      }
+                    />
                   </td>
-                  <td
-                    className="cursor-pointer p-3 text-left text-gray-800"
-                    onClick={() =>
-                      handleTournamentClick(
-                        tournament.tournament_id,
-                        tournament.official_full_name
-                      )
-                    }
-                  >
-                    {formatDate(tournament.start_date)}
-                  </td>
-                  <td
-                    className="cursor-pointer p-3 text-left text-gray-800"
-                    onClick={() =>
-                      handleTournamentClick(
-                        tournament.tournament_id,
-                        tournament.official_full_name
-                      )
-                    }
-                  >
-                    {formatDate(tournament.end_date)}
-                  </td>
-                  <td
-                    className="cursor-pointer p-3 text-left text-gray-800"
-                    onClick={() =>
-                      handleTournamentClick(
-                        tournament.tournament_id,
-                        tournament.official_full_name
-                      )
-                    }
-                  >
-                    {tournament.location}
-                  </td>
-                  {activeTab === 'current' && (
-                    <td className="p-3 text-center">
-                      {tournament.status === 'active' ? (
-                        <Badge variant="active">Active</Badge>
-                      ) : (
-                        <Badge className="bg-yellow-100 px-5 py-2 text-base font-normal text-yellow-700">
-                          Disabled
-                        </Badge>
-                      )}
-                    </td>
-                  )}
-                  {hasPermission(permissions, [
-                    'Delete Tournaments',
-                    'Duplicate Tournaments'
-                  ]) && (
-                    <td className="relative p-4 text-right">
-                      <TournamentTableDropdown
-                        tournament={tournament}
-                        handleDuplicateTournament={handleDuplicateTournament}
-                        openVerifyIdentityModal={openVerifyIdentityModal}
-                        handleTournamentStatusUpdate={
-                          handleTournamentStatusUpdate
-                        }
-                      />
-                    </td>
-                  )}
-                </tr>
-              ))
+                )}
+              </tr>
+            ))
           )}
         </tbody>
       </Table>
