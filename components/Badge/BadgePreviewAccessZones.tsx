@@ -63,9 +63,6 @@ const BadgePreviewAccessZones = ({
           {isActive && (
             <>
               {zone?.abbreviation || '-'}
-              {zone.is_protected && (
-                <ProtectedSymbol>×</ProtectedSymbol>
-              )}
             </>
           )}
         </AccessZoneItemOverlay>
@@ -129,7 +126,6 @@ const AccessZoneItem = styled.div<StyledProps>`
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
   text-align: center;
   color: ${(props) => (props?.$color ? props.$color : '#fff')};
   font-size: ${(props) => props.$fontSize};
@@ -153,15 +149,6 @@ const AccessZoneItemOverlay = styled.div<StyledProps>`
   height: 100%;
   padding: ${(props) => props?.$zone_padding};
   line-height: 1;
-`;
-
-const ProtectedSymbol = styled.span`
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  font-size: 1.2em;
-  font-weight: bold;
-  color: white;
 `;
 
 export default BadgePreviewAccessZones;
