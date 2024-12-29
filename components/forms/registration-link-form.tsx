@@ -320,7 +320,9 @@ export default function RegistrationForm() {
           <Input
             type="text"
             required
+            label="English First Name"
             placeholder="English First Name"
+            arabicLabel=".الاسم الأول باللغة الإنجليزية."
             value={formData.firstName || ''}
             onChange={(e) => handleInputChange('firstName', e.target.value)}
             className="peer mt-2 text-gray-800"
@@ -337,6 +339,8 @@ export default function RegistrationForm() {
           <Input
             type="text"
             required
+            label="English Last Name"
+            arabicLabel=".اسم العائلة باللغة الإنجليزية "
             placeholder="English Last Name"
             value={formData.lastName || ''}
             onChange={(e) => handleInputChange('lastName', e.target.value)}
@@ -354,6 +358,8 @@ export default function RegistrationForm() {
           <Input
             type="text"
             required
+            label="Arabic First Name"
+            arabicLabel=".الاسم الأول باللغة العربية."
             placeholder="Arabic First Name"
             value={formData.arb_first_name || ''}
             onChange={(e) => handleArabicFirstNameChange(e)}
@@ -365,6 +371,8 @@ export default function RegistrationForm() {
       {fieldNames.includes('Arabic Last Name') && (
         <div className="relative">
           <Input
+            label="Arabic Last Name"
+            arabicLabel=".اسم العائلة باللغة العربية"
             type="text"
             required
             placeholder="Arabic Last Name"
@@ -379,7 +387,9 @@ export default function RegistrationForm() {
         <div className="relative">
           <Input
             required
+            label="Email Address"
             type="email"
+            arabicLabel=".البريد الالكتروني  "
             placeholder="Email Address"
             className="peer mt-2 text-gray-800"
             value={formData.email || ''}
@@ -391,7 +401,12 @@ export default function RegistrationForm() {
       )}
       {fieldNames.includes('Phone Number') && (
         <div className="mb-2 rounded-lg bg-white px-3 py-2">
-          <label className="block text-sm text-gray-500">Phone Number *</label>
+          <label className="flex justify-between text-sm text-gray-500">
+            <span>
+              Phone Number <span className=" text-red-500">*</span>
+            </span>
+            <span>.رقم الجوال</span>
+          </label>
           <PhoneInput
             country="qa"
             inputProps={{
@@ -418,6 +433,8 @@ export default function RegistrationForm() {
       {fieldNames.includes('QID') && (
         <div className="relative">
           <Input
+            label="QID No."
+            arabicLabel="رقم البطاقة الشخصية.  "
             type="text"
             placeholder="QID No."
             className="peer mt-2 text-gray-800"
@@ -427,7 +444,9 @@ export default function RegistrationForm() {
       {fieldNames.includes('QID/Passport Number') && (
         <div className="relative">
           <Input
+            label="Passport No"
             type="text"
+            arabicLabel=".رقم البطاقة الشخصية"
             required
             placeholder="Passport No."
             className="peer mt-2 text-gray-800"
@@ -443,11 +462,18 @@ export default function RegistrationForm() {
         </div>
       )}
       {fieldNames.includes('Sub Role') && (
-        <div className="relative">
+                  <div className="mb-2 rounded-lg bg-white px-3 py-2">
+          <label className="flex justify-between text-sm text-gray-500">
+            <span>
+              Sub-Role Category <span className=" text-red-500">*</span>
+            </span>
+            <span>.الفئة الفرعية </span>
+          </label>
           <select
             title="Sub-Role Category *"
             required
-            className="h-14 w-full rounded-lg border border-gray-300 bg-white px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
+               className="w-full rounded-lg border border-none bg-white text-gray-700"
+            // className="h-14 w-full rounded-lg border border-gray-300  px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
             onChange={(e) =>
               handleInputChange('subRoleCategory', e.target.value)
             }
@@ -471,7 +497,9 @@ export default function RegistrationForm() {
       {fieldNames.includes('Affiliation') && (
         <div className="relative">
           <Input
+            label="Affiliation"
             type="text"
+            arabicLabel=".جهة العمل"
             required
             placeholder="Affiliation"
             className="peer mt-2 text-gray-800"
@@ -487,6 +515,8 @@ export default function RegistrationForm() {
       {fieldNames.includes('Designation') && (
         <div className="relative">
           <Input
+            label="Designation"
+            arabicLabel=".المسمى الوظيفي في البطولة  "
             type="text"
             required
             placeholder="Designation"
@@ -502,7 +532,12 @@ export default function RegistrationForm() {
       )}
       {fieldNames.includes('Nationality') && (
         <div className="mb-2 rounded-lg bg-white px-3 py-2">
-          <label className="block text-sm text-gray-500">Nationality *</label>
+          <label className="flex justify-between text-sm text-gray-500">
+            <span>
+              Nationality <span className=" text-red-500">*</span>
+            </span>
+            <span>.الجنسية</span>
+          </label>{' '}
           <select
             title="Nationality *"
             required
@@ -528,7 +563,12 @@ export default function RegistrationForm() {
 
       {fieldNames.includes('Gender') && (
         <div className="mb-2 rounded-lg bg-white px-3 py-2">
-          <label className="block text-sm text-gray-500">Gender *</label>
+          <label className="flex justify-between text-sm text-gray-500">
+            <span>
+              Gender <span className=" text-red-500">*</span>
+            </span>
+            <span>. الجنس</span>
+          </label>
           <select
             title="Gender *"
             required
@@ -556,7 +596,13 @@ export default function RegistrationForm() {
           onDragOver={handleDragOver}
           onDrop={handleDrop}
         >
-          <label className="block text-sm  text-gray-400">Upload Photo *</label>
+          <label className="flex justify-between text-sm text-gray-500">
+            <span>
+              Upload Photo
+              <span className=" text-red-500">*</span>
+            </span>
+            <span>.صورة شخصية</span>
+          </label>
           <div className="flex items-center justify-center ">
             <div className="text-center">
               <p className="text-black">Drag your .jpg or .png file here</p>
@@ -595,9 +641,15 @@ export default function RegistrationForm() {
               </button>
             </div>
           ) : (
-            <p className="mt-2 text-sm text-red-500">
-              Please upload a profile image
-            </p>
+            <label className="flex flex-col  text-sm text-gray-500 ">
+              <span>
+                Please upload a clear portrait photo that focuses on your face
+                only.
+              </span>
+              <span className="self-end">
+                .الرجاء تحميل صورة شخصية واضحة تبرز ملامح الوجه فقط
+              </span>
+            </label>
           )}
         </div>
       )}

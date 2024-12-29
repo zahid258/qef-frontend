@@ -3,12 +3,16 @@ import { cn } from '@/lib/utils';
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
+  arabicLabel?: string;
   required?: boolean;
   arabic?: boolean;
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, label, required, arabic, ...props }, ref) => {
+  (
+    { className, type, label, required, arabic, arabicLabel, ...props },
+    ref
+  ) => {
     const handleWheel = (e: React.WheelEvent) => {
       e.preventDefault();
     };
@@ -37,13 +41,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         />
         <label
           className={cn(
-            'absolute left-4 top-1 text-sm text-gray-500 transition-all',
-            required
-              ? 'after:ml-0.5 after:text-red-500 after:content-["*"]'
-              : ''
+            'absolute px-4 top-1 text-sm text-gray-500 transition-all flex justify-between w-full ',
+           
           )}
         >
-          {label}
+          <span>{label} <span className=' text-red-500'>{required &&  "*"}</span></span>
+          <span>{arabicLabel}</span>
         </label>
       </div>
     );
