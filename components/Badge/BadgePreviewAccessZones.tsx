@@ -1,7 +1,11 @@
 import Image from 'next/image';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { getTextColor } from '@/utils/access-zone-Text-color';
-import { BadgeInfinityIconSize, BadgePaperTypes } from './Badge.helper';
+import {
+  BadgeInfinityIconSize,
+  BadgeOtherSizes,
+  BadgePaperTypes
+} from './Badge.helper';
 
 type Props = {
   otherSize: any;
@@ -20,6 +24,7 @@ type StyledProps = {
   $bgIcon?: any;
   $zone_padding?: string;
   $paperSize?: BadgePaperTypes;
+  $border_radius?: string;
 };
 
 const BadgePreviewAccessZones = ({
@@ -44,6 +49,7 @@ const BadgePreviewAccessZones = ({
         $bg={zone.icon ? textBackgroundColor : backgroundColor}
         $bgIcon={zone.icon}
         $main_gap={otherSize.main_gap}
+        $border_radius={otherSize.access_zone_border_radius}
         $paperSize={paperSize}
       >
         <AccessZoneItemOverlay
@@ -93,12 +99,18 @@ const BadgePreviewAccessZones = ({
 
 const AccessZoneWrapper = styled.div<StyledProps>`
   display: grid;
-  grid-template-columns: ${(props) =>
-    props?.$isInfinity ? `repeat(1, 1fr)` : `repeat(2, 1fr)`};
-  width: calc(60% - ${(props) => props.$main_gap} / 2);
-  max-height: 100%;
+  ${(props) =>
+    props?.$isInfinity
+      ? css`
+          grid-template-columns: repeat(1, 1fr);
+        `
+      : css`
+          grid-template-columns: repeat(5, 1fr);
+          grid-template-rows: repeat(3, 1fr);
+        `};
   gap: ${(props) => props?.$main_gap};
   justify-content: flex-start;
+  height: ${BadgeOtherSizes.Information.height};
 `;
 
 const AccessZoneItem = styled.div<StyledProps>`
@@ -109,6 +121,7 @@ const AccessZoneItem = styled.div<StyledProps>`
   font-size: ${(props) => props.$fontSize};
   background-color: ${(props) => (props?.$bg ? props.$bg : '#6b7280')};
   font-weight: 600;
+  border-radius: ${(props) => props?.$border_radius};
   ${(props) =>
     props.$bgIcon &&
     `

@@ -31,25 +31,25 @@ export const BadgeInfinityIconSize = {
 export const BadgeTextSizes = {
   A4: {
     image_footer: '12px',
-    access_zones: '16px',
+    access_zones: '25px',
     info_title: '32px',
     info: '22px'
   },
   A5: {
     image_footer: '10px',
-    access_zones: '12px',
+    access_zones: '19px',
     info_title: '22px',
     info: '14px'
   },
   A6: {
     image_footer: '8px',
-    access_zones: '8px',
+    access_zones: '14px',
     info_title: '16px',
     info: '11px'
   },
   A7: {
     image_footer: '6px',
-    access_zones: '6px',
+    access_zones: '9px',
     info_title: '12px',
     info: '8px'
   }
@@ -57,7 +57,7 @@ export const BadgeTextSizes = {
 
 export const BadgeOtherSizes = {
   // General
-  MainContent: { width: '50%', height: '65%' },
+  MainContent: { width: '50%', height: '70%' },
   ProfileAndAccessZone: { height: '50%', width: '100%' },
   Information: { height: '50%', width: '100%' },
 
@@ -67,32 +67,36 @@ export const BadgeOtherSizes = {
     zone_padding: '2px',
     image_footer_height: '28px',
     info_gap: '3%',
-    content_gap: '24px',
-    margin_top: '1%'
+    main_content_gap: '24px',
+    main_content_margin_top: '4%',
+    access_zone_border_radius: '10px'
   },
   A5: {
     main_gap: '6px',
     zone_padding: '2px',
     image_footer_height: '24px',
     info_gap: '4%',
-    content_gap: '20px',
-    margin_top: '0%'
+    main_content_gap: '20px',
+    main_content_margin_top: '3%',
+    access_zone_border_radius: '8px'
   },
   A6: {
     main_gap: '4px',
     zone_padding: '2px',
     image_footer_height: '20px',
     info_gap: '3%',
-    content_gap: '16px',
-    margin_top: '-1%'
+    main_content_gap: '16px',
+    main_content_margin_top: '2%',
+    access_zone_border_radius: '6px'
   },
   A7: {
     main_gap: '2px',
     zone_padding: '1.5px',
     image_footer_height: '16px',
     info_gap: '2%',
-    content_gap: '12px',
-    margin_top: '-3%'
+    main_content_gap: '12px',
+    main_content_margin_top: '1%',
+    access_zone_border_radius: '3px'
   }
 };
 

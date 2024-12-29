@@ -74,10 +74,10 @@ const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
         {/* Left Side Content */}
         <ContentWrapper
           className="px-5 py-3"
-          $content_gap={otherSize.content_gap}
-          $margin_top={otherSize.margin_top}
+          $content_gap={otherSize.main_content_gap}
+          $margin_top={otherSize.main_content_margin_top}
         >
-          {/* Row 1 : Profile Picture and Access Zone */}
+          {/* Row 1 : Profile Picture and Information */}
           <Row1Wrapper
             $main_gap={otherSize.main_gap}
             $fillSpace={fillSpaceInAccessZone}
@@ -89,19 +89,19 @@ const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
               paperSize={paperSize}
             />
 
-            <BadgePreviewAccessZones
+            <BadgePreviewInfos
               otherSize={otherSize}
               textSize={textSize}
-              badge={badge}
-              paperSize={paperSize}
+              infoList={badge?.infoList}
             />
           </Row1Wrapper>
 
-          {/* Row 2 : Information */}
-          <BadgePreviewInfos
+          {/* Row 2 : Access Zones */}
+          <BadgePreviewAccessZones
             otherSize={otherSize}
             textSize={textSize}
-            infoList={badge?.infoList}
+            badge={badge}
+            paperSize={paperSize}
           />
         </ContentWrapper>
       </MainWrapper>
@@ -138,7 +138,6 @@ const Row1Wrapper = styled.div<StyledProps>`
   height: ${BadgeOtherSizes.ProfileAndAccessZone.height};
   gap: ${(props) => props.$main_gap};
   ${(props) => (props.$fillSpace ? `` : `align-items: flex-start;`)};
-  justify-content: space-between;
 `;
 
 export default BadgePreview;

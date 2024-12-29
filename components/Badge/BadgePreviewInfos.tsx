@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import { BadgeOtherSizes, getBadgeName } from './Badge.helper';
+import { getBadgeName } from './Badge.helper';
 
 type Props = {
   otherSize: any;
@@ -43,8 +43,9 @@ const InfoWrapper = styled.div<StyledProps>`
   display: flex;
   flex-direction: column;
   gap: ${(props) => props.$info_gap};
-  height: ${BadgeOtherSizes.Information.height};
   justify-content: flex-start;
+  width: calc(60% - ${(props) => props.$main_gap} / 2);
+  max-height: 100%;
 `;
 
 const InfoText = styled.p<StyledProps>`
