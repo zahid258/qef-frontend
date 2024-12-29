@@ -25,6 +25,7 @@ type StyledProps = {
   $zone_padding?: string;
   $paperSize?: BadgePaperTypes;
   $border_radius?: string;
+  $isActive?: boolean;
 };
 
 const BadgePreviewAccessZones = ({
@@ -34,29 +35,39 @@ const BadgePreviewAccessZones = ({
   paperSize
 }: Props) => {
   const renderAccessZones = (zone: any, index: number) => {
-    const textColor = getTextColor(zone.access_zone_color || '#ffffff');
-    const backgroundColor = zone.icon ? 'transparent' : zone.access_zone_color;
-    const textBackgroundColor =
-      textColor === '#FFFFFF'
-        ? 'rgba(0, 0, 0, 0.3)'
-        : 'rgba(255, 255, 255, 0.3)';
+    const isActive = zone.status === 'active';
+    const textColor = isActive ? getTextColor(zone.access_zone_color || '#ffffff') : '#000';
+    const backgroundColor = isActive 
+      ? (zone.icon ? 'transparent' : zone.access_zone_color)
+      : '#ffffff';
+    const textBackgroundColor = isActive && textColor === '#FFFFFF'
+      ? 'rgba(0, 0, 0, 0.3)'
+      : 'rgba(255, 255, 255, 0.3)';
 
     return (
       <AccessZoneItem
         key={index}
         $fontSize={textSize.access_zones}
         $color={textColor}
-        $bg={zone.icon ? textBackgroundColor : backgroundColor}
-        $bgIcon={zone.icon}
+        $bg={zone.icon && isActive ? textBackgroundColor : backgroundColor}
+        $bgIcon={isActive ? zone.icon : undefined}
         $main_gap={otherSize.main_gap}
         $border_radius={otherSize.access_zone_border_radius}
         $paperSize={paperSize}
+        $isActive={isActive}
       >
         <AccessZoneItemOverlay
           $zone_padding={otherSize.zone_padding}
-          style={zone.icon ? { backgroundColor: textBackgroundColor } : {}}
+          style={zone.icon && isActive ? { backgroundColor: textBackgroundColor } : {}}
         >
-          {zone?.abbreviation || '-'}
+          {isActive && (
+            <>
+              {zone?.abbreviation || '-'}
+              {zone.is_protected && (
+                <ProtectedSymbol>×</ProtectedSymbol>
+              )}
+            </>
+          )}
         </AccessZoneItemOverlay>
       </AccessZoneItem>
     );
@@ -118,12 +129,14 @@ const AccessZoneItem = styled.div<StyledProps>`
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
   text-align: center;
   color: ${(props) => (props?.$color ? props.$color : '#fff')};
   font-size: ${(props) => props.$fontSize};
   background-color: ${(props) => (props?.$bg ? props.$bg : '#6b7280')};
   font-weight: 600;
   border-radius: ${(props) => props?.$border_radius};
+  border: ${(props) => (!props.$isActive ? '1px solid #6b7280' : 'none')};
   ${(props) =>
     props.$bgIcon &&
     `
@@ -140,6 +153,15 @@ const AccessZoneItemOverlay = styled.div<StyledProps>`
   height: 100%;
   padding: ${(props) => props?.$zone_padding};
   line-height: 1;
+`;
+
+const ProtectedSymbol = styled.span`
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  font-size: 1.2em;
+  font-weight: bold;
+  color: white;
 `;
 
 export default BadgePreviewAccessZones;

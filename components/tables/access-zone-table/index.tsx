@@ -161,6 +161,16 @@ const AccessZoneTable = ({
     }
   }, [statusSuccess, statusError]);
 
+  const handleCreateClick = () => {
+    console.log(data)
+
+    if ((data?.accessZones.totalItems ?? 0) >= 14) {
+      toast.error('Maximum limit of 13 access zones reached.');
+      return;
+    }
+    onCreateClick();
+  };
+
   return (
     <>
       <div className="mb-6 flex justify-between md:flex-row md:items-center">
@@ -189,7 +199,10 @@ const AccessZoneTable = ({
             {searchActive ? <X /> : <Search />}
           </button>
           {hasPermission(permissions, ['Create Access Zone']) && (
-            <Button onClick={onCreateClick} className="text-xs md:text-sm">
+            <Button 
+              onClick={handleCreateClick} 
+              className="text-xs md:text-sm"
+            >
               Create Access Zone
             </Button>
           )}
