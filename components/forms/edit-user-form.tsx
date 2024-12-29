@@ -425,8 +425,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           {/* Role category drop down */}
           <div className="flex-grow">
             <div className="mb-4 rounded-lg bg-white px-4 py-2">
-              <label className="block text-sm text-gray-500">
-                Role Category
+              <label className="flex justify-between text-sm text-gray-500">
+                <span>
+                  Role Category <span className="text-red-500">*</span>
+                </span>
+                <span>الفئة</span>
               </label>
               <select
                 className="w-full rounded-lg border border-none bg-white text-gray-700"
