@@ -15,6 +15,7 @@ type Props = {
 };
 
 type StyledProps = {
+  $border_radius?: string;
   $main_gap?: string;
   $image_footer_height?: string;
   $isInfinity?: boolean;
@@ -24,7 +25,6 @@ type StyledProps = {
   $bgIcon?: any;
   $zone_padding?: string;
   $paperSize?: BadgePaperTypes;
-  $border_radius?: string;
 };
 
 const BadgePreviewAccessZones = ({
@@ -68,17 +68,15 @@ const BadgePreviewAccessZones = ({
       $image_footer_height={otherSize.image_footer_height}
       $isInfinity={badge?.isInfinity}
       $paperSize={paperSize}
+      $border_radius={otherSize.access_zone_border_radius} // for infinity
     >
       {badge?.isInfinity ? (
-        <div className="flex items-center justify-center bg-[#000]">
-          <Image
-            src="/infinity.svg"
-            alt="infinity"
-            width={BadgeInfinityIconSize[paperSize]}
-            height={BadgeInfinityIconSize[paperSize]}
-            className="brightness-0 invert"
-          />
-        </div>
+        <Image
+          src="/infinity.svg"
+          alt="infinity"
+          width={BadgeInfinityIconSize[paperSize]}
+          height={BadgeInfinityIconSize[paperSize]}
+        />
       ) : badge?.accessZoneList ? (
         badge?.accessZoneList.map(renderAccessZones)
       ) : (
@@ -104,6 +102,10 @@ const AccessZoneWrapper = styled.div<StyledProps>`
     props?.$isInfinity
       ? css`
           grid-template-columns: repeat(1, 1fr);
+          justify-items: center;
+          background-color: #000000;
+          align-items: center;
+          border-radius: ${props?.$border_radius};
         `
       : css`
           grid-template-columns: repeat(5, 1fr);
