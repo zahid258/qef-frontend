@@ -120,7 +120,8 @@ const authConfig: NextAuthConfig = {
       }
       return session;
     }
-  }
+  },
+  trustHost: true,
 };
 
 export default authConfig;

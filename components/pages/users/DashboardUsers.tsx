@@ -279,7 +279,8 @@ const DashboardUsers = () => {
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="start"
-                className="w-64 rounded-lg border border-gray-300 bg-white p-4 shadow-lg"
+                className="relative z-50 w-64 rounded-lg border border-gray-300 bg-white p-4 shadow-xl"
+                sideOffset={5}
               >
                 <div className="space-y-4">
                   {/* Role Category Filter */}

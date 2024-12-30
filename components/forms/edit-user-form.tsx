@@ -667,9 +667,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           {/* Phone Number */}
           {fieldNames.includes('Phone Number') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
-              <label className="block text-sm text-gray-500">
-                Phone Number *
-              </label>
+              <label className="block text-sm text-gray-500">Phone Number *</label>
               <PhoneInput
                 country="qa"
                 inputProps={{
@@ -871,7 +869,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               </div>
 
               {/* Show file name if a file is selected */}
-              {profileImage && (
+              {profileImage ? (
                 <div className="mt-2 flex w-full justify-between text-sm text-gray-600 ">
                   <p>File Selected: {profileImage.name}</p>
                   <button
@@ -881,6 +879,13 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                     Remove Image
                   </button>
                 </div>
+              ):(
+                <label className="flex flex-col  text-sm text-gray-200 ">
+                <span>
+                  Please upload a clear portrait photo that focuses on your face
+                  only.
+                </span>
+              </label>
               )}
             </div>
           )}
