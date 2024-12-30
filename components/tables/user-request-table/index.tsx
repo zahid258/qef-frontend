@@ -67,8 +67,6 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const [userStatus, setUserStatus] = useState('rejected,pending');
   const [selectedReason, setSelectedReason] = useState('');
   const [protect, setIsProtected] = useState(false);
-  const [pageSize] = useState(10);
-  const [paginatedData, setPaginatedData] = useState<IUser[]>([]);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -119,7 +117,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       : baseParams;
   }, [
     token,
-    // currentPage,
+    currentPage,
     debouncedSearchText,
     tournamentId,
     filters.roleCategoryId,
@@ -137,16 +135,9 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       token
     });
 
-  useEffect(() => {
-    if (data?.data) {
-      const start = (currentPage - 1) * pageSize;
-      const end = start + pageSize;
-      setPaginatedData(data.data.slice(start, end));
-    }
-  }, [data, currentPage, pageSize]);
-
   // Handle pagination
-  const totalPages = Math.ceil((data?.data.length || 0) / pageSize);
+  const totalPages = data?.totalPages || 0;
+  const paginatedData = data?.data || [];
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
@@ -374,7 +365,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           </button>
         </div>
         <p className="text-black">
-          {currentPage}-{totalPages} of {data?.data?.length}
+          {currentPage}-{totalPages} of {data?.totalItems}
         </p>
       </div>
 

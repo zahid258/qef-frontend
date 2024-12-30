@@ -90,8 +90,6 @@ const UserTable: React.FC<UserTableProps> = ({
   const [selectedTemplate, setSelectedTemplate] = useState<
     BadgeTemplate | undefined
   >();
-  const [pageSize] = useState(10); // Default items per page
-  const [paginatedData, setPaginatedData] = useState<IUser[]>([]);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -152,7 +150,7 @@ const UserTable: React.FC<UserTableProps> = ({
     user?.role == 'Admin'
       ? {
           token,
-          // page: currentPage,
+          page: currentPage,
           search: debouncedSearchText,
           tournamentId: tournamentId,
           roleCategoryId: String(filters.roleCategoryId),
@@ -163,7 +161,7 @@ const UserTable: React.FC<UserTableProps> = ({
         }
       : {
           token,
-          // page: currentPage,
+          page: currentPage,
           search: debouncedSearchText,
           tournamentId: tournamentId,
           roleCategoryId: String(filters.roleCategoryId),
@@ -173,16 +171,9 @@ const UserTable: React.FC<UserTableProps> = ({
         }
   );
 
-  useEffect(() => {
-    if (data?.data) {
-      const start = (currentPage - 1) * pageSize;
-      const end = start + pageSize;
-      setPaginatedData(data.data.slice(start, end));
-    }
-  }, [data, currentPage, pageSize]);
-
   // Handle pagination
-  const totalPages = Math.ceil((data?.data.length || 0) / pageSize);
+  const totalPages = data?.totalPages || 0;
+  const paginatedData = data?.data || [];
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
@@ -428,7 +419,7 @@ const UserTable: React.FC<UserTableProps> = ({
 
         {/* Page Info */}
         <p className="text-black">
-          {currentPage}-{totalPages} of {data?.data?.length}
+          {currentPage}-{totalPages} of {data?.totalItems}
         </p>
       </div>
 
