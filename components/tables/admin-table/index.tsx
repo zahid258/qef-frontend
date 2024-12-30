@@ -214,7 +214,8 @@ const AdminTable = ({
       fullName,
       token,
       assignedRoles: [],
-      resend: true
+      resend: true,
+      tournamentId
     });
   };
 
