@@ -25,15 +25,14 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
   const role = user?.role;
   const userId = user?.user_id;
 
-  const { data } = useGetAllTournaments(
+  const { data } = useGetAllTournaments({
     token,
     userId,
     role,
-    undefined,
-    currentPage,
-    pageSize,
-    debouncedSearchText
-  );
+    page: currentPage,
+    limit: pageSize,
+    searchText: debouncedSearchText
+  });
 
   const handleRowClick = (row: any) => {
     setSelectedRow(row.tournament_id);

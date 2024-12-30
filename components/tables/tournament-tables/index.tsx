@@ -53,16 +53,17 @@ const TournamentTable = ({
     data: tournaments,
     isLoading,
     isError
-  } = useGetAllTournaments(
+  } = useGetAllTournaments({
     token,
     userId,
     role,
-    undefined,
-    currentPage,
-    pageSize,
-    debouncedSearchText,
+    status: undefined,
+    page: currentPage,
+    limit: pageSize,
+    searchText: debouncedSearchText,
     activeTab
-  );
+  });
+  
 
   useEffect(() => {
     const handler = setTimeout(() => {

@@ -20,23 +20,32 @@ interface ITournamentResponse {
   ok: boolean;
 }
 
-export const getAllTournaments = async (
-  token: string,
-  userId: string | undefined,
-  role: string | undefined,
-  status?: string,
-  page: number = 1,
-  limit: number = 10,
-  searchText?: string,
-  activeTab?: string
-): Promise<ITournamentResponse> => {
+export const getAllTournaments = async ({
+  token,
+  userId,
+  role,
+  status,
+  page = 1,
+  limit = 10,
+  searchText,
+  activeTab,
+}: {
+  token: string;
+  userId?: string;
+  role?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+  searchText?: string;
+  activeTab?: string;
+}): Promise<ITournamentResponse> => {
   const modifiedStatus = status === 'Accepted' ? 'approved' : status;
   try {
     const response = await fetcher.get<ITournamentResponse>(
       '/api/v1/tournaments',
       {
         headers: {
-          Authorization: `Bearer ${token}`
+          Authorization: `Bearer ${token}`,
         },
         params: {
           userId,
@@ -45,8 +54,8 @@ export const getAllTournaments = async (
           page,
           limit,
           search: searchText,
-          activeTab
-        }
+          activeTab,
+        },
       }
     );
 

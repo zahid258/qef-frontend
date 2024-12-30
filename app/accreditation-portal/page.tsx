@@ -24,22 +24,21 @@ const AccreditationPortal = () => {
   const token = user?.token;
   const userId = user?.user_id;
   const role = user?.role;
+  
   const {
     data: tournamentData,
     isLoading: isTournamentLoading,
     isError: isTournamentError,
     isSuccess: isTournamentSuccess
-  } = useGetAllTournaments(
+  } = useGetAllTournaments({
     token,
     userId,
     role,
-    activeModalTab,
-    currentPage,
-    pageSize,
-    undefined,
-    undefined,
+    status: activeModalTab,
+    page: currentPage,
+    limit: pageSize,
     shouldFetch
-  );
+  });
 
   const handleModalOpen = async (statuType: string, id: any) => {
     setActiveModal(statuType);
