@@ -30,6 +30,7 @@ import { validateEmail } from '@/utils/validateEmail';
 import { validatePassportNumber } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
+import { useRegisterUserToUnassignedSubRole } from '@/react-query/hooks/form/useRegisterUserToUnassignedSubrole';
 
 interface UserDetailsProps {
   user?: IUser;
@@ -70,6 +71,39 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const adminId = role === 'Admin' ? person?.user_id : undefined;
 
   const { tournamentId } = useTournament();
+
+  const { mutateAsync: registerUserUnassigned } =
+    useRegisterUserToUnassignedSubRole();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!firstName?.trim()) {
+      toast.error('First name is required');
+      return;
+    }
+
+    if (!lastName?.trim()) {
+      toast.error('Last name is required');
+      return;
+    }
+
+    try {
+      await registerUserUnassigned({
+        token,
+        userData: {
+          first_name: firstName,
+          last_name: lastName,
+          tournamentId
+        }
+      });
+      toast.success('User registered successfully!');
+    } catch (error: any) {
+      toast.error(
+        error?.message || 'Failed to register user. Please try again.'
+      );
+    }
+  };
 
   const { data: roleCategories } = useGetRoleCategories({
     token,
@@ -139,7 +173,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
     }
-  
+
     // Validate Last Name
     if (fieldNames.includes('Last Name')) {
       if (!lastName?.trim()) {
@@ -147,7 +181,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
     }
-  
+
     // Validate Arabic First Name
     if (fieldNames.includes('Arabic First Name')) {
       if (!arabicFirstName?.trim()) {
@@ -155,7 +189,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
     }
-  
+
     // Validate Arabic Last Name
     if (fieldNames.includes('Arabic Last Name')) {
       if (!arabicLastName?.trim()) {
@@ -163,7 +197,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
     }
-  
+
     // Validate Email Address
     if (fieldNames.includes('Email Address')) {
       if (!email?.trim()) {
@@ -176,7 +210,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
     }
-  
+
     // Validate QID/Passport Number
     if (fieldNames.includes('QID/Passport Number')) {
       if (!qidPassport?.trim()) {
@@ -189,7 +223,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
     }
-  
+
     // Validate Phone Number
     if (fieldNames.includes('Phone Number')) {
       if (!phoneNumber?.trim()) {
@@ -211,7 +245,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         }
       }
     }
-  
+
     // Validate Sub Role
     if (fieldNames.includes('Sub Role')) {
       if (!subRoleCategory?.trim()) {
@@ -219,7 +253,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
     }
-  
+
     // Validate Affiliation
     if (fieldNames.includes('Affiliation')) {
       if (!affiliation?.trim()) {
@@ -227,7 +261,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
     }
-  
+
     // Validate Designation
     if (fieldNames.includes('Designation')) {
       if (!designation?.trim()) {
@@ -235,7 +269,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
     }
-  
+
     // Validate Nationality
     if (fieldNames.includes('Nationality')) {
       if (!nationality?.trim()) {
@@ -243,7 +277,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
     }
-  
+
     // Validate Gender
     if (fieldNames.includes('Gender')) {
       if (!gender?.trim()) {
@@ -251,7 +285,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         return;
       }
     }
-  
+
     // Validate Profile Image
     if (fieldNames.includes('Profile Image')) {
       if (!profileImage) {
@@ -476,15 +510,36 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
               </select>
             </div>
 
-            <div className="mb-4">
+            <div className="mb-2">
               <Input
-                label="Email Address"
-                type="email"
-                placeholder="dvirgoe@novalabs-qa.com"
-                value={email}
-                className="border-gray w-full rounded-lg border text-gray-700"
-                onChange={(e) => setEmail(e.target.value.toLowerCase())}
+                label="English First Name"
+                type="text"
+                required
+                placeholder="Demetria"
+                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                onChange={(e) => setFirstName(e.target.value)}
+                onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                  e.preventDefault();
+                  toast.error('First name is required');
+                }}
               />
+              <p className="text-xs text-gray-800">As per QID/Passport</p>
+            </div>
+
+            <div className="mb-2">
+              <Input
+                label="English Last Name"
+                type="text"
+                required
+                placeholder="Virgoe"
+                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                onChange={(e) => setLastName(e.target.value)}
+                onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                  e.preventDefault();
+                  toast.error('Last name is required');
+                }}
+              />
+              <p className="text-xs text-gray-800">As per QID/Passport</p>
             </div>
           </div>
 
@@ -505,25 +560,43 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
             >
               Back
             </button>
-            <button
-              className="w-1/3 rounded-lg bg-maroon py-2 text-white"
-              onClick={() => {
-                const validate = validateEmail(email);
 
-                if (!selectedRoleCategory) {
-                  toast.error(
-                    'Please select a role category before proceeding next.'
-                  );
-                  return;
-                }
+            {/* Conditional Next or Submit Button */}
+            {selectedRoleCategory ? (
+              <button
+                className="w-1/3 rounded-lg bg-maroon py-2 text-white"
+                onClick={() => {
+                  if (!firstName?.trim()) {
+                    toast.error('First name is required');
+                    return;
+                  }
 
-                if (validate) {
+                  if (!lastName?.trim()) {
+                    toast.error('Last name is required');
+                    return;
+                  }
+
+                  if (!selectedRoleCategory) {
+                    toast.error(
+                      'Please select a role category before proceeding next.'
+                    );
+                    return;
+                  }
+
+                  // Move to the next step if all validations pass
                   setCurrentStep(2);
-                }
-              }}
-            >
-              Next
-            </button>
+                }}
+              >
+                Next
+              </button>
+            ) : (
+              <button
+                className="w-1/3 rounded-lg bg-maroon py-2 text-white"
+                onClick={handleSubmit}
+              >
+                Submit
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -549,7 +622,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       type="text"
                       required
                       placeholder="Demetria"
+                      value={firstName}
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
+                      readOnly
                       onChange={(e) => setFirstName(e.target.value)}
                       onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
                         e.preventDefault();
@@ -567,7 +642,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       type="text"
                       required
                       placeholder="Virgoe"
+                      value={lastName}
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
+                      readOnly
                       onChange={(e) => setLastName(e.target.value)}
                       onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
                         e.preventDefault();
@@ -625,8 +702,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       type="email"
                       required
                       value={email.toLowerCase()}
+                      placeholder="dvirgoe@novalabs-qa.com"
                       className="border-gray w-full rounded-lg border text-gray-700"
-                      readOnly
+                      onChange={(e) => setEmail(e.target.value.toLowerCase())}
                       onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
                         e.preventDefault();
                         toast.error('Email address is required');
