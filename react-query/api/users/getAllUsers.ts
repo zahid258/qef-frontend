@@ -6,10 +6,10 @@ export const getAllUsers = async (
   page: number = 1,
   limit: number = 10,
   search: string = '',
-  tournamentId: string,
-  roleCategoryId: string,
-  subRoleCategoryId: string,
-  printed: boolean | undefined,
+  tournamentId?: string,
+  roleCategoryId?: string,
+  subRoleCategoryId?: string,
+  printed?: boolean,
   status?: string,
   adminId?: string
 ): Promise<IUsersResponse> => {
@@ -23,7 +23,7 @@ export const getAllUsers = async (
       subRoleCategoryId,
       printed,
       status,
-      adminId: adminId
+      adminId,
     };
 
     const response = await fetcher.post<IUsersResponse>(
@@ -31,8 +31,8 @@ export const getAllUsers = async (
       requestPayload,
       {
         headers: {
-          Authorization: `Bearer ${token}`
-        }
+          Authorization: `Bearer ${token}`,
+        },
       }
     );
 
@@ -40,20 +40,10 @@ export const getAllUsers = async (
       throw new Error('Failed to fetch users');
     }
 
-    const { total, data, ok } = response.data;
-
-    return {
-      total,
-      page,
-      limit,
-      data,
-      ok
-    };
+    return response.data; 
   } catch (error: any) {
-    if (error.response && error.response.data && error.response.data.message) {
-      throw new Error(error.response.data.message);
-    }
-
-    throw new Error(error.message || 'Failed to fetch users');
+    const errorMessage =
+      error.response?.data?.message || error.message || 'Failed to fetch users';
+    throw new Error(errorMessage);
   }
 };
