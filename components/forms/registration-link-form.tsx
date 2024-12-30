@@ -322,7 +322,7 @@ export default function RegistrationForm() {
             required
             label="English First Name"
             placeholder="English First Name"
-            arabicLabel=".الاسم الأول باللغة الإنجليزية."
+            arabicLabel=".الاسم الأول باللغة الإنجليزية"
             value={formData.firstName || ''}
             onChange={(e) => handleInputChange('firstName', e.target.value)}
             className="peer mt-2 text-gray-800"
@@ -359,7 +359,7 @@ export default function RegistrationForm() {
             type="text"
             required
             label="Arabic First Name"
-            arabicLabel=".الاسم الأول باللغة العربية."
+            arabicLabel=".الاسم الأول باللغة العربية"
             placeholder="Arabic First Name"
             value={formData.arb_first_name || ''}
             onChange={(e) => handleArabicFirstNameChange(e)}
@@ -434,7 +434,7 @@ export default function RegistrationForm() {
         <div className="relative">
           <Input
             label="QID No."
-            arabicLabel="رقم البطاقة الشخصية.  "
+            arabicLabel=".رقم البطاقة الشخصية  "
             type="text"
             placeholder="QID No."
             className="peer mt-2 text-gray-800"
@@ -473,7 +473,6 @@ export default function RegistrationForm() {
             title="Sub-Role Category *"
             required
                className="w-full rounded-lg border border-none bg-white text-gray-700"
-            // className="h-14 w-full rounded-lg border border-gray-300  px-2 pb-0 pt-3 text-base text-gray-400 shadow-sm transition-colors focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 focus-visible:outline-none"
             onChange={(e) =>
               handleInputChange('subRoleCategory', e.target.value)
             }
@@ -567,7 +566,7 @@ export default function RegistrationForm() {
             <span>
               Gender <span className=" text-red-500">*</span>
             </span>
-            <span>. الجنس</span>
+            <span>.الجنس</span>
           </label>
           <select
             title="Gender *"
