@@ -98,6 +98,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         }
       });
       toast.success('User registered successfully!');
+      onClose();
     } catch (error: any) {
       toast.error(
         error?.message || 'Failed to register user. Please try again.'
