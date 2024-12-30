@@ -206,7 +206,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
       <InviteAdminModal
         isModalOpen={isInviteModalOpen}
         closeModal={() => setInviteModalOpen(false)}
-        onInvite={() => inviteAdmin({ token, fullName, email, assignedRoles })}
+        onInvite={() => inviteAdmin({ token, fullName, email, assignedRoles, tournamentId })}
       />
 
       {/* Discard Invite Modal */}

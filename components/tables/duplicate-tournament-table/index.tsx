@@ -2,7 +2,7 @@
 
 import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableHeaders } from '@/components/ui/table';
@@ -13,6 +13,9 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
   const [searchText, setSearchText] = useState('');
   const [searchActive, setSearchActive] = useState(false);
   const [selectedRow, setSelectedRow] = useState<any>(null);
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+  const [pageSize] = useState(10);
+  const [currentPage] = useState(1);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -22,7 +25,14 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
   const role = user?.role;
   const userId = user?.user_id;
 
-  const { data } = useGetAllTournaments(token, userId, role);
+  const { data } = useGetAllTournaments({
+    token,
+    userId,
+    role,
+    page: currentPage,
+    limit: pageSize,
+    searchText: debouncedSearchText
+  });
 
   const handleRowClick = (row: any) => {
     setSelectedRow(row.tournament_id);
@@ -31,16 +41,6 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
       onRowClick(row);
     }
   };
-  // Sort tournaments by latest first (e.g., descending `start_date`)
-  const sortedTournaments = data?.tournaments?.sort(
-    (a, b) =>
-      new Date(b.start_date).getTime() - new Date(a.start_date).getTime()
-  );
-
-  // Filter sorted tournaments based on search text
-  const filteredTournaments = sortedTournaments?.filter((row) =>
-    row.official_full_name.toLowerCase().includes(searchText.toLowerCase())
-  );
 
   const toggleSearch = () => {
     setSearchActive((prev) => !prev);
@@ -52,6 +52,17 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
       }, 0);
     }
   };
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
+
   return (
     <div className="min-w-screen flex flex-col  items-end  rounded-xl bg-charcoal p-4">
       <div className="flex items-center space-x-4">
@@ -88,8 +99,8 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
           ]}
         />
         <tbody className="overflow-y-auto">
-          {filteredTournaments && filteredTournaments.length > 0 ? (
-            filteredTournaments.map((row, rowIndex) => (
+          {data?.tournaments && data?.tournaments?.length > 0 ? (
+            data?.tournaments.map((row, rowIndex) => (
               <tr
                 key={rowIndex}
                 className={`cursor-pointer gap-4 border-b p-4 hover:bg-gray-100 ${
