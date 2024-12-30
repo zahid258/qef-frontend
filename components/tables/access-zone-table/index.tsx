@@ -68,6 +68,19 @@ const AccessZoneTable = ({
     name: searchText
   });
 
+  const allAccessZonesData = useGetAllAccessZones({
+    token,
+    tournamentId: tournamentId?.toString() || '',
+    page: currentPage,
+    limit: 100,
+    name: searchText
+  });
+
+  const activeZoneCount =
+    allAccessZonesData?.data?.accessZones.accessZones
+      .filter((zone: { status: string; }) => zone.status === 'active')
+      .length || 0;
+
   const {
     mutate: mutateStatus,
     isSuccess: statusSuccess,
@@ -127,6 +140,10 @@ const AccessZoneTable = ({
   };
 
   const openEnableModal = (zoneId: number) => {
+    if (activeZoneCount >= 13) {
+      toast.error('Maximum limit of 13 active access zones reached.');
+      return;
+    }
     setSelectedZoneId(zoneId);
     setSelectedZoneStatus('active');
     setIsEnableModalOpen(true);
@@ -162,8 +179,8 @@ const AccessZoneTable = ({
   }, [statusSuccess, statusError]);
 
   const handleCreateClick = () => {
-    if ((data?.accessZones.totalItems ?? 0) >= 14) {
-      toast.error('Maximum limit of 13 access zones reached.');
+    if (activeZoneCount >= 13) {
+      toast.error('Maximum limit of 13 active access zones reached.');
       return;
     }
     onCreateClick();

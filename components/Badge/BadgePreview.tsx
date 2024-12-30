@@ -39,10 +39,14 @@ const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
     token,
     tournamentId: tournamentId?.toString() || '',
     page: 1,
-    limit: 13
+    limit: 100
   });
-
-  const allAccessZones = data?.accessZones.accessZones;
+  
+  const allAccessZones =
+    data?.accessZones.accessZones
+      ?.filter((zone) => zone.status === 'active')
+      ?.slice(0, 13) || [];
+  
 
   const { width, height } = PaperSizes[paperSize];
   const otherSize = BadgeOtherSizes[paperSize];
