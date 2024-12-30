@@ -16,17 +16,29 @@ const AccreditationPortal = () => {
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [userDetails, setUserDetails] = useState<any>([]);
   const [shouldFetch, setShouldFetch] = useState(false);
+  const [pageSize] = useState(10);
+  const [currentPage] = useState(1);
+
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
   const userId = user?.user_id;
   const role = user?.role;
+  
   const {
     data: tournamentData,
     isLoading: isTournamentLoading,
     isError: isTournamentError,
     isSuccess: isTournamentSuccess
-  } = useGetAllTournaments(token, userId, role, activeModalTab, shouldFetch);
+  } = useGetAllTournaments({
+    token,
+    userId,
+    role,
+    status: activeModalTab,
+    page: currentPage,
+    limit: pageSize,
+    shouldFetch
+  });
 
   const handleModalOpen = async (statuType: string, id: any) => {
     setActiveModal(statuType);

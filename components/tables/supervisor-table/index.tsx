@@ -29,7 +29,7 @@ type SupervisorTableProps = {
   categoryDetails: any;
   tournamentId: any;
   previewUser?: any;
-  setInviteUser?:any
+  setInviteUser?: any;
 };
 
 const SupervisorTable = ({
@@ -68,7 +68,11 @@ const SupervisorTable = ({
     setNewUserModalOpen(true);
   };
 
-  const { data } = useGetAllTournaments(token, userId, role);
+  const { data } = useGetAllTournaments({
+    token,
+    userId,
+    role
+  });
 
   const pageSize = 10;
 
@@ -183,7 +187,7 @@ const SupervisorTable = ({
         <tbody>
           {activeTab === 'users' ? (
             <SupervisorUserTable
-            setInviteUser={setInviteUser}
+              setInviteUser={setInviteUser}
               searchText={searchText}
               onRowClick={handleRowClick}
               onEditUser={handleEditUser}
