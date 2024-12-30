@@ -389,7 +389,7 @@ export default function RegistrationForm() {
             required
             label="Email Address"
             type="email"
-            arabicLabel=".البريد الالكتروني  "
+            arabicLabel=".البريد الالكتروني"
             placeholder="Email Address"
             className="peer mt-2 text-gray-800"
             value={formData.email || ''}
