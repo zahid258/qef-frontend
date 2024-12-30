@@ -622,7 +622,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       label="English First Name"
                       type="text"
                       required
-                      placeholder="Demetria"
                       value={firstName}
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       readOnly
@@ -642,7 +641,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       label="English Last Name"
                       type="text"
                       required
-                      placeholder="Virgoe"
                       value={lastName}
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       readOnly
