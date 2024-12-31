@@ -1,9 +1,9 @@
 import { IUser } from '../role-categories/getRoleCategories';
 
 export interface IUsersResponse {
-  total: number;
-  page: number;
-  limit: number;
+  totalItems: number;
+  totalPages: number;
+  currentPage: number;
   data: IUser[];
   ok: boolean;
 }
