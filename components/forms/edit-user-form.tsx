@@ -109,7 +109,6 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
     token,
-    status: 'active,infinity'
   });
 
   const handleDiscard = () => {
@@ -559,51 +558,55 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             <div className="flex items-start justify-between gap-2">
               <div className="selectscroll flex max-h-[100px] flex-wrap gap-2 overflow-y-auto">
                 {selectedRoleItems
-                  .filter(
-                    (selectedItem) =>
-                      accessZones?.accessZones?.some(
-                        (zone) => zone.zone_id === selectedItem
-                      )
+                  .filter((selectedItem) =>
+                    accessZones?.accessZones?.some((zone) => zone.zone_id === selectedItem)
                   )
                   .map((selectedItem) => {
                     const matchedZone = accessZones?.accessZones?.find(
                       (zone) => zone.zone_id === selectedItem
                     );
 
-                    if (matchedZone) {
-                      return (
+                    if (!matchedZone) return null;
+
+                    const isDisabled = matchedZone?.status === 'in-active';
+                    const displayName = isDisabled
+                      ? `${matchedZone.name} (Disabled)`
+                      : matchedZone.name;
+
+                    return (
+                      <span
+                        key={matchedZone.zone_id}
+                        className="relative cursor-pointer whitespace-nowrap text-center text-xs"
+                        style={{
+                          backgroundColor: isDisabled
+                            ? '#DDD'
+                            : matchedZone.access_zone_color || '#FFFFFF',
+                          color: isDisabled
+                            ? '#666'
+                            : getTextColor(
+                                String(matchedZone.access_zone_color || '#FFFFFF')
+                              ),
+                          padding: '4px 8px',
+                          borderRadius: '4px',
+                          border: '1px solid #ccc',
+                          display: 'inline-block',
+                          width: 120
+                        }}
+                      >
+                        <TruncatedName name={displayName} />
                         <span
-                          key={matchedZone.zone_id}
-                          className="relative cursor-pointer whitespace-nowrap text-center text-xs"
-                          style={{
-                            backgroundColor:
-                              matchedZone.access_zone_color || '#FFFFFF',
-                            color: getTextColor(
-                              String(matchedZone.access_zone_color || '#FFFFFF')
-                            ),
-                            padding: '4px 8px',
-                            borderRadius: '4px',
-                            border: '1px solid #ccc',
-                            display: 'inline-block',
-                            width: 120
+                          className="absolute right-1 top-1 cursor-pointer text-red-500"
+                          style={{ fontSize: '12px' }}
+                          onClick={() => {
+                            setSelectedRoleItems((prev) =>
+                              prev.filter((id) => id !== matchedZone.zone_id)
+                            );
                           }}
                         >
-                          <TruncatedName name={matchedZone.name} />
-                          <span
-                            className="absolute right-1 top-1 cursor-pointer text-red-500"
-                            style={{ fontSize: '12px' }}
-                            onClick={() => {
-                              setSelectedRoleItems((prev) =>
-                                prev.filter((id) => id !== matchedZone.zone_id)
-                              );
-                            }}
-                          >
-                            ✖
-                          </span>
+                          ✖
                         </span>
-                      );
-                    }
-                    return null;
+                      </span>
+                    );
                   })}
               </div>
               <button
@@ -628,37 +631,32 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                   onChange={handleAccessZoneChange}
                   value={selectedAccessZones.map(String)}
                 >
-                  {accessZones?.accessZones?.map((zone) => (
-                    <option
-                      className="relative my-2 w-full rounded px-2 py-1"
-                      key={zone.zone_id}
-                      value={zone.zone_id}
-                      style={{
-                        backgroundColor: zone.access_zone_color || '#FFFFFF',
-                        color: getTextColor(
-                          String(zone.access_zone_color || '#FFFFFF')
-                        ),
-                        border: '1px solid #ccc'
-                      }}
-                      onClick={() => {
-                        setSelectedRoleItems((prev: any) => {
-                          const exists = prev.some(
-                            (prevItem: any) => prevItem === zone.zone_id
-                          );
-
-                          if (exists) {
-                            return prev.filter(
-                              (prevItem: any) => prevItem !== zone.zone_id
+                  {accessZones?.accessZones
+                    ?.filter((zone) => zone.status !== 'in-active')
+                    .map((zone) => (
+                      <option
+                        className="relative my-2 w-full rounded px-2 py-1"
+                        key={zone.zone_id}
+                        value={zone.zone_id}
+                        style={{
+                          backgroundColor: zone.access_zone_color || '#FFFFFF',
+                          color: getTextColor(String(zone.access_zone_color || '#FFFFFF')),
+                          border: '1px solid #ccc'
+                        }}
+                        onClick={() => {
+                          setSelectedRoleItems((prev: any) => {
+                            const exists = prev.some(
+                              (prevItem: any) => prevItem === zone.zone_id
                             );
-                          } else {
-                            return [...prev, Number(zone.zone_id)];
-                          }
-                        });
-                      }}
-                    >
-                      {zone.name}
-                    </option>
-                  ))}
+                            return exists
+                              ? prev.filter((prevItem: any) => prevItem !== zone.zone_id)
+                              : [...prev, Number(zone.zone_id)];
+                          });
+                        }}
+                      >
+                        {zone.name}
+                      </option>
+                    ))}
                 </select>
               </div>
             )}

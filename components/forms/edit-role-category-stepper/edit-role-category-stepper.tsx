@@ -289,7 +289,6 @@ export const EditRoleCategory: React.FC = () => {
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
     token,
-    status: 'active'
   });
 
   const {
@@ -1413,9 +1412,7 @@ export const EditRoleCategory: React.FC = () => {
                               </FormLabel>
                               <FormControl>
                                 <div
-                                  ref={(el) =>
-                                    (dropdownRefs.current[index] = el)
-                                  } // Assign ref for each dropdown
+                                  ref={(el) => (dropdownRefs.current[index] = el)}
                                   className="flex w-full items-start justify-between gap-2"
                                 >
                                   <div className="flex max-w-full justify-between overflow-y-auto">
@@ -1423,133 +1420,108 @@ export const EditRoleCategory: React.FC = () => {
                                       className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab overflow-y-auto active:cursor-grabbing"
                                       onMouseDown={(e) => {
                                         const ele = e.currentTarget;
-                                        const pos = {
-                                          left: ele.scrollLeft,
-                                          x: e.clientX
-                                        };
+                                        const pos = { left: ele.scrollLeft, x: e.clientX };
 
-                                        const mouseMoveHandler = (
-                                          e: MouseEvent
-                                        ) => {
+                                        const mouseMoveHandler = (e: MouseEvent) => {
                                           const dx = e.clientX - pos.x;
                                           ele.scrollLeft = pos.left - dx;
                                         };
 
                                         const mouseUpHandler = () => {
-                                          document.removeEventListener(
-                                            'mousemove',
-                                            mouseMoveHandler
-                                          );
-                                          document.removeEventListener(
-                                            'mouseup',
-                                            mouseUpHandler
-                                          );
+                                          document.removeEventListener('mousemove', mouseMoveHandler);
+                                          document.removeEventListener('mouseup', mouseUpHandler);
                                         };
 
-                                        document.addEventListener(
-                                          'mousemove',
-                                          mouseMoveHandler
-                                        );
-                                        document.addEventListener(
-                                          'mouseup',
-                                          mouseUpHandler
-                                        );
+                                        document.addEventListener('mousemove', mouseMoveHandler);
+                                        document.addEventListener('mouseup', mouseUpHandler);
                                       }}
                                     >
-                                      <div className="w-ful flex max-h-[100px] flex-wrap gap-4 overflow-y-auto  pb-2 pr-4">
+                                      <div className="w-ful flex max-h-[100px] flex-wrap gap-4 overflow-y-auto pb-2 pr-4">
                                         {selectedRoleItems
-                                          .filter(
-                                            (item) => item.id === fields.id
-                                          )
-                                          .map((item, idx) => (
-                                            <div
-                                              onClick={() => {
-                                                setSelectedRoleItems((prev) =>
-                                                  prev.filter(
-                                                    (prevItem) =>
-                                                      !(
-                                                        prevItem.name ===
-                                                          item.name &&
-                                                        prevItem.id ===
-                                                          fields.id
-                                                      )
-                                                  )
-                                                );
+                                          .filter((item) => item.id === fields.id)
+                                          .map((item, idx) => {
+                                            const assignedZone = accessZones?.accessZones?.find(
+                                              (zone) => zone.name === item.name
+                                            );
+                                            const isZoneDisabled = assignedZone?.status === 'in-active';
 
-                                                const zoneId =
-                                                  accessZones?.accessZones?.find(
-                                                    (zone) =>
-                                                      zone.name === item.name
-                                                  )?.zone_id;
+                                            const displayName = isZoneDisabled
+                                              ? `${item.name} (Disabled)`
+                                              : item.name;
 
-                                                if (zoneId) {
-                                                  const currentValue =
-                                                    Array.isArray(field.value)
+                                            return (
+                                              <div
+                                                key={idx}
+                                                onClick={() => {
+                                                  setSelectedRoleItems((prev) =>
+                                                    prev.filter(
+                                                      (prevItem) =>
+                                                        !(
+                                                          prevItem.name === item.name &&
+                                                          prevItem.id === fields.id
+                                                        )
+                                                    )
+                                                  );
+
+                                                  const zoneId = assignedZone?.zone_id;
+
+                                                  if (zoneId) {
+                                                    const currentValue = Array.isArray(field.value)
                                                       ? field.value
                                                       : [];
-
-                                                  const updatedZones =
-                                                    currentValue.filter(
+                                                    const updatedZones = currentValue.filter(
                                                       (id) => id !== String(zoneId)
                                                     );
-
-                                                  field.onChange(updatedZones);
-                                                }
-                                              }}
-                                              key={idx}
-                                              className="flex items-center"
-                                            >
-                                              <span
-                                                className="cursor-pointer whitespace-nowrap text-xs"
-                                                style={{
-                                                  backgroundColor: item.color,
-                                                  color: getTextColor(
-                                                    String(item.color)
-                                                  ),
-                                                  padding: '4px 8px',
-                                                  borderRadius: '4px',
-                                                  margin: '2px',
-                                                  border: '1px solid #ccc',
-                                                  display: 'inline-block',
-                                                  width: 120
+                                                    field.onChange(updatedZones);
+                                                  }
                                                 }}
+                                                className="flex items-center"
                                               >
-                                                <TruncatedName
-                                                  name={item.name}
-                                                />
-                                              </span>
-                                            </div>
-                                          ))}
+                                                <span
+                                                  className="cursor-pointer whitespace-nowrap text-xs"
+                                                  style={{
+                                                    backgroundColor: isZoneDisabled
+                                                      ? '#DDD'
+                                                      : item.color,
+                                                    color: isZoneDisabled
+                                                      ? '#666'
+                                                      : getTextColor(String(item.color)),
+                                                    padding: '4px 8px',
+                                                    borderRadius: '4px',
+                                                    margin: '2px',
+                                                    border: '1px solid #ccc',
+                                                    display: 'inline-block',
+                                                    width: 120
+                                                  }}
+                                                >
+                                                  <TruncatedName name={displayName} />
+                                                </span>
+                                              </div>
+                                            );
+                                          })}
                                       </div>
                                     </div>
                                   </div>
                                   {openDropdownIndex === index && (
-                                    <div className="absolute left-0 top-[110%] z-40 flex w-full flex-col gap-y-4  rounded-lg bg-white p-4">
-                                      {accessZones?.accessZones?.map(
-                                        (zone, zoneIndex) => {
-                                          const isSelected =
-                                            field.value?.includes(
-                                              String(zone.zone_id)
-                                            );
+                                    <div className="absolute left-0 top-[110%] z-40 flex w-full flex-col gap-y-4 rounded-lg bg-white p-4">
+                                      {accessZones?.accessZones
+                                        ?.filter((zone) => zone.status !== 'in-active')
+                                        ?.map((zone, zoneIndex) => {
+                                          const isSelected = field.value?.includes(
+                                            String(zone.zone_id)
+                                          );
 
                                           return (
                                             <button
                                               key={zone.zone_id}
                                               className={cn(
                                                 'relative w-full rounded border px-3 py-1 text-xs font-medium',
-                                                isSelected
-                                                  ? 'border-black'
-                                                  : 'border-transparent'
+                                                isSelected ? 'border-black' : 'border-transparent'
                                               )}
                                               style={{
-                                                backgroundColor:
-                                                  zone.access_zone_color ||
-                                                  '#FFFFFF',
+                                                backgroundColor: zone.access_zone_color || '#FFFFFF',
                                                 color: getTextColor(
-                                                  String(
-                                                    zone.access_zone_color ||
-                                                      '#FFFFFF'
-                                                  )
+                                                  String(zone.access_zone_color || '#FFFFFF')
                                                 ),
                                                 padding: '4px 8px',
                                                 borderRadius: '4px',
@@ -1557,53 +1529,39 @@ export const EditRoleCategory: React.FC = () => {
                                                 display: 'inline-block'
                                               }}
                                               onClick={() => {
-                                                const zoneId = String(
-                                                  zone.zone_id
-                                                );
-                                                const currentValue =
-                                                  Array.isArray(field.value)
-                                                    ? field.value
-                                                    : [];
+                                                const zoneId = String(zone.zone_id);
+                                                const currentValue = Array.isArray(field.value)
+                                                  ? field.value
+                                                  : [];
 
-                                                setSelectedRoleItems(
-                                                  (prev: any) => {
-                                                    const exists = prev.some(
-                                                      (item: any) =>
-                                                        item.id === fields.id &&
-                                                        item.name === zone.name
-                                                    );
-
-                                                    const updatedItems = exists
-                                                      ? prev.filter(
-                                                          (item: any) =>
-                                                            !(
-                                                              item.id ===
-                                                                fields.id &&
-                                                              item.name ===
-                                                                zone.name
-                                                            )
-                                                        )
-                                                      : [
-                                                          ...prev,
-                                                          {
-                                                            id: String(
-                                                              fields?.id
-                                                            ),
-                                                            name: zone.name,
-                                                            color:
-                                                              zone.access_zone_color ||
-                                                              '#FFFFFF',
-                                                            index: zoneIndex + 1
-                                                          }
-                                                        ];
-                                                    return updatedItems;
-                                                  }
-                                                );
+                                                setSelectedRoleItems((prev: any) => {
+                                                  const exists = prev.some(
+                                                    (item: any) =>
+                                                      item.id === fields.id && item.name === zone.name
+                                                  );
+                                                  const updatedItems = exists
+                                                    ? prev.filter(
+                                                        (item: any) =>
+                                                          !(
+                                                            item.id === fields.id &&
+                                                            item.name === zone.name
+                                                          )
+                                                      )
+                                                    : [
+                                                        ...prev,
+                                                        {
+                                                          id: String(fields?.id),
+                                                          name: zone.name,
+                                                          color:
+                                                            zone.access_zone_color || '#FFFFFF',
+                                                          index: zoneIndex + 1
+                                                        }
+                                                      ];
+                                                  return updatedItems;
+                                                });
 
                                                 const updatedZones = isSelected
-                                                  ? currentValue.filter(
-                                                      (id) => id !== zoneId
-                                                    )
+                                                  ? currentValue.filter((id) => id !== zoneId)
                                                   : [...currentValue, zoneId];
                                                 field.onChange(updatedZones);
                                               }}
@@ -1620,8 +1578,7 @@ export const EditRoleCategory: React.FC = () => {
                                               )}
                                             </button>
                                           );
-                                        }
-                                      )}
+                                        })}
                                     </div>
                                   )}
 
