@@ -33,8 +33,7 @@ interface User {
   phone_number?: string;
   phoneNumber?: string;
   occupation: string;
-  national_id?: string;
-  nationalId?: string;
+  passport_number?: string;
   affiliation: string;
   nationality: string;
   gender: string;
@@ -61,7 +60,8 @@ interface ErrorState {
     last_name?: string;
     email?: string;
     phone_number?: string;
-    national_id?: string;
+    passport_number?: string;
+    qid?: string;
   };
 }
 
@@ -78,7 +78,7 @@ const SupervisorAddSubRoleCategories: React.FC<
       arb_last_name: '',
       phone_number: '',
       occupation: '',
-      national_id: '',
+      passport_number: '',
       affiliation: '',
       nationality: '',
       gender: '',
@@ -127,7 +127,7 @@ const SupervisorAddSubRoleCategories: React.FC<
         arb_last_name: '',
         phone_number: '',
         occupation: '',
-        national_id: '',
+        passport_number: '',
         affiliation: '',
         nationality: '',
         gender: '',
@@ -215,7 +215,6 @@ const SupervisorAddSubRoleCategories: React.FC<
       }
     }
 
-
     // Phone Number validation
     if (fieldNames.includes('Phone Number')) {
       const phoneNumber = (user.phoneNumber || user.phone_number || '').trim();
@@ -246,25 +245,25 @@ const SupervisorAddSubRoleCategories: React.FC<
         toast.error(`QID is required for User ${index + 1}`);
         isValid = false;
       }
-    
+
       const qidRegex = /^[0-9]{11}$/;
 
       if (!qidRegex.test(user.qid.trim())) {
         toast.error(`QID must be an 11-digit number for User ${index + 1}`);
         isValid = false;
       }
-    }    
+    }
 
     // Passport Number validation
     if (fieldNames.includes('Passport Number')) {
-      if (!user.national_id?.trim()) {
+      if (!user.passport_number?.trim()) {
         toast.error(`Passport number is required for User ${index + 1}`);
         isValid = false;
       }
 
       if (
-        user.national_id &&
-        !validatePassportNumber(user.national_id.trim())
+        user.passport_number &&
+        !validatePassportNumber(user.passport_number.trim())
       ) {
         toast.error(
           `Passport number must be 6-9 alphanumeric characters for User ${
@@ -383,11 +382,11 @@ const SupervisorAddSubRoleCategories: React.FC<
       if (fieldNames.includes('QID')) {
         if (!user.qid?.trim()) {
           toast.error(`QID is required for User ${i + 1}`);
-          return
+          return;
         }
-      
+
         const qidRegex = /^[0-9]{11}$/;
-        
+
         if (!qidRegex.test(user.qid.trim())) {
           toast.error(`QID must be an 11-digit number for User ${i + 1}`);
           return;
@@ -396,12 +395,12 @@ const SupervisorAddSubRoleCategories: React.FC<
 
       // Passport Number validation
       if (fieldNames.includes('Passport Number')) {
-        if (!user.national_id?.trim()) {
+        if (!user.passport_number?.trim()) {
           toast.error(`Passport number is required for User ${i + 1}`);
           return;
         }
 
-        if (!validatePassportNumber(user.national_id.trim())) {
+        if (!validatePassportNumber(user.passport_number.trim())) {
           toast.error(
             `Passport number must be 6-9 alphanumeric characters for User ${
               i + 1
@@ -480,7 +479,12 @@ const SupervisorAddSubRoleCategories: React.FC<
           email: user.email?.trim() || '',
           phone_number: user.phone_number || user.phoneNumber || '',
           occupation: user.occupation?.trim() || '',
-          national_id: (user.national_id || user.nationalId || '').trim(),
+          national_id: (user.qid || user.qid || '').trim(),
+          passport_number: (
+            user.passport_number ||
+            user.passport_number ||
+            ''
+          ).trim(),
           affiliation: user.affiliation?.trim() || '',
           nationality: user.nationality?.trim() || '',
           gender: user.gender?.trim() || '',
@@ -610,7 +614,7 @@ const SupervisorAddSubRoleCategories: React.FC<
         arb_last_name: '',
         phone_number: '',
         occupation: '',
-        national_id: '',
+        passport_number: '',
         affiliation: '',
         nationality: '',
         gender: '',
@@ -634,7 +638,7 @@ const SupervisorAddSubRoleCategories: React.FC<
       user.arb_last_name ||
       user.phone_number ||
       user.occupation ||
-      user.national_id ||
+      user.passport_number ||
       user.affiliation ||
       user.nationality
   );
@@ -832,6 +836,34 @@ const SupervisorAddSubRoleCategories: React.FC<
                       )}
                     </div>
                   )}
+                  {fieldNames.includes('QID') && (
+                    <div className="relative">
+                      <Input
+                        label="QID No"
+                        type="text"
+                        placeholder="G61E74U52"
+                        required
+                        className="peer mt-2 text-gray-800"
+                        onChange={(e) =>
+                          handleInputChange(
+                            index,
+                            'qid',
+                            e.target.value.toUpperCase()
+                          )
+                        }
+                        value={user.qid || ''}
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLInputElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('Passport number is required');
+                        }}
+                      />
+                      {errors[index]?.qid && (
+                        <p className="text-red-500">{errors[index].qid}</p>
+                      )}
+                    </div>
+                  )}
                   {fieldNames.includes('Passport Number') && (
                     <div className="relative">
                       <Input
@@ -843,11 +875,11 @@ const SupervisorAddSubRoleCategories: React.FC<
                         onChange={(e) =>
                           handleInputChange(
                             index,
-                            'national_id',
+                            'passport_number',
                             e.target.value.toUpperCase()
                           )
                         }
-                        value={user.national_id || ''}
+                        value={user.passport_number || ''}
                         onInvalid={(
                           e: React.InvalidEvent<HTMLInputElement>
                         ) => {
@@ -855,9 +887,9 @@ const SupervisorAddSubRoleCategories: React.FC<
                           toast.error('Passport number is required');
                         }}
                       />
-                      {errors[index]?.national_id && (
+                      {errors[index]?.passport_number && (
                         <p className="text-red-500">
-                          {errors[index].national_id}
+                          {errors[index].passport_number}
                         </p>
                       )}
                     </div>
