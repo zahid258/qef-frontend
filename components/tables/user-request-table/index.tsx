@@ -104,7 +104,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const userQueryParams = useMemo(() => {
     const baseParams = {
       token,
-      // page: currentPage,
+      page: currentPage,
       search: debouncedSearchText,
       tournamentId: tournamentId,
       roleCategoryId: String(filters.roleCategoryId),
