@@ -1,4 +1,5 @@
 export interface IAccessZone {
+  status: string;
   zone_id: number;
   tournament_id: number;
   name: string;
