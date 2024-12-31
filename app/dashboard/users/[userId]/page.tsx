@@ -58,7 +58,8 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     subRoleName: '',
     badge: {} as any,
     hasProtectedAccess: false,
-    createdAt: new Date()
+    createdAt: new Date(),
+    qid: ''
   };
 
   const user = data?.user || dummyUser;
