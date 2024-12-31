@@ -190,8 +190,25 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       }
     }
 
-    // QID/Passport Number validation
-    if (fieldNames.includes('QID/Passport Number')) {
+    // QID validation
+    if (fieldNames.includes('QID')) {
+      if (!formData.qid?.trim()) {
+        toast.error('QID is required');
+        setIsSubmitting(false);
+        return;
+      }
+
+      const qidRegex = /^[0-9]{11}$/;
+
+      if (!qidRegex.test(formData.qid.trim())) {
+        toast.error('QID must be an 11-digit number');
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    // Passport Number validation
+    if (fieldNames.includes('Passport Number')) {
       if (!formData.passportNumber?.trim()) {
         toast.error('Passport number is required');
         setIsSubmitting(false);
@@ -727,18 +744,25 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           )}
 
           {fieldNames.includes('QID') && (
-            <div className="mb-2">
+            <div className="relative">
               <Input
                 label="QID"
                 type="text"
-                placeholder="00123456789"
                 required
-                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                placeholder="00123456789"
+                value={formData.qid || ''} // Ensure `qid` is added to the formData interface
+                onChange={(e) => handleInputChange('qid', e.target.value)}
+                className="peer mt-2 text-gray-800"
+                onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                  e.preventDefault();
+                  toast.error('QID is required');
+                }}
               />
+              <p className="mt-1 text-xs text-gray-500">Enter a valid QID (11 digits)</p>
             </div>
           )}
 
-          {fieldNames.includes('QID/Passport Number') && (
+          {fieldNames.includes('Passport Number') && (
             <div className="mb-2">
               <Input
                 label="Passport No."

@@ -22,6 +22,7 @@ import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
 
 interface User {
+  qid: string;
   designation: string;
   id: string;
   email: string;
@@ -85,7 +86,8 @@ const SupervisorAddSubRoleCategories: React.FC<
       subRoleCategoryId: categoryDetails?.subRoleCategoryId || '',
       profileImage: undefined,
       status: false,
-      designation: ''
+      designation: '',
+      qid: ''
     }
   ]);
   const [errors, setErrors] = useState<ErrorState>({});
@@ -117,6 +119,7 @@ const SupervisorAddSubRoleCategories: React.FC<
       ...prev,
       {
         id: Math.random().toString(),
+        qid: '',
         email: '',
         first_name: '',
         last_name: '',
@@ -238,8 +241,22 @@ const SupervisorAddSubRoleCategories: React.FC<
       }
     }
 
-    // QID/Passport Number validation
-    if (fieldNames.includes('QID/Passport Number')) {
+    if (fieldNames.includes('QID')) {
+      if (!user.qid?.trim()) {
+        toast.error(`QID is required for User ${index + 1}`);
+        isValid = false;
+      }
+    
+      const qidRegex = /^[0-9]{11}$/;
+
+      if (!qidRegex.test(user.qid.trim())) {
+        toast.error(`QID must be an 11-digit number for User ${index + 1}`);
+        isValid = false;
+      }
+    }    
+
+    // Passport Number validation
+    if (fieldNames.includes('Passport Number')) {
       if (!user.national_id?.trim()) {
         toast.error(`Passport number is required for User ${index + 1}`);
         isValid = false;
@@ -363,8 +380,22 @@ const SupervisorAddSubRoleCategories: React.FC<
         }
       }
 
-      // QID/Passport Number validation
-      if (fieldNames.includes('QID/Passport Number')) {
+      if (fieldNames.includes('QID')) {
+        if (!user.qid?.trim()) {
+          toast.error(`QID is required for User ${i + 1}`);
+          return
+        }
+      
+        const qidRegex = /^[0-9]{11}$/;
+        
+        if (!qidRegex.test(user.qid.trim())) {
+          toast.error(`QID must be an 11-digit number for User ${i + 1}`);
+          return;
+        }
+      }
+
+      // Passport Number validation
+      if (fieldNames.includes('Passport Number')) {
         if (!user.national_id?.trim()) {
           toast.error(`Passport number is required for User ${i + 1}`);
           return;
@@ -587,7 +618,8 @@ const SupervisorAddSubRoleCategories: React.FC<
         subRoleCategoryId: categoryDetails?.subRoleCategoryId || '',
         profileImage: undefined,
         status: false,
-        designation: ''
+        designation: '',
+        qid: ''
       }
     ]);
     setErrors({});
@@ -800,7 +832,7 @@ const SupervisorAddSubRoleCategories: React.FC<
                       )}
                     </div>
                   )}
-                  {fieldNames.includes('QID/Passport Number') && (
+                  {fieldNames.includes('Passport Number') && (
                     <div className="relative">
                       <Input
                         label="Passport No"

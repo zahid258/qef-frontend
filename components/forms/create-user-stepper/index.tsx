@@ -212,8 +212,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       }
     }
 
-    // Validate QID/Passport Number
-    if (fieldNames.includes('QID/Passport Number')) {
+    // Validate Passport Number
+    if (fieldNames.includes('Passport Number')) {
       if (!qidPassport?.trim()) {
         toast.error('Passport number is required');
         return;
@@ -891,7 +891,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     />
                   </div>
                 )}
-                {fieldNames.includes('QID/Passport Number') && (
+                {fieldNames.includes('Passport Number') && (
                   <div className="mb-2">
                     <Input
                       label="Passport No"
