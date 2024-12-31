@@ -10,6 +10,7 @@ interface RegisterUserPayload {
   phone_number?: string;
   occupation?: string;
   national_id?: string;
+  passport_number?: string;
   roleCategoryId: string;
   subRoleCategoryId: string;
   profileImage?: File | undefined;
@@ -36,6 +37,7 @@ export const registerUser = async (data: RegisterUserPayload) => {
     formData.append('phone_number', data.phone_number || '');
     formData.append('occupation', data.occupation || '');
     formData.append('national_id', data.national_id || '');
+    formData.append('passport_number', data.passport_number || '');
     formData.append('roleCategoryId', data.roleCategoryId);
     formData.append('subRoleCategoryId', data.subRoleCategoryId);
     formData.append('status', data.status ? 'true' : 'false');

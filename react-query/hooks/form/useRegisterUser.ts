@@ -15,6 +15,7 @@ export interface UseRegisterUserOptions {
   phone_number?: string;
   occupation?: string;
   national_id?: string;
+  passport_numnber?: string;
   affiliation?: string;
   nationality?: string;
   gender?: string;
