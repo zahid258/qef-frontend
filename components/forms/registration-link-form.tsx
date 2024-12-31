@@ -147,7 +147,21 @@ export default function RegistrationForm() {
       }
     }
 
-    if (fieldNames.includes('QID/Passport Number')) {
+    if (fieldNames.includes('QID')) {
+      if (!formData.qid || !formData.qid.trim()) {
+        toast.error('QID is required');
+        return;
+      }
+    
+      const qidRegex = /^[0-9]{11}$/;
+
+      if (!qidRegex.test(formData.qid.trim())) {
+        toast.error('QID must be an 11-digit number');
+        return;
+      }
+    }
+
+    if (fieldNames.includes('Passport Number')) {
       if (!formData.nationalId || !formData.nationalId.trim()) {
         toast.error('Passport number is required');
         return;
@@ -434,19 +448,27 @@ export default function RegistrationForm() {
         <div className="relative">
           <Input
             label="QID No."
-            arabicLabel=".رقم البطاقة الشخصية  "
+            arabicLabel=".رقم البطاقة الشخصية"
             type="text"
+            required
             placeholder="QID No."
             className="peer mt-2 text-gray-800"
+            value={formData.qid || ''}
+            onChange={(e) => handleInputChange('qid', e.target.value)}
+            onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+              e.preventDefault();
+              toast.error('QID is required');
+            }}
           />
         </div>
       )}
-      {fieldNames.includes('QID/Passport Number') && (
+
+      {fieldNames.includes('Passport Number') && (
         <div className="relative">
           <Input
             label="Passport No"
             type="text"
-            arabicLabel=".رقم البطاقة الشخصية"
+            arabicLabel=".رقم الجواز"
             required
             placeholder="Passport No."
             className="peer mt-2 text-gray-800"
