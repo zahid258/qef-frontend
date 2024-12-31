@@ -57,7 +57,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [subRoleCategory, setSubRoleCategory] = useState<string>('');
   const [nationality, setNationality] = useState<string>('');
   const [gender, setGender] = useState<string>('');
-  const [qidPassport, setQidPassport] = useState<string>('');
+  const [passport, setPassport] = useState<string>('');
+  const [qid, setQid] = useState<string>('');
   const [affiliation, setAffiliation] = useState<string>('');
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
   const [discardModal, setDiscardModal] = useState(false);
@@ -214,12 +215,12 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
     // Validate Passport Number
     if (fieldNames.includes('Passport Number')) {
-      if (!qidPassport?.trim()) {
+      if (!passport?.trim()) {
         toast.error('Passport number is required');
         return;
       }
 
-      if (!validatePassportNumber(qidPassport.trim())) {
+      if (!validatePassportNumber(passport.trim())) {
         toast.error('Passport number must be 6-9 alphanumeric characters.');
         return;
       }
@@ -305,7 +306,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         phone_number: phoneNumber,
         occupation: designation,
         subRoleCategoryId: subRoleCategory,
-        national_id: qidPassport,
+        national_id: qid,
+        passport_number: passport,
         affiliation,
         roleCategoryId: selectedRoleCategory,
         profileImage: profileImage || undefined,
@@ -887,10 +889,15 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       type="text"
                       placeholder="00123456789"
                       required
+                      value={qid}
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
+                      onChange={(e) =>
+                        setQid(e.target.value.toUpperCase())
+                      }
                     />
                   </div>
                 )}
+
                 {fieldNames.includes('Passport Number') && (
                   <div className="mb-2">
                     <Input
@@ -898,10 +905,10 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       type="text"
                       placeholder="G61E74U52"
                       required
-                      value={qidPassport}
+                      value={passport}
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       onChange={(e) =>
-                        setQidPassport(e.target.value.toUpperCase())
+                        setPassport(e.target.value.toUpperCase())
                       }
                     />
                   </div>

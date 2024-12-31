@@ -152,7 +152,7 @@ export default function RegistrationForm() {
         toast.error('QID is required');
         return;
       }
-    
+
       const qidRegex = /^[0-9]{11}$/;
 
       if (!qidRegex.test(formData.qid.trim())) {
@@ -162,12 +162,12 @@ export default function RegistrationForm() {
     }
 
     if (fieldNames.includes('Passport Number')) {
-      if (!formData.nationalId || !formData.nationalId.trim()) {
+      if (!formData.passportNum || !formData.passportNum.trim()) {
         toast.error('Passport number is required');
         return;
       }
 
-      if (!validatePassportNumber(formData.nationalId.trim())) {
+      if (!validatePassportNumber(formData.passportNum.trim())) {
         toast.error('Passport number must be 6-9 alphanumeric characters.');
         return;
       }
@@ -240,7 +240,8 @@ export default function RegistrationForm() {
       arb_last_name: formData.arb_last_name,
       phone_number: formData.phoneNumber,
       occupation: formData.designation,
-      national_id: formData.nationalId,
+      national_id: formData.qid,
+      passport_number: formData.passportNum,
       roleCategoryId: roleCategoryId || '',
       subRoleCategoryId: formData.subRoleCategory || '',
       affiliation: formData.affiliation || '',
@@ -473,9 +474,9 @@ export default function RegistrationForm() {
             placeholder="Passport No."
             className="peer mt-2 text-gray-800"
             onChange={(e) =>
-              handleInputChange('nationalId', e.target.value.toUpperCase())
+              handleInputChange('passportNum', e.target.value.toUpperCase())
             }
-            value={formData.nationalId || ''}
+            value={formData.passportNum || ''}
             onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
               e.preventDefault();
               toast.error('Passport number is required');
@@ -484,7 +485,7 @@ export default function RegistrationForm() {
         </div>
       )}
       {fieldNames.includes('Sub Role') && (
-                  <div className="mb-2 rounded-lg bg-white px-3 py-2">
+        <div className="mb-2 rounded-lg bg-white px-3 py-2">
           <label className="flex justify-between text-sm text-gray-500">
             <span>
               Sub-Role Category <span className=" text-red-500">*</span>
@@ -494,7 +495,7 @@ export default function RegistrationForm() {
           <select
             title="Sub-Role Category *"
             required
-               className="w-full rounded-lg border border-none bg-white text-gray-700"
+            className="w-full rounded-lg border border-none bg-white text-gray-700"
             onChange={(e) =>
               handleInputChange('subRoleCategory', e.target.value)
             }
