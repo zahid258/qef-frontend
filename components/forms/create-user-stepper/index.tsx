@@ -4,7 +4,7 @@ import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
 import { CustomUser } from '@/auth.config';
@@ -27,7 +27,10 @@ import { getTextColor } from '@/utils/access-zone-Text-color';
 import { countryPhoneNumberLengths } from '@/utils/CountryphoneNumberLength';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
-import { validatePassportNumber } from '@/utils/validatePassportNo';
+import {
+  validatePassportNumber,
+  validateQidNumber
+} from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import { useRegisterUserToUnassignedSubRole } from '@/react-query/hooks/form/useRegisterUserToUnassignedSubrole';
@@ -138,13 +141,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     router.push('/dashboard/users/import');
   };
 
-  const { mutateAsync: registerUser, isPending, isSuccess } = useRegisterUser();
+  const { mutateAsync: registerUser, isPending } = useRegisterUser();
 
-  useEffect(() => {
-    if (isSuccess) {
-      toast.success('Individual created successfully.');
-    }
-  }, [isSuccess]);
 
   const handleRoleCategoryChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -209,6 +207,19 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
       if (!validateEmail(email.trim())) {
         toast.error('Please enter a valid email address');
+        return;
+      }
+    }
+
+    // Validate QID
+    if (fieldNames.includes('QID')) {
+      if (!qid?.trim()) {
+        toast.error('QID number is required');
+        return;
+      }
+
+      if (!validateQidNumber(qid.trim())) {
+        toast.error('QID number must be exactly 11 digits.');
         return;
       }
     }
@@ -891,9 +902,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       required
                       value={qid}
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
-                      onChange={(e) =>
-                        setQid(e.target.value.toUpperCase())
-                      }
+                      onChange={(e) => setQid(e.target.value.toUpperCase())}
                     />
                   </div>
                 )}
