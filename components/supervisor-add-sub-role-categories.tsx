@@ -640,7 +640,10 @@ const SupervisorAddSubRoleCategories: React.FC<
       user.occupation ||
       user.passport_number ||
       user.affiliation ||
-      user.nationality
+      user.nationality ||
+      user.gender ||
+      user.designation ||
+      user.qid
   );
 
   return (
@@ -839,29 +842,19 @@ const SupervisorAddSubRoleCategories: React.FC<
                   {fieldNames.includes('QID') && (
                     <div className="relative">
                       <Input
-                        label="QID No"
-                        type="text"
-                        placeholder="G61E74U52"
+                        label="QID"
                         required
-                        className="peer mt-2 text-gray-800"
-                        onChange={(e) =>
-                          handleInputChange(
-                            index,
-                            'qid',
-                            e.target.value.toUpperCase()
-                          )
-                        }
+                        type="text"
+                        placeholder="Enter QID (11 digits)"
                         value={user.qid || ''}
-                        onInvalid={(
-                          e: React.InvalidEvent<HTMLInputElement>
-                        ) => {
+                        onChange={(e) => handleInputChange(index, 'qid', e.target.value)}
+                        className="peer mt-2 text-gray-800"
+                        onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
                           e.preventDefault();
-                          toast.error('Passport number is required');
+                          toast.error('QID is required');
                         }}
                       />
-                      {errors[index]?.qid && (
-                        <p className="text-red-500">{errors[index].qid}</p>
-                      )}
+                      <p className="mt-1 text-xs text-gray-500">QID must be an 11-digit number.</p>
                     </div>
                   )}
                   {fieldNames.includes('Passport Number') && (
