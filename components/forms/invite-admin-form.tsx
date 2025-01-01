@@ -36,13 +36,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     tournamentId: String(tournamentId)
   });
 
-  const {
-    mutate: inviteAdmin,
-    isPending,
-    isError,
-    isSuccess,
-    error
-  } = useInviteAdmin();
+  const { mutateAsync: inviteAdmin, isPending } = useInviteAdmin();
 
   useEffect(() => {
     if (roleCategories) {
@@ -58,7 +52,6 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
       return;
     }
 
-    // Check if email is empty
     if (!email?.trim()) {
       toast.error('Email is required');
       return;
@@ -87,26 +80,26 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
     });
   };
 
-  useEffect(() => {
-    if (isSuccess) {
+  const handleInviteAdmin = async () => {
+    try {
+      await inviteAdmin({
+        token,
+        fullName,
+        email,
+        assignedRoles,
+        tournamentId
+      });
+
       toast.success('Invite sent successfully');
       setFullName('');
       setEmail('');
       setAssignedRoles([]);
       onClose();
       setInviteModalOpen(false);
+    } catch (error: any) {
+      toast.error(error?.message);
     }
-
-    if (isError) {
-      const newError: any = error;
-
-      if (newError?.status == 409 && newError?.response?.data?.message) {
-        toast.error(`${newError?.response?.data?.message}`);
-      } else {
-        toast.error('Failed to send invite. Please try again.');
-      }
-    }
-  }, [isSuccess, isError, onClose]);
+  };
 
   const hanldeDiscard = () => {
     setFullName('');
@@ -206,7 +199,7 @@ const InviteAdminForm = ({ onClose }: InviteAdminFormProps) => {
       <InviteAdminModal
         isModalOpen={isInviteModalOpen}
         closeModal={() => setInviteModalOpen(false)}
-        onInvite={() => inviteAdmin({ token, fullName, email, assignedRoles, tournamentId })}
+        onInvite={handleInviteAdmin}
       />
 
       {/* Discard Invite Modal */}
