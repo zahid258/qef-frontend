@@ -1,7 +1,7 @@
 'use client';
 import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { validateEmail } from '@/utils/validateEmail';
 import { useInviteNewAdmin } from '@/react-query/hooks/adminUser/useInviteNewAdmin';
@@ -25,13 +25,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const {
-    mutate: inviteAdmin,
-    isPending,
-    isError,
-    isSuccess,
-    error
-  } = useInviteNewAdmin();
+  const { mutateAsync: inviteAdmin, isPending } = useInviteNewAdmin();
 
   const handleSendInvite = (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,31 +41,25 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
     setInviteModalOpen(true);
   };
 
-  const handleDiscard = (e: any) => {
-    e.preventDefault();
-    setFullName('');
-    setEmail('');
-  };
-  useEffect(() => {
-    if (isSuccess) {
+  const handleInviteSuperAdmin = async () => {
+    try {
+      await inviteAdmin({ token, fullName, email });
       toast.success('Invite sent successfully');
       setFullName('');
       setEmail('');
       onClose();
       setInviteModalOpen(false);
+    } catch (error: any) {
+      toast.error(error?.message);
     }
+  };
 
-    if (isError) {
-      const newError: any = error;
-
-      if (newError?.status == 409 && newError?.response?.data?.message) {
-        toast.error(`${newError?.response?.data?.message}`);
-      } else {
-        toast.error('Failed to send invite. Please try again.');
-      }
-    }
-  }, [isSuccess, isError, onClose]);
-
+  const handleDiscard = (e: any) => {
+    e.preventDefault();
+    setFullName('');
+    setEmail('');
+  };
+ 
   const handleDiscardField = () => {
     setFullName('');
     setEmail('');
@@ -135,7 +123,7 @@ const InviteSuperAdminForm = ({ onClose }: InviteSuperAdminFormProps) => {
       <InviteSuperAdminModal
         isModalOpen={isInviteModalOpen}
         closeModal={() => setInviteModalOpen(false)}
-        onInvite={() => inviteAdmin({ token, fullName, email })}
+        onInvite={handleInviteSuperAdmin}
       />
 
       {/* Discard Invite Modal */}
