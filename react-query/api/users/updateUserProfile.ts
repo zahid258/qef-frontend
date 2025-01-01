@@ -9,6 +9,7 @@ interface UpdateUserPayload {
   phone_number?: string;
   designation?: string;
   national_id?: string;
+  passport_number?: string;
   arb_first_name?: string;
   arb_last_name?: string;
   nationality?: string;
@@ -36,7 +37,8 @@ export const updateUserProfile = async (
     formData.append('lastName', data.last_name || '');
     formData.append('phoneNumber', data.phone_number || '');
     formData.append('designation', data.designation || '');
-    formData.append('passportNumber', data.national_id || '');
+    formData.append('nationalId', data.national_id || '');
+    formData.append('passportNumber', data.passport_number || '');
     formData.append('arbFirstName', data.arb_first_name || '');
     formData.append('arbLastName', data.arb_last_name || '');
     formData.append('nationality', data.nationality || '');
