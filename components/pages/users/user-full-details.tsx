@@ -19,11 +19,7 @@ interface UserFullDetailsProps {
   onEditClick?: () => void;
 }
 
-const UserFullDetails = ({
-  user,
-  onClose,
-  redirect,
-}: UserFullDetailsProps) => {
+const UserFullDetails = ({ user, onClose, redirect }: UserFullDetailsProps) => {
   const badgeRef = useRef<HTMLDivElement>(null);
 
   const { data: session } = useSession();
@@ -69,9 +65,7 @@ const UserFullDetails = ({
   }, [user]);
 
   return (
-    <div
-      className="flex h-screen w-full space-x-4"
-    >
+    <div className="flex h-screen w-full space-x-4">
       {/* Left Side: User Details */}
       {redirect && (
         <div className="flex h-[100%] w-[60%] flex-col">
@@ -170,7 +164,9 @@ const UserFullDetails = ({
                   PERSONAL INFORMATION
                 </h3>
                 <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-                  <div>{user.passportNumber && 'QID/Passport No.'}</div>
+                  <div>{user.qid && 'QID'}</div>
+                  <div>{user.qid ?? ''}</div>
+                  <div>{user.passportNumber && 'Passport No.'}</div>
                   <div>{user.passportNumber ?? ''}</div>
                   <div>{user.nationality && 'Nationality'}</div>
                   <div>{user.nationality ?? ''}</div>
@@ -201,15 +197,15 @@ const UserFullDetails = ({
       {/* Right Side: Badge Preview */}
       <div className={`flex flex-col ${redirect ? 'w-[40%]' : ' w-[100%]'}`}>
         {/* Title for Badge Preview */}
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
-            <button
-              onClick={onClose}
-              className="text-gray-600 hover:text-gray-800"
-            >
-              <X />
-            </button>
-          </div>
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-normal text-gray-800">Badge Preview</h2>
+          <button
+            onClick={onClose}
+            className="text-gray-600 hover:text-gray-800"
+          >
+            <X />
+          </button>
+        </div>
         {/* BadgePreview Component */}
         <BadgePreviewWrapper height="calc(100vh - 16rem)" paperSize="A4">
           <BadgePreview

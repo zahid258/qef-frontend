@@ -84,7 +84,7 @@ const PrintMultipleBadges = () => {
   }, [templates]);
 
   return (
-    <div className="grid w-full w-full grid-cols-12 gap-x-4">
+    <div className="grid w-full grid-cols-12 gap-x-4">
       <div className="col-span-12 lg:col-span-6">
         <h1 className="mb-4 text-xl font-normal text-gray-800 md:text-[2xl]">
           Print Multiple Individual Badges

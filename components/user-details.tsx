@@ -51,7 +51,8 @@ const UserDetails = ({
   };
 
   const [hasChanges, setHasChanges] = useState(false);
-  const [collectionStatus, setCollectionStatus] = useState<string>('Not Collected');
+  const [collectionStatus, setCollectionStatus] =
+    useState<string>('Not Collected');
 
   useEffect(() => {
     if (user && typeof user.collected !== 'undefined') {
@@ -324,7 +325,9 @@ const UserDetails = ({
               PERSONAL INFORMATION
             </h3>
             <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-              <div>{user.passportNumber && 'QID/Passport No.'}</div>
+              <div>{user.qid && 'QID'}</div>
+              <div>{user.qid ?? ''}</div>
+              <div>{user.passportNumber && 'Passport No.'}</div>
               <div>{user.passportNumber ?? ''}</div>
               <div>{user.nationality && 'Nationality'}</div>
               <div>{user.nationality ?? ''}</div>
