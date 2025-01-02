@@ -198,7 +198,7 @@ export const CreateRoleCategory: React.FC = () => {
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
     token,
-    status: 'active'
+    status: 'active,infinity'
   });
 
   const { data: FormFields } = useGetFormFields();
