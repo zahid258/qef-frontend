@@ -12,6 +12,7 @@ export interface IUserResponse {
   subRoleName: string;
   profileImage: string;
   phoneNumber: string;
+  qid: string;
   passportNumber: string;
   nationality: string;
   gender: string;

@@ -95,6 +95,9 @@ const DuplicateTournamentForm = ({
   const validateForm = () => {
     let isValid = true;
 
+    const locationPattern =
+      /^(?=.*[a-zA-Z])(?=.*[^\s])[a-zA-Z0-9\s!@#$%^&*(),.?":{}|<>]+$/;
+
     if (!tournamentName.trim()) {
       toast.error(ERROR_MESSAGES.required.tournamentName);
       isValid = false;
@@ -107,6 +110,13 @@ const DuplicateTournamentForm = ({
 
     if (!location.trim()) {
       toast.error(ERROR_MESSAGES.required.location);
+      isValid = false;
+    }
+
+    if (!locationPattern.test(location.trim())) {
+      toast.error(
+        'Location must include both alphanumeric characters and special characters.'
+      );
       isValid = false;
     }
 

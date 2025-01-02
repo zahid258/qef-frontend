@@ -47,7 +47,7 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     designation: 'Designation',
     name: '',
     status: 'Active',
-    rejectedReason: "",
+    rejectedReason: '',
     userId: userId as Key,
     regNumber: '',
     firstName: '',
@@ -59,7 +59,7 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     badge: {} as any,
     hasProtectedAccess: false,
     createdAt: new Date(),
-    qid: ''
+    qid: '00123456789'
   };
 
   const user = data?.user || dummyUser;

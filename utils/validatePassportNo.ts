@@ -3,3 +3,8 @@ export const validatePassportNumber = (passport: string) => {
   const passportRegex = /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9]{6,9}$/;
   return passportRegex.test(passport);
 };
+
+export const validateQidNumber = (qid: string) => {
+  const qidRegex = /^\d{11}$/; // Matches exactly 11 numeric digits
+  return qidRegex.test(qid);
+};

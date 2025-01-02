@@ -42,7 +42,8 @@ const SupervisorFullDetail = ({
     setIsModalOpen(false);
   };
 
-  const [collectionStatus, setCollectionStatus] = useState<string>('Not Collected');
+  const [collectionStatus, setCollectionStatus] =
+    useState<string>('Not Collected');
 
   useEffect(() => {
     if (user && typeof user.collected !== 'undefined') {
@@ -54,7 +55,7 @@ const SupervisorFullDetail = ({
     <div className="no-scrollbar h-auto w-full overflow-auto">
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
-      <h2 className="mb-2 text-xl text-gray-800">Individual Details</h2>
+        <h2 className="mb-2 text-xl text-gray-800">Individual Details</h2>
         <button className="focus:outline-none" onClick={onClose}>
           <X className="text-gray-600" />
         </button>
@@ -218,7 +219,9 @@ const SupervisorFullDetail = ({
               PERSONAL INFORMATION
             </h3>
             <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-              <div>{user.passportNumber && 'QID/Passport No.'}</div>
+              <div>{user.qid && 'QID'}</div>
+              <div>{user.qid ?? ''}</div>
+              <div>{user.passportNumber && 'Passport No.'}</div>
               <div>{user.passportNumber ?? ''}</div>
               <div>{user.nationality && 'Nationality'}</div>
               <div>{user.nationality ?? ''}</div>
