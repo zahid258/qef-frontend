@@ -183,10 +183,12 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
         }
       } else {
         const num = String(formData.phoneNumber.trim());
-        const checkCouterycode = countryPhoneNumberLengths(num);
+        const checkCountrycode = countryPhoneNumberLengths(num);
 
-        if (checkCouterycode) {
-          toast.error(`${checkCouterycode}`);
+        if (checkCountrycode) {
+          toast.error(`${checkCountrycode}`);
+          setIsSubmitting(false);
+          return;
         }
       }
     }

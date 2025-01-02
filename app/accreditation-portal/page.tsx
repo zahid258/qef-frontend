@@ -15,6 +15,7 @@ const AccreditationPortal = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [userDetails, setUserDetails] = useState<any>([]);
+  const [selectedTournamentId, setSelectedTournamentId] = useState<string | undefined>(undefined);
   const [shouldFetch, setShouldFetch] = useState(false);
   const [pageSize] = useState(10);
   const [currentPage] = useState(1);
@@ -42,6 +43,7 @@ const AccreditationPortal = () => {
 
   const handleModalOpen = async (statuType: string, id: any) => {
     setActiveModal(statuType);
+    setSelectedTournamentId(id);
 
     try {
       const res = await getUserDetailsByTournamentId(token, userId, id);
@@ -58,6 +60,7 @@ const AccreditationPortal = () => {
 
   const handleModalClose = () => {
     setActiveModal(null);
+    setSelectedTournamentId(undefined);
   };
   useEffect(() => {
     if (activeModalTab && role) {
@@ -111,6 +114,7 @@ const AccreditationPortal = () => {
                   setActiveModalTab(tab);
                   setActiveModal(null);
                   setUserDetails(null);
+                  setSelectedTournamentId(undefined);
                 }}
                 className={`rounded-xl !bg-transparent  bg-none px-4 py-2 !text-black ${
                   activeModalTab === tab ? '!bg-white' : ''
@@ -137,6 +141,7 @@ const AccreditationPortal = () => {
             activeTab={activeModalTab}
             onClose={handleModalClose}
             userDetails={userDetails}
+            tournamentId={selectedTournamentId}
           />
         )}
       </div>

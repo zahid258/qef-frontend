@@ -33,13 +33,12 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
 
   const doPrint = useReactToPrint({
     contentRef: badgesRef,
-    onAfterPrint: async () => {
+    onBeforePrint: async () => {
       if (approvedUsers.length === 0) {
         toast.error('No approved users to print badges for.');
         return;
       }
 
-      const toastId = toast.loading('Starting the printing process...');
 
       try {
         for (const user of approvedUsers) {
@@ -58,14 +57,9 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
             });
           }
         }
-        toast.success('Printing process completed successfully!', {
-          id: toastId
-        });
+     
       } catch (error) {
         console.error('Error during the printing process:', error);
-        toast.error('An error occurred while printing badges.', {
-          id: toastId
-        });
       }
     }
   });

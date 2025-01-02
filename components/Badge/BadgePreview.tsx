@@ -19,6 +19,7 @@ type Props = {
   bgImage?: string | null;
   paperSize: BadgePaperTypes;
   user?: any;
+  tournamentId?: string;
 };
 
 type StyledProps = {
@@ -29,19 +30,21 @@ type StyledProps = {
   $margin_top?: string;
 };
 
-const BadgePreview = ({ bgImage, printRef, paperSize, user }: Props) => {
-  const { tournamentId } = useTournament();
+const BadgePreview = ({ bgImage, printRef, paperSize, user, tournamentId }: Props) => {
+  const { tournamentId: contextTournamentId } = useTournament();
   const { data: session } = useSession();
   const sessionUser = session?.user as CustomUser;
   const token = sessionUser?.token;
 
+  const TournamentId = tournamentId || contextTournamentId?.toString() || '';
+
   const { data } = useGetAllAccessZones({
     token,
-    tournamentId: tournamentId?.toString() || '',
+    tournamentId: TournamentId,
     page: 1,
-    limit: 100
+    limit: 100,
   });
-  
+
   const allAccessZones =
     data?.accessZones.accessZones
       ?.filter((zone) => zone.status === 'active')

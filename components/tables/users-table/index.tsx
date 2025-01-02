@@ -312,6 +312,8 @@ const UserTable: React.FC<UserTableProps> = ({
   const handleCollectionStatusChange = async (user: IUser) => {
     if (role === 'Super Admin' || role === 'Admin') {
       try {
+        const accessZoneIds = user.accessZones?.map((zone) => zone.zone_id) || [];
+
         await updateUserProfile({
           userId: String(user.userId),
           token: token,
@@ -330,7 +332,8 @@ const UserTable: React.FC<UserTableProps> = ({
           collected: !user.collected,
           roleCategoryId: user.roleCategoryId,
           subRoleCategoryId: user.subRoleCategoryId,
-          perviousSubCategoryId: user.subRoleCategoryId
+          perviousSubCategoryId: user.subRoleCategoryId,
+          accessZones: accessZoneIds
         });
         toast.success('Collection status updated successfully');
 
