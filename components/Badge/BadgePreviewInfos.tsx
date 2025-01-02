@@ -15,13 +15,17 @@ type StyledProps = {
 };
 
 const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
-  const info = infoList
-    ? infoList
-    : ['Full Name', 'Designation', 'Role Category', 'Sub-Role Category'];
+  const defaultInfo = ['Full Name', 'Designation', 'Role Category', 'Sub-Role Category'];
+  const info = infoList || defaultInfo;
 
   const [nameInfo, ...restInfo] = info;
 
   const displayName = getBadgeName(nameInfo);
+
+  // Filter out "Unassigned role" and "Unassigned subrole"
+  const filteredRestInfo = restInfo.filter(
+    (field: string) => field !== 'Unassigned role' && field !== 'Unassigned subrole'
+  );
 
   return (
     <InfoWrapper $info_gap={otherSize.info_gap} $main_gap={otherSize.main_gap}>
@@ -30,7 +34,7 @@ const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
           {namePart}
         </InfoText>
       ))}
-      {restInfo.map((field: string, index: number) => (
+      {filteredRestInfo.map((field: string, index: number) => (
         <InfoText key={index} $fontSize={textSize.info}>
           {field || ''}
         </InfoText>
