@@ -72,7 +72,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     useUpdateUserProfile(token);
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
-    roleCategoryId: selectedRoleCategory
+    roleCategoryId: Number(selectedRoleCategory)
   });
 
   const fieldNames: string[] =
@@ -109,6 +109,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
     token,
+    status: 'active,infinity'
   });
 
   const handleDiscard = () => {
@@ -576,8 +577,11 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             <div className="flex items-start justify-between gap-2">
               <div className="selectscroll flex max-h-[100px] flex-wrap gap-2 overflow-y-auto">
                 {selectedRoleItems
-                  .filter((selectedItem) =>
-                    accessZones?.accessZones?.some((zone) => zone.zone_id === selectedItem)
+                  .filter(
+                    (selectedItem) =>
+                      accessZones?.accessZones?.some(
+                        (zone) => zone.zone_id === selectedItem
+                      )
                   )
                   .map((selectedItem) => {
                     const matchedZone = accessZones?.accessZones?.find(
@@ -602,7 +606,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                           color: isDisabled
                             ? '#666'
                             : getTextColor(
-                                String(matchedZone.access_zone_color || '#FFFFFF')
+                                String(
+                                  matchedZone.access_zone_color || '#FFFFFF'
+                                )
                               ),
                           padding: '4px 8px',
                           borderRadius: '4px',
@@ -658,7 +664,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                         value={zone.zone_id}
                         style={{
                           backgroundColor: zone.access_zone_color || '#FFFFFF',
-                          color: getTextColor(String(zone.access_zone_color || '#FFFFFF')),
+                          color: getTextColor(
+                            String(zone.access_zone_color || '#FFFFFF')
+                          ),
                           border: '1px solid #ccc'
                         }}
                         onClick={() => {
@@ -667,7 +675,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                               (prevItem: any) => prevItem === zone.zone_id
                             );
                             return exists
-                              ? prev.filter((prevItem: any) => prevItem !== zone.zone_id)
+                              ? prev.filter(
+                                  (prevItem: any) => prevItem !== zone.zone_id
+                                )
                               : [...prev, Number(zone.zone_id)];
                           });
                         }}
@@ -683,7 +693,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           {/* Phone Number */}
           {fieldNames.includes('Phone Number') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
-              <label className="block text-sm text-gray-500">Phone Number *</label>
+              <label className="block text-sm text-gray-500">
+                Phone Number *
+              </label>
               <PhoneInput
                 country="qa"
                 inputProps={{
@@ -759,7 +771,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                   toast.error('QID is required');
                 }}
               />
-              <p className="mt-1 text-xs text-gray-500">Enter a valid QID (11 digits)</p>
+              <p className="mt-1 text-xs text-gray-500">
+                Enter a valid QID (11 digits)
+              </p>
             </div>
           )}
 
@@ -902,13 +916,13 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                     Remove Image
                   </button>
                 </div>
-              ):(
+              ) : (
                 <label className="flex flex-col  text-sm text-gray-200 ">
-                <span>
-                  Please upload a clear portrait photo that focuses on your face
-                  only.
-                </span>
-              </label>
+                  <span>
+                    Please upload a clear portrait photo that focuses on your
+                    face only.
+                  </span>
+                </label>
               )}
             </div>
           )}

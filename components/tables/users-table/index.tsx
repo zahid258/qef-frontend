@@ -420,7 +420,7 @@ const UserTable: React.FC<UserTableProps> = ({
 
         {/* Page Info */}
         <p className="text-black">
-          {currentPage}-{totalPages} of {data?.totalItems}
+          {currentPage} of {totalPages}
         </p>
       </div>
 

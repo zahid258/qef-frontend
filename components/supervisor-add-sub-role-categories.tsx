@@ -50,7 +50,7 @@ interface CategoryDetails {
 
 interface SupervisorAddSubRoleCategoriesProps {
   onClose: () => void;
-  activeTournament: any;
+  activeTournament?: any;
   categoryDetails: CategoryDetails;
 }
 
@@ -67,7 +67,7 @@ interface ErrorState {
 
 const SupervisorAddSubRoleCategories: React.FC<
   SupervisorAddSubRoleCategoriesProps
-> = ({ onClose, categoryDetails, activeTournament }) => {
+> = ({ onClose, categoryDetails }) => {
   const [userBox, setUserBox] = useState<User[]>([
     {
       id: Math.random().toString(),
@@ -99,7 +99,7 @@ const SupervisorAddSubRoleCategories: React.FC<
   const { mutateAsync: registerUser, isPending } = useRegisterUser();
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
-    roleCategoryId: activeTournament.roleCategories[0].role_category_id || ''
+    roleCategoryId: Number(categoryDetails?.roleCategoryId)
   });
 
   const fieldNames: string[] =
@@ -847,14 +847,20 @@ const SupervisorAddSubRoleCategories: React.FC<
                         type="text"
                         placeholder="Enter QID (11 digits)"
                         value={user.qid || ''}
-                        onChange={(e) => handleInputChange(index, 'qid', e.target.value)}
+                        onChange={(e) =>
+                          handleInputChange(index, 'qid', e.target.value)
+                        }
                         className="peer mt-2 text-gray-800"
-                        onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLInputElement>
+                        ) => {
                           e.preventDefault();
                           toast.error('QID is required');
                         }}
                       />
-                      <p className="mt-1 text-xs text-gray-500">QID must be an 11-digit number.</p>
+                      <p className="mt-1 text-xs text-gray-500">
+                        QID must be an 11-digit number.
+                      </p>
                     </div>
                   )}
                   {fieldNames.includes('Passport Number') && (

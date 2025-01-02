@@ -158,7 +158,10 @@ const UserFullDetails = ({ user, onClose, redirect }: UserFullDetailsProps) => {
                 </div>
               </div>
             )}
-            {(user.passportNumber || user.nationality || user.gender) && (
+            {(user.passportNumber ||
+              user.nationality ||
+              user.gender ||
+              user.qid) && (
               <div className=" rounded-lg bg-white p-4 shadow-sm">
                 <h3 className="text-xs font-semibold text-gray-600">
                   PERSONAL INFORMATION
