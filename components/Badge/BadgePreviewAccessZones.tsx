@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import styled, { css } from 'styled-components';
-import { getTextColor } from '@/utils/access-zone-Text-color';
 import {
   BadgeInfinityIconSize,
   BadgeOtherSizes,
