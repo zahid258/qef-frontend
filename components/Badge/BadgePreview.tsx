@@ -48,7 +48,7 @@ const BadgePreview = ({ bgImage, printRef, paperSize, user, tournamentId }: Prop
   const allAccessZones =
     data?.accessZones.accessZones
       ?.filter((zone) => zone.status === 'active')
-      ?.slice(0, 15) || [];
+      ?.slice(0, 13) || [];
   
 
   const { width, height } = PaperSizes[paperSize];

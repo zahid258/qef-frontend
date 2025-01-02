@@ -140,8 +140,8 @@ const AccessZoneTable = ({
   };
 
   const openEnableModal = (zoneId: number) => {
-    if (activeZoneCount >= 15) {
-      toast.error('Maximum limit of 15 active access zones reached.');
+    if (activeZoneCount >= 13) {
+      toast.error('Maximum limit of 13 active access zones reached.');
       return;
     }
     setSelectedZoneId(zoneId);
@@ -179,8 +179,8 @@ const AccessZoneTable = ({
   }, [statusSuccess, statusError]);
 
   const handleCreateClick = () => {
-    if (activeZoneCount >= 15) {
-      toast.error('Maximum limit of 15 active access zones reached.');
+    if (activeZoneCount >= 13) {
+      toast.error('Maximum limit of 13 active access zones reached.');
       return;
     }
     onCreateClick();
