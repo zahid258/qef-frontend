@@ -13,15 +13,23 @@ export const inviteAdmin = async (
   resend?: boolean,
   tournamentId?: number
 ): Promise<IAdminUserResponse> => {
-  const response = await fetcher.post(
-    '/api/v1/admin/invite',
-    { fullName, email, assignedRoles, resend, tournamentId  },
-    {
-      headers: {
-        Authorization: `Bearer ${token}`
+  try {
+    const response = await fetcher.post(
+      '/api/v1/admin/invite',
+      { fullName, email, assignedRoles, resend, tournamentId },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       }
-    }
-  );
+    );
 
-  return response.data;
+    return response.data;
+  } catch (error: any) {
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    throw new Error(error.message || 'Failed to invite admin');
+  }
 };

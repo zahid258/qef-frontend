@@ -322,7 +322,8 @@ const UserTable: React.FC<UserTableProps> = ({
           last_name: user.lastName,
           phone_number: user.phoneNumber,
           designation: user.designation,
-          national_id: user.passportNumber,
+          national_id: user.qid,
+          passport_number: user.passportNumber,
           arb_first_name: user.arbFirstName,
           arb_last_name: user.arbLastName,
           nationality: user.nationality,
@@ -422,7 +423,7 @@ const UserTable: React.FC<UserTableProps> = ({
 
         {/* Page Info */}
         <p className="text-black">
-          {currentPage}-{totalPages} of {data?.totalItems}
+          {currentPage} of {totalPages}
         </p>
       </div>
 

@@ -47,7 +47,7 @@ export default function RegistrationForm() {
     isLoading,
     error
   } = useGetFormFieldsForRoleCategory({
-    roleCategoryId: roleCategoryId || ''
+    roleCategoryId: Number(roleCategoryId)
   });
 
   useEffect(() => {

@@ -51,7 +51,8 @@ const UserDetails = ({
   };
 
   const [hasChanges, setHasChanges] = useState(false);
-  const [collectionStatus, setCollectionStatus] = useState<string>('Not Collected');
+  const [collectionStatus, setCollectionStatus] =
+    useState<string>('Not Collected');
 
   useEffect(() => {
     if (user && typeof user.collected !== 'undefined') {
@@ -70,7 +71,8 @@ const UserDetails = ({
           last_name: user.lastName,
           phone_number: user.phoneNumber,
           designation: user.designation,
-          national_id: user.passportNumber,
+          national_id: user.qid,
+          passport_number: user.passportNumber,
           arb_first_name: user.arbFirstName,
           arb_last_name: user.arbLastName,
           nationality: user.nationality,
@@ -318,13 +320,18 @@ const UserDetails = ({
         )}
 
         {/* Personal Information */}
-        {(user.passportNumber || user.nationality || user.gender) && (
+        {(user.passportNumber ||
+          user.nationality ||
+          user.gender ||
+          user.qid) && (
           <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
             <h3 className="text-xs font-semibold text-gray-600">
               PERSONAL INFORMATION
             </h3>
             <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-              <div>{user.passportNumber && 'QID/Passport No.'}</div>
+              <div>{user.qid && 'QID'}</div>
+              <div>{user.qid ?? ''}</div>
+              <div>{user.passportNumber && 'Passport No.'}</div>
               <div>{user.passportNumber ?? ''}</div>
               <div>{user.nationality && 'Nationality'}</div>
               <div>{user.nationality ?? ''}</div>

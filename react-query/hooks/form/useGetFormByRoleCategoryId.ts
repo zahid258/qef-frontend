@@ -3,7 +3,7 @@ import { getFormFieldsForRoleCategory } from '@/react-query/api/form/getFormByRo
 import { IFormFieldsResponse } from '@/interface/form-feilds/form';
 
 interface UseGetFormFieldsForRoleCategoryOptions {
-  roleCategoryId: string;
+  roleCategoryId: number;
 }
 
 export const useGetFormFieldsForRoleCategory = ({

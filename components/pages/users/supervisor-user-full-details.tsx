@@ -113,13 +113,18 @@ const SupervisorUserFullDetails = ({ user, onClose }: Props) => {
             </div>
           </div>
         )}
-        {(user.passportNumber || user.nationality || user.gender) && (
+        {(user.passportNumber ||
+          user.nationality ||
+          user.gender ||
+          user.qid) && (
           <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
             <h3 className="text-xs font-semibold text-gray-600">
               PERSONAL INFORMATION
             </h3>
             <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-              <div>{user.passportNumber && 'QID/Passport No.'}</div>
+              <div>{user.qid && 'QID'}</div>
+              <div>{user.qid ?? ''}</div>
+              <div>{user.passportNumber && 'Passport No.'}</div>
               <div>{user.passportNumber ?? ''}</div>
               <div>{user.nationality && 'Nationality'}</div>
               <div>{user.nationality ?? ''}</div>

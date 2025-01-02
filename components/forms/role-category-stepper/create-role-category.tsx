@@ -140,11 +140,7 @@ export const CreateRoleCategory: React.FC = () => {
     formState: { errors }
   } = form;
 
-  const {
-    fields,
-    append,
-    remove
-  } = useFieldArray({
+  const { fields, append, remove } = useFieldArray({
     control,
     name: 'subRoleCategories'
   });
@@ -202,7 +198,7 @@ export const CreateRoleCategory: React.FC = () => {
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
     token,
-    status: 'active'
+    status: 'active,infinity'
   });
 
   const { data: FormFields } = useGetFormFields();
@@ -353,9 +349,19 @@ export const CreateRoleCategory: React.FC = () => {
       subRoleCategories
     } = form.getValues();
 
+    // Regular expression to allow only alphanumeric characters and spaces
+    const alphanumericRegex = /^[a-zA-Z0-9\s]+$/;
+
     // Step 1: Validate the role category
-    if (!englishRoleName) {
+    if (!englishRoleName.trim()) {
       toast.error('English Role Category Name is required');
+      return;
+    }
+
+    if (!alphanumericRegex.test(englishRoleName)) {
+      toast.error(
+        'English Role Category Name must only contain alphabets, numbers, and spaces.'
+      );
       return;
     }
 
@@ -366,8 +372,15 @@ export const CreateRoleCategory: React.FC = () => {
         return;
       }
 
-      if (!subRole.subRoleCategoryName) {
+      if (!subRole.subRoleCategoryName.trim()) {
         toast.error('English name is required for all sub-role categories');
+        return;
+      }
+
+      if (!alphanumericRegex.test(subRole.subRoleCategoryName)) {
+        toast.error(
+          'English name for sub-role categories must only contain alphabets, numbers, and spaces.'
+        );
         return;
       }
 
@@ -1642,7 +1655,6 @@ export const CreateRoleCategory: React.FC = () => {
                         });
 
                         setSelectedSubRole([]);
-                      
                       }}
                       disabled={selectedSubRole.length === 0}
                     >

@@ -14,6 +14,7 @@ interface UseUpdateUserProfileOptions {
   last_name?: string;
   phone_number?: string;
   designation?: string;
+  passport_number?: string;
   national_id?: string;
   arb_first_name?: string;
   arb_last_name?: string;

@@ -67,7 +67,12 @@ import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervis
 import { getTextColor } from '@/utils/access-zone-Text-color';
 import TruncatedName from '@/utils/truncatedText';
 import 'react-phone-input-2/lib/style.css';
-import { CustomTooltipContent, CustomTooltipProvider, CustomTooltipRoot, CustomTooltipTrigger } from "@/components/ui/custom-tooltip";
+import {
+  CustomTooltipContent,
+  CustomTooltipProvider,
+  CustomTooltipRoot,
+  CustomTooltipTrigger
+} from '@/components/ui/custom-tooltip';
 import tick from '../../../public/tick-circle.svg';
 
 interface SubRoleCategory {
@@ -111,18 +116,29 @@ export const EditRoleCategory: React.FC = () => {
     mode: 'onChange',
     resolver: zodResolver(
       z.object({
-        englishRoleName: z.string().min(1, { message: 'English role name is required' }),
+        englishRoleName: z
+          .string()
+          .min(1, { message: 'English role name is required' }),
         arabicRoleName: z.string().optional(),
         assignedAdmins: z.array(z.string()).optional(),
         subRoleCategories: z.array(
           z.object({
             subRoleCategoryId: z.string(),
-            subRoleCategoryName: z.string().min(1, { message: 'English name is required' }),
+            subRoleCategoryName: z
+              .string()
+              .min(1, { message: 'English name is required' }),
             arabicSubRoleCategoryName: z.string().optional(),
-            maxIndividuals: z.number().min(1, { message: 'Maximum individuals must be greater than 0' }),
+            maxIndividuals: z.number().min(1, {
+              message: 'Maximum individuals must be greater than 0'
+            }),
             supervisorName: z.string().optional(),
-            supervisorEmail: z.string().email({ message: 'Invalid email format' }).optional(),
-            assignedZones: z.array(z.string()).min(1, { message: 'At least one access zone must be assigned' })
+            supervisorEmail: z
+              .string()
+              .email({ message: 'Invalid email format' })
+              .optional(),
+            assignedZones: z
+              .array(z.string())
+              .min(1, { message: 'At least one access zone must be assigned' })
           })
         )
       })
@@ -289,6 +305,7 @@ export const EditRoleCategory: React.FC = () => {
   const { data: accessZones } = useGetAccessZones({
     tournamentId: String(tournamentId),
     token,
+    status: 'active,infinity'
   });
 
   const {
@@ -307,7 +324,7 @@ export const EditRoleCategory: React.FC = () => {
   const { data: FormFields } = useGetFormFields();
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
-    roleCategoryId: categoryId || ''
+    roleCategoryId: Number(categoryId)
   });
 
   const {
@@ -371,14 +388,19 @@ export const EditRoleCategory: React.FC = () => {
   };
 
   const nextStep = async () => {
+    // Regular expression to allow only alphanumeric characters and spaces
+    const alphanumericRegex = /^[a-zA-Z0-9\s]+$/;
+
     if (currentStep === 0) {
       // Validate step 0 fields
       const result = await form.trigger('englishRoleName');
-      
+
       if (!result) {
         toast.error('Please fix the validation errors before proceeding');
         // Scroll to the first error field and open dropdown if needed
-        const errorField = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+        const errorField = document.querySelector<HTMLElement>(
+          '[aria-invalid="true"]'
+        );
 
         if (errorField) {
           errorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -386,7 +408,8 @@ export const EditRoleCategory: React.FC = () => {
           const parentFormItem = errorField.closest('.relative');
 
           if (parentFormItem) {
-            const dropdownButton = parentFormItem.querySelector<HTMLButtonElement>('button');
+            const dropdownButton =
+              parentFormItem.querySelector<HTMLButtonElement>('button');
 
             if (dropdownButton) {
               dropdownButton.click(); // Open the dropdown
@@ -396,7 +419,16 @@ export const EditRoleCategory: React.FC = () => {
         return;
       }
 
-      const { englishRoleName, arabicRoleName, assignedAdmins } = form.getValues();
+      const { englishRoleName, arabicRoleName, assignedAdmins } =
+        form.getValues();
+
+      // Alphanumeric validation for role name
+      if (!alphanumericRegex.test(englishRoleName.trim())) {
+        toast.error(
+          'English Role Name must only contain alphabets, numbers, and spaces.'
+        );
+        return;
+      }
 
       try {
         await editRoleCategory({
@@ -413,21 +445,23 @@ export const EditRoleCategory: React.FC = () => {
       }
     } else if (currentStep === 1) {
       // Validate all sub role fields
-      const promises = fields.map((_, index) => 
+      const promises = fields.map((_, index) =>
         form.trigger([
           `subRoleCategories.${index}.subRoleCategoryName` as const,
           `subRoleCategories.${index}.maxIndividuals` as const,
           `subRoleCategories.${index}.assignedZones` as const
         ])
       );
-      
+
       const results = await Promise.all(promises);
-      const isValid = results.every(result => result);
-      
+      const isValid = results.every((result) => result);
+
       if (!isValid) {
         toast.error('Please fix the validation errors before proceeding');
         // Scroll to the first error field and open dropdown if needed
-        const errorField = document.querySelector<HTMLElement>('[aria-invalid="true"]');
+        const errorField = document.querySelector<HTMLElement>(
+          '[aria-invalid="true"]'
+        );
 
         if (errorField) {
           errorField.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -435,7 +469,8 @@ export const EditRoleCategory: React.FC = () => {
           const parentFormItem = errorField.closest('.relative');
 
           if (parentFormItem) {
-            const dropdownButton = parentFormItem.querySelector<HTMLButtonElement>('button');
+            const dropdownButton =
+              parentFormItem.querySelector<HTMLButtonElement>('button');
 
             if (dropdownButton) {
               dropdownButton.click(); // Open the dropdown
@@ -446,6 +481,16 @@ export const EditRoleCategory: React.FC = () => {
       }
 
       const { subRoleCategories } = form.getValues();
+
+      // Validate each sub-role category name
+      for (const subRole of subRoleCategories) {
+        if (!alphanumericRegex.test(subRole.subRoleCategoryName.trim())) {
+          toast.error(
+            'Sub-Role Category Name must only contain alphabets, numbers, and spaces.'
+          );
+          return;
+        }
+      }
 
       // Prepare valid sub-role data
       const subRoleData = subRoleCategories.map((subRole) => {
@@ -991,7 +1036,7 @@ export const EditRoleCategory: React.FC = () => {
                         {...field}
                       />
                     </FormControl>
-                    <FormMessage className="text-left w-full">
+                    <FormMessage className="w-full text-left">
                       {errors.englishRoleName?.message}
                     </FormMessage>
                   </FormItem>
@@ -1025,7 +1070,7 @@ export const EditRoleCategory: React.FC = () => {
                         }}
                       />
                     </FormControl>
-                    <FormMessage className="text-left w-full">
+                    <FormMessage className="w-full text-left">
                       {errors.arabicRoleName?.message}
                     </FormMessage>
                   </FormItem>
@@ -1044,10 +1089,12 @@ export const EditRoleCategory: React.FC = () => {
                     <FormControl>
                       <div ref={dropdownRef}>
                         <div className="flex items-start justify-between">
-                          <div className={cn(
-                            "flex max-w-full justify-between overflow-y-auto",
-                            (!admins || admins.length === 0) && "opacity-50"
-                          )}>
+                          <div
+                            className={cn(
+                              'flex max-w-full justify-between overflow-y-auto',
+                              (!admins || admins.length === 0) && 'opacity-50'
+                            )}
+                          >
                             <div
                               className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[150px] w-full cursor-grab overflow-y-auto active:cursor-grabbing"
                               onMouseDown={(e) => {
@@ -1200,14 +1247,14 @@ export const EditRoleCategory: React.FC = () => {
                               })}
                             </div>
                           )}
-                          {(!admins || admins.length === 0) ? (
+                          {!admins || admins.length === 0 ? (
                             <CustomTooltipProvider delayDuration={0}>
                               <CustomTooltipRoot>
                                 <CustomTooltipTrigger asChild>
                                   <button
                                     className={cn(
-                                      "inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700",
-                                      "cursor-not-allowed opacity-50"
+                                      'inline-flex items-center px-4 py-2 text-lg font-medium text-gray-700',
+                                      'cursor-not-allowed opacity-50'
                                     )}
                                     disabled
                                   >
@@ -1234,7 +1281,7 @@ export const EditRoleCategory: React.FC = () => {
                         </div>
                       </div>
                     </FormControl>
-                    <FormMessage className="text-left w-full">
+                    <FormMessage className="w-full text-left">
                       {errors.assignedAdmins?.message}
                     </FormMessage>
                   </FormItem>
@@ -1315,7 +1362,7 @@ export const EditRoleCategory: React.FC = () => {
                                   {...field}
                                 />
                               </FormControl>
-                              <FormMessage className="text-left w-full">
+                              <FormMessage className="w-full text-left">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.subRoleCategoryName?.message
@@ -1354,7 +1401,7 @@ export const EditRoleCategory: React.FC = () => {
                                   }}
                                 />
                               </FormControl>
-                              <FormMessage className="text-left w-full">
+                              <FormMessage className="w-full text-left">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.arabicSubRoleCategoryName?.message
@@ -1392,7 +1439,7 @@ export const EditRoleCategory: React.FC = () => {
                                   }}
                                 />
                               </FormControl>
-                              <FormMessage className="text-left w-full">
+                              <FormMessage className="w-full text-left">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.maxIndividuals?.message
@@ -1412,7 +1459,9 @@ export const EditRoleCategory: React.FC = () => {
                               </FormLabel>
                               <FormControl>
                                 <div
-                                  ref={(el) => (dropdownRefs.current[index] = el)}
+                                  ref={(el) =>
+                                    (dropdownRefs.current[index] = el)
+                                  }
                                   className="flex w-full items-start justify-between gap-2"
                                 >
                                   <div className="flex max-w-full justify-between overflow-y-auto">
@@ -1420,30 +1469,53 @@ export const EditRoleCategory: React.FC = () => {
                                       className="scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-200 max-h-[100px] w-full cursor-grab overflow-y-auto active:cursor-grabbing"
                                       onMouseDown={(e) => {
                                         const ele = e.currentTarget;
-                                        const pos = { left: ele.scrollLeft, x: e.clientX };
+                                        const pos = {
+                                          left: ele.scrollLeft,
+                                          x: e.clientX
+                                        };
 
-                                        const mouseMoveHandler = (e: MouseEvent) => {
+                                        const mouseMoveHandler = (
+                                          e: MouseEvent
+                                        ) => {
                                           const dx = e.clientX - pos.x;
                                           ele.scrollLeft = pos.left - dx;
                                         };
 
                                         const mouseUpHandler = () => {
-                                          document.removeEventListener('mousemove', mouseMoveHandler);
-                                          document.removeEventListener('mouseup', mouseUpHandler);
+                                          document.removeEventListener(
+                                            'mousemove',
+                                            mouseMoveHandler
+                                          );
+                                          document.removeEventListener(
+                                            'mouseup',
+                                            mouseUpHandler
+                                          );
                                         };
 
-                                        document.addEventListener('mousemove', mouseMoveHandler);
-                                        document.addEventListener('mouseup', mouseUpHandler);
+                                        document.addEventListener(
+                                          'mousemove',
+                                          mouseMoveHandler
+                                        );
+                                        document.addEventListener(
+                                          'mouseup',
+                                          mouseUpHandler
+                                        );
                                       }}
                                     >
                                       <div className="w-ful flex max-h-[100px] flex-wrap gap-4 overflow-y-auto pb-2 pr-4">
                                         {selectedRoleItems
-                                          .filter((item) => item.id === fields.id)
+                                          .filter(
+                                            (item) => item.id === fields.id
+                                          )
                                           .map((item, idx) => {
-                                            const assignedZone = accessZones?.accessZones?.find(
-                                              (zone) => zone.name === item.name
-                                            );
-                                            const isZoneDisabled = assignedZone?.status === 'in-active';
+                                            const assignedZone =
+                                              accessZones?.accessZones?.find(
+                                                (zone) =>
+                                                  zone.name === item.name
+                                              );
+                                            const isZoneDisabled =
+                                              assignedZone?.status ===
+                                              'in-active';
 
                                             const displayName = isZoneDisabled
                                               ? `${item.name} (Disabled)`
@@ -1457,22 +1529,30 @@ export const EditRoleCategory: React.FC = () => {
                                                     prev.filter(
                                                       (prevItem) =>
                                                         !(
-                                                          prevItem.name === item.name &&
-                                                          prevItem.id === fields.id
+                                                          prevItem.name ===
+                                                            item.name &&
+                                                          prevItem.id ===
+                                                            fields.id
                                                         )
                                                     )
                                                   );
 
-                                                  const zoneId = assignedZone?.zone_id;
+                                                  const zoneId =
+                                                    assignedZone?.zone_id;
 
                                                   if (zoneId) {
-                                                    const currentValue = Array.isArray(field.value)
-                                                      ? field.value
-                                                      : [];
-                                                    const updatedZones = currentValue.filter(
-                                                      (id) => id !== String(zoneId)
+                                                    const currentValue =
+                                                      Array.isArray(field.value)
+                                                        ? field.value
+                                                        : [];
+                                                    const updatedZones =
+                                                      currentValue.filter(
+                                                        (id) =>
+                                                          id !== String(zoneId)
+                                                      );
+                                                    field.onChange(
+                                                      updatedZones
                                                     );
-                                                    field.onChange(updatedZones);
                                                   }
                                                 }}
                                                 className="flex items-center"
@@ -1480,12 +1560,15 @@ export const EditRoleCategory: React.FC = () => {
                                                 <span
                                                   className="cursor-pointer whitespace-nowrap text-xs"
                                                   style={{
-                                                    backgroundColor: isZoneDisabled
-                                                      ? '#DDD'
-                                                      : item.color,
+                                                    backgroundColor:
+                                                      isZoneDisabled
+                                                        ? '#DDD'
+                                                        : item.color,
                                                     color: isZoneDisabled
                                                       ? '#666'
-                                                      : getTextColor(String(item.color)),
+                                                      : getTextColor(
+                                                          String(item.color)
+                                                        ),
                                                     padding: '4px 8px',
                                                     borderRadius: '4px',
                                                     margin: '2px',
@@ -1494,7 +1577,9 @@ export const EditRoleCategory: React.FC = () => {
                                                     width: 120
                                                   }}
                                                 >
-                                                  <TruncatedName name={displayName} />
+                                                  <TruncatedName
+                                                    name={displayName}
+                                                  />
                                                 </span>
                                               </div>
                                             );
@@ -1505,23 +1590,33 @@ export const EditRoleCategory: React.FC = () => {
                                   {openDropdownIndex === index && (
                                     <div className="absolute left-0 top-[110%] z-40 flex w-full flex-col gap-y-4 rounded-lg bg-white p-4">
                                       {accessZones?.accessZones
-                                        ?.filter((zone) => zone.status !== 'in-active')
+                                        ?.filter(
+                                          (zone) => zone.status !== 'in-active'
+                                        )
                                         ?.map((zone, zoneIndex) => {
-                                          const isSelected = field.value?.includes(
-                                            String(zone.zone_id)
-                                          );
+                                          const isSelected =
+                                            field.value?.includes(
+                                              String(zone.zone_id)
+                                            );
 
                                           return (
                                             <button
                                               key={zone.zone_id}
                                               className={cn(
                                                 'relative w-full rounded border px-3 py-1 text-xs font-medium',
-                                                isSelected ? 'border-black' : 'border-transparent'
+                                                isSelected
+                                                  ? 'border-black'
+                                                  : 'border-transparent'
                                               )}
                                               style={{
-                                                backgroundColor: zone.access_zone_color || '#FFFFFF',
+                                                backgroundColor:
+                                                  zone.access_zone_color ||
+                                                  '#FFFFFF',
                                                 color: getTextColor(
-                                                  String(zone.access_zone_color || '#FFFFFF')
+                                                  String(
+                                                    zone.access_zone_color ||
+                                                      '#FFFFFF'
+                                                  )
                                                 ),
                                                 padding: '4px 8px',
                                                 borderRadius: '4px',
@@ -1529,39 +1624,52 @@ export const EditRoleCategory: React.FC = () => {
                                                 display: 'inline-block'
                                               }}
                                               onClick={() => {
-                                                const zoneId = String(zone.zone_id);
-                                                const currentValue = Array.isArray(field.value)
-                                                  ? field.value
-                                                  : [];
+                                                const zoneId = String(
+                                                  zone.zone_id
+                                                );
+                                                const currentValue =
+                                                  Array.isArray(field.value)
+                                                    ? field.value
+                                                    : [];
 
-                                                setSelectedRoleItems((prev: any) => {
-                                                  const exists = prev.some(
-                                                    (item: any) =>
-                                                      item.id === fields.id && item.name === zone.name
-                                                  );
-                                                  const updatedItems = exists
-                                                    ? prev.filter(
-                                                        (item: any) =>
-                                                          !(
-                                                            item.id === fields.id &&
-                                                            item.name === zone.name
-                                                          )
-                                                      )
-                                                    : [
-                                                        ...prev,
-                                                        {
-                                                          id: String(fields?.id),
-                                                          name: zone.name,
-                                                          color:
-                                                            zone.access_zone_color || '#FFFFFF',
-                                                          index: zoneIndex + 1
-                                                        }
-                                                      ];
-                                                  return updatedItems;
-                                                });
+                                                setSelectedRoleItems(
+                                                  (prev: any) => {
+                                                    const exists = prev.some(
+                                                      (item: any) =>
+                                                        item.id === fields.id &&
+                                                        item.name === zone.name
+                                                    );
+                                                    const updatedItems = exists
+                                                      ? prev.filter(
+                                                          (item: any) =>
+                                                            !(
+                                                              item.id ===
+                                                                fields.id &&
+                                                              item.name ===
+                                                                zone.name
+                                                            )
+                                                        )
+                                                      : [
+                                                          ...prev,
+                                                          {
+                                                            id: String(
+                                                              fields?.id
+                                                            ),
+                                                            name: zone.name,
+                                                            color:
+                                                              zone.access_zone_color ||
+                                                              '#FFFFFF',
+                                                            index: zoneIndex + 1
+                                                          }
+                                                        ];
+                                                    return updatedItems;
+                                                  }
+                                                );
 
                                                 const updatedZones = isSelected
-                                                  ? currentValue.filter((id) => id !== zoneId)
+                                                  ? currentValue.filter(
+                                                      (id) => id !== zoneId
+                                                    )
                                                   : [...currentValue, zoneId];
                                                 field.onChange(updatedZones);
                                               }}
@@ -1597,7 +1705,7 @@ export const EditRoleCategory: React.FC = () => {
                                   </button>
                                 </div>
                               </FormControl>
-                              <FormMessage className="text-left w-full">
+                              <FormMessage className="w-full text-left">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.assignedZones?.message
@@ -1713,7 +1821,7 @@ export const EditRoleCategory: React.FC = () => {
                                     </button>
                                   </div>
                                 </FormControl>
-                                <FormMessage className="text-left w-full">
+                                <FormMessage className="w-full text-left">
                                   {
                                     errors.subRoleCategories?.[index]
                                       ?.supervisorName?.message
@@ -1831,7 +1939,7 @@ export const EditRoleCategory: React.FC = () => {
                                     </button>
                                   </div>
                                 </FormControl>
-                                <FormMessage className="text-left w-full">
+                                <FormMessage className="w-full text-left">
                                   {
                                     errors.subRoleCategories?.[index]
                                       ?.supervisorEmail?.message

@@ -124,7 +124,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     const droppedFile = e.dataTransfer.files[0];
 
     if (droppedFile) {
@@ -157,10 +157,36 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
   };
 
   const handleSave = () => {
-    setIsModalOpen(false);
+    const alphanumericRegex = /^[a-zA-Z0-9\s]+$/;
 
     const trimmedZoneName = zoneName.trim();
     const trimmedZoneAbbreviation = zoneAbbreviation.trim();
+
+    if (!trimmedZoneName || !trimmedZoneAbbreviation) {
+      toast.error('Please provide both the Access Zone Name and Abbreviation.');
+      setIsModalOpen(false);
+      return;
+    }
+
+    if (!trimmedZoneName || !alphanumericRegex.test(trimmedZoneName)) {
+      toast.error(
+        'Access Zone Name must only contain alphabets, numbers, and spaces.'
+      );
+      setIsModalOpen(false);
+      return;
+    }
+
+    if (
+      !trimmedZoneAbbreviation ||
+      !alphanumericRegex.test(trimmedZoneAbbreviation)
+    ) {
+      toast.error(
+        'Access Zone Abbreviation must only contain alphabets, numbers, and spaces.'
+      );
+      setIsModalOpen(false);
+      return;
+    }
+
     const selectedColor = customColor || zoneColor;
 
     mutateAccessZone({
@@ -174,6 +200,8 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
       icon: file,
       removeIcon: removeImage
     });
+
+    setIsModalOpen(false);
   };
 
   const handleDiscard = () => {
@@ -320,7 +348,7 @@ const EditAccessZoneForm = ({ onClose, zone }: EditAccessZoneFormProps) => {
           <label className="block text-sm font-medium text-gray-700">
             Upload Photo
           </label>
-          <div 
+          <div
             className="mt-2 flex items-center justify-center rounded-md border-2 border-dashed border-gray-300 p-6"
             onDragOver={handleDragOver}
             onDrop={handleDrop}

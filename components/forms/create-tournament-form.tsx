@@ -65,6 +65,9 @@ const CreateTournamentForm = () => {
   const validateForm = (): Record<string, string> => {
     const newErrors: Record<string, string> = {};
 
+    const locationPattern =
+      /^(?=.*[a-zA-Z])(?=.*[^\s])[a-zA-Z0-9\s!@#$%^&*(),.?":{}|<>]+$/;
+
     if (!tournamentName.trim()) {
       newErrors.tournamentName = ERROR_MESSAGES.required.tournamentName;
       return newErrors;
@@ -79,6 +82,12 @@ const CreateTournamentForm = () => {
 
     if (!location.trim()) {
       newErrors.location = ERROR_MESSAGES.required.location;
+      return newErrors;
+    }
+
+    if (!locationPattern.test(location.trim())) {
+      newErrors.location =
+        'Location must include both alphanumeric characters and special characters.';
       return newErrors;
     }
 

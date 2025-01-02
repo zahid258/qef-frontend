@@ -50,8 +50,24 @@ const CreateAccessZoneForm = ({ onClose }: CreateAccessZoneFormProps) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!zoneName || !zoneAbbreviation) {
+    if (!zoneName.trim() || !zoneAbbreviation.trim()) {
       toast.error('Please provide both the Access Zone Name and Abbreviation.');
+      return;
+    }
+
+    const alphanumericRegex = /^[a-zA-Z0-9\s]+$/;
+
+    if (!zoneName || !alphanumericRegex.test(zoneName)) {
+      toast.error(
+        'Access Zone Name must only contain alphabets, numbers, and spaces.'
+      );
+      return;
+    }
+
+    if (!zoneAbbreviation || !alphanumericRegex.test(zoneAbbreviation)) {
+      toast.error(
+        'Access Zone Abbreviation must only contain alphabets, numbers, and spaces.'
+      );
       return;
     }
 
