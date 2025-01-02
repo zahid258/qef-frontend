@@ -231,10 +231,10 @@ const SupervisorAddSubRoleCategories: React.FC<
         }
       } else {
         const num = String(phoneNumber.trim());
-        const checkCouterycode = countryPhoneNumberLengths(num);
+        const checkCountrycode = countryPhoneNumberLengths(num);
 
-        if (checkCouterycode) {
-          toast.error(`${checkCouterycode} ${index + 1}`);
+        if (checkCountrycode) {
+          toast.error(`${checkCountrycode} ${index + 1}`);
           isValid = false;
         }
       }

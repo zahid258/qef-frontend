@@ -240,10 +240,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         }
       } else {
         const num = String(phoneNumber.trim());
-        const checkCouterycode = countryPhoneNumberLengths(num);
+        const checkCountrycode = countryPhoneNumberLengths(num);
 
-        if (checkCouterycode) {
-          toast.error(`${checkCouterycode}`);
+        if (checkCountrycode) {
+          toast.error(`${checkCountrycode}`);
+          return;
         }
       }
     }
