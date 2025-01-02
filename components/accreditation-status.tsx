@@ -8,14 +8,15 @@ interface AccreditationStatusProps {
   onClose: () => void;
   activeTab: string;
   userDetails: any;
+  tournamentId: string | undefined;
 }
 
 const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
   onClose,
   activeTab,
-  userDetails
+  userDetails,
+  tournamentId
 }) => {
-  console.log(userDetails,'haha')
   const notes =
     'Your registration has been approved. Please proceed to collect your badge at the registration counter during office hours (9 AM - 5 PM).';
 
@@ -86,6 +87,7 @@ const AccreditationStatus: React.FC<AccreditationStatusProps> = ({
                 paperSize="A4"
                 user={userDetails}
                 printRef={undefined}
+                tournamentId={tournamentId}
               />
             </BadgePreviewWrapper>
           </div>

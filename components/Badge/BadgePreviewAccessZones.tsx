@@ -99,7 +99,7 @@ const BadgePreviewAccessZones = ({
       ) : allAccessZones ? (
         allAccessZones.map(renderAccessZones)
       ) : (
-        [...Array(13)].map((_, index) => (
+        [...Array(15)].map((_, index) => (
           <AccessZoneItem
             key={index}
             $fontSize={textSize.access_zones_placeholder}

@@ -48,6 +48,7 @@ export const TournamentProvider = ({ children }: { children: ReactNode }) => {
 
 export const useTournament = () => {
   const context = useContext(TournamentContext);
+
   if (!context) {
     throw new Error('useTournament must be used within a TournamentProvider');
   }
