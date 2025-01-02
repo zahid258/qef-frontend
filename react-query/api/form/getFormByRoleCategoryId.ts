@@ -2,7 +2,7 @@ import { IFormFieldsResponse } from '@/interface/form-feilds/form';
 import fetcher from '@/lib/axios/axiosFetcher';
 
 export const getFormFieldsForRoleCategory = async (
-  roleCategoryId: string
+  roleCategoryId: number
 ): Promise<IFormFieldsResponse> => {
   try {
     const response = await fetcher.get<IFormFieldsResponse>(

@@ -123,7 +123,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   });
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
-    roleCategoryId: selectedRoleCategory || ''
+    roleCategoryId: Number(selectedRoleCategory)
   });
 
   const fieldNames: string[] =
@@ -142,7 +142,6 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   };
 
   const { mutateAsync: registerUser, isPending } = useRegisterUser();
-
 
   const handleRoleCategoryChange = (
     event: React.ChangeEvent<HTMLSelectElement>

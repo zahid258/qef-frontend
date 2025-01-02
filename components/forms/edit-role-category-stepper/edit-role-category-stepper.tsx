@@ -324,7 +324,7 @@ export const EditRoleCategory: React.FC = () => {
   const { data: FormFields } = useGetFormFields();
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
-    roleCategoryId: categoryId || ''
+    roleCategoryId: Number(categoryId)
   });
 
   const {

@@ -72,7 +72,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     useUpdateUserProfile(token);
 
   const { data: formFieldsData } = useGetFormFieldsForRoleCategory({
-    roleCategoryId: selectedRoleCategory
+    roleCategoryId: Number(selectedRoleCategory)
   });
 
   const fieldNames: string[] =
