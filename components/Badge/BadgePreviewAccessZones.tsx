@@ -54,7 +54,7 @@ const BadgePreviewAccessZones = ({
     }
 
     // Active Access Zone
-    const textColor = getTextColor(zone.access_zone_color || '#ffffff');
+    const textColor = '#FFFFFF';
     const backgroundColor = zone.icon ? 'transparent' : zone.access_zone_color;
     const textBackgroundColor =
       textColor === '#FFFFFF'

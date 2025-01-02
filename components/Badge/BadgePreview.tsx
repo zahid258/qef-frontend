@@ -30,7 +30,13 @@ type StyledProps = {
   $margin_top?: string;
 };
 
-const BadgePreview = ({ bgImage, printRef, paperSize, user, tournamentId }: Props) => {
+const BadgePreview = ({
+  bgImage,
+  printRef,
+  paperSize,
+  user,
+  tournamentId
+}: Props) => {
   const { tournamentId: contextTournamentId } = useTournament();
   const { data: session } = useSession();
   const sessionUser = session?.user as CustomUser;
@@ -42,14 +48,13 @@ const BadgePreview = ({ bgImage, printRef, paperSize, user, tournamentId }: Prop
     token,
     tournamentId: TournamentId,
     page: 1,
-    limit: 100,
+    limit: 100
   });
 
   const allAccessZones =
     data?.accessZones.accessZones
       ?.filter((zone) => zone.status === 'active')
       ?.slice(0, 13) || [];
-  
 
   const { width, height } = PaperSizes[paperSize];
   const otherSize = BadgeOtherSizes[paperSize];
@@ -68,7 +73,7 @@ const BadgePreview = ({ bgImage, printRef, paperSize, user, tournamentId }: Prop
         name,
         user.roleCategory,
         user.subRoleCategory,
-        user.designation,
+        user.designation
       ].filter(Boolean),
       isInfinity: hasInfiniteSpace,
       accessZoneList: user.accessZones || [],
