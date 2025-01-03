@@ -73,6 +73,8 @@ const SupervisorTable = ({
     userId,
     role,
     page: currentPage,
+    limit: 10,
+    searchText: '',
     tournamentStatus: activeTab
   });
 
@@ -81,11 +83,19 @@ const SupervisorTable = ({
   const tournaments = data?.tournaments || [];
 
   const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
+    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
 
   const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
+  };
+
+  const handleFirstPage = () => {
+    setCurrentPage(1);
+  };
+
+  const handleLastPage = () => {
+    setCurrentPage(totalPages);
   };
 
   return (
@@ -94,7 +104,7 @@ const SupervisorTable = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
-            onClick={() => setCurrentPage(1)}
+            onClick={handleFirstPage}
             disabled={currentPage === 1}
             className={`rounded-full text-gray-600 ${
               currentPage === 1 ? 'opacity-50' : ''
@@ -124,7 +134,7 @@ const SupervisorTable = ({
             <ChevronRight className="size-5" />
           </button>
           <button
-            onClick={() => setCurrentPage(totalPages)}
+            onClick={handleLastPage}
             disabled={currentPage === totalPages}
             className={`rounded-full text-gray-600 ${
               currentPage === totalPages ? 'opacity-50' : ''
