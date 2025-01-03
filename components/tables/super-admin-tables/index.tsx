@@ -60,6 +60,7 @@ const SuperAdminTable = ({
   const [filteredUsers, setFilteredUsers] = useState<IAdminUser[]>([]);
   const [currentUsers, setCurrentUsers] = useState<IAdminUser[]>([]);
   const [totalPages, setTotalPages] = useState(0);
+
   useEffect(() => {
     if (superAdmins && superAdmins?.adminUsers?.length > 0) {
       const tempFilteredUsers = superAdmins?.adminUsers?.filter(
@@ -120,7 +121,9 @@ const SuperAdminTable = ({
 
   useEffect(() => {
     if (error) {
-      toast.error('Failed to fetch Super Admins.');
+      toast.error(
+        error.message || 'Something went wrong while fetching users.'
+      );
     }
   }, [error]);
 
@@ -224,11 +227,7 @@ const SuperAdminTable = ({
     isError: inviteError
   } = useInviteNewAdmin();
 
-  const {
-    mutate: deleteUser,
-    isError: isDeleteError,
-    isSuccess: isDeleteSuccess
-  } = useDeleteAdminUser();
+  const { mutateAsync: deleteUser } = useDeleteAdminUser();
 
   const handleResendInvite = (
     email: string,
@@ -284,15 +283,14 @@ const SuperAdminTable = ({
     };
   }, []);
 
-  useEffect(() => {
-    if (isDeleteSuccess) {
+  const handleDeleteSuperAdmin = async () => {
+    try {
+      await deleteUser({ token, userId: selectedUserId });
       toast.success('Super Admin deleted successfully');
+    } catch (error: any) {
+      toast.error(error?.message);
     }
-
-    if (isDeleteError) {
-      toast.error('Error in deleting super admin');
-    }
-  }, [isSuccess, isError]);
+  };
 
   return (
     <div className="w-full">
@@ -401,7 +399,7 @@ const SuperAdminTable = ({
                   } `}
                 >
                   <td className="p-4">
-                    <Checkbox disabled/>
+                    <Checkbox disabled />
                   </td>
                   <td className="p-4 text-black">{`${admin.first_name} ${admin.last_name}`}</td>
                   <td className="p-4 text-black">{admin.email}</td>
@@ -541,9 +539,7 @@ const SuperAdminTable = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={closeVerifyIdentityModal}
         entityName="Super Admin"
-        onDelete={() => {
-          deleteUser({ token, userId: selectedUserId });
-        }}
+        onDelete={handleDeleteSuperAdmin}
       />
       <EnableSuperAdminModal
         isModalOpen={isEnableModalOpen}

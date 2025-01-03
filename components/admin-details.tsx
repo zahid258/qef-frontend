@@ -1,7 +1,6 @@
 'use client';
 import { Edit3, Trash2, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import { useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import { IAdminUser } from '@/interface/admin/getAllAdmins';
@@ -19,26 +18,18 @@ const AdminDetails = ({ admin, onClose, onEditClick }: AdminDetailsProps) => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const {
-    mutate: deleteUser,
-    isError: deleteError,
-    isSuccess: deleteSuccess
-  } = useDeleteAdminUser();
+  const { mutateAsync: deleteUser } = useDeleteAdminUser();
 
-  const handleDeleteAdmin = () => {
-    deleteUser({ token, userId: admin.user_id });
-    onClose();
-  };
-
-  useEffect(() => {
-    if (deleteError) {
-      toast.error('Failed to delete admin.');
-    }
-
-    if (deleteSuccess) {
+  const handleDeleteAdmin = async () => {
+    try {
+      await deleteUser({ token, userId: admin.user_id });
       toast.success('Delete admin successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      onClose();
     }
-  }, [deleteError, deleteSuccess]);
+  };
 
   return (
     <div className="h-[92vh]">

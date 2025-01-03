@@ -33,10 +33,8 @@ const VerifyIdentityModal = ({
   const token = user?.token;
 
   const {
-    mutate: verifyPassword,
+    mutateAsync: verifyPassword,
     isPending,
-    isSuccess,
-    isError
   } = useVerifyUserPassword();
 
   const handlePasswordChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -44,25 +42,21 @@ const VerifyIdentityModal = ({
     setErrorMessage(null);
   };
 
-  const handleDeleteClick = () => {
+  const handleDeleteClick = async () => {
     if (!token || !email || !password) {
       setErrorMessage('Please fill in your password to proceed.');
       return;
     }
 
-    verifyPassword({ token, email, password });
-  };
-
-  useEffect(() => {
-    if (isError) {
-      toast.error('Invalid Password. Please try again.');
+    try {
+      await verifyPassword({ token, email, password });
+      setDeleteModalOpen(true);
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
       closeModal();
     }
-
-    if (isSuccess) {
-      setDeleteModalOpen(true);
-    }
-  }, [isSuccess, isError]);
+  };
 
   useEffect(() => {
     if (isModalOpen) {
@@ -91,7 +85,9 @@ const VerifyIdentityModal = ({
           </DialogHeader>
           <div className="text-sm text-gray-700">
             <p>
-              For security purposes, please verify your identity as a Super Admin by entering your password before proceeding to delete an {entityName}.
+              For security purposes, please verify your identity as a Super
+              Admin by entering your password before proceeding to delete an{' '}
+              {entityName}.
             </p>
             <form onSubmit={(e) => e.preventDefault()}>
               <Input
