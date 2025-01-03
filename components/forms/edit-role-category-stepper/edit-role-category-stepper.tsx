@@ -448,8 +448,8 @@ export const EditRoleCategory: React.FC = () => {
       const promises = fields.map((_, index) =>
         form.trigger([
           `subRoleCategories.${index}.subRoleCategoryName` as const,
-          `subRoleCategories.${index}.maxIndividuals` as const,
-          `subRoleCategories.${index}.assignedZones` as const
+          `subRoleCategories.${index}.maxIndividuals` as const
+          // `subRoleCategories.${index}.assignedZones` as const
         ])
       );
 
@@ -1705,12 +1705,12 @@ export const EditRoleCategory: React.FC = () => {
                                   </button>
                                 </div>
                               </FormControl>
-                              <FormMessage className="w-full text-left">
+                              {/* <FormMessage className="w-full text-left">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.assignedZones?.message
                                 }
-                              </FormMessage>
+                              </FormMessage> */}
                             </FormItem>
                           )}
                         />

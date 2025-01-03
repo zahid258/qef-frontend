@@ -391,10 +391,10 @@ export const CreateRoleCategory: React.FC = () => {
         return;
       }
 
-      if (!subRole.assignedZones || subRole.assignedZones.length === 0) {
-        toast.error('At least one access zone is required for each sub-role.');
-        return;
-      }
+      // if (!subRole.assignedZones || subRole.assignedZones.length === 0) {
+      //   toast.error('At least one access zone is required for each sub-role.');
+      //   return;
+      // }
     }
 
     // If validation passes, proceed with API calls
@@ -651,7 +651,7 @@ export const CreateRoleCategory: React.FC = () => {
         form.trigger([
           `subRoleCategories.${index}.subRoleCategoryName` as const,
           `subRoleCategories.${index}.maxIndividuals` as const,
-          `subRoleCategories.${index}.assignedZones` as const
+          // `subRoleCategories.${index}.assignedZones` as const
         ])
       );
 
@@ -1376,12 +1376,12 @@ export const CreateRoleCategory: React.FC = () => {
                                   </button>
                                 </div>
                               </FormControl>
-                              <FormMessage className="w-full text-left">
+                              {/* <FormMessage className="w-full text-left">
                                 {
                                   errors.subRoleCategories?.[index]
                                     ?.assignedZones?.message
                                 }
-                              </FormMessage>
+                              </FormMessage> */}
                             </FormItem>
                           )}
                         />
