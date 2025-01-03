@@ -2,6 +2,7 @@ import axios from 'axios';
 import { NextAuthConfig, User } from 'next-auth';
 import CredentialProvider from 'next-auth/providers/credentials';
 import GithubProvider from 'next-auth/providers/github';
+import jwt from 'jsonwebtoken';
 
 export interface CustomUser extends User {
   token: string;
@@ -12,6 +13,7 @@ export interface CustomUser extends User {
   email: string;
   created_at: string;
   permissions: string[];
+  expires: string;
 }
 
 const authConfig: NextAuthConfig = {
@@ -55,6 +57,9 @@ const authConfig: NextAuthConfig = {
           console.log('Response data:', response.data);
 
           if (response.status === 200 && token) {
+            const decodedToken: any = jwt.decode(token);
+            const expires = new Date(decodedToken.exp * 1000).toISOString();
+
             return {
               token,
               role,
@@ -63,7 +68,8 @@ const authConfig: NextAuthConfig = {
               last_name,
               email,
               created_at,
-              permissions
+              permissions,
+              expires
             } as CustomUser;
           } else {
             console.log('Authorization failed: Invalid response');
@@ -99,6 +105,7 @@ const authConfig: NextAuthConfig = {
         token.created_at = customUser.created_at;
         token.role = customUser.role;
         token.permissions = customUser.permissions;
+        token.expires = customUser.expires;
       }
       return token;
     },
@@ -117,11 +124,18 @@ const authConfig: NextAuthConfig = {
         (session.user as unknown as CustomUser).role = token.role as string;
         (session.user as unknown as CustomUser).permissions =
           token.permissions as string[];
+        (session.user as unknown as CustomUser).expires =
+          token.expires as string;
       }
       return session;
     }
   },
-  trustHost: true,
+
+  session: {
+    strategy: 'jwt',
+    maxAge: 3600
+  },
+  trustHost: true
 };
 
 export default authConfig;
