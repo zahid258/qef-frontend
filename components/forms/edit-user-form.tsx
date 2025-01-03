@@ -141,22 +141,22 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     }
 
     // Arabic First Name validation
-    if (fieldNames.includes('Arabic First Name')) {
-      if (!formData.arbFirstName?.trim()) {
-        toast.error('Arabic First Name is required');
-        setIsSubmitting(false);
-        return;
-      }
-    }
+    // if (fieldNames.includes('Arabic First Name')) {
+    //   if (!formData.arbFirstName?.trim()) {
+    //     toast.error('Arabic First Name is required');
+    //     setIsSubmitting(false);
+    //     return;
+    //   }
+    // }
 
     // Arabic Last Name validation
-    if (fieldNames.includes('Arabic Last Name')) {
-      if (!formData.arbLastName?.trim()) {
-        toast.error('Arabic Last Name is required');
-        setIsSubmitting(false);
-        return;
-      }
-    }
+    // if (fieldNames.includes('Arabic Last Name')) {
+    //   if (!formData.arbLastName?.trim()) {
+    //     toast.error('Arabic Last Name is required');
+    //     setIsSubmitting(false);
+    //     return;
+    //   }
+    // }
 
     // Email Address validation
     if (fieldNames.includes('Email Address')) {
@@ -169,59 +169,47 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
     // Phone Number validation
     if (fieldNames.includes('Phone Number')) {
-      if (!formData.phoneNumber?.trim()) {
-        toast.error('Phone number is required');
-        setIsSubmitting(false);
-        return;
-      }
+      if (formData.phoneNumber?.trim()) {
+        if (formData.phoneNumber.startsWith('974')) {
+          if (!validatePhoneNumber(formData.phoneNumber)) {
+            toast.error('Please enter a valid phone number');
+            setIsSubmitting(false);
+            return;
+          }
+        } else {
+          const num = String(formData.phoneNumber.trim());
+          const checkCountrycode = countryPhoneNumberLengths(num);
 
-      if (formData.phoneNumber.startsWith('974')) {
-        if (!validatePhoneNumber(formData.phoneNumber)) {
-          toast.error('Please enter a valid phone number');
-          setIsSubmitting(false);
-          return;
-        }
-      } else {
-        const num = String(formData.phoneNumber.trim());
-        const checkCountrycode = countryPhoneNumberLengths(num);
-
-        if (checkCountrycode) {
-          toast.error(`${checkCountrycode}`);
-          setIsSubmitting(false);
-          return;
+          if (checkCountrycode) {
+            toast.error(`${checkCountrycode}`);
+            setIsSubmitting(false);
+            return;
+          }
         }
       }
     }
 
     // QID validation
     if (fieldNames.includes('QID')) {
-      if (!formData.qid?.trim()) {
-        toast.error('QID is required');
-        setIsSubmitting(false);
-        return;
-      }
+      if (formData.qid?.trim()) {
+        const qidRegex = /^[0-9]{11}$/;
 
-      const qidRegex = /^[0-9]{11}$/;
-
-      if (!qidRegex.test(formData.qid.trim())) {
-        toast.error('QID must be an 11-digit number');
-        setIsSubmitting(false);
-        return;
+        if (!qidRegex.test(formData.qid.trim())) {
+          toast.error('QID must be an 11-digit number');
+          setIsSubmitting(false);
+          return;
+        }
       }
     }
 
     // Passport Number validation
     if (fieldNames.includes('Passport Number')) {
-      if (!formData.passportNumber?.trim()) {
-        toast.error('Passport number is required');
-        setIsSubmitting(false);
-        return;
-      }
-
-      if (!validatePassportNumber(formData.passportNumber.trim())) {
-        toast.error('Passport number must be 6-9 alphanumeric characters.');
-        setIsSubmitting(false);
-        return;
+      if (formData.passportNumber?.trim()) {
+        if (!validatePassportNumber(formData.passportNumber.trim())) {
+          toast.error('Passport number must be 6-9 alphanumeric characters.');
+          setIsSubmitting(false);
+          return;
+        }
       }
     }
 
@@ -235,49 +223,49 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     }
 
     // Affiliation validation
-    if (fieldNames.includes('Affiliation')) {
-      if (!formData.affiliation?.trim()) {
-        toast.error('Affiliation is required');
-        setIsSubmitting(false);
-        return;
-      }
-    }
+    // if (fieldNames.includes('Affiliation')) {
+    //   if (!formData.affiliation?.trim()) {
+    //     toast.error('Affiliation is required');
+    //     setIsSubmitting(false);
+    //     return;
+    //   }
+    // }
 
     // Designation validation
-    if (fieldNames.includes('Designation')) {
-      if (!formData.designation?.trim()) {
-        toast.error('Designation is required');
-        setIsSubmitting(false);
-        return;
-      }
-    }
+    // if (fieldNames.includes('Designation')) {
+    //   if (!formData.designation?.trim()) {
+    //     toast.error('Designation is required');
+    //     setIsSubmitting(false);
+    //     return;
+    //   }
+    // }
 
     // Nationality validation
-    if (fieldNames.includes('Nationality')) {
-      if (!formData.nationality?.trim()) {
-        toast.error('Nationality is required');
-        setIsSubmitting(false);
-        return;
-      }
-    }
+    // if (fieldNames.includes('Nationality')) {
+    //   if (!formData.nationality?.trim()) {
+    //     toast.error('Nationality is required');
+    //     setIsSubmitting(false);
+    //     return;
+    //   }
+    // }
 
     // Gender validation
-    if (fieldNames.includes('Gender')) {
-      if (!formData.gender?.trim()) {
-        toast.error('Gender is required');
-        setIsSubmitting(false);
-        return;
-      }
-    }
+    // if (fieldNames.includes('Gender')) {
+    //   if (!formData.gender?.trim()) {
+    //     toast.error('Gender is required');
+    //     setIsSubmitting(false);
+    //     return;
+    //   }
+    // }
 
     // Profile Image validation
-    if (fieldNames.includes('Profile Image')) {
-      if (!profileImage && !user?.profileImage) {
-        toast.error('Profile image is required');
-        setIsSubmitting(false);
-        return;
-      }
-    }
+    // if (fieldNames.includes('Profile Image')) {
+    //   if (!profileImage && !user?.profileImage) {
+    //     toast.error('Profile image is required');
+    //     setIsSubmitting(false);
+    //     return;
+    //   }
+    // }
 
     const formDataPayload: any = {
       email: formData.email || '',
@@ -520,7 +508,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <Input
                 label="Arabic First Name"
                 type="text"
-                required
+                // required
                 placeholder="Arabic First Name"
                 value={formData.arbFirstName || ''}
                 onChange={(e) => handleArabicFirstNameChange(e)}
@@ -538,7 +526,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <Input
                 label="Arabic Last Name"
                 type="text"
-                required
+                // required
                 placeholder="Arabic Last Name"
                 value={formData.arbLastName || ''}
                 onChange={(e) => handleArabicLastNameChange(e)}
@@ -696,7 +684,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           {fieldNames.includes('Phone Number') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
               <label className="block text-sm text-gray-500">
-                Phone Number *
+                Phone Number 
               </label>
               <PhoneInput
                 country="qa"
@@ -752,7 +740,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 onChange={(e) =>
                   handleInputChange('designation', e.target.value)
                 }
-                required
+                // required
                 className="text-gray-800"
               />
             </div>
@@ -763,7 +751,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <Input
                 label="QID"
                 type="text"
-                required
+                // required
                 placeholder="00123456789"
                 value={formData.qid || ''} // Ensure `qid` is added to the formData interface
                 onChange={(e) => handleInputChange('qid', e.target.value)}
@@ -786,7 +774,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 type="text"
                 placeholder="G61E74U52"
                 value={formData.passportNumber || ''}
-                required
+                // required
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
                 onChange={(e) =>
                   handleInputChange(
@@ -805,7 +793,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                 type="text"
                 placeholder="NovaLabs"
                 value={formData.affiliation || ''}
-                required
+                // required
                 className="w-full rounded-lg border border-gray-300 text-gray-700"
                 onChange={(e) =>
                   handleInputChange('affiliation', e.target.value)
@@ -820,7 +808,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               </label>
               <select
                 title="Nationality *"
-                required
+                // required
                 className="w-full rounded-lg border border-none bg-white text-gray-700"
                 onChange={(e) =>
                   handleInputChange('nationality', e.target.value)
@@ -844,7 +832,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <label className="block text-sm text-gray-500">Gender *</label>
               <select
                 title="Gender *"
-                required
+                // required
                 className="w-full rounded-lg border border-none bg-white text-gray-700"
                 onChange={(e) => handleInputChange('gender', e.target.value)}
                 value={formData.gender || ''}
@@ -862,7 +850,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           {fieldNames.includes('Profile Image') && (
             <div className="mt-4">
               <label className="block text-sm font-semibold text-gray-700">
-                Upload Photo *
+                Upload Photo
               </label>
               {user?.profileImage && !profileImage && (
                 <div className="mb-4 flex items-center gap-4">
