@@ -1,11 +1,12 @@
 'use client';
 import { Trash2, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import React, { useEffect } from 'react';
+import React from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { formatDate } from '@/utils/formateDate';
+import { useTournament } from '@/context/TournamentContext';
+import { useDeleteSupervisor } from '@/react-query/hooks/supervisor/useDeleteSupervisor';
 
 interface SupervisorDetailsProps {
   supervisor: any;
@@ -17,26 +18,25 @@ const SupervisorDetails = ({ supervisor, onClose }: SupervisorDetailsProps) => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const {
-    mutate: deleteUser,
-    isError: deleteError,
-    isSuccess: deleteSuccess
-  } = useDeleteAdminUser();
+  const { tournamentId } = useTournament();
 
-  const handleDeleteAdmin = () => {
-    deleteUser({ token, userId: supervisor.user_id });
-    onClose();
+  const { mutateAsync: deleteSupervisor } = useDeleteSupervisor({
+    token
+  });
+
+  const handleDeleteSupervisor = async () => {
+    try {
+      await deleteSupervisor({
+        supervisorId: Number(supervisor.user_id),
+        tournamentId: Number(tournamentId)
+      });
+      toast.success('Supervisor deleted successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      onClose();
+    }
   };
-
-  useEffect(() => {
-    if (deleteError) {
-      toast.error('Failed to delete admin.');
-    }
-
-    if (deleteSuccess) {
-      toast.success('Delete admin successfully.');
-    }
-  }, [deleteError, deleteSuccess]);
 
   return (
     <div className="h-[92vh]">
@@ -54,7 +54,7 @@ const SupervisorDetails = ({ supervisor, onClose }: SupervisorDetailsProps) => {
               <div className="flex gap-2">
                 <Trash2
                   className="size-4 cursor-pointer text-gray-500"
-                  onClick={handleDeleteAdmin}
+                  onClick={handleDeleteSupervisor}
                 />
               </div>
             )}

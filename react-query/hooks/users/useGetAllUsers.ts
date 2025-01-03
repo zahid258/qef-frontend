@@ -22,7 +22,7 @@ interface UseGetAllUsersOptions {
 export const useGetAllUsers = ({
   token,
   page = 1,
-  limit = 10,
+  limit = 50,
   search,
   tournamentId,
   roleCategoryId,

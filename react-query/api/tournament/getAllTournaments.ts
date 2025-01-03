@@ -29,6 +29,7 @@ export const getAllTournaments = async ({
   limit = 10,
   searchText,
   activeTab,
+  tournamentStatus
 }: {
   token: string;
   userId?: string;
@@ -38,6 +39,7 @@ export const getAllTournaments = async ({
   limit?: number;
   searchText?: string;
   activeTab?: string;
+  tournamentStatus?: string;
 }): Promise<ITournamentResponse> => {
   const modifiedStatus = status === 'Accepted' ? 'approved' : status;
   try {
@@ -45,7 +47,7 @@ export const getAllTournaments = async ({
       '/api/v1/tournaments',
       {
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token}`
         },
         params: {
           userId,
@@ -55,7 +57,8 @@ export const getAllTournaments = async ({
           limit,
           search: searchText,
           activeTab,
-        },
+          tournamentStatus
+        }
       }
     );
 

@@ -67,11 +67,7 @@ const AdminTable = ({
 
   const { tournamentId } = useTournament();
 
-  const {
-    mutate: deleteUser,
-    isError: deleteError,
-    isSuccess: deleteSuccess
-  } = useDeleteAdminUser();
+  const { mutateAsync: deleteUser } = useDeleteAdminUser();
 
   const { data: adminsNew, error } = useGetAllAdmins({
     token,
@@ -231,19 +227,14 @@ const AdminTable = ({
     }
   }, [inviteSuccess, inviteError]);
 
-  const handleDeleteAdmin = () => {
-    deleteUser({ token, userId: selectedUserId });
-  };
-
-  useEffect(() => {
-    if (deleteError) {
-      toast.error('Failed to delete admin.');
-    }
-
-    if (deleteSuccess) {
+  const handleDeleteAdmin = async () => {
+    try {
+      await deleteUser({ token, userId: selectedUserId });
       toast.success('Delete admin successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
     }
-  }, [deleteError, deleteSuccess]);
+  };
 
   return (
     <div>

@@ -26,8 +26,13 @@ export const verifyUserPassword = async (
     }
 
     return response.data;
-  } catch (error) {
-    console.error('Error verifying user password:', error);
-    throw new Error('Failed to verify user password');
+  } catch (error: any) {
+    // Check if the error is from the backend and contains a message
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    // If no message from the backend, throw a general error
+    throw new Error(error.message || 'Failed to verify user password');
   }
 };

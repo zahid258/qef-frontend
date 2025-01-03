@@ -2,7 +2,7 @@
 import { signOut, useSession } from 'next-auth/react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import LogoutModal from '@/components/modal/logout-modal';
 import Logo from '@/public/logo.svg';
@@ -21,6 +21,7 @@ const Header = ({ pageTitle }: HeaderProps) => {
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const role = user?.role;
+  const expires = session?.expires;
 
   const toggleLogoutModal = () => {
     setIsLogoutModalOpen((prev) => !prev);
@@ -31,11 +32,24 @@ const Header = ({ pageTitle }: HeaderProps) => {
     setIsLogoutModalOpen(false);
   };
 
-  const path = role === "Supervisor" 
-  ? '/supervisor' 
-  : role === "User" 
-  ? '/accreditation-portal' 
-  : '/portal';
+  const path =
+    role === 'Supervisor'
+      ? '/supervisor'
+      : role === 'User'
+      ? '/accreditation-portal'
+      : '/portal';
+
+  useEffect(() => {
+    if (expires) {
+      const expirationDate = new Date(expires);
+      const currentDate = new Date();
+
+      // Check if the session has expired
+      if (currentDate >= expirationDate) {
+        signOut({ callbackUrl: '/' }); // Log out the user if the session has expired
+      }
+    }
+  }, [expires]);
 
   return (
     <>

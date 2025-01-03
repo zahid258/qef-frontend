@@ -11,12 +11,18 @@ export const deleteAdminUser = async (
       }
     });
 
-    if (response.status === 200) {
-      return 'Admin user successfully deleted.';
-    } else {
-      throw new Error('Failed to delete user');
+    if (response.status !== 200) {
+      throw new Error(response.data.message || 'Failed to delete user');
     }
-  } catch (error) {
-    throw new Error((error as Error).message || 'Failed to delete admin user.');
+
+    return 'Admin user successfully deleted.';
+  } catch (error: any) {
+    // Check if the error is from the backend and contains a message
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    // If no message from the backend, throw a general error
+    throw new Error(error.message || 'Failed to delete user');
   }
 };

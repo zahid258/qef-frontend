@@ -312,7 +312,8 @@ const UserTable: React.FC<UserTableProps> = ({
   const handleCollectionStatusChange = async (user: IUser) => {
     if (role === 'Super Admin' || role === 'Admin') {
       try {
-        const accessZoneIds = user.accessZones?.map((zone) => zone.zone_id) || [];
+        const accessZoneIds =
+          user.accessZones?.map((zone) => zone.zone_id) || [];
 
         await updateUserProfile({
           userId: String(user.userId),
@@ -354,6 +355,15 @@ const UserTable: React.FC<UserTableProps> = ({
   const openVerifyIdentityModal = (userId: string) => {
     setSelectedUserId(userId);
     setIsVerifyModalOpen(true);
+  };
+
+  const handleDeleteUser = async () => {
+    try {
+      await deleteUser({ token, userId: +selectedUserId });
+      toast.success('Individual deleted successfully');
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
   };
 
   return (
@@ -634,14 +644,7 @@ const UserTable: React.FC<UserTableProps> = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Individual"
-        onDelete={async () => {
-          try {
-            await deleteUser({ token, userId: +selectedUserId });
-            toast.success('Individual deleted successfully');
-          } catch (error: any) {
-            toast.error(error?.message);
-          }
-        }}
+        onDelete={handleDeleteUser}
       />
       {isFloatingMenuVisible && (
         <FloatingMenuUser

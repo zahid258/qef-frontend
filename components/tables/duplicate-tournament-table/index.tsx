@@ -1,6 +1,13 @@
 'use client';
 
-import { Search, X } from 'lucide-react';
+import {
+  ChevronFirst,
+  ChevronLast,
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  X
+} from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { useEffect, useRef, useState } from 'react';
 import { CustomUser } from '@/auth.config';
@@ -15,7 +22,7 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
   const [selectedRow, setSelectedRow] = useState<any>(null);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
   const [pageSize] = useState(10);
-  const [currentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -33,6 +40,8 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
     limit: pageSize,
     searchText: debouncedSearchText
   });
+
+  const totalPages = data?.totalPages || 0;
 
   const handleRowClick = (row: any) => {
     setSelectedRow(row.tournament_id);
@@ -63,9 +72,58 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
     };
   }, [searchText]);
 
+  const handlePrevPage = () => {
+    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
+  };
+
   return (
     <div className="min-w-screen flex flex-col  items-end  rounded-xl bg-charcoal p-4">
       <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-1">
+          <button
+            onClick={() => setCurrentPage(1)}
+            disabled={currentPage === 1}
+            className={`rounded-full text-gray-600 ${
+              currentPage === 1 ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronFirst className="size-5" />
+          </button>
+          <button
+            onClick={handlePrevPage}
+            disabled={currentPage === 1}
+            className={`rounded-full text-gray-600 ${
+              currentPage === 1 ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronLeft className="size-5" />
+          </button>
+          <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
+            {currentPage}
+          </div>
+          <button
+            onClick={handleNextPage}
+            disabled={currentPage === totalPages}
+            className={`rounded-full text-gray-600 ${
+              currentPage === totalPages ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronRight className="size-5" />
+          </button>
+          <button
+            onClick={() => setCurrentPage(totalPages)}
+            disabled={currentPage === totalPages}
+            className={`rounded-full text-gray-600 ${
+              currentPage === totalPages ? 'opacity-50' : ''
+            }`}
+          >
+            <ChevronLast className="size-5" />
+          </button>
+        </div>
         {searchActive && (
           <input
             ref={searchInputRef}

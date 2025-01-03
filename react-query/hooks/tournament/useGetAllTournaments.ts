@@ -1,5 +1,6 @@
 import { useQuery, UseQueryResult } from '@tanstack/react-query';
 import { getAllTournaments } from '@/react-query/api/tournament/getAllTournaments';
+import { Tournament } from '../../../constants/dashboard';
 
 interface Tournament {
   tournament_id: number;
@@ -30,7 +31,8 @@ export const useGetAllTournaments = ({
   limit = 10,
   searchText,
   activeTab,
-  shouldFetch = true
+  shouldFetch = true,
+  tournamentStatus
 }: {
   token: string;
   userId?: string;
@@ -41,9 +43,18 @@ export const useGetAllTournaments = ({
   searchText?: string;
   activeTab?: string;
   shouldFetch?: boolean;
+  tournamentStatus?: string;
 }): UseQueryResult<ITournamentResponse, Error> => {
   return useQuery<ITournamentResponse, Error>({
-    queryKey: ['tournaments', status, page, limit, searchText, activeTab],
+    queryKey: [
+      'tournaments',
+      status,
+      page,
+      limit,
+      searchText,
+      activeTab,
+      tournamentStatus
+    ],
     queryFn: () =>
       getAllTournaments({
         token,
@@ -53,7 +64,8 @@ export const useGetAllTournaments = ({
         page,
         limit,
         searchText,
-        activeTab
+        activeTab,
+        tournamentStatus
       }),
     enabled: !!token && shouldFetch,
     staleTime: 0,
