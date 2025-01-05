@@ -8,11 +8,11 @@ export const getAdminUsers = async (
   try {
     const response = await fetcher.get<IAdminUserResponse>('/api/v1/admin', {
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${token}`
       },
       params: {
-        tournamentId, 
-      },
+        tournamentId
+      }
     });
 
     if (response.status !== 200) {

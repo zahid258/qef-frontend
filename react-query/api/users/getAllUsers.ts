@@ -4,7 +4,7 @@ import { IUsersResponse } from '@/interface/users/getUsers';
 export const getAllUsers = async (
   token: string,
   page: number = 1,
-  limit: number = 10,
+  limit: number = 50,
   search: string = '',
   tournamentId?: string,
   roleCategoryId?: string,

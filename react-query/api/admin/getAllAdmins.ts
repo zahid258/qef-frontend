@@ -41,8 +41,13 @@ export const getAllAdmins = async (
       },
       ok: response.data.ok
     };
-  } catch (error) {
-    console.error('Error fetching admins:', error);
-    throw new Error('Failed to fetch admins');
+  } catch (error: any) {
+    // Check if the error is from the backend and contains a message
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    // If no message from the backend, throw a general error
+    throw new Error(error.message || 'Failed to fetch admins');
   }
 };

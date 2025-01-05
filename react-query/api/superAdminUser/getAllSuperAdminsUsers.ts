@@ -19,8 +19,13 @@ export const getSuperAdminUsers = async (
     }
 
     return response.data;
-  } catch (error) {
-    console.error('Error fetching super admin users:', error);
-    throw new Error('Failed to fetch super admin users');
+  } catch (error: any) {
+    // Check if the error is from the backend and contains a message
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    // If no message from the backend, throw a general error
+    throw new Error(error.message || 'Failed to fetch super admin users');
   }
 };

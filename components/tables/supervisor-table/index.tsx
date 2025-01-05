@@ -71,39 +71,32 @@ const SupervisorTable = ({
   const { data } = useGetAllTournaments({
     token,
     userId,
-    role
+    role,
+    page: currentPage,
+    limit: 10,
+    searchText: '',
+    tournamentStatus: activeTab
   });
 
-  const pageSize = 10;
+  const totalPages = data?.totalPages || 0;
 
-  const filteredTournaments =
-    data?.tournaments.filter((tournament) => {
-      if (activeTab === 'All Tournaments') {
-        return true;
-      } else if (activeTab.toLowerCase() === 'active') {
-        return tournament.status.toLowerCase() === 'active';
-      } else if (activeTab.toLowerCase() === 'inactive') {
-        return tournament.status.toLowerCase() === 'disabled';
-      }
-      return false;
-    }) || [];
-
-  const totalPages = activeUser
-    ? Math.ceil(activeUser.length / pageSize)
-    : Math.ceil(filteredTournaments.length / pageSize);
+  const tournaments = data?.tournaments || [];
 
   const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage(currentPage - 1);
+    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
 
   const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage(currentPage + 1);
+    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
 
-  const tournamentsToDisplay = filteredTournaments.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
+  const handleFirstPage = () => {
+    setCurrentPage(1);
+  };
+
+  const handleLastPage = () => {
+    setCurrentPage(totalPages);
+  };
 
   return (
     <div className="min-h-screen rounded-xl border bg-charcoal p-5">
@@ -111,7 +104,7 @@ const SupervisorTable = ({
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-1">
           <button
-            onClick={() => setCurrentPage(1)}
+            onClick={handleFirstPage}
             disabled={currentPage === 1}
             className={`rounded-full text-gray-600 ${
               currentPage === 1 ? 'opacity-50' : ''
@@ -141,7 +134,7 @@ const SupervisorTable = ({
             <ChevronRight className="size-5" />
           </button>
           <button
-            onClick={() => setCurrentPage(totalPages)}
+            onClick={handleLastPage}
             disabled={currentPage === totalPages}
             className={`rounded-full text-gray-600 ${
               currentPage === totalPages ? 'opacity-50' : ''
@@ -151,11 +144,7 @@ const SupervisorTable = ({
           </button>
         </div>
         <p className="text-black">
-          {currentPage} -{' '}
-          {totalPages && tournamentsToDisplay?.length > 0
-            ? tournamentsToDisplay?.length
-            : activeUser?.length}{' '}
-          of {totalPages || 0}
+          {currentPage} - {totalPages}
         </p>
       </div>
 
@@ -229,14 +218,14 @@ const SupervisorTable = ({
                 </tr>
               );
             })
-          ) : tournamentsToDisplay?.length === 0 ? (
+          ) : tournaments?.length === 0 ? (
             <tr>
               <td colSpan={6} className="p-4 text-center text-black50">
                 No tournament Found.
               </td>
             </tr>
           ) : (
-            tournamentsToDisplay?.map((tournament) => {
+            tournaments?.map((tournament) => {
               const isSelected = selectedRow === tournament.tournament_id;
               return (
                 <tr

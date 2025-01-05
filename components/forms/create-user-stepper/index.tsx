@@ -182,20 +182,20 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     }
 
     // Validate Arabic First Name
-    if (fieldNames.includes('Arabic First Name')) {
-      if (!arabicFirstName?.trim()) {
-        toast.error('Arabic first name is required');
-        return;
-      }
-    }
+    // if (fieldNames.includes('Arabic First Name')) {
+    //   if (!arabicFirstName?.trim()) {
+    //     toast.error('Arabic first name is required');
+    //     return;
+    //   }
+    // }
 
     // Validate Arabic Last Name
-    if (fieldNames.includes('Arabic Last Name')) {
-      if (!arabicLastName?.trim()) {
-        toast.error('Arabic last name is required');
-        return;
-      }
-    }
+    // if (fieldNames.includes('Arabic Last Name')) {
+    //   if (!arabicLastName?.trim()) {
+    //     toast.error('Arabic last name is required');
+    //     return;
+    //   }
+    // }
 
     // Validate Email Address
     if (fieldNames.includes('Email Address')) {
@@ -212,49 +212,40 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
     // Validate QID
     if (fieldNames.includes('QID')) {
-      if (!qid?.trim()) {
-        toast.error('QID number is required');
-        return;
-      }
-
-      if (!validateQidNumber(qid.trim())) {
-        toast.error('QID number must be exactly 11 digits.');
-        return;
+      if (qid?.trim()) {
+        if (!validateQidNumber(qid.trim())) {
+          toast.error('QID number must be exactly 11 digits.');
+          return;
+        }
       }
     }
 
     // Validate Passport Number
     if (fieldNames.includes('Passport Number')) {
-      if (!passport?.trim()) {
-        toast.error('Passport number is required');
-        return;
-      }
-
-      if (!validatePassportNumber(passport.trim())) {
-        toast.error('Passport number must be 6-9 alphanumeric characters.');
-        return;
+      if (passport?.trim()) {
+        if (!validatePassportNumber(passport.trim())) {
+          toast.error('Passport number must be 6-9 alphanumeric characters.');
+          return;
+        }
       }
     }
 
     // Validate Phone Number
     if (fieldNames.includes('Phone Number')) {
-      if (!phoneNumber?.trim()) {
-        toast.error('Phone number is required');
-        return;
-      }
+      if (phoneNumber?.trim()) {
+        if (phoneNumber.startsWith('974')) {
+          if (!validatePhoneNumber(phoneNumber)) {
+            toast.error('Please enter a valid phone number');
+            return;
+          }
+        } else {
+          const num = String(phoneNumber.trim());
+          const checkCountrycode = countryPhoneNumberLengths(num);
 
-      if (phoneNumber.startsWith('974')) {
-        if (!validatePhoneNumber(phoneNumber)) {
-          toast.error('Please enter a valid phone number');
-          return;
-        }
-      } else {
-        const num = String(phoneNumber.trim());
-        const checkCountrycode = countryPhoneNumberLengths(num);
-
-        if (checkCountrycode) {
-          toast.error(`${checkCountrycode}`);
-          return;
+          if (checkCountrycode) {
+            toast.error(`${checkCountrycode}`);
+            return;
+          }
         }
       }
     }
@@ -268,44 +259,44 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     }
 
     // Validate Affiliation
-    if (fieldNames.includes('Affiliation')) {
-      if (!affiliation?.trim()) {
-        toast.error('Affiliation is required');
-        return;
-      }
-    }
+    // if (fieldNames.includes('Affiliation')) {
+    //   if (!affiliation?.trim()) {
+    //     toast.error('Affiliation is required');
+    //     return;
+    //   }
+    // }
 
     // Validate Designation
-    if (fieldNames.includes('Designation')) {
-      if (!designation?.trim()) {
-        toast.error('Designation is required');
-        return;
-      }
-    }
+    // if (fieldNames.includes('Designation')) {
+    //   if (!designation?.trim()) {
+    //     toast.error('Designation is required');
+    //     return;
+    //   }
+    // }
 
     // Validate Nationality
-    if (fieldNames.includes('Nationality')) {
-      if (!nationality?.trim()) {
-        toast.error('Nationality is required');
-        return;
-      }
-    }
+    // if (fieldNames.includes('Nationality')) {
+    //   if (!nationality?.trim()) {
+    //     toast.error('Nationality is required');
+    //     return;
+    //   }
+    // }
 
     // Validate Gender
-    if (fieldNames.includes('Gender')) {
-      if (!gender?.trim()) {
-        toast.error('Gender is required');
-        return;
-      }
-    }
+    // if (fieldNames.includes('Gender')) {
+    //   if (!gender?.trim()) {
+    //     toast.error('Gender is required');
+    //     return;
+    //   }
+    // }
 
     // Validate Profile Image
-    if (fieldNames.includes('Profile Image')) {
-      if (!profileImage) {
-        toast.error('Profile image is required');
-        return;
-      }
-    }
+    // if (fieldNames.includes('Profile Image')) {
+    //   if (!profileImage) {
+    //     toast.error('Profile image is required');
+    //     return;
+    //   }
+    // }
 
     try {
       await registerUser({
@@ -671,7 +662,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <Input
                       label="Arabic First Name"
                       type="text"
-                      required
+                      // required
                       placeholder="Arabic First Name"
                       value={arabicFirstName || ''}
                       onChange={(e) => handleArabicFirstNameChange(e)}
@@ -691,7 +682,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <Input
                       label="Arabic Last Name"
                       type="text"
-                      required
+                      // required
                       placeholder="Arabic Last Name"
                       value={arabicLastName || ''}
                       onChange={(e) => handleArabicLastNameChange(e)}
@@ -845,7 +836,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 {fieldNames.includes('Phone Number') && (
                   <div className="mb-2 rounded-lg bg-white px-3 py-2">
                     <label className="block text-sm text-gray-500">
-                      Phone Number *
+                      Phone Number
                     </label>
                     <PhoneInput
                       country="qa"
@@ -899,7 +890,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       label="QID No."
                       type="text"
                       placeholder="00123456789"
-                      required
+                      // required
                       value={qid}
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       onChange={(e) => setQid(e.target.value.toUpperCase())}
@@ -913,7 +904,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       label="Passport No"
                       type="text"
                       placeholder="G61E74U52"
-                      required
+                      // required
                       value={passport}
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       onChange={(e) =>
@@ -929,7 +920,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       label="Affiliation"
                       type="text"
                       placeholder="NovaLabs"
-                      required
+                      // required
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       onChange={(e) => setAffiliation(e.target.value)}
                     />
@@ -941,7 +932,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                       label="Designation"
                       type="text"
                       placeholder="Senior IT Technician"
-                      required
+                      // required
                       className="w-full rounded-lg border border-gray-300 text-gray-700"
                       onChange={(e) => setDesignation(e.target.value)}
                     />
@@ -950,7 +941,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 {fieldNames.includes('Nationality') && (
                   <div className="mb-2 rounded-lg bg-white px-3 py-2">
                     <label className="block text-sm text-gray-500">
-                      Nationality *
+                      Nationality
                     </label>
                     <select
                       title="Nationality"
@@ -974,7 +965,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 {fieldNames.includes('Gender') && (
                   <div className="mb-2 rounded-lg bg-white px-3 py-2">
                     <label className="block text-sm text-gray-500">
-                      Gender *
+                      Gender
                     </label>
                     <select
                       title="Gender"
@@ -995,7 +986,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
                 <div className="mt-4">
                   <label className="block text-sm font-semibold text-gray-700">
-                    Upload Photo *
+                    Upload Photo
                   </label>
                   <div
                     className="flex items-center justify-center rounded-lg border-2 border-dashed p-4"

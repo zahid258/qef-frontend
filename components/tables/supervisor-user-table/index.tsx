@@ -82,7 +82,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   const token = user?.token;
   const role = user?.role;
 
-  const { mutate: deleteUser } = useDeleteAdminUser();
+  const { mutateAsync: deleteUser } = useDeleteAdminUser();
 
   const { mutateAsync: updateAdminStatus, isPending } =
     useEnableDisableAdminUser({
@@ -347,6 +347,15 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     }
   };
 
+  const handleDeleteUser = async () => {
+    try {
+      await deleteUser({ token, userId: +selectedUserId });
+      toast.success('Individual deleted successfully');
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  };
+
   return (
     <>
       <div className=" min-h-[79vh] rounded-xl  bg-charcoal">
@@ -564,10 +573,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Individual"
-        onDelete={() => {
-          deleteUser({ token, userId: +selectedUserId });
-          toast.success('Individual deleted successfully');
-        }}
+        onDelete={handleDeleteUser}
       />
       {isFloatingMenuVisible && (
         <FloatingMenuUserRequest
