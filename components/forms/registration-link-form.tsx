@@ -314,7 +314,7 @@ export default function RegistrationForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto w-full max-w-lg space-y-6 overflow-y-scroll rounded-lg bg-white/60 p-8 shadow-lg backdrop-blur-lg"
+      className="mx-auto w-full max-w-lg space-y-6 overflow-y-scroll rounded-lg bg-white/60 px-3 py-8 shadow-lg backdrop-blur-lg md:px-8"
       style={{ maxHeight: '80vh' }}
     >
       <div className="flex items-center justify-start gap-x-4">
