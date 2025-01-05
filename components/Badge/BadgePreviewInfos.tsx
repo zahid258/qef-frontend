@@ -9,13 +9,18 @@ type Props = {
 
 type StyledProps = {
   $main_gap?: string;
-  $image_footer_height?: string;
   $info_gap?: string;
   $fontSize?: string;
+  $hasMore?: boolean;
 };
 
 const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
-  const defaultInfo = ['Full Name', 'Designation', 'Role Category', 'Sub-Role Category'];
+  const defaultInfo = [
+    'Full Name',
+    'Designation',
+    'Role Category',
+    'Sub-Role Category'
+  ];
   const info = infoList || defaultInfo;
 
   const [nameInfo, ...restInfo] = info;
@@ -24,11 +29,16 @@ const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
 
   // Filter out "Unassigned role" and "Unassigned subrole"
   const filteredRestInfo = restInfo.filter(
-    (field: string) => field !== 'Unassigned role' && field !== 'Unassigned subrole'
+    (field: string) =>
+      field !== 'Unassigned role' && field !== 'Unassigned subrole'
   );
 
   return (
-    <InfoWrapper $info_gap={otherSize.info_gap} $main_gap={otherSize.main_gap}>
+    <InfoWrapper
+      $info_gap={otherSize.info_gap}
+      $main_gap={otherSize.main_gap}
+      $hasMore={filteredRestInfo?.length > 2}
+    >
       {displayName.map((namePart: string, index: number) => (
         <InfoText key={index} $fontSize={textSize.info_title}>
           {namePart}
@@ -46,7 +56,8 @@ const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
 const InfoWrapper = styled.div<StyledProps>`
   display: flex;
   flex-direction: column;
-  gap: ${(props) => props.$info_gap};
+  gap: ${(props) =>
+    props?.$hasMore ? `calc(${props.$info_gap} - 1%)` : props.$info_gap};
   justify-content: flex-start;
   width: calc(60% - ${(props) => props.$main_gap} / 2);
   max-height: 100%;
@@ -56,6 +67,7 @@ const InfoText = styled.p<StyledProps>`
   color: #881439;
   font-weight: bold;
   font-size: ${(props) => props.$fontSize};
+  line-height: 1.3;
 `;
 
 export default BadgePreviewInfos;
