@@ -12,10 +12,17 @@ export const countryPhoneNumberLengths = (phoneNumber: string): any => {
     '39': '10', // Italy
     '40': '10', // Romania
     '44': '10', // United Kingdom
+    '45': '8',  // Denmark
+    '46': '10', // Sweden
+    '47': '8',  // Norway
     '48': '9', // Poland
     '49': '10', // Germany
+    '51': '9',  // Peru
     '52': '10', // Mexico
     '54': '10', // Argentina
+    '55': '11', // Brazil
+    '58': '10', // Venezuela
+    '60': '10', // Malaysia
     '61': '9', // Australia
     '62': '10', // Indonesia
     '63': '10', // Philippines
@@ -28,15 +35,15 @@ export const countryPhoneNumberLengths = (phoneNumber: string): any => {
     '86': '11', // China
     '90': '10', // Turkey
     '91': '10', // India
-    '92': '12', // Pakistan
+    '92': '10', // Pakistan
     '93': '9', // Afghanistan
-    '94': '10', // Sri Lanka
+    '94': '9', // Sri Lanka
     '95': '10', // Myanmar
     '98': '10', // Iran
     '212': '9', // Morocco
     '213': '9', // Algeria
     '216': '8', // Tunisia
-    '218': '10', // Libya
+    '218': '9', // Libya
     '220': '8', // Gambia
     '221': '9', // Senegal
     '222': '8', // Mauritania
@@ -54,7 +61,7 @@ export const countryPhoneNumberLengths = (phoneNumber: string): any => {
     '234': '10', // Nigeria
     '235': '8', // Chad
     '236': '8', // Central African Republic
-    '237': '8', // Cameroon
+    '237': '9', // Cameroon
     '238': '7', // Cape Verde
     '239': '7', // Sao Tome and Principe
     '240': '9', // Equatorial Guinea
@@ -68,7 +75,7 @@ export const countryPhoneNumberLengths = (phoneNumber: string): any => {
     '250': '9', // Rwanda
     '251': '9', // Ethiopia
     '252': '9', // Somalia
-    '253': '9', // Djibouti
+    '253': '8', // Djibouti
     '254': '10', // Kenya
     '255': '10', // Tanzania
     '256': '10', // Uganda
@@ -84,7 +91,7 @@ export const countryPhoneNumberLengths = (phoneNumber: string): any => {
     '267': '7', // Botswana
     '268': '8', // Eswatini
     '269': '7', // Comoros
-    '291': '9', // Eritrea
+    '291': '7', // Eritrea
     '298': '6', // Faroe Islands
     '299': '6', // Greenland
     '350': '8', // Gibraltar
@@ -152,36 +159,29 @@ export const countryPhoneNumberLengths = (phoneNumber: string): any => {
     '43': '10', // Austria
     '501': '7', // Belize
     '591': '8', // Bolivia
-    '55': '11', // Brazil
     '246': '7', // British Indian Ocean Territory
     '673': '7', // Brunei
     '599': '7', // Curaçao
-    '45': '8', // Denmark
     '688': '6', // Tuvalu
-    '58': '10', // Venezuela
     '678': '7', // Vanuatu
     '598': '8', // Uruguay
     '676': '5', // Tonga
     '670': '7', // Timor-Leste
     '41': '9', // Switzerland
-    '46': '10', // Sweden
     '597': '7', // Suriname
     '211': '9', // South Sudan
     '677': '7', // Solomon Islands
     '685': '7', // Samoa
     '7': '10', // Russia
-    '51': '9', // Peru
     '595': '9', // Paraguay
     '675': '8', // Papua New Guinea
     '507': '8', // Panama
     '680': '7', // Palau
-    '47': '8', // Norway
     '687': '6', // New Caledonia
     '674': '7', // Nauru
     '691': '7', // Micronesia
     '596': '9', // Martinique
     '692': '7', // Marshall Islands
-    '60': '10', // Malaysia
     '686': '8', // Kiribati
     '503': '8', // El Salvador
     '679': '7', // Fiji
@@ -192,7 +192,15 @@ export const countryPhoneNumberLengths = (phoneNumber: string): any => {
     '592': '7', // Guyana
     '509': '8', // Haiti
     '504': '8', // Honduras
-    '36': '9' // Hungary
+    '36': '9', // Hungary
+    '53': '8', // Cuba
+    '56': '9', // Chile
+    '57': '10', // Colombia (mobile format often 10)
+    '290': '5', // Saint Helena
+    '500': '5', // Falkland Islands
+    '506': '8', // Costa Rica
+    '508': '6', // Saint Pierre and Miquelon
+    '593': '9', // Ecuador
   };
 
   const countryCode = Object.keys(countryCodeMapping).find((code) =>
@@ -204,6 +212,9 @@ export const countryPhoneNumberLengths = (phoneNumber: string): any => {
   }
 
   const expectedLength = parseInt(countryCodeMapping[countryCode], 10);
+
+  phoneNumber = phoneNumber.slice(countryCode.length);
+
   const actualLength = phoneNumber.length;
 
   if (actualLength !== expectedLength) {
