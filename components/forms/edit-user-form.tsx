@@ -160,10 +160,12 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
     // Email Address validation
     if (fieldNames.includes('Email Address')) {
-      if (!formData.email || !validateEmail(formData.email.trim())) {
-        toast.error('Invalid email address.');
-        setIsSubmitting(false);
-        return;
+      if (formData.email) {
+        if (!validateEmail(formData.email.trim())) {
+          toast.error('Invalid email address.');
+          setIsSubmitting(false);
+          return;
+        }
       }
     }
 
@@ -456,52 +458,42 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* First Name */}
-            {fieldNames.includes('First Name') && (
-              <div className="relative">
-                <Input
-                  label="English First Name"
-                  type="text"
-                  required
-                  placeholder="First Name"
-                  value={formData.firstName || ''}
-                  onChange={(e) =>
-                    handleInputChange('firstName', e.target.value)
-                  }
-                  className="text-gray-800"
-                  onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
-                    e.preventDefault();
-                    toast.error('First name is required');
-                  }}
-                />
-                <p className="mt-1 text-xs text-gray-500">
-                  As per QID/Passport
-                </p>
-              </div>
-            )}
+
+            <div className="relative">
+              <Input
+                label="English First Name"
+                type="text"
+                required
+                placeholder="First Name"
+                value={formData.firstName || ''}
+                onChange={(e) => handleInputChange('firstName', e.target.value)}
+                className="text-gray-800"
+                onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                  e.preventDefault();
+                  toast.error('First name is required');
+                }}
+              />
+              <p className="mt-1 text-xs text-gray-500">As per QID/Passport</p>
+            </div>
 
             {/* Last Name */}
-            {fieldNames.includes('Last Name') && (
-              <div className="relative">
-                <Input
-                  label="English Last Name"
-                  type="text"
-                  required
-                  placeholder="Last Name"
-                  value={formData.lastName || ''}
-                  onChange={(e) =>
-                    handleInputChange('lastName', e.target.value)
-                  }
-                  className="text-gray-800"
-                  onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
-                    e.preventDefault();
-                    toast.error('Last name is required');
-                  }}
-                />
-                <p className="mt-1 text-xs text-gray-500">
-                  As per QID/Passport
-                </p>
-              </div>
-            )}
+
+            <div className="relative">
+              <Input
+                label="English Last Name"
+                type="text"
+                required
+                placeholder="Last Name"
+                value={formData.lastName || ''}
+                onChange={(e) => handleInputChange('lastName', e.target.value)}
+                className="text-gray-800"
+                onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                  e.preventDefault();
+                  toast.error('Last name is required');
+                }}
+              />
+              <p className="mt-1 text-xs text-gray-500">As per QID/Passport</p>
+            </div>
           </div>
           {fieldNames.includes('Arabic First Name') && (
             <div className="relative">
@@ -684,7 +676,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           {fieldNames.includes('Phone Number') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
               <label className="block text-sm text-gray-500">
-                Phone Number 
+                Phone Number
               </label>
               <PhoneInput
                 country="qa"
