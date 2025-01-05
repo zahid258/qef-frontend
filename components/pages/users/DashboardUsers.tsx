@@ -6,7 +6,6 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@radix-ui/react-dropdown-menu';
-
 import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
@@ -157,6 +156,14 @@ const DashboardUsers = () => {
       badgeStatus: 'All'
     });
   };
+
+  const { data: userData } = useGetUserById({
+    token,
+    userId: String(selectedUser?.userId),
+    tournamentId: String(tournamentId)
+  });
+
+  const userDetails = userData?.user;
 
   const handleUserUpdate = (updatedUser: IUser) => {
     setSelectedUser(updatedUser);
@@ -426,9 +433,9 @@ const DashboardUsers = () => {
               onClose={() => setEditingUser(null)}
               onUpdate={handleUserUpdate}
             />
-          ) : selectedUser && openBadge === false ? (
+          ) : userDetails && openBadge === false ? (
             <UserDetails
-              user={selectedUser}
+              user={userDetails}
               onClose={() => setSelectedUser(null)}
               onUpdate={handleUserUpdate}
               onEditUser={handleEditUser}
