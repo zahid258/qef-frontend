@@ -1,6 +1,7 @@
 'use client';
 import { ChevronLeft } from 'lucide-react';
 import { useState } from 'react';
+import { useSession } from 'next-auth/react';
 import EditUserForm from '@/components/forms/edit-user-form';
 import BaseLayout from '@/components/layout/BaseLayout';
 import SupervisorAddSubRoleCategories from '@/components/supervisor-add-sub-role-categories';
@@ -15,6 +16,8 @@ import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { supervisorTabs } from '@/constants/tabs';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
+import { CustomUser } from '@/auth.config';
+import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 
 const SupervisorProfile = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
@@ -27,10 +30,14 @@ const SupervisorProfile = () => {
   const [printBadgeModal] = useState();
   const [categoryDetails, setCategoryDetails] = useState<any>({});
   const [userPreview, setIsUserPreview] = useState(false);
-  const [userDetail, setIsUserDetail] = useState();
+  const [userDetail, setIsUserDetail] = useState<IUser>();
   const [editPreview, setIsEditPreview] = useState(false);
   const [editUserDetail, setIsEditUserDetail] = useState<IUser | null>(null);
-  const { officialFullName } = useTournament();
+  const { officialFullName, tournamentId } = useTournament();
+
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
 
   // subRole Category
   const subRoleCategoryModal = (tournament: any) => {
@@ -45,6 +52,14 @@ const SupervisorProfile = () => {
     setStatus(false);
     setInviteUser(false);
   };
+
+  const { data } = useGetUserById({
+    token,
+    userId: String(userDetail?.userId),
+    tournamentId: String(tournamentId)
+  });
+
+  const user = data?.user;
 
   // Add user logic
   const AddUser = (details: any) => {
@@ -75,7 +90,8 @@ const SupervisorProfile = () => {
     setIsUserPreview(false);
   };
 
-  const isRightSideOpen = status || inviteUser || registrationStatus || userPreview || editPreview;
+  const isRightSideOpen =
+    status || inviteUser || registrationStatus || userPreview || editPreview;
   return (
     <BaseLayout
       title={
@@ -176,9 +192,9 @@ const SupervisorProfile = () => {
                 categoryDetails={categoryDetails}
               />
             )}
-            {userPreview && (
+            {userPreview && user && (
               <UserDetails
-                user={userDetail}
+                user={user}
                 onClose={() => {
                   setIsUserPreview(false);
                   setInviteUser(true);

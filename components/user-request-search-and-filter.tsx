@@ -20,8 +20,9 @@ import Filter from '@/public/filter.svg';
 import { ISubRoleCategory } from '@/react-query/api/roleCategories/allRoleCategories';
 import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
-import CreateUserStepper from './forms/create-user-stepper';
+import { useGetUserById } from '@/react-query/hooks/users/useGetUserById';
 import UserRequestTable from './tables/user-request-table';
+import Spinner from './spinner';
 
 interface Filters {
   roleCategory: string;
@@ -70,6 +71,14 @@ const UserRequestSearchAndFilter = () => {
     setEditingUser(null);
     setShowNewUserModal(false);
   };
+
+  const { data } = useGetUserById({
+    token,
+    userId: String(selectedUser?.userId),
+    tournamentId: String(tournamentId)
+  });
+
+  const userDetails = data?.user;
 
   const handleApplyFilters = () => {
     setIsFilterOpen(false);
@@ -334,16 +343,16 @@ const UserRequestSearchAndFilter = () => {
               onClose={() => setEditingUser(null)}
               onUpdate={handleUserUpdate}
             />
-          ) : selectedUser ? (
+          ) : userDetails ? (
             <UserDetails
               requestUser={true}
-              user={selectedUser}
+              user={userDetails}
               onClose={() => setSelectedUser(null)}
               onUpdate={handleUserUpdate}
               onEditUser={handleEditUser}
             />
           ) : (
-            <CreateUserStepper onClose={() => setShowNewUserModal(false)} />
+            <Spinner />
           )}
         </div>
       )}
