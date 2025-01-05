@@ -41,11 +41,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         />
         <label
           className={cn(
-            'absolute px-4 top-1 text-sm text-gray-500 transition-all flex justify-between w-full ',
-           
+            'absolute top-1 flex w-full justify-between px-4 text-xs text-gray-500 transition-all md:text-sm '
           )}
         >
-          <span>{label} <span className=' text-red-500'>{required &&  "*"}</span></span>
+          <span>
+            {label} <span className=" text-red-500">{required && '*'}</span>
+          </span>
           <span>{arabicLabel}</span>
         </label>
       </div>
