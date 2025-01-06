@@ -24,9 +24,9 @@ import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
+import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
 
 interface Filters {
   roleCategory: string;
@@ -130,10 +130,9 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   // Fetch users using the custom hook with memoized params
   const { data } = useGetAllUsers(userQueryParams);
 
-  const { mutateAsync: updateAdminStatus, isPending } =
-    useEnableDisableAdminUser({
-      token
-    });
+  const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({
+    token
+  });
 
   // Handle pagination
   const totalPages = data?.totalPages || 0;
@@ -247,7 +246,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         return;
       }
 
-      await handleRejectUser(userId);
+      await handleRejectUser(userId, userDetails?.subRoleCategoryId as string);
       setRejActionModalOpen(false);
       setRejectModalOpen(false);
       handleCloseFloatingMenu();
@@ -262,7 +261,10 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           return;
         }
 
-        await handleRejectUser(userId);
+        await handleRejectUser(
+          userId,
+          userDetails?.subRoleCategoryId as string
+        );
       }
       toast.success('People rejected successfully.');
       setRejActionModalOpen(false);
@@ -273,7 +275,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
 
   const handleAcceptUser = async (userId: Key, subRoleCategoryId: string) => {
     try {
-      await updateAdminStatus({
+      await updateUserStatus({
         userId: +userId,
         status: 'approved',
         rejectedReason: '',
@@ -286,11 +288,12 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     }
   };
 
-  const handleRejectUser = async (userId: Key) => {
-    await updateAdminStatus({
+  const handleRejectUser = async (userId: Key, subRoleCategoryId: string) => {
+    await updateUserStatus({
       userId: +userId,
       status: 'rejected',
-      rejectedReason: selectedReason
+      rejectedReason: selectedReason,
+      subRoleCategoryId: +subRoleCategoryId
     });
     toast.success('Individual rejected successfully.');
   };

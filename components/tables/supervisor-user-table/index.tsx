@@ -24,8 +24,8 @@ import Disable from '@/public/lock-slash.svg';
 import personalCard from '@/public/personalcardIcon.svg';
 import profileCard from '@/public/profileIcon.svg';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
+import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
 
 interface UserTableProps {
   searchText: string;
@@ -84,10 +84,9 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
 
   const { mutateAsync: deleteUser } = useDeleteAdminUser();
 
-  const { mutateAsync: updateAdminStatus, isPending } =
-    useEnableDisableAdminUser({
-      token
-    });
+  const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({
+    token
+  });
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -248,7 +247,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         return;
       }
 
-      await handleRejectUser(userId);
+      await handleRejectUser(userId, userDetails?.subRoleCategoryId as string);
       setRejActionModalOpen(false);
       setRejectModalOpen(false);
       handleCloseFloatingMenu();
@@ -263,7 +262,10 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
           return;
         }
 
-        await handleRejectUser(userId);
+        await handleRejectUser(
+          userId,
+          userDetails?.subRoleCategoryId as string
+        );
       }
       toast.success('People rejected successfully.');
       setRejActionModalOpen(false);
@@ -274,7 +276,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
 
   const handleAcceptUser = async (userId: Key, subRoleCategoryId: string) => {
     try {
-      await updateAdminStatus({
+      await updateUserStatus({
         userId: +userId,
         status: 'approved',
         rejectedReason: '',
@@ -287,11 +289,12 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     }
   };
 
-  const handleRejectUser = async (userId: Key) => {
-    await updateAdminStatus({
+  const handleRejectUser = async (userId: Key, subRoleCategoryId: string) => {
+    await updateUserStatus({
       userId: +userId,
       status: 'rejected',
-      rejectedReason: selectedReason
+      rejectedReason: selectedReason,
+      subRoleCategoryId: +subRoleCategoryId
     });
     toast.success('Individual rejected successfully.');
   };
@@ -312,7 +315,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     }
 
     try {
-      await updateAdminStatus({
+      await updateUserStatus({
         userId: +userId,
         status: 'approved',
         role: 'User',
@@ -327,9 +330,10 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     }
   };
 
-  const handleDisableUser = (userId: any) => {
+  const handleDisableUser = (userId: any, subRoleId: any) => {
     setIsModalOpen(true);
     setUserId(+userId);
+    setSubRoleCategoryId(+subRoleId);
   };
 
   const handleConfirmDisableUser = async () => {
@@ -338,7 +342,11 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     }
 
     try {
-      await updateAdminStatus({ userId: +userId, status: 'disabled' });
+      await updateUserStatus({
+        userId: +userId,
+        status: 'disabled',
+        subRoleCategoryId: subRoleCategoryId
+      });
       toast.success('Individual disabled successfully.');
     } catch (error: any) {
       toast.error(error?.message);
@@ -524,7 +532,10 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
                                 <li className="hover:bg-gray-100">
                                   <button
                                     onClick={() =>
-                                      handleDisableUser(user.userId)
+                                      handleDisableUser(
+                                        user.userId,
+                                        +user.subRoleCategoryId
+                                      )
                                     }
                                     className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
                                   >
