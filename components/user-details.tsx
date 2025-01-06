@@ -12,8 +12,8 @@ import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/icons/edit1.svg';
 import Disable from '@/public/icons/lock-slash1.svg';
 import PreviewBadges from '@/public/personalcard.svg';
-import { useEnableDisableAdminUser } from '@/react-query/hooks/adminUser/useEnableDIsableAdmin';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
+import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
 import DisableBadgeModal from './modal/disable-badge-modal';
 import { Badge } from './ui/badge';
 
@@ -38,7 +38,7 @@ const UserDetails = ({
   const token = currentUser?.token;
   const role = currentUser?.role;
 
-  const { mutate: updateAdminStatus } = useEnableDisableAdminUser({ token });
+  const { mutate: updateAdminStatus } = useEnableDisableUser({ token });
   const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
 
   const handleDisableUser = (userId: Key | string | number) => {
