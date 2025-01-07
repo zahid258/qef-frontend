@@ -7,7 +7,7 @@ export const unassignUsers = async (
 ): Promise<{ message: string; error?: string; ok: boolean }> => {
   try {
     const response = await fetcher.post(
-      '/api/v1/unassign',
+      '/api/v1/users/unassign',
       { tournamentId, userIds },
       {
         headers: {

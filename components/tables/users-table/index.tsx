@@ -27,12 +27,12 @@ import { useTournament } from '@/context/TournamentContext';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import NotPrinted from '@/public/notPrint.svg';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { hasPermission } from '@/utils/hasPermission';
 import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
+import { useUnassignUsers } from '@/react-query/hooks/users/useUnassignUsers';
 import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
@@ -111,7 +111,7 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   }, [filters]);
 
-  const { mutateAsync: deleteUser } = useDeleteAdminUser();
+  const { mutateAsync: unassignUsers } = useUnassignUsers({ token });
 
   const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({
     token
@@ -362,7 +362,10 @@ const UserTable: React.FC<UserTableProps> = ({
 
   const handleDeleteUser = async () => {
     try {
-      await deleteUser({ token, userId: +selectedUserId });
+      await unassignUsers({
+        tournamentId: Number(tournamentId),
+        userIds: [+selectedUserId]
+      });
       toast.success('Individual deleted successfully');
     } catch (error: any) {
       toast.error(error?.message);
