@@ -14,8 +14,8 @@ import Disable from '@/public/icons/lock-slash1.svg';
 import PreviewBadges from '@/public/personalcard.svg';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
-import DisableBadgeModal from './modal/disable-badge-modal';
 import { Badge } from './ui/badge';
+import DisableUserModal from './modal/disable-user-model';
 
 interface UserDetailsProps {
   user: any;
@@ -38,16 +38,26 @@ const UserDetails = ({
   const token = currentUser?.token;
   const role = currentUser?.role;
 
-  const { mutate: updateAdminStatus } = useEnableDisableUser({ token });
+  const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({ token });
   const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
 
-  const handleDisableUser = (userId: Key | string | number) => {
-    updateAdminStatus({
-      userId: typeof userId === 'number' ? userId : +userId,
-      status: 'pending'
-    });
-    toast.success('Individual disabled successfully.');
-    setIsModalOpen(false);
+  const handleDisableUser = async (
+    userId: Key | string | number,
+    subRoleCategoryId: any
+  ) => {
+    try {
+      await updateUserStatus({
+        userId: +userId,
+        status: 'disabled',
+        subRoleCategoryId: subRoleCategoryId
+      });
+      toast.success('Individual disabled successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      setIsModalOpen(false);
+      onClose();
+    }
   };
 
   const [hasChanges, setHasChanges] = useState(false);
@@ -360,10 +370,11 @@ const UserDetails = ({
         )}
       </div>
 
-      <DisableBadgeModal
+      <DisableUserModal
         closeModal={() => setIsModalOpen(false)}
-        onConfirm={() => handleDisableUser(user.id)}
+        onConfirm={() => handleDisableUser(user.userId, user.subRoleCategoryId)}
         isModalOpen={isModalOpen}
+        isPending={isPending}
       />
     </div>
   );
