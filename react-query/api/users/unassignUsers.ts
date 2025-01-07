@@ -25,8 +25,11 @@ export const unassignUsers = async (
       message: response.data.message,
       ok: true
     };
-  } catch (error) {
-    console.error('Error unassigning users:', error);
-    throw new Error('Failed to unassign users.');
+  } catch (error: any) {
+    if (error.response && error.response.data && error.response.data.message) {
+      throw new Error(error.response.data.message);
+    }
+
+    throw new Error(error.message || 'Failed to delete user(s).');
   }
 };
