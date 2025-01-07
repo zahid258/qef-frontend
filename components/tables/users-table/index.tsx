@@ -301,12 +301,12 @@ const UserTable: React.FC<UserTableProps> = ({
       setSelectedTemplate(newTemplate);
 
       // Check if the template is inactive
-      if (newTemplate.fields.status !== 'active') {
+      if (newTemplate.fields.status !== 'active' && activeTab === 'Active') {
         toast.error('Badges are inactive. Please select active badges.');
         return false;
       }
 
-      if (!newTemplate.fields.logo) {
+      if (!newTemplate.fields.logo && activeTab === 'Active') {
         toast.error('No badges found. Please create a new badge.');
         return false;
       }
@@ -314,7 +314,7 @@ const UserTable: React.FC<UserTableProps> = ({
       return true;
     }
 
-    if (!selectedTemplate?.fields.logo) {
+    if (!selectedTemplate?.fields.logo && activeTab === 'Active') {
       toast.error('No badges found. Please create a new badge!');
       return false;
     }
