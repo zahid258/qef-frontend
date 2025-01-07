@@ -45,7 +45,7 @@ export default function Page() {
     if (AllUserRole?.data && Array.isArray(AllUserRole.data)) {
       if (AllUserRole.data.length >= 1) {
         let count = 0;
-        const _stats = { ...userStats };
+        const _stats = { all: 0, pending: 0, accepted: 0 };
 
         for (const row of AllUserRole.data) {
           // Safely check row properties
@@ -62,8 +62,8 @@ export default function Page() {
           }
         }
 
-        _stats.all += count;
-        setUserStats({ ..._stats });
+        _stats.all = count;
+        setUserStats(_stats);
       }
     }
   }, [AllUserRole]);
