@@ -5,17 +5,21 @@ import { createPortal } from 'react-dom';
 interface FloatingMenuProps {
   onClose: () => void;
   onPrint: () => void;
+  onDelete: () => void;
   onSelectAll: () => void;
   onUnselectAll: () => void;
   isAllSelected: boolean;
+  showPrint: boolean;
 }
 
 const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
   onClose,
   onPrint,
+  onDelete,
   onSelectAll,
   onUnselectAll,
-  isAllSelected
+  isAllSelected,
+  showPrint
 }) => {
   // Create portal container on mount
   useEffect(() => {
@@ -53,12 +57,22 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
       >
         {isAllSelected ? 'Unselect All' : 'Select All'}
       </button>
-      <button
-        onClick={onPrint}
-        className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
-      >
-        Print Badge/s
-      </button>
+      {showPrint ? (
+        <button
+          onClick={onPrint}
+          className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
+        >
+          Print Badge/s
+        </button>
+      ) : (
+        <button
+          onClick={onDelete}
+          className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
+        >
+          Delete User/s
+        </button>
+      )}
+
       <button
         onClick={onClose}
         className="ml-auto rounded-full p-1 text-gray-800 transition-colors hover:bg-gray-200"

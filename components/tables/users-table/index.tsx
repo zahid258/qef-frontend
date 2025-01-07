@@ -234,6 +234,21 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   };
 
+  const handleDeleteUsers = async () => {
+    const userIds = Array.from(selectedUserIds).map((id) => Number(id));
+
+    try {
+      await unassignUsers({
+        tournamentId: Number(tournamentId),
+        userIds: userIds
+      });
+      toast.success('Users deleted successfully');
+      setIsFloatingMenuVisible(false);
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to delete users');
+    }
+  };
+
   const handleSelectAllChange = (checked: boolean) => {
     if (!handleCheckBadge()) {
       return;
@@ -452,7 +467,6 @@ const UserTable: React.FC<UserTableProps> = ({
                   <div onClick={(e) => e.stopPropagation()}>
                     <Checkbox
                       checked={isSelectAll}
-                      disabled={activeTab === 'Inactive'}
                       onCheckedChange={handleSelectAllChange}
                       aria-label="Select All Users"
                       className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
@@ -503,7 +517,6 @@ const UserTable: React.FC<UserTableProps> = ({
                       {tdIndex === 0 && (
                         <div onClick={(e) => e.stopPropagation()}>
                           <Checkbox
-                            disabled={activeTab === 'Inactive'}
                             className={`h-[24px] w-[24px] rounded border border-gray-300 ${
                               selectedUserIds.has(user.userId)
                                 ? '!bg-gold'
@@ -657,9 +670,11 @@ const UserTable: React.FC<UserTableProps> = ({
         <FloatingMenuUser
           onClose={handleCloseFloatingMenu}
           onPrint={handlePrintBadges}
+          onDelete={handleDeleteUsers}
           onSelectAll={() => handleSelectAllChange(true)}
           onUnselectAll={handleUnselectAll}
           isAllSelected={isSelectAll}
+          showPrint={activeTab === 'Active'}
         />
       )}
       <PrintBadgeModal
