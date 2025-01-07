@@ -538,7 +538,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <Input
                 label="Email Address"
                 type="email"
-                required
+                // required
                 placeholder="Email Address"
                 value={formData.email || ''}
                 onChange={(e) =>
@@ -700,7 +700,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           {fieldNames.includes('Sub Role') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
               <label className="block text-sm text-gray-500">
-                Sub-Role Category *
+                Sub-Role Category
               </label>
               <select
                 className="w-full rounded-lg border border-none bg-white text-gray-700"
@@ -796,10 +796,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           {fieldNames.includes('Nationality') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
               <label className="block text-sm text-gray-500">
-                Nationality *
+                Nationality 
               </label>
               <select
-                title="Nationality *"
+                title="Nationality"
                 // required
                 className="w-full rounded-lg border border-none bg-white text-gray-700"
                 onChange={(e) =>
@@ -821,9 +821,9 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
 
           {fieldNames.includes('Gender') && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
-              <label className="block text-sm text-gray-500">Gender *</label>
+              <label className="block text-sm text-gray-500">Gender</label>
               <select
-                title="Gender *"
+                title="Gender"
                 // required
                 className="w-full rounded-lg border border-none bg-white text-gray-700"
                 onChange={(e) => handleInputChange('gender', e.target.value)}

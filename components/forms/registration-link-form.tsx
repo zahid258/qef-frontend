@@ -147,6 +147,28 @@ export default function RegistrationForm() {
       }
     }
 
+    if (fieldNames.includes('Phone Number')) {
+      if (!formData.phoneNumber?.trim()) {
+        toast.error('Phone number is required');
+        return;
+      }
+
+      if (formData.phoneNumber.startsWith('974')) {
+        if (!validatePhoneNumber(formData.phoneNumber)) {
+          toast.error('Please enter a valid phone number');
+          return;
+        }
+      } else {
+        const num = String(formData.phoneNumber.trim());
+        const checkCountrycode = countryPhoneNumberLengths(num);
+
+        if (checkCountrycode) {
+          toast.error(`${checkCountrycode}`);
+          return;
+        }
+      }
+    }
+
     if (fieldNames.includes('QID')) {
       if (!formData.qid || !formData.qid.trim()) {
         toast.error('QID is required');
@@ -170,28 +192,6 @@ export default function RegistrationForm() {
       if (!validatePassportNumber(formData.passportNum.trim())) {
         toast.error('Passport number must be 6-9 alphanumeric characters.');
         return;
-      }
-    }
-
-    if (fieldNames.includes('Phone Number')) {
-      if (!formData.phoneNumber?.trim()) {
-        toast.error('Phone number is required');
-        return;
-      }
-
-      if (formData.phoneNumber.startsWith('974')) {
-        if (!validatePhoneNumber(formData.phoneNumber)) {
-          toast.error('Please enter a valid phone number');
-          return;
-        }
-      } else {
-        const num = String(formData.phoneNumber.trim());
-        const checkCountrycode = countryPhoneNumberLengths(num);
-
-        if (checkCountrycode) {
-          toast.error(`${checkCountrycode}`);
-          return;
-        }
       }
     }
 
@@ -495,7 +495,7 @@ export default function RegistrationForm() {
           </label>
           <select
             title="Sub-Role Category *"
-            required
+            // required
             className="w-full rounded-lg border border-none bg-white text-gray-700"
             onChange={(e) =>
               handleInputChange('subRoleCategory', e.target.value)
@@ -563,7 +563,7 @@ export default function RegistrationForm() {
           </label>{' '}
           <select
             title="Nationality *"
-            required
+            // required
             className="w-full rounded-lg border border-none bg-white text-gray-700"
             onChange={(e) => handleInputChange('nationality', e.target.value)}
             value={formData.nationality || ''}
@@ -594,7 +594,7 @@ export default function RegistrationForm() {
           </label>
           <select
             title="Gender *"
-            required
+            // required
             className="w-full rounded-lg border border-none bg-white text-gray-700"
             onChange={(e) => handleInputChange('gender', e.target.value)}
             value={formData.gender || ''}
@@ -645,7 +645,7 @@ export default function RegistrationForm() {
                   id="fileInput"
                   accept="image/*"
                   className="sr-only"
-                  required={!profileImage}
+                  // required={!profileImage}
                   onChange={handleFileChange}
                 />
               </p>

@@ -27,12 +27,12 @@ import { useTournament } from '@/context/TournamentContext';
 import { BadgeTemplate } from '@/interface/badges/getBadgeTemplates';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import NotPrinted from '@/public/notPrint.svg';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { hasPermission } from '@/utils/hasPermission';
 import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
+import { useUnassignUsers } from '@/react-query/hooks/users/useUnassignUsers';
 import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
@@ -111,7 +111,7 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   }, [filters]);
 
-  const { mutateAsync: deleteUser } = useDeleteAdminUser();
+  const { mutateAsync: unassignUsers } = useUnassignUsers({ token });
 
   const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({
     token
@@ -234,6 +234,21 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   };
 
+  const handleDeleteUsers = async () => {
+    const userIds = Array.from(selectedUserIds).map((id) => Number(id));
+
+    try {
+      await unassignUsers({
+        tournamentId: Number(tournamentId),
+        userIds: userIds
+      });
+      toast.success('Users deleted successfully');
+      setIsFloatingMenuVisible(false);
+    } catch (error: any) {
+      toast.error(error?.message || 'Failed to delete users');
+    }
+  };
+
   const handleSelectAllChange = (checked: boolean) => {
     if (!handleCheckBadge()) {
       return;
@@ -286,12 +301,12 @@ const UserTable: React.FC<UserTableProps> = ({
       setSelectedTemplate(newTemplate);
 
       // Check if the template is inactive
-      if (newTemplate.fields.status !== 'active') {
+      if (newTemplate.fields.status !== 'active' && activeTab === 'Active') {
         toast.error('Badges are inactive. Please select active badges.');
         return false;
       }
 
-      if (!newTemplate.fields.logo) {
+      if (!newTemplate.fields.logo && activeTab === 'Active') {
         toast.error('No badges found. Please create a new badge.');
         return false;
       }
@@ -299,7 +314,7 @@ const UserTable: React.FC<UserTableProps> = ({
       return true;
     }
 
-    if (!selectedTemplate?.fields.logo) {
+    if (!selectedTemplate?.fields.logo && activeTab === 'Active') {
       toast.error('No badges found. Please create a new badge!');
       return false;
     }
@@ -362,7 +377,10 @@ const UserTable: React.FC<UserTableProps> = ({
 
   const handleDeleteUser = async () => {
     try {
-      await deleteUser({ token, userId: +selectedUserId });
+      await unassignUsers({
+        tournamentId: Number(tournamentId),
+        userIds: [+selectedUserId]
+      });
       toast.success('Individual deleted successfully');
     } catch (error: any) {
       toast.error(error?.message);
@@ -449,7 +467,6 @@ const UserTable: React.FC<UserTableProps> = ({
                   <div onClick={(e) => e.stopPropagation()}>
                     <Checkbox
                       checked={isSelectAll}
-                      disabled={activeTab === 'Inactive'}
                       onCheckedChange={handleSelectAllChange}
                       aria-label="Select All Users"
                       className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
@@ -500,7 +517,6 @@ const UserTable: React.FC<UserTableProps> = ({
                       {tdIndex === 0 && (
                         <div onClick={(e) => e.stopPropagation()}>
                           <Checkbox
-                            disabled={activeTab === 'Inactive'}
                             className={`h-[24px] w-[24px] rounded border border-gray-300 ${
                               selectedUserIds.has(user.userId)
                                 ? '!bg-gold'
@@ -654,9 +670,11 @@ const UserTable: React.FC<UserTableProps> = ({
         <FloatingMenuUser
           onClose={handleCloseFloatingMenu}
           onPrint={handlePrintBadges}
+          onDelete={handleDeleteUsers}
           onSelectAll={() => handleSelectAllChange(true)}
           onUnselectAll={handleUnselectAll}
           isAllSelected={isSelectAll}
+          showPrint={activeTab === 'Active'}
         />
       )}
       <PrintBadgeModal

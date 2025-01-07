@@ -23,9 +23,9 @@ import enableDisable from '@/public/enable-Disable.svg';
 import Disable from '@/public/lock-slash.svg';
 import personalCard from '@/public/personalcardIcon.svg';
 import profileCard from '@/public/profileIcon.svg';
-import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
+import { useUnassignUsers } from '@/react-query/hooks/users/useUnassignUsers';
 
 interface UserTableProps {
   searchText: string;
@@ -82,7 +82,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
   const token = user?.token;
   const role = user?.role;
 
-  const { mutateAsync: deleteUser } = useDeleteAdminUser();
+  const { mutateAsync: unassignUsers } = useUnassignUsers({ token });
 
   const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({
     token
@@ -357,7 +357,10 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
 
   const handleDeleteUser = async () => {
     try {
-      await deleteUser({ token, userId: +selectedUserId });
+      await unassignUsers({
+        tournamentId: Number(tournamentId),
+        userIds: [+selectedUserId]
+      });
       toast.success('Individual deleted successfully');
     } catch (error: any) {
       toast.error(error?.message);
