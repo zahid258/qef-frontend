@@ -38,17 +38,30 @@ export default function Page() {
   const [userStats, setUserStats] = useState({
     all: 0,
     pending: 0,
-    accepted: 0
+    accepted: 0,
+    collected: 0,
+    printed: 0,
+    notPrinted: 0
   });
 
   useEffect(() => {
     if (AllUserRole?.data && Array.isArray(AllUserRole.data)) {
       if (AllUserRole.data.length >= 1) {
-        let count = 0;
-        const _stats = { ...userStats };
+        let totalCount = 0;
+        let collectedCount = 0;
+        let printedCount = 0;
+        let notPrintedCount = 0;
+        const _stats = {
+          all: 0,
+          pending: 0,
+          accepted: 0,
+          collected: 0,
+          printed: 0,
+          notPrinted: 0
+        };
 
         for (const row of AllUserRole.data) {
-          // Safely check row properties
+          // Check for status and count the totals
           if (row?.status === 'pending' && row?.total_count) {
             _stats.pending += parseInt(row.total_count, 10);
           }
@@ -57,13 +70,32 @@ export default function Page() {
             _stats.accepted += parseInt(row.total_count, 10);
           }
 
+          // Count the total users
           if (row?.total_count) {
-            count += parseInt(row.total_count, 10);
+            totalCount += parseInt(row.total_count, 10);
+          }
+
+          // Count collected, printed, and not printed users
+          if (row?.collected_count) {
+            collectedCount += parseInt(row.collected_count, 10);
+          }
+
+          if (row?.printed_count) {
+            printedCount += parseInt(row.printed_count, 10);
+          }
+
+          if (row?.not_printed_count) {
+            notPrintedCount += parseInt(row.not_printed_count, 10);
           }
         }
 
-        _stats.all += count;
-        setUserStats({ ..._stats });
+        // Setting the values in the state
+        _stats.all = totalCount;
+        _stats.collected = collectedCount;
+        _stats.printed = printedCount;
+        _stats.notPrinted = notPrintedCount;
+
+        setUserStats(_stats);
       }
     }
   }, [AllUserRole]);
@@ -95,7 +127,7 @@ export default function Page() {
           <div className="col-span-1 gap-4 sm:col-span-12 lg:col-span-6">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
               {/* Section 2 - Sub 1 - Access Zone / Role Categories */}
-              <div className="col-span-1 text-black flex h-full flex-col gap-4 md:col-span-5">
+              <div className="col-span-1 flex h-full flex-col gap-4 text-black md:col-span-5">
                 {cardData.map((card, index) => (
                   <Link
                     key={index}

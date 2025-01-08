@@ -11,6 +11,9 @@ interface UserStats {
   all?: number;
   accepted?: number;
   pending?: number;
+  collected?: number;
+  printed?: number;
+  notPrinted?: number;
 }
 
 interface PieGraphProps {
@@ -36,6 +39,21 @@ export const PieGraph: React.FC<PieGraphProps> = ({ userStats }) => {
         name: 'Pending',
         value: userStats.pending || 0,
         fill: '#360817'
+      },
+      {
+        name: 'Collected',
+        value: userStats.collected || 0,
+        fill: '#4CAF50'
+      },
+      {
+        name: 'Printed',
+        value: userStats.printed || 0,
+        fill: '#FF9800'
+      },
+      {
+        name: 'Not Printed',
+        value: userStats.notPrinted || 0,
+        fill: '#F44336'
       }
     ];
   }, [userStats]);
