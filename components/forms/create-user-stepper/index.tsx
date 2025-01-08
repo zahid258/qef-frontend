@@ -166,7 +166,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
   const handleCreateUser = async () => {
     // Required field validations
-    if (fieldNames.includes('First Name')) {
+    if (fieldNames.includes('First Name') || role === 'Super Admin') {
       if (!firstName?.trim()) {
         toast.error('First name is required');
         return;
@@ -174,7 +174,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     }
 
     // Validate Last Name
-    if (fieldNames.includes('Last Name')) {
+    if (fieldNames.includes('Last Name') || role === 'Super Admin') {
       if (!lastName?.trim()) {
         toast.error('Last name is required');
         return;
@@ -198,7 +198,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     // }
 
     // Validate Email Address
-    if (fieldNames.includes('Email Address')) {
+    if (fieldNames.includes('Email Address') || role === 'Super Admin') {
       if (!email?.trim()) {
         toast.error('Email address is required');
         return;
@@ -211,7 +211,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     }
 
     // Validate QID
-    if (fieldNames.includes('QID')) {
+    if (fieldNames.includes('QID') || role === 'Super Admin') {
       if (qid?.trim()) {
         if (!validateQidNumber(qid.trim())) {
           toast.error('QID number must be exactly 11 digits.');
@@ -221,7 +221,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     }
 
     // Validate Passport Number
-    if (fieldNames.includes('Passport Number')) {
+    if (fieldNames.includes('Passport Number') || role === 'Super Admin') {
       if (passport?.trim()) {
         if (!validatePassportNumber(passport.trim())) {
           toast.error('Passport number must be 6-9 alphanumeric characters.');
@@ -231,7 +231,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
     }
 
     // Validate Phone Number
-    if (fieldNames.includes('Phone Number')) {
+    if (fieldNames.includes('Phone Number') || role === 'Super Admin') {
       if (phoneNumber?.trim()) {
         if (phoneNumber.startsWith('974')) {
           if (!validatePhoneNumber(phoneNumber)) {
@@ -611,7 +611,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         <div className="flex h-[520px] flex-col overflow-hidden">
           <div className="no-scrollbar flex-grow overflow-y-auto">
             {/* Check if there are any fields to display */}
-            {fieldNames.length > 0 ? (
+            {fieldNames.length > 0 || role === 'Super Admin' ? (
               <>
                 <p className="mb-3 text-sm text-gray-600">
                   Please fill in the individual&apos;s personal information
@@ -620,7 +620,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                 </p>
 
                 {/* Form Fields */}
-                {fieldNames.includes('First Name') && (
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('First Name')) && (
                   <div className="mb-2">
                     <Input
                       label="English First Name"
@@ -639,7 +640,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
-                {fieldNames.includes('Last Name') && (
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('Last Name')) && (
                   <div className="mb-2">
                     <Input
                       label="English Last Name"
@@ -657,7 +659,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <p className="text-xs text-gray-800">As per QID/Passport</p>
                   </div>
                 )}
-                {fieldNames.includes('Arabic First Name') && (
+
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('Arabic First Name')) && (
                   <div className="relative">
                     <Input
                       label="Arabic First Name"
@@ -677,7 +681,9 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     </p>
                   </div>
                 )}
-                {fieldNames.includes('Arabic Last Name') && (
+
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('Arabic Last Name')) && (
                   <div className="relative">
                     <Input
                       label="Arabic Last Name"
@@ -698,7 +704,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
-                {fieldNames.includes('Email Address') && (
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('Email Address')) && (
                   <div className="mb-2">
                     <Input
                       label="Email Address"
@@ -833,7 +840,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   )}
                 </div>
 
-                {fieldNames.includes('Phone Number') && (
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('Phone Number')) && (
                   <div className="mb-2 rounded-lg bg-white px-3 py-2">
                     <label className="block text-sm text-gray-500">
                       Phone Number
@@ -860,7 +868,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
-                {fieldNames.includes('Sub Role') && (
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('Sub Role')) && (
                   <div className="mb-2 rounded-lg bg-white px-3 py-2">
                     <label className="block text-sm text-gray-500">
                       Sub-Role Category *
@@ -884,7 +893,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
-                {fieldNames.includes('QID') && (
+                {(role === 'Super Admin' || fieldNames.includes('QID')) && (
                   <div className="mb-2">
                     <Input
                       label="QID No."
@@ -898,7 +907,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
-                {fieldNames.includes('Passport Number') && (
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('Passport Number')) && (
                   <div className="mb-2">
                     <Input
                       label="Passport No"
@@ -914,7 +924,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
-                {fieldNames.includes('Affiliation') && (
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('Affiliation')) && (
                   <div className="mb-2">
                     <Input
                       label="Affiliation"
@@ -926,7 +937,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     />
                   </div>
                 )}
-                {fieldNames.includes('Designation') && (
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('Designation')) && (
                   <div className="mb-2">
                     <Input
                       label="Designation"
@@ -938,7 +950,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     />
                   </div>
                 )}
-                {fieldNames.includes('Nationality') && (
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('Nationality')) && (
                   <div className="mb-2 rounded-lg bg-white px-3 py-2">
                     <label className="block text-sm text-gray-500">
                       Nationality
@@ -962,7 +975,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                   </div>
                 )}
 
-                {fieldNames.includes('Gender') && (
+                {(role === 'Super Admin' || fieldNames.includes('Gender')) && (
                   <div className="mb-2 rounded-lg bg-white px-3 py-2">
                     <label className="block text-sm text-gray-500">
                       Gender
@@ -1050,8 +1063,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
               </>
             ) : (
               <p className="text-center text-gray-600">
-                Please create a registration form this role category. Then you
-                are able to create individual in this role category.
+                Please create a registration form for this role category. Then
+                you are able to create individual in this role category.
               </p>
             )}
           </div>
