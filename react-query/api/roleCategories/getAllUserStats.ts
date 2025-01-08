@@ -3,6 +3,9 @@ import fetcher from '@/lib/axios/axiosFetcher';
 export interface ISubRoleCategory {
   status: string;
   total_count: string;
+  collected_count: string;
+  printed_count: string;
+  not_printed_count: string;
 }
 
 export interface IAllUserResponse {

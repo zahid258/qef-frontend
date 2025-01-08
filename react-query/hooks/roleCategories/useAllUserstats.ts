@@ -1,5 +1,4 @@
 import { useQuery, UseQueryResult } from '@tanstack/react-query';
-import { getRoleCategories } from '@/react-query/api/roleCategories/allRoleCategories';
 import {
   getAllUserStats,
   IAllUserResponse
