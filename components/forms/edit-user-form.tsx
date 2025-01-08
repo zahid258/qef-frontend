@@ -159,7 +159,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     // }
 
     // Email Address validation
-    if (fieldNames.includes('Email Address')) {
+    if (fieldNames.includes('Email Address') || role === 'Super Admin') {
       if (formData.email) {
         if (!validateEmail(formData.email.trim())) {
           toast.error('Invalid email address.');
@@ -170,7 +170,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     }
 
     // Phone Number validation
-    if (fieldNames.includes('Phone Number')) {
+    if (fieldNames.includes('Phone Number') || role === 'Super Admin') {
       if (formData.phoneNumber?.trim()) {
         if (formData.phoneNumber.startsWith('974')) {
           if (!validatePhoneNumber(formData.phoneNumber)) {
@@ -192,7 +192,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     }
 
     // QID validation
-    if (fieldNames.includes('QID')) {
+    if (fieldNames.includes('QID') || role === 'Super Admin') {
       if (formData.qid?.trim()) {
         const qidRegex = /^[0-9]{11}$/;
 
@@ -205,7 +205,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     }
 
     // Passport Number validation
-    if (fieldNames.includes('Passport Number')) {
+    if (fieldNames.includes('Passport Number') || role === 'Super Admin') {
       if (formData.passportNumber?.trim()) {
         if (!validatePassportNumber(formData.passportNumber.trim())) {
           toast.error('Passport number must be 6-9 alphanumeric characters.');
@@ -457,8 +457,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {/* First Name */}
-
+            {/* English First Name */}
             <div className="relative">
               <Input
                 label="English First Name"
@@ -476,8 +475,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <p className="mt-1 text-xs text-gray-500">As per QID/Passport</p>
             </div>
 
-            {/* Last Name */}
-
+            {/* English Last Name */}
             <div className="relative">
               <Input
                 label="English Last Name"
@@ -495,7 +493,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <p className="mt-1 text-xs text-gray-500">As per QID/Passport</p>
             </div>
           </div>
-          {fieldNames.includes('Arabic First Name') && (
+
+          {/* Arabic First Name */}
+          {(role === 'Super Admin' ||
+            fieldNames.includes('Arabic First Name')) && (
             <div className="relative">
               <Input
                 label="Arabic First Name"
@@ -513,7 +514,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <p className="mt-1 text-sm text-gray-500">As per QID/Passport</p>
             </div>
           )}
-          {fieldNames.includes('Arabic Last Name') && (
+
+          {/* Arabic Last Name */}
+          {(role === 'Super Admin' ||
+            fieldNames.includes('Arabic Last Name')) && (
             <div className="relative">
               <Input
                 label="Arabic Last Name"
@@ -533,7 +537,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           )}
 
           {/* Email Address */}
-          {fieldNames.includes('Email Address') && (
+          {(role === 'Super Admin' || fieldNames.includes('Email Address')) && (
             <div className="relative">
               <Input
                 label="Email Address"
@@ -673,7 +677,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           </div>
 
           {/* Phone Number */}
-          {fieldNames.includes('Phone Number') && (
+          {(role === 'Super Admin' || fieldNames.includes('Phone Number')) && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
               <label className="block text-sm text-gray-500">
                 Phone Number
@@ -697,7 +701,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           )}
 
           {/* Sub role category dropdown*/}
-          {fieldNames.includes('Sub Role') && (
+          {(role === 'Super Admin' || fieldNames.includes('Sub Role')) && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
               <label className="block text-sm text-gray-500">
                 Sub-Role Category
@@ -722,7 +726,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
           )}
 
           {/* Designation */}
-          {fieldNames.includes('Designation') && (
+          {(role === 'Super Admin' || fieldNames.includes('Designation')) && (
             <div className="relative">
               <Input
                 label="Designation"
@@ -738,7 +742,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             </div>
           )}
 
-          {fieldNames.includes('QID') && (
+          {(role === 'Super Admin' || fieldNames.includes('QID')) && (
             <div className="relative">
               <Input
                 label="QID"
@@ -759,7 +763,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             </div>
           )}
 
-          {fieldNames.includes('Passport Number') && (
+          {(role === 'Super Admin' ||
+            fieldNames.includes('Passport Number')) && (
             <div className="mb-2">
               <Input
                 label="Passport No."
@@ -778,7 +783,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             </div>
           )}
 
-          {fieldNames.includes('Affiliation') && (
+          {(role === 'Super Admin' || fieldNames.includes('Affiliation')) && (
             <div className="mb-2">
               <Input
                 label="Affiliation"
@@ -793,11 +798,10 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               />
             </div>
           )}
-          {fieldNames.includes('Nationality') && (
+
+          {(role === 'Super Admin' || fieldNames.includes('Nationality')) && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
-              <label className="block text-sm text-gray-500">
-                Nationality 
-              </label>
+              <label className="block text-sm text-gray-500">Nationality</label>
               <select
                 title="Nationality"
                 // required
@@ -819,7 +823,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             </div>
           )}
 
-          {fieldNames.includes('Gender') && (
+          {(role === 'Super Admin' || fieldNames.includes('Gender')) && (
             <div className="mb-2 rounded-lg bg-white px-3 py-2">
               <label className="block text-sm text-gray-500">Gender</label>
               <select
@@ -839,7 +843,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
             </div>
           )}
 
-          {fieldNames.includes('Profile Image') && (
+          {(role === 'Super Admin' || fieldNames.includes('Profile Image')) && (
             <div className="mt-4">
               <label className="block text-sm font-semibold text-gray-700">
                 Upload Photo
