@@ -88,8 +88,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   }, [user]);
 
   useEffect(() => {
-    if (user?.accessZones) {
-      const zoneIds = user.accessZones.map(
+    if (user?.assignAccessZones) {
+      const zoneIds = user.assignAccessZones.map(
         (zone: { zone_id: any }) => zone.zone_id
       );
       setSelectedRoleItems(zoneIds);
@@ -289,7 +289,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       profileImage,
       // accessZones: selectedAccessZones
       accessZones: selectedRoleItems,
-      role: role
+      role: role,
+      tournamentId: String(tournamentId)
     };
 
     try {
