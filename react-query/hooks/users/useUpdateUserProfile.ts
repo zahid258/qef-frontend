@@ -28,6 +28,7 @@ interface UseUpdateUserProfileOptions {
   accessZones?: number[];
   collected?: boolean;
   role?: string;
+  tournamentId?: string;  
 }
 
 interface UpdateUserProfileResponse {

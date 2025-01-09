@@ -120,6 +120,14 @@ const DashboardUsers = () => {
   };
   const userBadge = data?.user || dummyUser;
 
+  const { data: editUser } = useGetUserById({
+    token,
+    userId: String(editingUser?.userId),
+    tournamentId: String(tournamentId)
+  });
+
+  const userToEdit = editUser?.user;
+
   const { data: roleCategories } = useGetRoleCategories({
     token,
     tournamentId: String(tournamentId),
@@ -424,12 +432,12 @@ const DashboardUsers = () => {
       </div>
 
       {/* Right Side: User Details, Edit Form, or Create User */}
-      {(selectedUser || editingUser || showNewUserModal || openBadge) && (
+      {(selectedUser || userToEdit || showNewUserModal || openBadge) && (
         <div className="col-span-12 mt-10 lg:col-span-5 lg:mt-0">
           <div ref={scrollRef} className="lg:hidden" />
-          {editingUser ? (
+          {userToEdit ? (
             <EditUserForm
-              user={editingUser}
+              user={userToEdit}
               onClose={() => setEditingUser(null)}
               onUpdate={handleUserUpdate}
             />

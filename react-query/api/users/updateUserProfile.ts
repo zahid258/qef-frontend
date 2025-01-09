@@ -22,6 +22,7 @@ interface UpdateUserPayload {
   accessZones?: number[];
   collected?: boolean;
   role?: string;
+  tournamentId?: string;
 }
 
 export const updateUserProfile = async (
@@ -49,6 +50,7 @@ export const updateUserProfile = async (
     formData.append('roleCategoryId', data.roleCategoryId || '');
     formData.append('subRoleCategoryId', data.subRoleCategoryId || '');
     formData.append('perviousSubCategoryId', data.perviousSubCategoryId || '');
+    formData.append('tournamentId', data.tournamentId || '');
 
     if (data.role) {
       formData.append('role', data?.role || '');
