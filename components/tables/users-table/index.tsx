@@ -71,6 +71,7 @@ const UserTable: React.FC<UserTableProps> = ({
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
+  const [isVerifyOpen, setIsVerifyOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
@@ -111,7 +112,8 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   }, [filters]);
 
-  const { mutateAsync: unassignUsers } = useUnassignUsers({ token });
+  const { mutateAsync: unassignUsers, isPending: unassignPending } =
+    useUnassignUsers({ token });
 
   const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({
     token
@@ -670,7 +672,9 @@ const UserTable: React.FC<UserTableProps> = ({
         <FloatingMenuUser
           onClose={handleCloseFloatingMenu}
           onPrint={handlePrintBadges}
-          onDelete={handleDeleteUsers}
+          onDelete={() => {
+            setIsVerifyOpen(true);
+          }}
           onSelectAll={() => handleSelectAllChange(true)}
           onUnselectAll={handleUnselectAll}
           isAllSelected={isSelectAll}
@@ -693,6 +697,13 @@ const UserTable: React.FC<UserTableProps> = ({
         closeModal={() => setIsEnableModalOpen(false)}
         onConfirm={handleConfirmDisableAdmin}
         isPending={isPending}
+      />
+      <VerifyIdentityModal
+        isModalOpen={isVerifyOpen}
+        closeModal={() => setIsVerifyOpen(false)}
+        entityName="Individuals"
+        onDelete={handleDeleteUsers}
+        isLoading={unassignPending}
       />
     </div>
   );

@@ -14,13 +14,15 @@ type VerifyIdentityModalProps = {
   closeModal: () => void;
   entityName: string;
   onDelete: () => void;
+  isLoading?: boolean; 
 };
 
 const VerifyIdentityModal = ({
   isModalOpen,
   closeModal,
   entityName,
-  onDelete
+  onDelete,
+  isLoading
 }: VerifyIdentityModalProps) => {
   const [password, setPassword] = useState('');
   const [isDeleteModalOpen, setDeleteModalOpen] = useState(false);
@@ -131,6 +133,7 @@ const VerifyIdentityModal = ({
         }}
         entityName={entityName}
         onConfirmDelete={onDelete}
+        isLoading={isLoading}
       />
     </>
   );
