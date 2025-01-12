@@ -1,3 +1,4 @@
+import ButtonLoader from '../loaders/ButtonLoader';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 
@@ -6,13 +7,15 @@ type DeleteEntityModalProps = {
   closeModal: () => void;
   entityName: string;
   onConfirmDelete: () => void;
+  isLoading?: boolean;
 };
 
 const DeleteEntityModal = ({
   isModalOpen,
   closeModal,
   entityName,
-  onConfirmDelete
+  onConfirmDelete,
+  isLoading = false
 }: DeleteEntityModalProps) => {
   const handleDelete = () => {
     onConfirmDelete();
@@ -35,8 +38,12 @@ const DeleteEntityModal = ({
           </p>
         </div>
         <div className="mt-6 flex flex-col space-y-4">
-          <Button onClick={handleDelete} className="w-full">
-            Permanently delete {entityName}
+          <Button
+            onClick={handleDelete}
+            className="w-full"
+            disabled={isLoading}
+          >
+            {isLoading ? <ButtonLoader /> : `Permanently delete ${entityName}`}
           </Button>
           <Button variant="faded" onClick={closeModal} className="w-full">
             Cancel
