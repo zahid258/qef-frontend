@@ -32,7 +32,7 @@ const TournamentTable = ({
   searchText: string;
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(10);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedTournamentId, setSelectedTournamentId] = useState<
     string | null
@@ -63,7 +63,6 @@ const TournamentTable = ({
     searchText: debouncedSearchText,
     activeTab
   });
-  
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -75,7 +74,8 @@ const TournamentTable = ({
     };
   }, [searchText]);
 
-  const totalPages = tournaments?.totalPages || 0;
+  const totalTournamnets = tournaments?.totalItems || 0;
+  const totalPages = tournaments?.totalPages || 1;
 
   const { mutateAsync: updateTournament } = useUpdateTournament();
   const { mutateAsync: deleteTournament } = useDeleteTournament();
@@ -180,9 +180,26 @@ const TournamentTable = ({
             <ChevronLast className="size-5" />
           </button>
         </div>
-        <p className="text-black">
-          {currentPage}-{totalPages} of {totalPages}
-        </p>
+
+        <div className="flex gap-4">
+          <p className="text-black">
+            page {currentPage} of {totalPages}
+          </p>
+          <p className="text-black">
+            Tournaments {tournaments?.tournaments.length} out of{' '}
+            {totalTournamnets}
+          </p>
+
+          <select
+            value={pageSize}
+            onChange={(e) => setPageSize(Number(e.target.value))}
+            className="ml-4 rounded border p-2"
+          >
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+          </select>
+        </div>
       </div>
 
       <Table minWidth="60rem">

@@ -48,8 +48,7 @@ const SupervisorManagmentTable = ({
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
-
-  const limit = 10;
+  const [pageSize, setPageSize] = useState(10);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -63,7 +62,7 @@ const SupervisorManagmentTable = ({
     token,
     tournamentId: String(tournamentId),
     page: currentPage,
-    limit,
+    limit: pageSize,
     search: debouncedSearchText
   });
 
@@ -80,7 +79,8 @@ const SupervisorManagmentTable = ({
     };
   }, [searchText]);
 
-  const totalPages = Math.ceil((supervisorsData?.total || 0) / limit);
+  const totalSupervisors = supervisorsData?.total;
+  const totalPages = Math.ceil((supervisorsData?.total || 0) / pageSize);
 
   //move between the pagination
   const goToFirstPage = () => setCurrentPage(1);
@@ -266,9 +266,25 @@ const SupervisorManagmentTable = ({
               </button>
             </div>
           </div>
-          <p className="text-black">
-            {currentPage}-{totalPages} of {totalPages}
-          </p>
+
+          <div className="flex gap-4">
+            <p className="text-black">
+              page {currentPage} of {totalPages}
+            </p>
+            <p className="text-black">
+              supervisors {sortedSupervisors.length} out of {totalSupervisors}
+            </p>
+
+            <select
+              value={pageSize}
+              onChange={(e) => setPageSize(Number(e.target.value))}
+              className="ml-4 rounded border p-2"
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+            </select>
+          </div>
         </div>
 
         <div className="h-[92vh] overflow-auto">
@@ -295,7 +311,10 @@ const SupervisorManagmentTable = ({
                         : ''
                     }`}
                   >
-                    <td className="p-4" onClick={() => onDetailClick(supervisor)}>
+                    <td
+                      className="p-4"
+                      onClick={() => onDetailClick(supervisor)}
+                    >
                       <Checkbox disabled />
                     </td>
                     <td

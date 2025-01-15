@@ -91,6 +91,7 @@ const UserTable: React.FC<UserTableProps> = ({
   const [selectedTemplate, setSelectedTemplate] = useState<
     BadgeTemplate | undefined
   >();
+  const [pageSize, setPageSize] = useState(50);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -152,6 +153,7 @@ const UserTable: React.FC<UserTableProps> = ({
       ? {
           token,
           page: currentPage,
+          limit: pageSize,
           search: debouncedSearchText,
           tournamentId: tournamentId,
           roleCategoryId: String(filters.roleCategoryId),
@@ -163,6 +165,7 @@ const UserTable: React.FC<UserTableProps> = ({
       : {
           token,
           page: currentPage,
+          limit: pageSize,
           search: debouncedSearchText,
           tournamentId: tournamentId,
           roleCategoryId: String(filters.roleCategoryId),
@@ -463,6 +466,16 @@ const UserTable: React.FC<UserTableProps> = ({
           <p className="text-black">
             users {paginatedData.length} out of {totalUsers}
           </p>
+
+          <select
+            value={pageSize}
+            onChange={(e) => setPageSize(Number(e.target.value))}
+            className="ml-4 rounded border p-2"
+          >
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+          </select>
         </div>
       </div>
 

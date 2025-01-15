@@ -21,7 +21,7 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
   const [searchActive, setSearchActive] = useState(false);
   const [selectedRow, setSelectedRow] = useState<any>(null);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
-  const [pageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -41,7 +41,8 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
     searchText: debouncedSearchText
   });
 
-  const totalPages = data?.totalPages || 0;
+  const totalTournaments = data?.totalItems || 0;
+  const totalPages = data?.totalPages || 1;
 
   const handleRowClick = (row: any) => {
     setSelectedRow(row.tournament_id);
@@ -123,6 +124,25 @@ const DuplicateTournamentTable = ({ onRowClick, tableRowData }: any) => {
           >
             <ChevronLast className="size-5" />
           </button>
+
+          <div className="flex gap-4">
+            <p className="text-black">
+              page {currentPage} of {totalPages}
+            </p>
+            <p className="text-black">
+              Tournament {data?.tournaments.length} out of {totalTournaments}
+            </p>
+
+            <select
+              value={pageSize}
+              onChange={(e) => setPageSize(Number(e.target.value))}
+              className="ml-4 rounded border p-2"
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+            </select>
+          </div>
         </div>
         {searchActive && (
           <input

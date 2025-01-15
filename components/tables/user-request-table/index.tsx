@@ -67,6 +67,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const [userStatus, setUserStatus] = useState('rejected,pending');
   const [selectedReason, setSelectedReason] = useState('');
   const [protect, setIsProtected] = useState(false);
+  const [pageSize, setPageSize] = useState(50);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -105,6 +106,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
     const baseParams = {
       token,
       page: currentPage,
+      limit: pageSize,
       search: debouncedSearchText,
       tournamentId: tournamentId,
       roleCategoryId: String(filters.roleCategoryId),
@@ -118,6 +120,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   }, [
     token,
     currentPage,
+    pageSize,
     debouncedSearchText,
     tournamentId,
     filters.roleCategoryId,
@@ -376,6 +379,17 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           <p className="text-black">
             users {paginatedData.length} out of {totalUsers}
           </p>
+
+          {/* Dropdown to select users per page */}
+          <select
+            value={pageSize}
+            onChange={(e) => setPageSize(Number(e.target.value))}
+            className="ml-4 rounded border p-2"
+          >
+            <option value={10}>10</option>
+            <option value={20}>20</option>
+            <option value={50}>50</option>
+          </select>
         </div>
       </div>
 
