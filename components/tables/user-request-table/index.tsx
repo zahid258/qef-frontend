@@ -135,7 +135,8 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   });
 
   // Handle pagination
-  const totalPages = data?.totalPages || 0;
+  const totalUsers = data?.totalItems || 0;
+  const totalPages = data?.totalPages || 1;
   const paginatedData = data?.data || [];
 
   const handlePrevPage = () => {
@@ -367,9 +368,15 @@ const UserRequestTable: React.FC<UserTableProps> = ({
             <ChevronLast />
           </button>
         </div>
-        <p className="text-black">
-          {currentPage} of {totalPages}
-        </p>
+        {/* Page Info */}
+        <div className="flex gap-4">
+          <p className="text-black">
+            page {currentPage} of {totalPages}
+          </p>
+          <p className="text-black">
+            users {paginatedData.length} out of {totalUsers}
+          </p>
+        </div>
       </div>
 
       <div className="relative flex-1 overflow-auto">
