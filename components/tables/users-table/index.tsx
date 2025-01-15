@@ -79,18 +79,18 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [printed, setPrinted] = useState<boolean | undefined>(undefined);
-  const [statusFilter, setStatusFilter] = useState<'approved' | 'disabled'>(
-    'approved'
-  );
+  const [statusFilter, setStatusFilter] = useState('approved');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [userId, setUserId] = useState<number>();
   const [subRoleCategoryId, setSubRoleCategoryId] = useState<number>();
-  const [activeTab, setActiveTab] = useState(activeTabProp || 'Active');
-  const tabs = ['Active', 'Inactive'];
+  const [activeTab, setActiveTab] = useState(activeTabProp || 'All');
+  const tabs = ['All', 'Active', 'Disabled', 'Pending', 'Rejected'];
   const [selectedTemplate, setSelectedTemplate] = useState<
     BadgeTemplate | undefined
   >();
+  const [filterRole, setFilterRole] = useState(filters.roleCategoryId);
+  const [filterSubRole, setFilterSubRole] = useState(filters.subRoleCategoryId);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -110,6 +110,11 @@ const UserTable: React.FC<UserTableProps> = ({
     } else {
       setPrinted(undefined);
     }
+  }, [filters]);
+
+  useEffect(() => {
+    setFilterRole(filters.roleCategoryId);
+    setFilterSubRole(filters.subRoleCategoryId);
   }, [filters]);
 
   const { mutateAsync: unassignUsers, isPending: unassignPending } =
@@ -139,9 +144,18 @@ const UserTable: React.FC<UserTableProps> = ({
     if (activeTab === 'Active') {
       setCurrentPage(1);
       setStatusFilter('approved');
-    } else if (activeTab === 'Inactive') {
+    } else if (activeTab === 'Disabled') {
       setCurrentPage(1);
       setStatusFilter('disabled');
+    } else if (activeTab === 'Pending') {
+      setCurrentPage(1);
+      setStatusFilter('pending');
+    } else if (activeTab === 'Rejected') {
+      setCurrentPage(1);
+      setStatusFilter('rejected');
+    } else if (activeTab === 'All') {
+      setCurrentPage(1);
+      setStatusFilter('all');
     }
     onTabChange?.(activeTab);
   }, [activeTab, onTabChange]);
@@ -154,8 +168,8 @@ const UserTable: React.FC<UserTableProps> = ({
           page: currentPage,
           search: debouncedSearchText,
           tournamentId: tournamentId,
-          roleCategoryId: String(filters.roleCategoryId),
-          subRoleCategoryId: String(filters.subRoleCategoryId),
+          roleCategoryId: String(filterRole),
+          subRoleCategoryId: String(filterSubRole),
           printed,
           status: statusFilter,
           adminId: user?.user_id
@@ -165,8 +179,8 @@ const UserTable: React.FC<UserTableProps> = ({
           page: currentPage,
           search: debouncedSearchText,
           tournamentId: tournamentId,
-          roleCategoryId: String(filters.roleCategoryId),
-          subRoleCategoryId: String(filters.subRoleCategoryId),
+          roleCategoryId: String(filterRole),
+          subRoleCategoryId: String(filterSubRole),
           printed,
           status: statusFilter
         }
@@ -511,10 +525,6 @@ const UserTable: React.FC<UserTableProps> = ({
                       className={`p-3 ${
                         tdIndex >= 1 ? 'cursor-pointer' : ''
                       } text-gray-800`}
-                      onClick={() => {
-                        setBadge(user);
-                        setBadgeOpen(true);
-                      }}
                     >
                       {tdIndex === 0 && (
                         <div onClick={(e) => e.stopPropagation()}>
@@ -536,17 +546,35 @@ const UserTable: React.FC<UserTableProps> = ({
                         </div>
                       )}
                       {tdIndex === 1 && (
-                        <>
+                        <div
+                          onClick={() => {
+                            setBadge(user);
+                            setBadgeOpen(true);
+                          }}
+                        >
                           <div className="text-[#ADB5BD]">{user.regNumber}</div>
                           <div>
                             {user.firstName} {user.lastName}
                           </div>
-                        </>
+                        </div>
                       )}
-                      {tdIndex === 2 && (user.roleCategoryName || 'N/A')}
-                      {tdIndex === 3 && (user.subRoleName || 'N/A')}
+                      {tdIndex === 2 && (
+                        <div onClick={() => setFilterRole(user.roleCategoryId)}>
+                          {user.roleCategoryName || 'N/A'}
+                        </div>
+                      )}
+                      {tdIndex === 3 && (
+                        <div
+                          onClick={() =>
+                            setFilterSubRole(user.subRoleCategoryId)
+                          }
+                        >
+                          {user.subRoleName || 'N/A'}
+                        </div>
+                      )}
                       {tdIndex === 4 && (
                         <Badge
+                          onClick={() => setStatusFilter(user.status)}
                           className={`flex min-w-[100px] items-center justify-center border ${
                             user.status === 'approved'
                               ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
@@ -578,13 +606,17 @@ const UserTable: React.FC<UserTableProps> = ({
                       {tdIndex === 5 && (
                         <div className="flex items-center justify-center">
                           {user.printStatus ? (
-                            <Printer className="text-tealGreen" />
+                            <Printer
+                              onClick={() => setPrinted(true)}
+                              className="text-tealGreen"
+                            />
                           ) : (
                             <Image
                               src={NotPrinted}
                               alt="not printed"
                               width={24}
                               height={24}
+                              onClick={() => setPrinted(false)}
                             />
                           )}
                         </div>
