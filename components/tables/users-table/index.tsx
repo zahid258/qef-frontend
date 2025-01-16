@@ -84,8 +84,8 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [userId, setUserId] = useState<number>();
   const [subRoleCategoryId, setSubRoleCategoryId] = useState<number>();
-  const [activeTab, setActiveTab] = useState(activeTabProp || 'All');
-  const tabs = ['All', 'Active', 'Disabled', 'Pending', 'Rejected'];
+  const [activeTab, setActiveTab] = useState(activeTabProp || 'All Users');
+  const tabs = ['All Users', 'Active', 'Disabled', 'Pending', 'Rejected'];
   const [selectedTemplate, setSelectedTemplate] = useState<
     BadgeTemplate | undefined
   >();
@@ -153,7 +153,7 @@ const UserTable: React.FC<UserTableProps> = ({
     } else if (activeTab === 'Rejected') {
       setCurrentPage(1);
       setStatusFilter('rejected');
-    } else if (activeTab === 'All') {
+    } else if (activeTab === 'All Users') {
       setCurrentPage(1);
       setStatusFilter('all');
     }
@@ -710,7 +710,7 @@ const UserTable: React.FC<UserTableProps> = ({
           onSelectAll={() => handleSelectAllChange(true)}
           onUnselectAll={handleUnselectAll}
           isAllSelected={isSelectAll}
-          showPrint={activeTab === 'Active'}
+          activeTab={activeTab}
         />
       )}
       <PrintBadgeModal

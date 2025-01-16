@@ -9,7 +9,7 @@ interface FloatingMenuProps {
   onSelectAll: () => void;
   onUnselectAll: () => void;
   isAllSelected: boolean;
-  showPrint: boolean;
+  activeTab: string;
 }
 
 const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
@@ -19,7 +19,7 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
   onSelectAll,
   onUnselectAll,
   isAllSelected,
-  showPrint
+  activeTab
 }) => {
   // Create portal container on mount
   useEffect(() => {
@@ -57,14 +57,16 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
       >
         {isAllSelected ? 'Unselect All' : 'Select All'}
       </button>
-      {showPrint ? (
+      {activeTab === 'Active' && (
         <button
           onClick={onPrint}
           className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
         >
           Print Badge/s
         </button>
-      ) : (
+      )}
+
+      {activeTab === 'Disabled' && (
         <button
           onClick={onDelete}
           className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
