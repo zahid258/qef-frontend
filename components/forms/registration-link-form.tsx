@@ -141,9 +141,11 @@ export default function RegistrationForm() {
     }
 
     if (fieldNames.includes('Email Address')) {
-      if (!formData.email || !validateEmail(formData.email.trim())) {
-        toast.error('Please enter a valid email address');
-        return;
+      if (formData.email) {
+        if (!validateEmail(formData.email.trim())) {
+          toast.error('Please enter a valid email address');
+          return;
+        }
       }
     }
 
@@ -234,7 +236,7 @@ export default function RegistrationForm() {
     }
 
     const registrationData = {
-      email: formData.email,
+      email: formData.email || '',
       first_name: formData.firstName,
       last_name: formData.lastName,
       arb_first_name: formData.arb_first_name,
@@ -402,7 +404,7 @@ export default function RegistrationForm() {
       {fieldNames.includes('Email Address') && (
         <div className="relative">
           <Input
-            required
+            // required
             label="Email Address"
             type="email"
             arabicLabel=".البريد الالكتروني"
