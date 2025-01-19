@@ -199,14 +199,11 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
     // Validate Email Address
     if (fieldNames.includes('Email Address') || role === 'Super Admin') {
-      if (!email?.trim()) {
-        toast.error('Email address is required');
-        return;
-      }
-
-      if (!validateEmail(email.trim())) {
-        toast.error('Please enter a valid email address');
-        return;
+      if (email?.trim()) {
+        if (!validateEmail(email.trim())) {
+          toast.error('Please enter a valid email address');
+          return;
+        }
       }
     }
 
@@ -710,15 +707,15 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                     <Input
                       label="Email Address"
                       type="email"
-                      required
+                      // required
                       value={email.toLowerCase()}
                       placeholder="dvirgoe@novalabs-qa.com"
                       className="border-gray w-full rounded-lg border text-gray-700"
                       onChange={(e) => setEmail(e.target.value.toLowerCase())}
-                      onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
-                        e.preventDefault();
-                        toast.error('Email address is required');
-                      }}
+                      // onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+                      //   e.preventDefault();
+                      //   toast.error('Email address is required');
+                      // }}
                     />
                   </div>
                 )}
