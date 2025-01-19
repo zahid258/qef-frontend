@@ -56,8 +56,8 @@ const AdminTable = ({
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
-
-  const limit = 10;
+  // const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -73,7 +73,7 @@ const AdminTable = ({
     token,
     tournamentId: Number(tournamentId),
     page: currentPage,
-    limit,
+    limit: pageSize,
     search: debouncedSearchText
   });
 
@@ -90,7 +90,8 @@ const AdminTable = ({
 
   const adminUsers = adminsNew?.adminUsers.data;
 
-  const totalPages = Math.ceil((adminsNew?.adminUsers.total || 0) / limit);
+  // const totalAdmins = adminsNew?.adminUsers.total;
+  const totalPages = Math.ceil((adminsNew?.adminUsers.total || 0) / pageSize);
 
   //move between the pagination
   const goToFirstPage = () => setCurrentPage(1);
@@ -100,12 +101,13 @@ const AdminTable = ({
     setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   const goToLastPage = () => setCurrentPage(totalPages);
 
-  const sortedAdmins = adminsNew?.adminUsers.data
-    .slice()
-    .sort(
-      (a, b) =>
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    );
+  const sortedAdmins =
+    adminsNew?.adminUsers.data
+      .slice()
+      .sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      ) || [];
 
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
@@ -314,9 +316,25 @@ const AdminTable = ({
               </button>
             </div>
           </div>
-          <p className="text-black">
-            {currentPage}-{totalPages} of {totalPages}
-          </p>
+
+          <div className="flex gap-4">
+            <p className="text-black">
+              page {currentPage} of {totalPages}
+            </p>
+            {/* <p className="text-black">
+              admins {sortedAdmins.length} out of {totalAdmins}
+            </p>
+
+            <select
+              value={pageSize}
+              onChange={(e) => setPageSize(Number(e.target.value))}
+              className="ml-4 rounded border p-2"
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+            </select> */}
+          </div>
         </div>
 
         <Table minWidth="60rem">

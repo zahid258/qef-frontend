@@ -39,6 +39,8 @@ export default function Page() {
     all: 0,
     pending: 0,
     accepted: 0,
+    rejected: 0,
+    disabled: 0,
     collected: 0,
     printed: 0,
     notPrinted: 0
@@ -55,6 +57,8 @@ export default function Page() {
           all: 0,
           pending: 0,
           accepted: 0,
+          rejected: 0,
+          disabled: 0,
           collected: 0,
           printed: 0,
           notPrinted: 0
@@ -68,6 +72,14 @@ export default function Page() {
 
           if (row?.status === 'approved' && row?.total_count) {
             _stats.accepted += parseInt(row.total_count, 10);
+          }
+
+          if (row?.status === 'rejected' && row?.total_count) {
+            _stats.rejected += parseInt(row.total_count, 10);
+          }
+
+          if (row?.status === 'disabled' && row?.total_count) {
+            _stats.disabled += parseInt(row.total_count, 10);
           }
 
           // Count the total users

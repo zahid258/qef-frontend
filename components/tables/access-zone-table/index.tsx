@@ -51,9 +51,10 @@ const AccessZoneTable = ({
     null
   );
   const [currentPage, setCurrentPage] = useState(1);
+  // const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
 
   const { tournamentId } = useTournament();
-  const itemsPerPage = 10;
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -64,7 +65,7 @@ const AccessZoneTable = ({
     token,
     tournamentId: tournamentId?.toString() || '',
     page: currentPage,
-    limit: itemsPerPage,
+    limit: pageSize,
     name: searchText
   });
 
@@ -77,9 +78,9 @@ const AccessZoneTable = ({
   });
 
   const activeZoneCount =
-    allAccessZonesData?.data?.accessZones.accessZones
-      .filter((zone: { status: string; }) => zone.status === 'active')
-      .length || 0;
+    allAccessZonesData?.data?.accessZones.accessZones.filter(
+      (zone: { status: string }) => zone.status === 'active'
+    ).length || 0;
 
   const {
     mutate: mutateStatus,
@@ -112,7 +113,8 @@ const AccessZoneTable = ({
     }
   }, [deleteSuccess, deleteError]);
 
-  const totalPages = data?.accessZones.totalPages || 0;
+  // const totalAccessZones = data?.accessZones.totalItems || 0;
+  const totalPages = data?.accessZones.totalPages || 1;
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
@@ -214,10 +216,7 @@ const AccessZoneTable = ({
             {searchActive ? <X /> : <Search />}
           </button>
           {hasPermission(permissions, ['Create Access Zone']) && (
-            <Button 
-              onClick={handleCreateClick} 
-              className="text-xs md:text-sm"
-            >
+            <Button onClick={handleCreateClick} className="text-xs md:text-sm">
               Create Access Zone
             </Button>
           )}
@@ -267,9 +266,26 @@ const AccessZoneTable = ({
               <ChevronLast className="size-5" />
             </button>
           </div>
-          <p className="text-black">
-            {currentPage} of {totalPages}
-          </p>
+
+          <div className="flex gap-4">
+            <p className="text-black">
+              page {currentPage} of {totalPages}
+            </p>
+            {/* <p className="text-black">
+              Access Zones {data?.accessZones.accessZones.length} out of{' '}
+              {totalAccessZones}
+            </p>
+
+            <select
+              value={pageSize}
+              onChange={(e) => setPageSize(Number(e.target.value))}
+              className="ml-4 rounded border p-2"
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+            </select> */}
+          </div>
         </div>
 
         <Table>
@@ -312,16 +328,19 @@ const AccessZoneTable = ({
                           height={50}
                           className="h-[50px] w-[50px] rounded-lg object-contain"
                         />
-                        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-sm font-semibold whitespace-nowrap">
-                          <span 
+                        <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-sm font-semibold">
+                          <span
                             className="absolute inset-0 rounded px-1"
                             style={{
-                              backgroundColor: getTextColor(String(zone.access_zone_color || '#FFFFFF')) === '#FFFFFF' 
-                                ? 'rgba(0, 0, 0, 0.4)' 
-                                : 'rgba(255, 255, 255, 0.4)'
+                              backgroundColor:
+                                getTextColor(
+                                  String(zone.access_zone_color || '#FFFFFF')
+                                ) === '#FFFFFF'
+                                  ? 'rgba(0, 0, 0, 0.4)'
+                                  : 'rgba(255, 255, 255, 0.4)'
                             }}
                           />
-                          <span 
+                          <span
                             className="relative px-1"
                             style={{
                               color: getTextColor(
@@ -344,7 +363,7 @@ const AccessZoneTable = ({
                         }}
                       >
                         <span
-                          className="text-sm whitespace-nowrap"
+                          className="whitespace-nowrap text-sm"
                           style={{
                             color: getTextColor(
                               String(zone.access_zone_color || '#FFFFFF')

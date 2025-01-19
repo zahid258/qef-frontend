@@ -14,6 +14,8 @@ interface UserStats {
   collected?: number;
   printed?: number;
   notPrinted?: number;
+  rejected?: number;
+  disabled?: number;
 }
 
 interface PieGraphProps {
@@ -54,6 +56,16 @@ export const PieGraph: React.FC<PieGraphProps> = ({ userStats }) => {
         name: 'Not Printed',
         value: userStats.notPrinted || 0,
         fill: '#F44336'
+      },
+      {
+        name: 'Rejected',
+        value: userStats.rejected || 0,
+        fill: '#9C27B0'
+      },
+      {
+        name: 'Disabled',
+        value: userStats.disabled || 0,
+        fill: '#607D8B'
       }
     ];
   }, [userStats]);
@@ -83,10 +95,10 @@ export const PieGraph: React.FC<PieGraphProps> = ({ userStats }) => {
             <Tooltip
               formatter={(value, name) => [`${value}`, `${name}`]}
               contentStyle={{
-                backgroundColor: "#fff",
-                border: "1px solid #ccc",
-                borderRadius: "4px",
-                padding: "8px",
+                backgroundColor: '#fff',
+                border: '1px solid #ccc',
+                borderRadius: '4px',
+                padding: '8px'
               }}
             />
           </PieChart>
