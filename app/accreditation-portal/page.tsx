@@ -15,17 +15,19 @@ const AccreditationPortal = () => {
   const [activeModalTab, setActiveModalTab] = useState('All Tournaments');
   const [activeModal, setActiveModal] = useState<string | null>(null);
   const [userDetails, setUserDetails] = useState<any>([]);
-  const [selectedTournamentId, setSelectedTournamentId] = useState<string | undefined>(undefined);
+  const [selectedTournamentId, setSelectedTournamentId] = useState<
+    string | undefined
+  >(undefined);
   const [shouldFetch, setShouldFetch] = useState(false);
-  const [pageSize] = useState(10);
-  const [currentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
   const userId = user?.user_id;
   const role = user?.role;
-  
+
   const {
     data: tournamentData,
     isLoading: isTournamentLoading,
@@ -40,6 +42,11 @@ const AccreditationPortal = () => {
     limit: pageSize,
     shouldFetch
   });
+
+  useEffect(() => {
+    setCurrentPage(1); 
+    setShouldFetch(true); 
+  }, [pageSize]);
 
   const handleModalOpen = async (statuType: string, id: any) => {
     setActiveModal(statuType);
@@ -62,11 +69,13 @@ const AccreditationPortal = () => {
     setActiveModal(null);
     setSelectedTournamentId(undefined);
   };
+
   useEffect(() => {
     if (activeModalTab && role) {
       setShouldFetch(true);
     }
   }, [activeModalTab, userId, role]);
+
   useEffect(() => {
     if (
       tournamentData &&
@@ -131,6 +140,11 @@ const AccreditationPortal = () => {
                 activeModal={activeModal}
                 onStatusClick={handleModalOpen}
                 tournaments={tournaments}
+                pageSize={pageSize}
+                setPageSize={setPageSize}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                totaltournaments={tournamentData?.totalItems || 0}
               />
             </TabsContent>
           ))}

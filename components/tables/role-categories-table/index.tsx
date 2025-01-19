@@ -56,6 +56,8 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
     null
   );
+  // const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -72,7 +74,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
           token,
           tournamentId: String(tournamentId),
           page: currentPage,
-          limit: 10,
+          limit: pageSize,
           search: debouncedSearchText,
           adminId: user?.user_id
         }
@@ -80,7 +82,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
           token,
           tournamentId: String(tournamentId),
           page: currentPage,
-          limit: 10,
+          limit: pageSize,
           search: debouncedSearchText
         }
   );
@@ -103,7 +105,8 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
     deleteRoleCategory({ token, roleCategoryId: String(id) });
   };
 
-  const totalPages = data?.data?.totalPages || 0;
+  const totalPages = data?.data?.totalPages || 1;
+  // const totalRoleCategories = data?.data?.totalItems || 0;
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
@@ -321,9 +324,25 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
               <ChevronLast className="size-5" />
             </button>
           </div>
-          <p className="text-black">
-            {currentPage} of {totalPages}
-          </p>
+
+          <div className="flex gap-4">
+            <p className="text-black">
+              page {currentPage} of {totalPages}
+            </p>
+            {/* <p className="text-black">
+              Role Cat {roleCategories.length} out of {totalRoleCategories}
+            </p>
+
+            <select
+              value={pageSize}
+              onChange={(e) => setPageSize(Number(e.target.value))}
+              className="ml-4 rounded border p-2"
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+            </select> */}
+          </div>
         </div>
 
         {/* Role category table */}
