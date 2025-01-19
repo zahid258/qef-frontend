@@ -51,7 +51,8 @@ const AccessZoneTable = ({
     null
   );
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  // const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
 
   const { tournamentId } = useTournament();
 
@@ -112,7 +113,7 @@ const AccessZoneTable = ({
     }
   }, [deleteSuccess, deleteError]);
 
-  const totalAccessZones = data?.accessZones.totalItems || 0;
+  // const totalAccessZones = data?.accessZones.totalItems || 0;
   const totalPages = data?.accessZones.totalPages || 1;
 
   const handlePrevPage = () => {
@@ -270,7 +271,7 @@ const AccessZoneTable = ({
             <p className="text-black">
               page {currentPage} of {totalPages}
             </p>
-            <p className="text-black">
+            {/* <p className="text-black">
               Access Zones {data?.accessZones.accessZones.length} out of{' '}
               {totalAccessZones}
             </p>
@@ -283,7 +284,7 @@ const AccessZoneTable = ({
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>
-            </select>
+            </select> */}
           </div>
         </div>
 

@@ -190,6 +190,7 @@ const UserTable: React.FC<UserTableProps> = ({
   );
 
   // Handle pagination
+  const totalUser = data?.totalItems || 0;
   const totalPages = data?.totalPages || 1;
   const paginatedData = data?.data || [];
 
@@ -534,7 +535,7 @@ const UserTable: React.FC<UserTableProps> = ({
           <div className="flex h-8 items-center gap-2">
             <Image src={RedUser} alt="Users" className="h-4 w-4" />
             <span className="text-black">
-              {paginatedData.length} out of {totalPages}
+              {paginatedData.length} out of {totalUser}
             </span>
           </div>
           <p className="flex h-8 items-center text-black">

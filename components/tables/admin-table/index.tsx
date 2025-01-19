@@ -56,7 +56,8 @@ const AdminTable = ({
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
-  const [pageSize, setPageSize] = useState(10);
+  // const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -89,7 +90,7 @@ const AdminTable = ({
 
   const adminUsers = adminsNew?.adminUsers.data;
 
-  const totalAdmins = adminsNew?.adminUsers.total;
+  // const totalAdmins = adminsNew?.adminUsers.total;
   const totalPages = Math.ceil((adminsNew?.adminUsers.total || 0) / pageSize);
 
   //move between the pagination
@@ -320,7 +321,7 @@ const AdminTable = ({
             <p className="text-black">
               page {currentPage} of {totalPages}
             </p>
-            <p className="text-black">
+            {/* <p className="text-black">
               admins {sortedAdmins.length} out of {totalAdmins}
             </p>
 
@@ -332,7 +333,7 @@ const AdminTable = ({
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>
-            </select>
+            </select> */}
           </div>
         </div>
 

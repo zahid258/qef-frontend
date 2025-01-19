@@ -56,7 +56,8 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
     null
   );
-  const [pageSize, setPageSize] = useState(10);
+  // const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -105,7 +106,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   };
 
   const totalPages = data?.data?.totalPages || 1;
-  const totalRoleCategories = data?.data?.totalItems || 0;
+  // const totalRoleCategories = data?.data?.totalItems || 0;
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage(currentPage - 1);
@@ -328,7 +329,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
             <p className="text-black">
               page {currentPage} of {totalPages}
             </p>
-            <p className="text-black">
+            {/* <p className="text-black">
               Role Cat {roleCategories.length} out of {totalRoleCategories}
             </p>
 
@@ -340,7 +341,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>
-            </select>
+            </select> */}
           </div>
         </div>
 

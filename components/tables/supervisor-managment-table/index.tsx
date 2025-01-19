@@ -48,7 +48,8 @@ const SupervisorManagmentTable = ({
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
-  const [pageSize, setPageSize] = useState(10);
+  // const [pageSize, setPageSize] = useState(10);
+  const [pageSize] = useState(10);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -79,7 +80,7 @@ const SupervisorManagmentTable = ({
     };
   }, [searchText]);
 
-  const totalSupervisors = supervisorsData?.total;
+  // const totalSupervisors = supervisorsData?.total;
   const totalPages = Math.ceil((supervisorsData?.total || 0) / pageSize);
 
   //move between the pagination
@@ -271,7 +272,7 @@ const SupervisorManagmentTable = ({
             <p className="text-black">
               page {currentPage} of {totalPages}
             </p>
-            <p className="text-black">
+            {/* <p className="text-black">
               supervisors {sortedSupervisors.length} out of {totalSupervisors}
             </p>
 
@@ -283,7 +284,7 @@ const SupervisorManagmentTable = ({
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>
-            </select>
+            </select> */}
           </div>
         </div>
 
