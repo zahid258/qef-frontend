@@ -19,14 +19,24 @@ import ProtectedModal from '@/components/modal/protected-modal';
 import RequestUser from '@/components/modal/request-accept';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
 import { Table } from '@/components/ui/table';
 import ThreeDotsButton from '@/components/ui/three-dots-button';
 import { useTournament } from '@/context/TournamentContext';
 import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/edit.svg';
+import Filter from '@/public/filter.svg';
+import Filter_Red from '@/public/Filter_Red.svg';
+import RedUser from '@/public/red_user.svg';
+import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
-import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
 
 interface Filters {
   roleCategory: string;
@@ -68,6 +78,14 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const [selectedReason, setSelectedReason] = useState('');
   const [protect, setIsProtected] = useState(false);
   const [pageSize, setPageSize] = useState(50);
+
+  const [sortConfig, setSortConfig] = useState<{
+    key: string | null;
+    direction: 'asc' | 'desc' | null;
+  }>({
+    key: null,
+    direction: null
+  });
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -138,7 +156,6 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   });
 
   // Handle pagination
-  const totalUsers = data?.totalItems || 0;
   const totalPages = data?.totalPages || 1;
   const paginatedData = data?.data || [];
 
@@ -335,6 +352,41 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       document.removeEventListener('mousedown', handleOutsideClick);
     };
   }, []);
+
+  const handleSort = (key: string) => {
+    let direction: 'asc' | 'desc' | null = 'asc';
+
+    if (sortConfig.key === key) {
+      if (sortConfig.direction === 'asc') direction = 'desc';
+      else if (sortConfig.direction === 'desc') direction = null;
+    }
+
+    setSortConfig({ key: direction === null ? null : key, direction });
+  };
+
+  const sortedData = useMemo(() => {
+    if (!sortConfig.key || !sortConfig.direction) return paginatedData;
+
+    return [...paginatedData].sort((a, b) => {
+      if (sortConfig.key === 'registrationId') {
+        const aValue = a.regNumber || '';
+        const bValue = b.regNumber || '';
+
+        if (sortConfig.direction === 'asc') {
+          return aValue.localeCompare(bValue);
+        }
+        return bValue.localeCompare(aValue);
+      }
+
+      const aValue = a[sortConfig.key as keyof typeof a];
+      const bValue = b[sortConfig.key as keyof typeof b];
+
+      if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [paginatedData, sortConfig]);
+
   return (
     <div className="flex h-[92vh] flex-col rounded-xl bg-charcoal p-5">
       <div className="mb-4 flex items-center justify-between">
@@ -353,9 +405,39 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           >
             <ChevronLeft />
           </button>
-          <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
-            {currentPage}
-          </div>
+          {[...Array(totalPages)].map((_, index) => {
+            const pageNumber = index + 1;
+
+            if (
+              pageNumber === 1 ||
+              pageNumber === totalPages ||
+              (pageNumber >= currentPage - 1 && pageNumber <= currentPage + 1)
+            ) {
+              return (
+                <button
+                  key={pageNumber}
+                  onClick={() => setCurrentPage(pageNumber)}
+                  className={`rounded-full px-4 py-2 ${
+                    currentPage === pageNumber
+                      ? 'bg-pink-100 text-gray-800'
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  {pageNumber}
+                </button>
+              );
+            } else if (
+              (pageNumber === currentPage - 2 && pageNumber > 2) ||
+              (pageNumber === currentPage + 2 && pageNumber < totalPages - 1)
+            ) {
+              return (
+                <span key={pageNumber} className="px-2 text-gray-600">
+                  ...
+                </span>
+              );
+            }
+            return null;
+          })}
           <button
             onClick={handleNextPage}
             disabled={currentPage === totalPages}
@@ -373,23 +455,39 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         </div>
         {/* Page Info */}
         <div className="flex gap-4">
-          <p className="text-black">
+          <div className="flex h-8 items-center gap-2">
+            <Image src={RedUser} alt="Users" className="h-4 w-4" />
+            <span className="text-black">{paginatedData.length}</span>
+          </div>
+          <p className="flex h-8 items-center text-black">
             page {currentPage} of {totalPages}
           </p>
-          <p className="text-black">
-            users {paginatedData.length} out of {totalUsers}
-          </p>
-
-          {/* Dropdown to select users per page */}
-          <select
-            value={pageSize}
-            onChange={(e) => setPageSize(Number(e.target.value))}
-            className="ml-4 rounded border p-2"
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-          </select>
+          {/* Page size selector */}
+          <div className="flex h-8 items-center gap-2">
+            <span className="text-gray-600">Show</span>
+            <Select
+              value={String(pageSize)}
+              onValueChange={(value) => {
+                setPageSize(Number(value));
+                setCurrentPage(1);
+              }}
+            >
+              <SelectTrigger className="h-8 w-[70px] border-gray-200 bg-white text-black">
+                <SelectValue placeholder="50" />
+              </SelectTrigger>
+              <SelectContent className="bg-white text-gray-900">
+                <SelectItem value="10" className="hover:bg-gray-100">
+                  10
+                </SelectItem>
+                <SelectItem value="20" className="hover:bg-gray-100">
+                  20
+                </SelectItem>
+                <SelectItem value="50" className="hover:bg-gray-100">
+                  50
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </div>
 
@@ -408,28 +506,132 @@ const UserRequestTable: React.FC<UserTableProps> = ({
                     }`}
                   />
                 </th>
-                <th className="p-3 text-start font-normal !text-black50">
-                  Registration ID & Name
+                <th
+                  onClick={() => handleSort('registrationId')}
+                  className={`cursor-pointer p-3 text-left font-normal ${
+                    sortConfig.key === 'registrationId'
+                      ? 'text-maroon'
+                      : 'text-gray-600'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    Registration ID & Name
+                    <Image
+                      src={
+                        sortConfig.key === 'registrationId' &&
+                        sortConfig.direction
+                          ? Filter_Red
+                          : Filter
+                      }
+                      alt="Filter"
+                      width={20}
+                      height={20}
+                      className={`${
+                        sortConfig.key === 'registrationId' &&
+                        !sortConfig.direction
+                          ? 'opacity-50'
+                          : 'opacity-100'
+                      }`}
+                    />
+                  </div>
                 </th>
-                <th className="p-3 text-start font-normal !text-black50">
-                  Role Category
+                <th
+                  onClick={() => handleSort('roleCategory')}
+                  className={`cursor-pointer p-3 text-left font-normal ${
+                    sortConfig.key === 'roleCategory'
+                      ? 'text-maroon'
+                      : 'text-gray-600'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    Role Category
+                    <Image
+                      src={
+                        sortConfig.key === 'roleCategory' &&
+                        sortConfig.direction
+                          ? Filter_Red
+                          : Filter
+                      }
+                      alt="Filter"
+                      width={20}
+                      height={20}
+                      className={`${
+                        sortConfig.key === 'roleCategory' &&
+                        !sortConfig.direction
+                          ? 'opacity-50'
+                          : 'opacity-100'
+                      }`}
+                    />
+                  </div>
                 </th>
-                <th className="p-3 text-start font-normal !text-black50 ">
-                  Sub-Role Category
+                <th
+                  onClick={() => handleSort('subRoleCategory')}
+                  className={`cursor-pointer p-3 text-left font-normal ${
+                    sortConfig.key === 'subRoleCategory'
+                      ? 'text-maroon'
+                      : 'text-gray-600'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    Sub Role Category
+                    <Image
+                      src={
+                        sortConfig.key === 'subRoleCategory' &&
+                        sortConfig.direction
+                          ? Filter_Red
+                          : Filter
+                      }
+                      alt="Filter"
+                      width={20}
+                      height={20}
+                      className={`${
+                        sortConfig.key === 'subRoleCategory' &&
+                        !sortConfig.direction
+                          ? 'opacity-50'
+                          : 'opacity-100'
+                      }`}
+                    />
+                  </div>
                 </th>
-                <th className="p-3 font-normal !text-black50">Status</th>
-                <th className="p-3 font-normal !text-black50" />
+                <th
+                  onClick={() => handleSort('status')}
+                  className={`cursor-pointer p-3 text-left font-normal ${
+                    sortConfig.key === 'status'
+                      ? 'text-maroon'
+                      : 'text-gray-600'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    Status
+                    <Image
+                      src={
+                        sortConfig.key === 'status' && sortConfig.direction
+                          ? Filter_Red
+                          : Filter
+                      }
+                      alt="Filter"
+                      width={20}
+                      height={20}
+                      className={`${
+                        sortConfig.key === 'status' && !sortConfig.direction
+                          ? 'opacity-50'
+                          : 'opacity-100'
+                      }`}
+                    />
+                  </div>
+                </th>
+                <th className="w-[50px] p-3" />
               </tr>
             </thead>
             <tbody className="overflow-hidden">
-              {paginatedData.length === 0 ? (
-                <tr className="border-t">
-                  <td colSpan={8} className="p-3  text-center text-gray-400">
+              {!sortedData?.length ? (
+                <tr className="border-t border-gray-300">
+                  <td colSpan={6} className="p-3 text-center text-gray-400">
                     No available people.
                   </td>
                 </tr>
               ) : (
-                paginatedData.map((user, index) => (
+                sortedData.map((user, index) => (
                   <tr
                     key={String(user.userId)}
                     className={`border-t border-gray-300 hover:bg-gray-100 ${
@@ -562,6 +764,109 @@ const UserRequestTable: React.FC<UserTableProps> = ({
               )}
             </tbody>
           </Table>
+        </div>
+      </div>
+      <div className="mt-4">
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center space-x-1">
+            <button
+              onClick={() => setCurrentPage(1)}
+              disabled={currentPage === 1}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronFirst />
+            </button>
+            <button
+              onClick={handlePrevPage}
+              disabled={currentPage === 1}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronLeft />
+            </button>
+            {[...Array(totalPages)].map((_, index) => {
+              const pageNumber = index + 1;
+
+              if (
+                pageNumber === 1 ||
+                pageNumber === totalPages ||
+                (pageNumber >= currentPage - 1 && pageNumber <= currentPage + 1)
+              ) {
+                return (
+                  <button
+                    key={pageNumber}
+                    onClick={() => setCurrentPage(pageNumber)}
+                    className={`rounded-full px-4 py-2 ${
+                      currentPage === pageNumber
+                        ? 'bg-pink-100 text-gray-800'
+                        : 'text-gray-600 hover:bg-gray-100'
+                    }`}
+                  >
+                    {pageNumber}
+                  </button>
+                );
+              } else if (
+                (pageNumber === currentPage - 2 && pageNumber > 2) ||
+                (pageNumber === currentPage + 2 && pageNumber < totalPages - 1)
+              ) {
+                return (
+                  <span key={pageNumber} className="px-2 text-gray-600">
+                    ...
+                  </span>
+                );
+              }
+              return null;
+            })}
+            <button
+              onClick={handleNextPage}
+              disabled={currentPage === totalPages}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronRight />
+            </button>
+            <button
+              onClick={() => setCurrentPage(totalPages)}
+              disabled={currentPage === totalPages}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronLast />
+            </button>
+          </div>
+          {/* Page Info */}
+          <div className="flex gap-4">
+            <div className="flex h-8 items-center gap-2">
+              <Image src={RedUser} alt="Users" className="h-4 w-4" />
+              <span className="text-black">{paginatedData.length}</span>
+            </div>
+            <p className="flex h-8 items-center text-black">
+              page {currentPage} of {totalPages}
+            </p>
+            {/* Page size selector */}
+            <div className="flex h-8 items-center gap-2">
+              <span className="text-gray-600">Show</span>
+              <Select
+                value={String(pageSize)}
+                onValueChange={(value) => {
+                  setPageSize(Number(value));
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="h-8 w-[70px] border-gray-200 bg-white text-black">
+                  <SelectValue placeholder="50" />
+                </SelectTrigger>
+                <SelectContent className="bg-white text-gray-900">
+                  <SelectItem value="10" className="hover:bg-gray-100">
+                    10
+                  </SelectItem>
+                  <SelectItem value="20" className="hover:bg-gray-100">
+                    20
+                  </SelectItem>
+                  <SelectItem value="50" className="hover:bg-gray-100">
+                    50
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         </div>
       </div>
 
