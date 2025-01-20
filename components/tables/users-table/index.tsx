@@ -170,7 +170,7 @@ const UserTable: React.FC<UserTableProps> = ({
       setStatusFilter('rejected');
     } else if (activeTab === 'All Users') {
       setCurrentPage(1);
-      setStatusFilter('all');
+      setStatusFilter('');
     }
     onTabChange?.(activeTab);
   }, [activeTab, onTabChange]);
@@ -187,7 +187,7 @@ const UserTable: React.FC<UserTableProps> = ({
           roleCategoryId: String(filterRole),
           subRoleCategoryId: String(filterSubRole),
           printed,
-          status: statusFilter,
+          status: statusFilter || undefined,
           adminId: user?.user_id
         }
       : {
@@ -199,7 +199,7 @@ const UserTable: React.FC<UserTableProps> = ({
           roleCategoryId: String(filterRole),
           subRoleCategoryId: String(filterSubRole),
           printed,
-          status: statusFilter
+          status: statusFilter || undefined
         }
   );
 
