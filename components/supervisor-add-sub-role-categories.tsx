@@ -209,9 +209,11 @@ const SupervisorAddSubRoleCategories: React.FC<
 
     // Email validation
     if (fieldNames.includes('Email Address')) {
-      if (!user.email?.trim() || !validateEmail(user.email.trim())) {
-        toast.error(`A valid email is required for User ${index + 1}`);
-        isValid = false;
+      if (user.email?.trim()) {
+        if (!validateEmail(user.email.trim())) {
+          toast.error(`A valid email is required for User ${index + 1}`);
+          isValid = false;
+        }
       }
     }
 
@@ -373,9 +375,11 @@ const SupervisorAddSubRoleCategories: React.FC<
 
       // Email validation
       if (fieldNames.includes('Email Address')) {
-        if (!user.email?.trim() || !validateEmail(user.email.trim())) {
-          toast.error(`A valid email is required for User ${i + 1}`);
-          return;
+        if (user.email?.trim()) {
+          if (!validateEmail(user.email.trim())) {
+            toast.error(`A valid email is required for User ${i + 1}`);
+            return;
+          }
         }
       }
 
@@ -787,7 +791,6 @@ const SupervisorAddSubRoleCategories: React.FC<
                     <>
                       <Input
                         label="Email"
-                        required
                         type="email"
                         placeholder="Email Address"
                         className="text-gray-800"
@@ -799,12 +802,6 @@ const SupervisorAddSubRoleCategories: React.FC<
                             e.target.value.toLowerCase()
                           )
                         }
-                        onInvalid={(
-                          e: React.InvalidEvent<HTMLInputElement>
-                        ) => {
-                          e.preventDefault();
-                          toast.error('Email address is required');
-                        }}
                       />
                       {errors[index]?.email && (
                         <p className="text-red-500">{errors[index].email}</p>

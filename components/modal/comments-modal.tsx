@@ -1,45 +1,87 @@
 import { useState, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
+import toast from 'react-hot-toast';
+import { useAddCommentForUser } from '@/react-query/hooks/users/useAddCommentForUser';
+import { useEditCommentForUser } from '@/react-query/hooks/users/useEditCommentForUser';
+import { useDeleteCommentForUser } from '@/react-query/hooks/users/useDeleteCommentForUser';
+import { CustomUser } from '@/auth.config';
 import { Button } from '../ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle
-} from '../ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Textarea } from '../ui/textarea';
 
 type CommentsModalProps = {
   isOpen: boolean;
   onClose: () => void;
   mode: 'add' | 'edit' | 'delete' | 'view';
+  userId: number | undefined;
+  subRoleCategoryId: number | undefined;
   initialComment?: string;
-  onSave?: (comment: string) => void;
-  onDelete?: () => void;
 };
 
 const CommentsModal = ({
   isOpen,
   onClose,
   mode,
-  initialComment = '',
-  onSave,
-  onDelete
+  userId,
+  subRoleCategoryId,
+  initialComment = ''
 }: CommentsModalProps) => {
   const [comment, setComment] = useState(initialComment);
   const [currentMode, setCurrentMode] = useState(mode);
 
+  const { data: session } = useSession();
+  const user = session?.user as CustomUser;
+  const token = user?.token;
+
+  // Hook for adding a comment
+  const { mutateAsync: addComment, isPending: isAddingComment } =
+    useAddCommentForUser({ token });
+
+  // Hook for editing a comment
+  const { mutateAsync: editComment, isPending: isEditingComment } =
+    useEditCommentForUser({ token });
+
+  // Hook for deleting a comment
+  const { mutateAsync: deleteComment, isPending: isDeletingComment } =
+    useDeleteCommentForUser({ token });
+
   useEffect(() => {
     setCurrentMode(mode);
-  }, [mode]);
+    setComment(initialComment);
+  }, [mode, initialComment]);
 
-  const handleSave = () => {
-    onSave?.(comment);
-    onClose();
+  const handleSave = async () => {
+    try {
+      await addComment({ userId, subRoleCategoryId, comment });
+      toast.success('Comment added for user successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      onClose();
+    }
   };
 
-  const handleDelete = () => {
-    onDelete?.();
-    onClose();
+  const handleEditComment = async () => {
+    try {
+      await editComment({ userId, subRoleCategoryId, comment });
+      toast.success('Comment edited for user successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      onClose();
+    }
+  };
+
+  const handleDelete = async () => {
+    try {
+      await deleteComment({ userId, subRoleCategoryId });
+      toast.success('Comment deleted for user successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    } finally {
+      setCurrentMode('add');
+      onClose();
+    }
   };
 
   const renderContent = () => {
@@ -59,7 +101,11 @@ const CommentsModal = ({
               className="min-h-[150px] resize-none"
             />
             <div className="mt-6 flex flex-col space-y-4">
-              <Button onClick={handleSave} className="w-full bg-maroon">
+              <Button
+                onClick={handleSave}
+                className="w-full bg-maroon"
+                disabled={isAddingComment}
+              >
                 Save
               </Button>
               <Button variant="faded" onClick={onClose} className="w-full">
@@ -77,14 +123,26 @@ const CommentsModal = ({
                 Edit Comments
               </DialogTitle>
             </DialogHeader>
-            <div className="rounded-lg border border-gray-200 bg-white p-4">
-              <p className="text-sm text-gray-700">{comment}</p>
-            </div>
+
+            <Textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder="Enter your comments here..."
+              className="min-h-[50px] resize-none"
+            />
+
             <div className="mt-6 flex flex-col space-y-4">
-              <Button onClick={() => setCurrentMode('add')} className="w-full bg-maroon">
+              <Button
+                onClick={handleEditComment}
+                className="w-full bg-maroon"
+                disabled={isEditingComment}
+              >
                 Edit Comment
               </Button>
-              <Button onClick={() => setCurrentMode('delete')} className="w-full bg-gray-200 text-gray-700 hover:bg-gray-300">
+              <Button
+                onClick={() => setCurrentMode('delete')}
+                className="w-full bg-gray-200 text-gray-700 hover:bg-gray-300"
+              >
                 Delete Comment
               </Button>
               <Button variant="faded" onClick={onClose} className="w-full">
@@ -103,13 +161,22 @@ const CommentsModal = ({
               </DialogTitle>
             </DialogHeader>
             <div className="text-sm text-gray-700">
-              You are about to delete an Additional Comment for this User. Are you sure you want to do this?
+              You are about to delete an Additional Comment for this User. Are
+              you sure you want to do this?
             </div>
             <div className="mt-6 flex flex-col space-y-4">
-              <Button onClick={handleDelete} className="w-full bg-maroon">
+              <Button
+                onClick={handleDelete}
+                className="w-full bg-maroon"
+                disabled={isDeletingComment}
+              >
                 Delete
               </Button>
-              <Button variant="faded" onClick={() => setCurrentMode('edit')} className="w-full">
+              <Button
+                variant="faded"
+                onClick={() => setCurrentMode('edit')}
+                className="w-full"
+              >
                 Close
               </Button>
             </div>
@@ -125,14 +192,24 @@ const CommentsModal = ({
                 Additional Comments
               </DialogTitle>
             </DialogHeader>
-            <div className="rounded-lg border border-gray-200 bg-white p-4">
-              <p className="text-sm text-gray-700">{comment}</p>
-            </div>
+            <Textarea
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder="Enter your comments here..."
+              className="min-h-[50px] resize-none"
+            />
             <div className="mt-6 flex flex-col space-y-4">
-              <Button onClick={() => setCurrentMode('add')} className="w-full bg-maroon">
+              <Button
+                onClick={handleEditComment}
+                className="w-full bg-maroon"
+                disabled={isEditingComment}
+              >
                 Edit Comment
               </Button>
-              <Button onClick={() => setCurrentMode('delete')} className="w-full bg-gray-200 text-gray-700 hover:bg-gray-300">
+              <Button
+                onClick={() => setCurrentMode('delete')}
+                className="w-full bg-gray-200 text-gray-700 hover:bg-gray-300"
+              >
                 Delete Comment
               </Button>
               <Button variant="faded" onClick={onClose} className="w-full">
