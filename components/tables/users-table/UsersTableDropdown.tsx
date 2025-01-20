@@ -48,9 +48,9 @@ const UsersTableDropdown = ({
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isCommentsModalOpen, setIsCommentsModalOpen] = useState(false);
-  const [commentsModalMode, setCommentsModalMode] = useState<
-    'add' | 'edit' | 'delete' | 'view'
-  >('view');
+  const [commentsModalMode, setCommentsModalMode] = useState<'add' | 'edit'>(
+    'add'
+  );
   const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
 
   const handleCollectionStatusChange = async (newCollectionStatus: boolean) => {
@@ -88,48 +88,16 @@ const UsersTableDropdown = ({
     }
   };
 
-  const handleCommentClick = () => {
-    setCommentsModalMode(user.comment ? 'view' : 'view');
+  const handleEditCommentModal = () => {
+    setCommentsModalMode('edit');
     setIsCommentsModalOpen(true);
     setIsDropdownOpen(false);
   };
 
-  const handleSaveComment = async (comment: string) => {
-    if (role === 'Super Admin' || role === 'Admin') {
-      try {
-        await updateUserProfile({
-          ...user,
-          comment,
-          token
-        });
-        toast.success('Comment updated successfully');
-        onUpdate({
-          ...user,
-          comment
-        });
-      } catch (error: any) {
-        toast.error(error?.message);
-      }
-    }
-  };
-
-  const handleDeleteComment = async () => {
-    if (role === 'Super Admin' || role === 'Admin') {
-      try {
-        await updateUserProfile({
-          ...user,
-          comment: '',
-          token
-        });
-        toast.success('Comment deleted successfully');
-        onUpdate({
-          ...user,
-          comment: ''
-        });
-      } catch (error: any) {
-        toast.error(error?.message);
-      }
-    }
+  const handleAddCommentModal = () => {
+    setCommentsModalMode('add');
+    setIsCommentsModalOpen(true);
+    setIsDropdownOpen(false);
   };
 
   return (
@@ -161,10 +129,17 @@ const UsersTableDropdown = ({
           <span>Edit</span>
         </DropdownMenuItem>
 
-        <DropdownMenuItem onClick={handleCommentClick}>
-          <Image src={Message} alt="Message" className="h-4 w-4" />
-          <span>{user.comment ? 'Edit Comments' : 'Add Comments'}</span>
-        </DropdownMenuItem>
+        {user.comment ? (
+          <DropdownMenuItem onClick={handleEditCommentModal}>
+            <Image src={Message} alt="Message" className="h-4 w-4" />
+            <span>Edit Comments</span>
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem onClick={handleAddCommentModal}>
+            <Image src={Message} alt="Message" className="h-4 w-4" />
+            <span>Add Comments</span>
+          </DropdownMenuItem>
+        )}
 
         {status === 'approved' ? (
           <DropdownMenuItem onClick={handleDisableUser}>
@@ -190,8 +165,8 @@ const UsersTableDropdown = ({
         onClose={() => setIsCommentsModalOpen(false)}
         mode={commentsModalMode}
         initialComment={user.comment}
-        onSave={handleSaveComment}
-        onDelete={handleDeleteComment}
+        userId={+user.userId}
+        subRoleCategoryId={+user.subRoleCategoryId}
       />
     </DropdownMenu>
   );

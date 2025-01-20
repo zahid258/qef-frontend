@@ -786,6 +786,8 @@ const UserTable: React.FC<UserTableProps> = ({
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setSelectedUserComment(user.comment);
+                                  setUserId(+user.userId);
+                                  setSubRoleCategoryId(+user.subRoleCategoryId);
                                   setIsCommentsModalOpen(true);
                                 }}
                                 className="text-gray-500 hover:text-maroon"
@@ -1085,8 +1087,10 @@ const UserTable: React.FC<UserTableProps> = ({
       <CommentsModal
         isOpen={isCommentsModalOpen}
         onClose={() => setIsCommentsModalOpen(false)}
-        mode="view"
+        mode="add"
         initialComment={selectedUserComment}
+        userId={userId}
+        subRoleCategoryId={subRoleCategoryId}
       />
     </div>
   );
