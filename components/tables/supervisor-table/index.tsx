@@ -6,16 +6,16 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
-import { useState } from 'react';
-import Image from 'next/image';
 import { useSession } from 'next-auth/react';
+import Image from 'next/image';
+import { useState } from 'react';
+import { CustomUser } from '@/auth.config';
+import { Table, TableHeaders } from '@/components/ui/table';
+import { useTournament } from '@/context/TournamentContext';
+import { IUser } from '@/interface/role-categories/getRoleCategories';
+import minusCirlce from '@/public/minus-cirlce.svg';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
 import { formatDate } from '@/utils/formateDate';
-import minusCirlce from '@/public/minus-cirlce.svg';
-import { IUser } from '@/interface/role-categories/getRoleCategories';
-import { CustomUser } from '@/auth.config';
-import { useTournament } from '@/context/TournamentContext';
-import { Table, TableHeaders } from '@/components/ui/table';
 import SupervisorUserTable from '../supervisor-user-table';
 
 type SupervisorTableProps = {
@@ -46,6 +46,7 @@ const SupervisorTable = ({
 }: SupervisorTableProps) => {
   const [selectedRow, setSelectedRow] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -73,7 +74,7 @@ const SupervisorTable = ({
     userId,
     role,
     page: currentPage,
-    limit: 10,
+    limit: pageSize,
     searchText: '',
     tournamentStatus: activeTab
   });
@@ -82,19 +83,15 @@ const SupervisorTable = ({
 
   const tournaments = data?.tournaments || [];
 
-  const handlePrevPage = () => {
+  const goToPreviousPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
   };
 
-  const handleNextPage = () => {
+  const goToNextPage = () => {
     if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
 
-  const handleFirstPage = () => {
-    setCurrentPage(1);
-  };
-
-  const handleLastPage = () => {
+  const goToLastPage = () => {
     setCurrentPage(totalPages);
   };
 
@@ -102,50 +99,97 @@ const SupervisorTable = ({
     <div className="min-h-screen rounded-xl border bg-charcoal p-5">
       {/* Pagination Controls */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-1">
-          <button
-            onClick={handleFirstPage}
-            disabled={currentPage === 1}
-            className={`rounded-full text-gray-600 ${
-              currentPage === 1 ? 'opacity-50' : ''
-            }`}
-          >
-            <ChevronFirst className="size-5" />
-          </button>
-          <button
-            onClick={handlePrevPage}
-            disabled={currentPage === 1}
-            className={`rounded-full text-gray-600 ${
-              currentPage === 1 ? 'opacity-50' : ''
-            }`}
-          >
-            <ChevronLeft className="size-5" />
-          </button>
-          <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
-            {currentPage}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-1">
+            <button
+              onClick={() => setCurrentPage(1)}
+              disabled={currentPage === 1}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronFirst />
+            </button>
+            <button
+              onClick={goToPreviousPage}
+              disabled={currentPage === 1}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronLeft />
+            </button>
+            {[...Array(totalPages)].map((_, index) => {
+              const pageNumber = index + 1;
+
+              if (
+                pageNumber === 1 ||
+                pageNumber === totalPages ||
+                (pageNumber >= currentPage - 1 && pageNumber <= currentPage + 1)
+              ) {
+                return (
+                  <button
+                    key={pageNumber}
+                    onClick={() => setCurrentPage(pageNumber)}
+                    className={`rounded-full px-4 py-2 ${
+                      currentPage === pageNumber
+                        ? 'bg-pink-100 text-gray-800'
+                        : 'text-gray-600 hover:bg-gray-100'
+                    }`}
+                  >
+                    {pageNumber}
+                  </button>
+                );
+              } else if (
+                (pageNumber === currentPage - 2 && pageNumber > 2) ||
+                (pageNumber === currentPage + 2 && pageNumber < totalPages - 1)
+              ) {
+                return (
+                  <span key={pageNumber} className="px-2 text-gray-600">
+                    ...
+                  </span>
+                );
+              }
+              return null;
+            })}
+            <button
+              onClick={goToNextPage}
+              disabled={currentPage === totalPages}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronRight />
+            </button>
+            <button
+              onClick={goToLastPage}
+              disabled={currentPage === totalPages}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronLast />
+            </button>
           </div>
-          <button
-            onClick={handleNextPage}
-            disabled={currentPage === totalPages}
-            className={`rounded-full text-gray-600 ${
-              currentPage === totalPages ? 'opacity-50' : ''
-            }`}
-          >
-            <ChevronRight className="size-5" />
-          </button>
-          <button
-            onClick={handleLastPage}
-            disabled={currentPage === totalPages}
-            className={`rounded-full text-gray-600 ${
-              currentPage === totalPages ? 'opacity-50' : ''
-            }`}
-          >
-            <ChevronLast className="size-5" />
-          </button>
         </div>
-        <p className="text-black">
-          {currentPage} - {totalPages}
-        </p>
+
+        <div className="flex gap-4">
+          <div className="flex h-8 items-center">
+            <span className="text-black">
+              Supervisors {tournaments?.length} out of {totalPages * pageSize}
+            </span>
+          </div>
+          <p className="flex h-8 items-center text-black">
+            page {currentPage} of {totalPages}
+          </p>
+          <div className="flex h-8 items-center gap-2">
+            <span className="text-gray-600">Show</span>
+            <select
+              value={String(pageSize)}
+              onChange={(e) => {
+                setPageSize(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+              className="h-8 w-[70px] border-gray-200 bg-white text-black"
+            >
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+        </div>
       </div>
 
       {/* Table */}
@@ -303,6 +347,103 @@ const SupervisorTable = ({
           )}
         </tbody>
       </Table>
+      <div className="mt-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-1">
+              <button
+                onClick={() => setCurrentPage(1)}
+                disabled={currentPage === 1}
+                className="rounded-full text-gray-600"
+              >
+                <ChevronFirst />
+              </button>
+              <button
+                onClick={goToPreviousPage}
+                disabled={currentPage === 1}
+                className="rounded-full text-gray-600"
+              >
+                <ChevronLeft />
+              </button>
+              {[...Array(totalPages)].map((_, index) => {
+                const pageNumber = index + 1;
+
+                if (
+                  pageNumber === 1 ||
+                  pageNumber === totalPages ||
+                  (pageNumber >= currentPage - 1 &&
+                    pageNumber <= currentPage + 1)
+                ) {
+                  return (
+                    <button
+                      key={pageNumber}
+                      onClick={() => setCurrentPage(pageNumber)}
+                      className={`rounded-full px-4 py-2 ${
+                        currentPage === pageNumber
+                          ? 'bg-pink-100 text-gray-800'
+                          : 'text-gray-600 hover:bg-gray-100'
+                      }`}
+                    >
+                      {pageNumber}
+                    </button>
+                  );
+                } else if (
+                  (pageNumber === currentPage - 2 && pageNumber > 2) ||
+                  (pageNumber === currentPage + 2 &&
+                    pageNumber < totalPages - 1)
+                ) {
+                  return (
+                    <span key={pageNumber} className="px-2 text-gray-600">
+                      ...
+                    </span>
+                  );
+                }
+                return null;
+              })}
+              <button
+                onClick={goToNextPage}
+                disabled={currentPage === totalPages}
+                className="rounded-full text-gray-600"
+              >
+                <ChevronRight />
+              </button>
+              <button
+                onClick={goToLastPage}
+                disabled={currentPage === totalPages}
+                className="rounded-full text-gray-600"
+              >
+                <ChevronLast />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex gap-4">
+            <div className="flex h-8 items-center">
+              <span className="text-black">
+                Supervisors {tournaments?.length} out of {totalPages * pageSize}
+              </span>
+            </div>
+            <p className="flex h-8 items-center text-black">
+              page {currentPage} of {totalPages}
+            </p>
+            <div className="flex h-8 items-center gap-2">
+              <span className="text-gray-600">Show</span>
+              <select
+                value={String(pageSize)}
+                onChange={(e) => {
+                  setPageSize(Number(e.target.value));
+                  setCurrentPage(1);
+                }}
+                className="h-8 w-[70px] border-gray-200 bg-white text-black"
+              >
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
