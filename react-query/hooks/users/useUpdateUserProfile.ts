@@ -28,7 +28,8 @@ interface UseUpdateUserProfileOptions {
   accessZones?: number[];
   collected?: boolean;
   role?: string;
-  tournamentId?: string;  
+  tournamentId?: string;
+  fei_number?: string;
 }
 
 interface UpdateUserProfileResponse {

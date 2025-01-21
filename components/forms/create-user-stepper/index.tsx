@@ -28,6 +28,7 @@ import { countryPhoneNumberLengths } from '@/utils/CountryphoneNumberLength';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
 import {
+  validateFeiNumber,
   validatePassportNumber,
   validateQidNumber
 } from '@/utils/validatePassportNo';
@@ -63,6 +64,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
   const [passport, setPassport] = useState<string>('');
   const [qid, setQid] = useState<string>('');
   const [affiliation, setAffiliation] = useState<string>('');
+  const [feiNumber, setFeiNumber] = useState<string>('');
   const [profileImage, setProfileImage] = useState<File | undefined>(undefined);
   const [discardModal, setDiscardModal] = useState(false);
   const [openAccessZone, setOpenAccessZone] = useState(false);
@@ -227,6 +229,18 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       }
     }
 
+    // Validate FEI Number
+    if (fieldNames.includes('FEI Number') || role === 'Super Admin') {
+      if (feiNumber?.trim()) {
+        if (!validateFeiNumber(feiNumber.trim())) {
+          toast.error(
+            'FEI Number must be alphanumeric and contain only letters and numbers.'
+          );
+          return;
+        }
+      }
+    }
+
     // Validate Phone Number
     if (fieldNames.includes('Phone Number') || role === 'Super Admin') {
       if (phoneNumber?.trim()) {
@@ -314,7 +328,8 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         tournamentId: String(tournamentId),
         nationality: nationality,
         gender: gender,
-        accessZones: selectedRoleItems
+        accessZones: selectedRoleItems,
+        fei_number: feiNumber
         // accessZones: selectedAccessZones
       });
       toast.success('Individual created successfully');
@@ -991,6 +1006,22 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
                         </option>
                       ))}
                     </select>
+                  </div>
+                )}
+
+                {(role === 'Super Admin' ||
+                  fieldNames.includes('FEI Number')) && (
+                  <div className="mb-2">
+                    <Input
+                      label="FEI Number"
+                      type="text"
+                      placeholder="ABCD12345"
+                      value={feiNumber}
+                      className="w-full rounded-lg border border-gray-300 text-gray-700"
+                      onChange={(e) =>
+                        setFeiNumber(e.target.value.toUpperCase())
+                      }
+                    />
                   </div>
                 )}
 

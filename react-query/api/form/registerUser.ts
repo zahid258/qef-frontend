@@ -22,6 +22,7 @@ interface RegisterUserPayload {
   gender?: string;
   externalForm?: boolean;
   accessZones?: number[];
+  fei_number?: string;
 }
 
 export const registerUser = async (data: RegisterUserPayload) => {
@@ -47,6 +48,7 @@ export const registerUser = async (data: RegisterUserPayload) => {
     formData.append('affiliation', data.affiliation || '');
     formData.append('nationality', data.nationality || '');
     formData.append('gender', data.gender || '');
+    formData.append('fei_number', data.fei_number || '');
 
     // Append image file (if provided)
     if (data.profileImage) {

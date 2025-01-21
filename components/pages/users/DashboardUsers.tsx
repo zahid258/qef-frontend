@@ -117,7 +117,8 @@ const DashboardUsers = () => {
     hasProtectedAccess: false,
     createdAt: new Date(),
     qid: '',
-    comment: ''
+    comment: '',
+    feiNumber: ''
   };
   const userBadge = data?.user || dummyUser;
 

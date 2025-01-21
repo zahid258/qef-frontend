@@ -23,6 +23,7 @@ interface UpdateUserPayload {
   collected?: boolean;
   role?: string;
   tournamentId?: string;
+  fei_number?: string;
 }
 
 export const updateUserProfile = async (
@@ -51,6 +52,7 @@ export const updateUserProfile = async (
     formData.append('subRoleCategoryId', data.subRoleCategoryId || '');
     formData.append('perviousSubCategoryId', data.perviousSubCategoryId || '');
     formData.append('tournamentId', data.tournamentId || '');
+    formData.append('feiNumber', data.fei_number || '');
 
     if (data.role) {
       formData.append('role', data?.role || '');
