@@ -37,6 +37,7 @@ export interface IUserResponse {
   accessZones?: IAccessZone[];
   hasProtectedAccess?: boolean;
   badge?: any;
+  feiNumber?: string;
 }
 
 export interface IAccessZone {

@@ -40,6 +40,7 @@ export interface IUser {
   assignAccessZones?: any[];
   hasProtectedAccess?: boolean;
   badge?: any;
+  feiNumber?: string;
 }
 
 export interface ISubRoleCategory {

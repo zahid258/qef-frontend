@@ -60,7 +60,8 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     hasProtectedAccess: false,
     createdAt: new Date(),
     qid: '00123456789',
-    comment: ''
+    comment: '',
+    feiNumber: 'ABCD12345'
   };
 
   const user = data?.user || dummyUser;
