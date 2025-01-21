@@ -48,7 +48,7 @@ const UsersTableDropdown = ({
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isCommentsModalOpen, setIsCommentsModalOpen] = useState(false);
-  const [commentsModalMode, setCommentsModalMode] = useState<'add' | 'edit'>(
+  const [commentsModalMode, setCommentsModalMode] = useState<'add' | 'view'>(
     'add'
   );
   const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
@@ -88,8 +88,8 @@ const UsersTableDropdown = ({
     }
   };
 
-  const handleEditCommentModal = () => {
-    setCommentsModalMode('edit');
+  const handleViewCommentModal = () => {
+    setCommentsModalMode('view');
     setIsCommentsModalOpen(true);
     setIsDropdownOpen(false);
   };
@@ -130,9 +130,9 @@ const UsersTableDropdown = ({
         </DropdownMenuItem>
 
         {user.comment ? (
-          <DropdownMenuItem onClick={handleEditCommentModal}>
+          <DropdownMenuItem onClick={handleViewCommentModal}>
             <Image src={Message} alt="Message" className="h-4 w-4" />
-            <span>Edit Comments</span>
+            <span>View Comments</span>
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem onClick={handleAddCommentModal}>

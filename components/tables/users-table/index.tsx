@@ -781,7 +781,7 @@ const UserTable: React.FC<UserTableProps> = ({
                             <div>
                               {user.firstName} {user.lastName}
                             </div>
-                            {!user.comment && (
+                            {user.comment && (
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -1087,7 +1087,7 @@ const UserTable: React.FC<UserTableProps> = ({
       <CommentsModal
         isOpen={isCommentsModalOpen}
         onClose={() => setIsCommentsModalOpen(false)}
-        mode="add"
+        mode="view"
         initialComment={selectedUserComment}
         userId={userId}
         subRoleCategoryId={subRoleCategoryId}
