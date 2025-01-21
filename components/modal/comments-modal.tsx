@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { useAddCommentForUser } from '@/react-query/hooks/users/useAddCommentForUser';
-import { useEditCommentForUser } from '@/react-query/hooks/users/useEditCommentForUser';
-import { useDeleteCommentForUser } from '@/react-query/hooks/users/useDeleteCommentForUser';
 import { CustomUser } from '@/auth.config';
+import { useAddCommentForUser } from '@/react-query/hooks/users/useAddCommentForUser';
+import { useDeleteCommentForUser } from '@/react-query/hooks/users/useDeleteCommentForUser';
+import { useEditCommentForUser } from '@/react-query/hooks/users/useEditCommentForUser';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Textarea } from '../ui/textarea';
@@ -91,7 +91,7 @@ const CommentsModal = ({
           <>
             <DialogHeader>
               <DialogTitle className="text-2xl font-medium text-black">
-                Additional Comments
+                Add Comments
               </DialogTitle>
             </DialogHeader>
             <Textarea
@@ -184,39 +184,35 @@ const CommentsModal = ({
         );
 
       case 'view':
-      default:
-        return (
-          <>
-            <DialogHeader>
-              <DialogTitle className="text-2xl font-medium text-black">
-                Additional Comments
-              </DialogTitle>
-            </DialogHeader>
-            <Textarea
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="Enter your comments here..."
-              className="min-h-[50px] resize-none"
-            />
-            <div className="mt-6 flex flex-col space-y-4">
-              <Button
-                onClick={handleEditComment}
-                className="w-full bg-maroon"
-                disabled={isEditingComment}
-              >
-                Edit Comment
-              </Button>
-              <Button
-                onClick={() => setCurrentMode('delete')}
-                className="w-full bg-gray-200 text-gray-700 hover:bg-gray-300"
-              >
-                Delete Comment
-              </Button>
-              <Button variant="faded" onClick={onClose} className="w-full">
-                Close
-              </Button>
-            </div>
-          </>
+        default:
+          return (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-2xl font-medium text-black">
+                  Additional Comments
+                </DialogTitle>
+              </DialogHeader>
+              <div className="mt-4 text-sm text-gray-800">
+                {comment || 'No comments available.'}
+              </div>
+              <div className="mt-6 flex flex-col space-y-4">
+                <Button
+                   onClick={() => setCurrentMode('edit')}
+                   className="w-full bg-maroon"
+                 >
+                   Edit Comment
+                 </Button>
+                 <Button
+                   onClick={() => setCurrentMode('delete')}
+                   className="w-full bg-gray-200 text-gray-700 hover:bg-gray-300"
+                 >
+                   Delete Comment
+                 </Button>
+                <Button variant="faded" onClick={onClose} className="w-full">
+                   Close
+                 </Button>
+               </div>
+             </>
         );
     }
   };
