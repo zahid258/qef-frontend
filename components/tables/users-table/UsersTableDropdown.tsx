@@ -162,7 +162,10 @@ const UsersTableDropdown = ({
 
       <CommentsModal
         isOpen={isCommentsModalOpen}
-        onClose={() => setIsCommentsModalOpen(false)}
+        onClose={() => {
+          setCommentsModalMode('view');
+          setIsCommentsModalOpen(false);
+        }}
         mode={commentsModalMode}
         initialComment={user.comment}
         userId={+user.userId}
