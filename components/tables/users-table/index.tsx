@@ -13,6 +13,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
+import { TooltipProvider } from '@radix-ui/react-tooltip';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUser from '@/components/floating-menu-user';
 import CommentsModal from '@/components/modal/comments-modal';
@@ -45,13 +46,12 @@ import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { useUnassignUsers } from '@/react-query/hooks/users/useUnassignUsers';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { hasPermission } from '@/utils/hasPermission';
-import UsersTableDropdown from './UsersTableDropdown';
-import { TooltipProvider } from '@radix-ui/react-tooltip';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger
 } from '@/components/ui/tooltip';
+import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
   roleCategory: string;
@@ -112,6 +112,9 @@ const UserTable: React.FC<UserTableProps> = ({
   const [pageSize, setPageSize] = useState(50);
   const [isCommentsModalOpen, setIsCommentsModalOpen] = useState(false);
   const [selectedUserComment, setSelectedUserComment] = useState('');
+  const [activeMode, setActiveMode] = useState<
+    'add' | 'edit' | 'delete' | 'view'
+  >('view');
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -802,6 +805,7 @@ const UserTable: React.FC<UserTableProps> = ({
                                         setSubRoleCategoryId(
                                           +user.subRoleCategoryId
                                         );
+                                        setActiveMode('view');
                                         setIsCommentsModalOpen(true);
                                       }}
                                       className="text-gray-500 hover:text-maroon"
@@ -813,7 +817,7 @@ const UserTable: React.FC<UserTableProps> = ({
                                       />
                                     </button>
                                   </TooltipTrigger>
-                                  <TooltipContent className="bg-gray-600 text-white max-w-60">
+                                  <TooltipContent className="max-w-60 bg-gray-600 text-white">
                                     {user.comment}
                                   </TooltipContent>
                                 </Tooltip>
@@ -1110,7 +1114,7 @@ const UserTable: React.FC<UserTableProps> = ({
       <CommentsModal
         isOpen={isCommentsModalOpen}
         onClose={() => setIsCommentsModalOpen(false)}
-        mode="view"
+        mode={activeMode}
         initialComment={selectedUserComment}
         userId={userId}
         subRoleCategoryId={subRoleCategoryId}
