@@ -51,10 +51,10 @@ import {
   TooltipContent,
   TooltipTrigger
 } from '@/components/ui/tooltip';
-import UsersTableDropdown from './UsersTableDropdown';
 import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
 import RequestUser from '@/components/modal/request-accept';
 import ProtectedModal from '@/components/modal/protected-modal';
+import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
   roleCategory: string;
