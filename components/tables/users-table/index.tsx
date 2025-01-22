@@ -52,6 +52,9 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip';
 import UsersTableDropdown from './UsersTableDropdown';
+import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
+import RequestUser from '@/components/modal/request-accept';
+import ProtectedModal from '@/components/modal/protected-modal';
 
 interface Filters {
   roleCategory: string;
@@ -479,6 +482,125 @@ const UserTable: React.FC<UserTableProps> = ({
     } catch (error: any) {
       toast.error(error?.message);
     }
+  };
+
+  const [isRejectModalOpen, setRejectModalOpen] = useState(false);
+  const [isAcceptModalOpen, setAcceptModalOpen] = useState(false);
+  const [isActionModalOpen, setActionModalOpen] = useState(false);
+  const [isRejActionModalOpen, setRejActionModalOpen] = useState(false);
+  const [selectedReason, setSelectedReason] = useState('');
+  const [protect, setIsProtected] = useState(false);
+
+  const confirmAccept = () => {
+    setAcceptModalOpen(true);
+  };
+
+  const confirmReject = () => {
+    setRejectModalOpen(true);
+  };
+
+  const handleReasonChange = (reason: string) => {
+    setSelectedReason(reason);
+  };
+
+  const onAccept = async () => {
+    if (selectedUserIds.size === 1) {
+      const userId = Array.from(selectedUserIds)[0];
+      const userDetails = paginatedData.find((user) => user.userId === userId);
+
+      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+        setActionModalOpen(true);
+        return;
+      }
+
+      // Pass the subRoleCategoryId from userDetails
+      await handleAcceptUser(userId, userDetails?.subRoleCategoryId as string);
+      setAcceptModalOpen(false);
+      handleCloseFloatingMenu();
+    } else if (selectedUserIds.size > 1) {
+      for (const userId of Array.from(selectedUserIds)) {
+        const userDetails = paginatedData.find(
+          (user) => user.userId === userId
+        );
+
+        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+          setActionModalOpen(true);
+          return;
+        }
+
+        // Pass the subRoleCategoryId from userDetails
+
+        await handleAcceptUser(
+          userId,
+          userDetails?.subRoleCategoryId as string
+        );
+      }
+      toast.success('People approved successfully.');
+      setAcceptModalOpen(false);
+      handleCloseFloatingMenu();
+    }
+  };
+
+  const handleAcceptUser = async (userId: Key, subRoleCategoryId: string) => {
+    try {
+      await updateUserStatus({
+        userId: +userId,
+        status: 'approved',
+        rejectedReason: '',
+        role: 'User',
+        subRoleCategoryId: +subRoleCategoryId
+      });
+      toast.success('Individual approved successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  };
+
+  const onReject = async () => {
+    if (selectedUserIds.size === 1) {
+      const userId = Array.from(selectedUserIds)[0];
+      const userDetails = paginatedData.find((user) => user.userId === userId);
+
+      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+        setActionModalOpen(true);
+        return;
+      }
+
+      await handleRejectUser(userId, userDetails?.subRoleCategoryId as string);
+      setRejActionModalOpen(false);
+      setRejectModalOpen(false);
+      handleCloseFloatingMenu();
+    } else if (selectedUserIds.size > 1) {
+      for (const userId of Array.from(selectedUserIds)) {
+        const userDetails = paginatedData.find(
+          (user) => user.userId === userId
+        );
+
+        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+          setActionModalOpen(true);
+          return;
+        }
+
+        await handleRejectUser(
+          userId,
+          userDetails?.subRoleCategoryId as string
+        );
+      }
+      toast.success('People rejected successfully.');
+      setRejActionModalOpen(false);
+      setRejectModalOpen(false);
+      handleCloseFloatingMenu();
+    }
+  };
+
+  const handleRejectUser = async (userId: Key, subRoleCategoryId: string) => {
+    await updateUserStatus({
+      userId: +userId,
+      status: 'rejected',
+      rejectedReason: selectedReason,
+      subRoleCategoryId: +subRoleCategoryId
+    });
+    toast.success('Individual rejected successfully.');
   };
 
   return (
@@ -1075,17 +1197,31 @@ const UserTable: React.FC<UserTableProps> = ({
         onDelete={handleDeleteUser}
       />
       {isFloatingMenuVisible && (
-        <FloatingMenuUser
-          onClose={handleCloseFloatingMenu}
-          onPrint={handlePrintBadges}
-          onDelete={() => {
-            setIsVerifyOpen(true);
-          }}
-          onSelectAll={() => handleSelectAllChange(true)}
-          onUnselectAll={handleUnselectAll}
-          isAllSelected={isSelectAll}
-          activeTab={activeTab}
-        />
+        <>
+          {activeTab === 'Pending' || activeTab === 'Rejected' ? (
+            <FloatingMenuUserRequest
+              userRequest={true}
+              onClose={handleCloseFloatingMenu}
+              onAccept={confirmAccept}
+              onReject={confirmReject}
+              onSelectAll={() => handleSelectAllChange(true)}
+              onUnselectAll={handleUnselectAll}
+              isAllSelected={isSelectAll}
+            />
+          ) : (
+            <FloatingMenuUser
+              onClose={handleCloseFloatingMenu}
+              onPrint={handlePrintBadges}
+              onDelete={() => {
+                setIsVerifyOpen(true);
+              }}
+              onSelectAll={() => handleSelectAllChange(true)}
+              onUnselectAll={handleUnselectAll}
+              isAllSelected={isSelectAll}
+              activeTab={activeTab}
+            />
+          )}
+        </>
       )}
       <PrintBadgeModal
         isModalOpen={isPrintBadgeModalOpen}
@@ -1118,6 +1254,72 @@ const UserTable: React.FC<UserTableProps> = ({
         initialComment={selectedUserComment}
         userId={userId}
         subRoleCategoryId={subRoleCategoryId}
+      />
+      {/* model for user acceptance and rejections */}
+
+      <RequestUser
+        title="Reject Individual from the Tournament?"
+        desc="Are you sure you want to reject this individual from the tournament? This action will prevent them from participating in the competition."
+        btnName="Reject Individual"
+        isModalOpen={isRejectModalOpen}
+        closeModal={() => {
+          setRejectModalOpen(false);
+          setRejActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          confirmReject();
+          setRejActionModalOpen(true);
+        }}
+      />
+
+      <RequestUser
+        title="Accept Individual into the Tournament?"
+        desc="Are you sure you want to accept this individual into the tournament? By accepting, they will be included in the competition and can begin participating."
+        btnName="Accept Individual"
+        isModalOpen={isAcceptModalOpen}
+        closeModal={() => {
+          setAcceptModalOpen(false);
+          setActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          onAccept();
+        }}
+        isPending={isPending}
+      />
+      <RequestUser
+        reason={true}
+        title="Reason for Rejection"
+        desc="You are about to Reject a Individual. Please select one of the options below to provide a reason to why their registration was rejected."
+        btnName="Reject Individual"
+        isModalOpen={isRejActionModalOpen}
+        closeModal={() => {
+          setRejectModalOpen(false);
+          setRejActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          onReject();
+        }}
+        isPending={isPending}
+        onReasonChange={handleReasonChange}
+      />
+
+      <RequestUser
+        denied={true}
+        title="Action Denied"
+        desc="You are not authorized to approve requests involving a Protected Access Zone. Please contact a Super Admin for assistance."
+        btnName=""
+        isModalOpen={isActionModalOpen}
+        closeModal={() => {
+          setActionModalOpen(false);
+          setRejActionModalOpen(false);
+          setRejectModalOpen(false);
+          setAcceptModalOpen(false);
+        }}
+        onConfirm={onAccept}
+      />
+      <ProtectedModal
+        isModalOpen={protect}
+        closeModal={() => setIsProtected(false)}
       />
     </div>
   );
