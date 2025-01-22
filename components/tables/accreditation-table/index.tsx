@@ -24,11 +24,12 @@ const AccreditationTable = ({
   tournaments,
   activeModal,
   pageSize,
-  // setPageSize,
+  setPageSize,
   currentPage,
   setCurrentPage,
-  // totaltournaments
-}: AccreditationTableProps) => {
+  totaltournaments
+} 
+: AccreditationTableProps) => {
   const totalPages = Math.ceil(tournaments.length / pageSize);
 
   const handlePrevPage = () => {
@@ -94,7 +95,7 @@ const AccreditationTable = ({
             <p className="text-black">
               page {currentPage} of {totalPages}
             </p>
-            {/* <p className="text-black">
+            <p className="text-black">
               tournaments {tournaments.length} out of {totaltournaments}
             </p>
 
@@ -106,7 +107,8 @@ const AccreditationTable = ({
               <option value={10}>10</option>
               <option value={20}>20</option>
               <option value={50}>50</option>
-            </select> */}
+              <option value={100}>100</option>
+            </select>
           </div>
         </div>
 

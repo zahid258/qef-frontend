@@ -58,7 +58,7 @@ const AccessZoneTable = ({
     null
   );
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(50);
+  const [pageSize, setPageSize] = useState(10);
 
   const { tournamentId } = useTournament();
 
@@ -298,7 +298,8 @@ const AccessZoneTable = ({
           <div className="flex gap-4">
             <div className="flex h-8 items-center">
               <span className="text-black">
-                Access Zones {data?.accessZones.accessZones.length} out of {totalAccessZones}
+                Access Zones {data?.accessZones.accessZones.length} out of{' '}
+                {totalAccessZones}
               </span>
             </div>
             <p className="flex h-8 items-center text-black">
@@ -325,6 +326,9 @@ const AccessZoneTable = ({
                   </SelectItem>
                   <SelectItem value="50" className="hover:bg-gray-100">
                     50
+                  </SelectItem>
+                  <SelectItem value="100" className="hover:bg-gray-100">
+                    100
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -548,7 +552,8 @@ const AccessZoneTable = ({
             <div className="flex gap-4">
               <div className="flex h-8 items-center">
                 <span className="text-black">
-                  Access Zones {data?.accessZones.accessZones.length} out of {totalAccessZones}
+                  Access Zones {data?.accessZones.accessZones.length} out of{' '}
+                  {totalAccessZones}
                 </span>
               </div>
               <p className="flex h-8 items-center text-black">
@@ -575,6 +580,9 @@ const AccessZoneTable = ({
                     </SelectItem>
                     <SelectItem value="50" className="hover:bg-gray-100">
                       50
+                    </SelectItem>
+                    <SelectItem value="100" className="hover:bg-gray-100">
+                      100
                     </SelectItem>
                   </SelectContent>
                 </Select>

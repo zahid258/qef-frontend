@@ -57,7 +57,7 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
     null
   );
-  const [pageSize, setPageSize] = useState(50);
+  const [pageSize, setPageSize] = useState(10);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -378,6 +378,9 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                   <SelectItem value="50" className="hover:bg-gray-100">
                     50
                   </SelectItem>
+                  <SelectItem value="100" className="hover:bg-gray-100">
+                    100
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -614,6 +617,9 @@ const RoleCategoryTable = ({ onEditClick }: RoleCategoryTableProps) => {
                   </SelectItem>
                   <SelectItem value="50" className="hover:bg-gray-100">
                     50
+                  </SelectItem>
+                  <SelectItem value="100" className="hover:bg-gray-100">
+                    100
                   </SelectItem>
                 </SelectContent>
               </Select>

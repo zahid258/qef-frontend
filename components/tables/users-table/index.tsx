@@ -13,6 +13,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
+import { TooltipProvider } from '@radix-ui/react-tooltip';
 import { CustomUser } from '@/auth.config';
 import FloatingMenuUser from '@/components/floating-menu-user';
 import CommentsModal from '@/components/modal/comments-modal';
@@ -45,6 +46,14 @@ import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { useUnassignUsers } from '@/react-query/hooks/users/useUnassignUsers';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { hasPermission } from '@/utils/hasPermission';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger
+} from '@/components/ui/tooltip';
+import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
+import RequestUser from '@/components/modal/request-accept';
+import ProtectedModal from '@/components/modal/protected-modal';
 import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
@@ -106,6 +115,9 @@ const UserTable: React.FC<UserTableProps> = ({
   const [pageSize, setPageSize] = useState(50);
   const [isCommentsModalOpen, setIsCommentsModalOpen] = useState(false);
   const [selectedUserComment, setSelectedUserComment] = useState('');
+  const [activeMode, setActiveMode] = useState<
+    'add' | 'edit' | 'delete' | 'view'
+  >('view');
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -472,6 +484,125 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   };
 
+  const [isRejectModalOpen, setRejectModalOpen] = useState(false);
+  const [isAcceptModalOpen, setAcceptModalOpen] = useState(false);
+  const [isActionModalOpen, setActionModalOpen] = useState(false);
+  const [isRejActionModalOpen, setRejActionModalOpen] = useState(false);
+  const [selectedReason, setSelectedReason] = useState('');
+  const [protect, setIsProtected] = useState(false);
+
+  const confirmAccept = () => {
+    setAcceptModalOpen(true);
+  };
+
+  const confirmReject = () => {
+    setRejectModalOpen(true);
+  };
+
+  const handleReasonChange = (reason: string) => {
+    setSelectedReason(reason);
+  };
+
+  const onAccept = async () => {
+    if (selectedUserIds.size === 1) {
+      const userId = Array.from(selectedUserIds)[0];
+      const userDetails = paginatedData.find((user) => user.userId === userId);
+
+      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+        setActionModalOpen(true);
+        return;
+      }
+
+      // Pass the subRoleCategoryId from userDetails
+      await handleAcceptUser(userId, userDetails?.subRoleCategoryId as string);
+      setAcceptModalOpen(false);
+      handleCloseFloatingMenu();
+    } else if (selectedUserIds.size > 1) {
+      for (const userId of Array.from(selectedUserIds)) {
+        const userDetails = paginatedData.find(
+          (user) => user.userId === userId
+        );
+
+        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+          setActionModalOpen(true);
+          return;
+        }
+
+        // Pass the subRoleCategoryId from userDetails
+
+        await handleAcceptUser(
+          userId,
+          userDetails?.subRoleCategoryId as string
+        );
+      }
+      toast.success('People approved successfully.');
+      setAcceptModalOpen(false);
+      handleCloseFloatingMenu();
+    }
+  };
+
+  const handleAcceptUser = async (userId: Key, subRoleCategoryId: string) => {
+    try {
+      await updateUserStatus({
+        userId: +userId,
+        status: 'approved',
+        rejectedReason: '',
+        role: 'User',
+        subRoleCategoryId: +subRoleCategoryId
+      });
+      toast.success('Individual approved successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  };
+
+  const onReject = async () => {
+    if (selectedUserIds.size === 1) {
+      const userId = Array.from(selectedUserIds)[0];
+      const userDetails = paginatedData.find((user) => user.userId === userId);
+
+      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+        setActionModalOpen(true);
+        return;
+      }
+
+      await handleRejectUser(userId, userDetails?.subRoleCategoryId as string);
+      setRejActionModalOpen(false);
+      setRejectModalOpen(false);
+      handleCloseFloatingMenu();
+    } else if (selectedUserIds.size > 1) {
+      for (const userId of Array.from(selectedUserIds)) {
+        const userDetails = paginatedData.find(
+          (user) => user.userId === userId
+        );
+
+        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
+          setActionModalOpen(true);
+          return;
+        }
+
+        await handleRejectUser(
+          userId,
+          userDetails?.subRoleCategoryId as string
+        );
+      }
+      toast.success('People rejected successfully.');
+      setRejActionModalOpen(false);
+      setRejectModalOpen(false);
+      handleCloseFloatingMenu();
+    }
+  };
+
+  const handleRejectUser = async (userId: Key, subRoleCategoryId: string) => {
+    await updateUserStatus({
+      userId: +userId,
+      status: 'rejected',
+      rejectedReason: selectedReason,
+      subRoleCategoryId: +subRoleCategoryId
+    });
+    toast.success('Individual rejected successfully.');
+  };
+
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       {/* Pagination row */}
@@ -578,6 +709,9 @@ const UserTable: React.FC<UserTableProps> = ({
                 </SelectItem>
                 <SelectItem value="50" className="hover:bg-gray-100">
                   50
+                </SelectItem>
+                <SelectItem value="100" className="hover:bg-gray-100">
+                  100
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -782,22 +916,34 @@ const UserTable: React.FC<UserTableProps> = ({
                               {user.firstName} {user.lastName}
                             </div>
                             {user.comment && (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedUserComment(user.comment);
-                                  setUserId(+user.userId);
-                                  setSubRoleCategoryId(+user.subRoleCategoryId);
-                                  setIsCommentsModalOpen(true);
-                                }}
-                                className="text-gray-500 hover:text-maroon"
-                              >
-                                <Image
-                                  src={Message}
-                                  alt="Message"
-                                  className="h-5 w-5"
-                                />
-                              </button>
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedUserComment(user.comment);
+                                        setUserId(+user.userId);
+                                        setSubRoleCategoryId(
+                                          +user.subRoleCategoryId
+                                        );
+                                        setActiveMode('view');
+                                        setIsCommentsModalOpen(true);
+                                      }}
+                                      className="text-gray-500 hover:text-maroon"
+                                    >
+                                      <Image
+                                        src={Message}
+                                        alt="Message"
+                                        className="h-5 w-5"
+                                      />
+                                    </button>
+                                  </TooltipTrigger>
+                                  <TooltipContent className="max-w-60 bg-gray-600 text-white">
+                                    {user.comment}
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
                             )}
                           </div>
                         </div>
@@ -1034,6 +1180,9 @@ const UserTable: React.FC<UserTableProps> = ({
                   <SelectItem value="50" className="hover:bg-gray-100">
                     50
                   </SelectItem>
+                  <SelectItem value="100" className="hover:bg-gray-100">
+                    100
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1048,17 +1197,31 @@ const UserTable: React.FC<UserTableProps> = ({
         onDelete={handleDeleteUser}
       />
       {isFloatingMenuVisible && (
-        <FloatingMenuUser
-          onClose={handleCloseFloatingMenu}
-          onPrint={handlePrintBadges}
-          onDelete={() => {
-            setIsVerifyOpen(true);
-          }}
-          onSelectAll={() => handleSelectAllChange(true)}
-          onUnselectAll={handleUnselectAll}
-          isAllSelected={isSelectAll}
-          activeTab={activeTab}
-        />
+        <>
+          {activeTab === 'Pending' || activeTab === 'Rejected' ? (
+            <FloatingMenuUserRequest
+              userRequest={true}
+              onClose={handleCloseFloatingMenu}
+              onAccept={confirmAccept}
+              onReject={confirmReject}
+              onSelectAll={() => handleSelectAllChange(true)}
+              onUnselectAll={handleUnselectAll}
+              isAllSelected={isSelectAll}
+            />
+          ) : (
+            <FloatingMenuUser
+              onClose={handleCloseFloatingMenu}
+              onPrint={handlePrintBadges}
+              onDelete={() => {
+                setIsVerifyOpen(true);
+              }}
+              onSelectAll={() => handleSelectAllChange(true)}
+              onUnselectAll={handleUnselectAll}
+              isAllSelected={isSelectAll}
+              activeTab={activeTab}
+            />
+          )}
+        </>
       )}
       <PrintBadgeModal
         isModalOpen={isPrintBadgeModalOpen}
@@ -1087,10 +1250,76 @@ const UserTable: React.FC<UserTableProps> = ({
       <CommentsModal
         isOpen={isCommentsModalOpen}
         onClose={() => setIsCommentsModalOpen(false)}
-        mode="view"
+        mode={activeMode}
         initialComment={selectedUserComment}
         userId={userId}
         subRoleCategoryId={subRoleCategoryId}
+      />
+      {/* model for user acceptance and rejections */}
+
+      <RequestUser
+        title="Reject Individual from the Tournament?"
+        desc="Are you sure you want to reject this individual from the tournament? This action will prevent them from participating in the competition."
+        btnName="Reject Individual"
+        isModalOpen={isRejectModalOpen}
+        closeModal={() => {
+          setRejectModalOpen(false);
+          setRejActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          confirmReject();
+          setRejActionModalOpen(true);
+        }}
+      />
+
+      <RequestUser
+        title="Accept Individual into the Tournament?"
+        desc="Are you sure you want to accept this individual into the tournament? By accepting, they will be included in the competition and can begin participating."
+        btnName="Accept Individual"
+        isModalOpen={isAcceptModalOpen}
+        closeModal={() => {
+          setAcceptModalOpen(false);
+          setActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          onAccept();
+        }}
+        isPending={isPending}
+      />
+      <RequestUser
+        reason={true}
+        title="Reason for Rejection"
+        desc="You are about to Reject a Individual. Please select one of the options below to provide a reason to why their registration was rejected."
+        btnName="Reject Individual"
+        isModalOpen={isRejActionModalOpen}
+        closeModal={() => {
+          setRejectModalOpen(false);
+          setRejActionModalOpen(false);
+        }}
+        onConfirm={() => {
+          onReject();
+        }}
+        isPending={isPending}
+        onReasonChange={handleReasonChange}
+      />
+
+      <RequestUser
+        denied={true}
+        title="Action Denied"
+        desc="You are not authorized to approve requests involving a Protected Access Zone. Please contact a Super Admin for assistance."
+        btnName=""
+        isModalOpen={isActionModalOpen}
+        closeModal={() => {
+          setActionModalOpen(false);
+          setRejActionModalOpen(false);
+          setRejectModalOpen(false);
+          setAcceptModalOpen(false);
+        }}
+        onConfirm={onAccept}
+      />
+      <ProtectedModal
+        isModalOpen={protect}
+        closeModal={() => setIsProtected(false)}
       />
     </div>
   );
