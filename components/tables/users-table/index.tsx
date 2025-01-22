@@ -46,6 +46,12 @@ import { useUnassignUsers } from '@/react-query/hooks/users/useUnassignUsers';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { hasPermission } from '@/utils/hasPermission';
 import UsersTableDropdown from './UsersTableDropdown';
+import { TooltipProvider } from '@radix-ui/react-tooltip';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger
+} from '@/components/ui/tooltip';
 
 interface Filters {
   roleCategory: string;
@@ -785,22 +791,33 @@ const UserTable: React.FC<UserTableProps> = ({
                               {user.firstName} {user.lastName}
                             </div>
                             {user.comment && (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setSelectedUserComment(user.comment);
-                                  setUserId(+user.userId);
-                                  setSubRoleCategoryId(+user.subRoleCategoryId);
-                                  setIsCommentsModalOpen(true);
-                                }}
-                                className="text-gray-500 hover:text-maroon"
-                              >
-                                <Image
-                                  src={Message}
-                                  alt="Message"
-                                  className="h-5 w-5"
-                                />
-                              </button>
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedUserComment(user.comment);
+                                        setUserId(+user.userId);
+                                        setSubRoleCategoryId(
+                                          +user.subRoleCategoryId
+                                        );
+                                        setIsCommentsModalOpen(true);
+                                      }}
+                                      className="text-gray-500 hover:text-maroon"
+                                    >
+                                      <Image
+                                        src={Message}
+                                        alt="Message"
+                                        className="h-5 w-5"
+                                      />
+                                    </button>
+                                  </TooltipTrigger>
+                                  <TooltipContent className="bg-gray-600 text-white max-w-60">
+                                    {user.comment}
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
                             )}
                           </div>
                         </div>
