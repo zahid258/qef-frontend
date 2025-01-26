@@ -95,10 +95,10 @@ export const dashboardSecondMenuItems: NavItem[] = [
   },
   {
     title: 'Activity Logs',
-    href: '/',
+    href: '/dashboard/activity-logs',
     icon: historyIcon,
     label: 'Activity Logs',
     requiredPermissions: ['View Logs'],
-    disabled: true
+    disabled: false
   }
 ];

@@ -911,8 +911,8 @@ const UserTable: React.FC<UserTableProps> = ({
                           }}
                         >
                           <div className="text-[#ADB5BD]">{user.regNumber}</div>
-                          <div className="flex items-center gap-2">
-                            <div>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="max-w-[150px] truncate">
                               {user.firstName} {user.lastName}
                             </div>
                             {user.comment && (
@@ -930,7 +930,7 @@ const UserTable: React.FC<UserTableProps> = ({
                                         setActiveMode('view');
                                         setIsCommentsModalOpen(true);
                                       }}
-                                      className="text-gray-500 hover:text-maroon"
+                                      className="flex-shrink-0 text-gray-500 hover:text-maroon"
                                     >
                                       <Image
                                         src={Message}
