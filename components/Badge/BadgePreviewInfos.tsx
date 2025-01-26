@@ -41,7 +41,7 @@ const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
     >
       {displayName.map((namePart: string, index: number) => (
         <InfoText key={index} $fontSize={textSize.info_title}>
-          {namePart}
+          {namePart.toUpperCase()}
         </InfoText>
       ))}
       {filteredRestInfo.map((field: string, index: number) => (
