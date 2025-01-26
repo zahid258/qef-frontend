@@ -1,6 +1,7 @@
 import { Key } from 'readline';
 
 export interface IUser {
+  comment: any;
   qid: string;
   phone_number?: string;
   userId: Key;
@@ -39,6 +40,7 @@ export interface IUser {
   assignAccessZones?: any[];
   hasProtectedAccess?: boolean;
   badge?: any;
+  feiNumber?: string;
 }
 
 export interface ISubRoleCategory {

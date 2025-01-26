@@ -14,7 +14,10 @@ import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGet
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { countryPhoneNumberLengths } from '@/utils/CountryphoneNumberLength';
 import { validateEmail } from '@/utils/validateEmail';
-import { validatePassportNumber } from '@/utils/validatePassportNo';
+import {
+  validateFeiNumber,
+  validatePassportNumber
+} from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
@@ -141,9 +144,11 @@ export default function RegistrationForm() {
     }
 
     if (fieldNames.includes('Email Address')) {
-      if (!formData.email || !validateEmail(formData.email.trim())) {
-        toast.error('Please enter a valid email address');
-        return;
+      if (formData.email) {
+        if (!validateEmail(formData.email.trim())) {
+          toast.error('Please enter a valid email address');
+          return;
+        }
       }
     }
 
@@ -228,13 +233,27 @@ export default function RegistrationForm() {
       }
     }
 
+    if (fieldNames.includes('FEI Number')) {
+      if (!formData.feiNumber || !formData.feiNumber.trim()) {
+        toast.error('FEI Number is required');
+        return;
+      }
+
+      if (!validateFeiNumber(formData.feiNumber.trim())) {
+        toast.error(
+          'FEI Number must be alphanumeric and contain only letters and numbers.'
+        );
+        return;
+      }
+    }
+
     if (fieldNames.includes('Profile Image') && !profileImage) {
       toast.error('Profile image is required');
       return;
     }
 
     const registrationData = {
-      email: formData.email,
+      email: formData.email || '',
       first_name: formData.firstName,
       last_name: formData.lastName,
       arb_first_name: formData.arb_first_name,
@@ -248,6 +267,7 @@ export default function RegistrationForm() {
       affiliation: formData.affiliation || '',
       nationality: formData.nationality || '',
       gender: formData.gender || '',
+      fei_number: formData.feiNumber || '',
       profileImage: profileImage || undefined,
       status: false,
       tournamentName,
@@ -402,7 +422,7 @@ export default function RegistrationForm() {
       {fieldNames.includes('Email Address') && (
         <div className="relative">
           <Input
-            required
+            // required
             label="Email Address"
             type="email"
             arabicLabel=".البريد الالكتروني"
@@ -610,6 +630,25 @@ export default function RegistrationForm() {
               </option>
             ))}
           </select>
+        </div>
+      )}
+
+      {fieldNames.includes('FEI Number') && (
+        <div className="relative">
+          <Input
+            label="FEI Number"
+            arabicLabel=".رقم "
+            type="text"
+            required
+            placeholder="ABCD12345"
+            className="peer mt-2 text-gray-800"
+            value={formData.feiNumber || ''}
+            onChange={(e) => handleInputChange('feiNumber', e.target.value)}
+            onInvalid={(e: React.InvalidEvent<HTMLInputElement>) => {
+              e.preventDefault();
+              toast.error('FEI Number is required');
+            }}
+          />
         </div>
       )}
 

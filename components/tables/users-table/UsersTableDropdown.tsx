@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
+import CommentsModal from '@/components/modal/comments-modal';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +17,7 @@ import cardTick from '@/public/card-tick.svg';
 import Edit from '@/public/edit.svg';
 import enableDisable from '@/public/enable-Disable.svg';
 import Disable from '@/public/lock-slash.svg';
+import Message from '@/public/message_modal.svg';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 
 type Props = {
@@ -45,6 +47,10 @@ const UsersTableDropdown = ({
   const token = currentUser?.token;
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isCommentsModalOpen, setIsCommentsModalOpen] = useState(false);
+  const [commentsModalMode, setCommentsModalMode] = useState<'add' | 'view'>(
+    'add'
+  );
   const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
 
   const handleCollectionStatusChange = async (newCollectionStatus: boolean) => {
@@ -82,6 +88,18 @@ const UsersTableDropdown = ({
     }
   };
 
+  const handleViewCommentModal = () => {
+    setCommentsModalMode('view');
+    setIsCommentsModalOpen(true);
+    setIsDropdownOpen(false);
+  };
+
+  const handleAddCommentModal = () => {
+    setCommentsModalMode('add');
+    setIsCommentsModalOpen(true);
+    setIsDropdownOpen(false);
+  };
+
   return (
     <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
       <DropdownMenuTrigger className="outline-none">
@@ -111,6 +129,18 @@ const UsersTableDropdown = ({
           <span>Edit</span>
         </DropdownMenuItem>
 
+        {user.comment ? (
+          <DropdownMenuItem onClick={handleViewCommentModal}>
+            <Image src={Message} alt="Message" className="h-4 w-4" />
+            <span>View Comments</span>
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem onClick={handleAddCommentModal}>
+            <Image src={Message} alt="Message" className="h-4 w-4" />
+            <span>Add Comments</span>
+          </DropdownMenuItem>
+        )}
+
         {status === 'approved' ? (
           <DropdownMenuItem onClick={handleDisableUser}>
             <Image src={Disable} alt="Disable" className="h-4 w-4" />
@@ -129,6 +159,18 @@ const UsersTableDropdown = ({
           </>
         )}
       </DropdownMenuContent>
+
+      <CommentsModal
+        isOpen={isCommentsModalOpen}
+        onClose={() => {
+          setCommentsModalMode('view');
+          setIsCommentsModalOpen(false);
+        }}
+        mode={commentsModalMode}
+        initialComment={user.comment}
+        userId={+user.userId}
+        subRoleCategoryId={+user.subRoleCategoryId}
+      />
     </DropdownMenu>
   );
 };

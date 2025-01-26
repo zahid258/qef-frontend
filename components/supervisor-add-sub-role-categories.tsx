@@ -10,7 +10,10 @@ import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGet
 import { useRegisterUser } from '@/react-query/hooks/form/useRegisterUser';
 import { countryPhoneNumberLengths } from '@/utils/CountryphoneNumberLength';
 import { validateEmail } from '@/utils/validateEmail';
-import { validatePassportNumber } from '@/utils/validatePassportNo';
+import {
+  validateFeiNumber,
+  validatePassportNumber
+} from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
@@ -41,6 +44,7 @@ interface User {
   subRoleCategoryId: string;
   profileImage?: File;
   status: boolean;
+  fei_number?: string;
 }
 
 interface CategoryDetails {
@@ -62,6 +66,7 @@ interface ErrorState {
     phone_number?: string;
     passport_number?: string;
     qid?: string;
+    fei_number?: string;
   };
 }
 
@@ -87,7 +92,8 @@ const SupervisorAddSubRoleCategories: React.FC<
       profileImage: undefined,
       status: false,
       designation: '',
-      qid: ''
+      qid: '',
+      fei_number: ''
     }
   ]);
   const [errors, setErrors] = useState<ErrorState>({});
@@ -135,7 +141,8 @@ const SupervisorAddSubRoleCategories: React.FC<
         subRoleCategoryId: categoryDetails?.subRoleCategoryId || '',
         profileImage: undefined,
         status: false,
-        designation: ''
+        designation: '',
+        fei_number: ''
       }
     ]);
 
@@ -209,9 +216,11 @@ const SupervisorAddSubRoleCategories: React.FC<
 
     // Email validation
     if (fieldNames.includes('Email Address')) {
-      if (!user.email?.trim() || !validateEmail(user.email.trim())) {
-        toast.error(`A valid email is required for User ${index + 1}`);
-        isValid = false;
+      if (user.email?.trim()) {
+        if (!validateEmail(user.email.trim())) {
+          toast.error(`A valid email is required for User ${index + 1}`);
+          isValid = false;
+        }
       }
     }
 
@@ -306,6 +315,18 @@ const SupervisorAddSubRoleCategories: React.FC<
       }
     }
 
+    // FEI Number validation
+    if (fieldNames.includes('FEI Number')) {
+      if (user.fei_number && !validateFeiNumber(user.fei_number?.trim())) {
+        toast.error(
+          `FEI Number must be alphanumeric and contain only letters and numbers for User ${
+            index + 1
+          }.`
+        );
+        isValid = false;
+      }
+    }
+
     // Profile Image validation
     if (fieldNames.includes('Profile Image')) {
       if (!user.profileImage) {
@@ -373,9 +394,11 @@ const SupervisorAddSubRoleCategories: React.FC<
 
       // Email validation
       if (fieldNames.includes('Email Address')) {
-        if (!user.email?.trim() || !validateEmail(user.email.trim())) {
-          toast.error(`A valid email is required for User ${i + 1}`);
-          return;
+        if (user.email?.trim()) {
+          if (!validateEmail(user.email.trim())) {
+            toast.error(`A valid email is required for User ${i + 1}`);
+            return;
+          }
         }
       }
 
@@ -461,6 +484,20 @@ const SupervisorAddSubRoleCategories: React.FC<
         }
       }
 
+      // FEI validation
+      if (fieldNames.includes('Passport Number')) {
+        if (user.fei_number?.trim()) {
+          if (!validateFeiNumber(user.fei_number?.trim())) {
+            toast.error(
+              `FEI Number must be alphanumeric and contain only letters and numbers for User ${
+                i + 1
+              }.`
+            );
+            return;
+          }
+        }
+      }
+
       // Profile Image validation
       if (fieldNames.includes('Profile Image')) {
         if (!user.profileImage) {
@@ -493,6 +530,7 @@ const SupervisorAddSubRoleCategories: React.FC<
           arb_first_name: user.arb_first_name?.trim() || '',
           arb_last_name: user.arb_last_name?.trim() || '',
           designation: user.designation?.trim() || '',
+          fei_number: user.fei_number?.trim() || '',
           externalForm: true,
           profileImage: user.profileImage
         };
@@ -787,7 +825,6 @@ const SupervisorAddSubRoleCategories: React.FC<
                     <>
                       <Input
                         label="Email"
-                        required
                         type="email"
                         placeholder="Email Address"
                         className="text-gray-800"
@@ -799,12 +836,6 @@ const SupervisorAddSubRoleCategories: React.FC<
                             e.target.value.toLowerCase()
                           )
                         }
-                        onInvalid={(
-                          e: React.InvalidEvent<HTMLInputElement>
-                        ) => {
-                          e.preventDefault();
-                          toast.error('Email address is required');
-                        }}
                       />
                       {errors[index]?.email && (
                         <p className="text-red-500">{errors[index].email}</p>
@@ -1005,6 +1036,38 @@ const SupervisorAddSubRoleCategories: React.FC<
                       </select>
                     </div>
                   )}
+
+                  {fieldNames.includes('FEI Number') && (
+                    <div className="relative">
+                      <Input
+                        label="FEI Number"
+                        type="text"
+                        placeholder="ABCD12345"
+                        required
+                        className="peer mt-2 text-gray-800"
+                        onChange={(e) =>
+                          handleInputChange(
+                            index,
+                            'fei_number',
+                            e.target.value.toUpperCase()
+                          )
+                        }
+                        value={user.fei_number || ''}
+                        onInvalid={(
+                          e: React.InvalidEvent<HTMLInputElement>
+                        ) => {
+                          e.preventDefault();
+                          toast.error('FEI number is required');
+                        }}
+                      />
+                      {errors[index]?.fei_number && (
+                        <p className="text-red-500">
+                          {errors[index].fei_number}
+                        </p>
+                      )}
+                    </div>
+                  )}
+
                   <div className="mt-4">
                     <label className="block text-sm font-semibold text-gray-700">
                       Upload Photo *

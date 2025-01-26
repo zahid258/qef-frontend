@@ -116,7 +116,9 @@ const DashboardUsers = () => {
     badge: {} as any,
     hasProtectedAccess: false,
     createdAt: new Date(),
-    qid: ''
+    qid: '',
+    comment: '',
+    feiNumber: ''
   };
   const userBadge = data?.user || dummyUser;
 

@@ -15,6 +15,13 @@ import VerifyIdentityModal from '@/components/modal/verify-identity-modal';
 import Spinner from '@/components/spinner';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableHeaders } from '@/components/ui/table';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
 import { useTournament } from '@/context/TournamentContext';
 import { useDeleteTournament } from '@/react-query/hooks/tournament/useDeleteTournament';
 import { useGetAllTournaments } from '@/react-query/hooks/tournament/useGetAllTournaments';
@@ -32,7 +39,7 @@ const TournamentTable = ({
   searchText: string;
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(10);
   const [isVerifyModalOpen, setIsVerifyModalOpen] = useState(false);
   const [selectedTournamentId, setSelectedTournamentId] = useState<
     string | null
@@ -63,7 +70,6 @@ const TournamentTable = ({
     searchText: debouncedSearchText,
     activeTab
   });
-  
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -75,7 +81,8 @@ const TournamentTable = ({
     };
   }, [searchText]);
 
-  const totalPages = tournaments?.totalPages || 0;
+  const totalPages = tournaments?.totalPages || 1;
+  const totalTournaments = tournaments?.totalItems || 0;
 
   const { mutateAsync: updateTournament } = useUpdateTournament();
   const { mutateAsync: deleteTournament } = useDeleteTournament();
@@ -90,14 +97,6 @@ const TournamentTable = ({
     } catch (error: any) {
       toast.error(error?.message);
     }
-  };
-
-  const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
-  };
-
-  const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
   };
 
   const openVerifyIdentityModal = (tournamentId: number) => {
@@ -136,53 +135,126 @@ const TournamentTable = ({
     router.push(path);
   };
 
+  const goToPreviousPage = () => {
+    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
+  };
+
+  const goToNextPage = () => {
+    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
+  };
+
+  const goToLastPage = () => {
+    setCurrentPage(totalPages);
+  };
+
   return (
     <div className="min-w-screen rounded-xl bg-white p-5">
       <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-1">
-          <button
-            onClick={() => setCurrentPage(1)}
-            disabled={currentPage === 1}
-            className={`rounded-full text-gray-600 ${
-              currentPage === 1 ? 'opacity-50' : ''
-            }`}
-          >
-            <ChevronFirst className="size-5" />
-          </button>
-          <button
-            onClick={handlePrevPage}
-            disabled={currentPage === 1}
-            className={`rounded-full text-gray-600 ${
-              currentPage === 1 ? 'opacity-50' : ''
-            }`}
-          >
-            <ChevronLeft className="size-5" />
-          </button>
-          <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
-            {currentPage}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-1">
+            <button
+              onClick={() => setCurrentPage(1)}
+              disabled={currentPage === 1}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronFirst />
+            </button>
+            <button
+              onClick={goToPreviousPage}
+              disabled={currentPage === 1}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronLeft />
+            </button>
+            {[...Array(totalPages)].map((_, index) => {
+              const pageNumber = index + 1;
+
+              if (
+                pageNumber === 1 ||
+                pageNumber === totalPages ||
+                (pageNumber >= currentPage - 1 && pageNumber <= currentPage + 1)
+              ) {
+                return (
+                  <button
+                    key={pageNumber}
+                    onClick={() => setCurrentPage(pageNumber)}
+                    className={`rounded-full px-4 py-2 ${
+                      currentPage === pageNumber
+                        ? 'bg-pink-100 text-gray-800'
+                        : 'text-gray-600 hover:bg-gray-100'
+                    }`}
+                  >
+                    {pageNumber}
+                  </button>
+                );
+              } else if (
+                (pageNumber === currentPage - 2 && pageNumber > 2) ||
+                (pageNumber === currentPage + 2 && pageNumber < totalPages - 1)
+              ) {
+                return (
+                  <span key={pageNumber} className="px-2 text-gray-600">
+                    ...
+                  </span>
+                );
+              }
+              return null;
+            })}
+            <button
+              onClick={goToNextPage}
+              disabled={currentPage === totalPages}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronRight />
+            </button>
+            <button
+              onClick={goToLastPage}
+              disabled={currentPage === totalPages}
+              className="rounded-full text-gray-600"
+            >
+              <ChevronLast />
+            </button>
           </div>
-          <button
-            onClick={handleNextPage}
-            disabled={currentPage === totalPages}
-            className={`rounded-full text-gray-600 ${
-              currentPage === totalPages ? 'opacity-50' : ''
-            }`}
-          >
-            <ChevronRight className="size-5" />
-          </button>
-          <button
-            onClick={() => setCurrentPage(totalPages)}
-            disabled={currentPage === totalPages}
-            className={`rounded-full text-gray-600 ${
-              currentPage === totalPages ? 'opacity-50' : ''
-            }`}
-          >
-            <ChevronLast className="size-5" />
-          </button>
         </div>
-        <p className="text-black">
-          {currentPage}-{totalPages} of {totalPages}
-        </p>
+
+        <div className="flex gap-4">
+          <div className="flex h-8 items-center">
+            <span className="text-black">
+              Tournaments {tournaments?.tournaments.length} out of{' '}
+              {totalTournaments}
+            </span>
+          </div>
+          <p className="flex h-8 items-center text-black">
+            page {currentPage} of {totalPages}
+          </p>
+          <div className="flex h-8 items-center gap-2">
+            <span className="text-gray-600">Show</span>
+            <Select
+              value={String(pageSize)}
+              onValueChange={(value) => {
+                setPageSize(Number(value));
+                setCurrentPage(1);
+              }}
+            >
+              <SelectTrigger className="h-8 w-[70px] border-gray-200 bg-white text-black">
+                <SelectValue placeholder="50" />
+              </SelectTrigger>
+              <SelectContent className="bg-white text-gray-900">
+                <SelectItem value="10" className="hover:bg-gray-100">
+                  10
+                </SelectItem>
+                <SelectItem value="20" className="hover:bg-gray-100">
+                  20
+                </SelectItem>
+                <SelectItem value="50" className="hover:bg-gray-100">
+                  50
+                </SelectItem>
+                <SelectItem value="100" className="hover:bg-gray-100">
+                  100
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
       </div>
 
       <Table minWidth="60rem">
@@ -325,6 +397,118 @@ const TournamentTable = ({
           )}
         </tbody>
       </Table>
+
+      <div className="mt-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-1">
+              <button
+                onClick={() => setCurrentPage(1)}
+                disabled={currentPage === 1}
+                className="rounded-full text-gray-600"
+              >
+                <ChevronFirst />
+              </button>
+              <button
+                onClick={goToPreviousPage}
+                disabled={currentPage === 1}
+                className="rounded-full text-gray-600"
+              >
+                <ChevronLeft />
+              </button>
+              {[...Array(totalPages)].map((_, index) => {
+                const pageNumber = index + 1;
+
+                if (
+                  pageNumber === 1 ||
+                  pageNumber === totalPages ||
+                  (pageNumber >= currentPage - 1 &&
+                    pageNumber <= currentPage + 1)
+                ) {
+                  return (
+                    <button
+                      key={pageNumber}
+                      onClick={() => setCurrentPage(pageNumber)}
+                      className={`rounded-full px-4 py-2 ${
+                        currentPage === pageNumber
+                          ? 'bg-pink-100 text-gray-800'
+                          : 'text-gray-600 hover:bg-gray-100'
+                      }`}
+                    >
+                      {pageNumber}
+                    </button>
+                  );
+                } else if (
+                  (pageNumber === currentPage - 2 && pageNumber > 2) ||
+                  (pageNumber === currentPage + 2 &&
+                    pageNumber < totalPages - 1)
+                ) {
+                  return (
+                    <span key={pageNumber} className="px-2 text-gray-600">
+                      ...
+                    </span>
+                  );
+                }
+                return null;
+              })}
+              <button
+                onClick={goToNextPage}
+                disabled={currentPage === totalPages}
+                className="rounded-full text-gray-600"
+              >
+                <ChevronRight />
+              </button>
+              <button
+                onClick={goToLastPage}
+                disabled={currentPage === totalPages}
+                className="rounded-full text-gray-600"
+              >
+                <ChevronLast />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex gap-4">
+            <div className="flex h-8 items-center">
+              <span className="text-black">
+                Tournaments {tournaments?.tournaments.length} out of{' '}
+                {totalTournaments}
+              </span>
+            </div>
+            <p className="flex h-8 items-center text-black">
+              page {currentPage} of {totalPages}
+            </p>
+            <div className="flex h-8 items-center gap-2">
+              <span className="text-gray-600">Show</span>
+              <Select
+                value={String(pageSize)}
+                onValueChange={(value) => {
+                  setPageSize(Number(value));
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="h-8 w-[70px] border-gray-200 bg-white text-black">
+                  <SelectValue placeholder="50" />
+                </SelectTrigger>
+                <SelectContent className="bg-white text-gray-900">
+                  <SelectItem value="10" className="hover:bg-gray-100">
+                    10
+                  </SelectItem>
+                  <SelectItem value="20" className="hover:bg-gray-100">
+                    20
+                  </SelectItem>
+                  <SelectItem value="50" className="hover:bg-gray-100">
+                    50
+                  </SelectItem>
+                  <SelectItem value="100" className="hover:bg-gray-100">
+                    100
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}

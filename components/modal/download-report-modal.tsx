@@ -24,7 +24,9 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
   setSelectedType,
   roleCategories
 }) => {
-  const [selectedFormat, setSelectedFormat] = useState<'pdf' | 'csv' | 'excel'>('pdf');
+  const [selectedFormat, setSelectedFormat] = useState<'pdf' | 'csv' | 'excel'>(
+    'pdf'
+  );
 
   // Set selectedType when reportLabel changes
   useEffect(() => {
@@ -76,14 +78,24 @@ const DownloadReportModal: React.FC<DownloadReportModalProps> = ({
                   <option value={0}>Restricted Access</option>
                 </>
               ) : (
-                roleCategories?.data?.length > 0 &&
-                roleCategories.data.map((roleCategory: any, index: number) => {
-                  return (
-                    <option value={roleCategory.role_category_id} key={index}>
-                      {roleCategory?.eng_name}
-                    </option>
-                  );
-                })
+                <>
+                  <option value="" selected>
+                    Select a Role Category
+                  </option>
+                  {roleCategories?.data?.length > 0 &&
+                    roleCategories.data.map(
+                      (roleCategory: any, index: number) => {
+                        return (
+                          <option
+                            value={roleCategory.role_category_id}
+                            key={index}
+                          >
+                            {roleCategory?.eng_name}
+                          </option>
+                        );
+                      }
+                    )}
+                </>
               )}
             </select>
           </div>

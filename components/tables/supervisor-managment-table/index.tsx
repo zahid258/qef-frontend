@@ -34,6 +34,13 @@ import { useGetSupervisors } from '@/react-query/hooks/supervisor/useGetSupervis
 import { useEnableSupervisor } from '@/react-query/hooks/supervisor/useEnableSupervisor';
 import { useDisableSupervisor } from '@/react-query/hooks/supervisor/useDisableSupervisor';
 import { useDeleteSupervisor } from '@/react-query/hooks/supervisor/useDeleteSupervisor';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
 
 interface SupervisorManagmentTableProps {
   selectedSupervisor: any;
@@ -48,8 +55,7 @@ const SupervisorManagmentTable = ({
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
-
-  const limit = 10;
+  const [pageSize, setPageSize] = useState(10);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -63,7 +69,7 @@ const SupervisorManagmentTable = ({
     token,
     tournamentId: String(tournamentId),
     page: currentPage,
-    limit,
+    limit: pageSize,
     search: debouncedSearchText
   });
 
@@ -80,7 +86,8 @@ const SupervisorManagmentTable = ({
     };
   }, [searchText]);
 
-  const totalPages = Math.ceil((supervisorsData?.total || 0) / limit);
+  const totalSupervisors = supervisorsData?.total;
+  const totalPages = Math.ceil((supervisorsData?.total || 0) / pageSize);
 
   //move between the pagination
   const goToFirstPage = () => setCurrentPage(1);
@@ -228,47 +235,107 @@ const SupervisorManagmentTable = ({
               <button
                 onClick={goToFirstPage}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === 1 ? 'opacity-50' : ''
-                }`}
+                className="rounded-full text-gray-600"
               >
-                <ChevronFirst className="size-5" />
+                <ChevronFirst />
               </button>
               <button
                 onClick={goToPreviousPage}
                 disabled={currentPage === 1}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === 1 ? 'opacity-50' : ''
-                }`}
+                className="rounded-full text-gray-600"
               >
-                <ChevronLeft className="size-5" />
+                <ChevronLeft />
               </button>
-              <div className="rounded-full bg-pink-100 px-4 py-2 text-gray-800">
-                {currentPage}
-              </div>
+              {[...Array(totalPages)].map((_, index) => {
+                const pageNumber = index + 1;
+
+                if (
+                  pageNumber === 1 ||
+                  pageNumber === totalPages ||
+                  (pageNumber >= currentPage - 1 &&
+                    pageNumber <= currentPage + 1)
+                ) {
+                  return (
+                    <button
+                      key={pageNumber}
+                      onClick={() => setCurrentPage(pageNumber)}
+                      className={`rounded-full px-4 py-2 ${
+                        currentPage === pageNumber
+                          ? 'bg-pink-100 text-gray-800'
+                          : 'text-gray-600 hover:bg-gray-100'
+                      }`}
+                    >
+                      {pageNumber}
+                    </button>
+                  );
+                } else if (
+                  (pageNumber === currentPage - 2 && pageNumber > 2) ||
+                  (pageNumber === currentPage + 2 &&
+                    pageNumber < totalPages - 1)
+                ) {
+                  return (
+                    <span key={pageNumber} className="px-2 text-gray-600">
+                      ...
+                    </span>
+                  );
+                }
+                return null;
+              })}
               <button
                 onClick={goToNextPage}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === totalPages ? 'opacity-50' : ''
-                }`}
+                className="rounded-full text-gray-600"
               >
-                <ChevronRight className="size-5" />
+                <ChevronRight />
               </button>
               <button
                 onClick={goToLastPage}
                 disabled={currentPage === totalPages}
-                className={`rounded-full text-gray-600 ${
-                  currentPage === totalPages ? 'opacity-50' : ''
-                }`}
+                className="rounded-full text-gray-600"
               >
-                <ChevronLast className="size-5" />
+                <ChevronLast />
               </button>
             </div>
           </div>
-          <p className="text-black">
-            {currentPage}-{totalPages} of {totalPages}
-          </p>
+
+          <div className="flex gap-4">
+            <div className="flex h-8 items-center">
+              <span className="text-black">
+                Supervisors {supervisors?.length} out of {totalSupervisors || 0}
+              </span>
+            </div>
+            <p className="flex h-8 items-center text-black">
+              page {currentPage} of {totalPages}
+            </p>
+            <div className="flex h-8 items-center gap-2">
+              <span className="text-gray-600">Show</span>
+              <Select
+                value={String(pageSize)}
+                onValueChange={(value) => {
+                  setPageSize(Number(value));
+                  setCurrentPage(1);
+                }}
+              >
+                <SelectTrigger className="h-8 w-[70px] border-gray-200 bg-white text-black">
+                  <SelectValue placeholder="50" />
+                </SelectTrigger>
+                <SelectContent className="bg-white text-gray-900">
+                  <SelectItem value="10" className="hover:bg-gray-100">
+                    10
+                  </SelectItem>
+                  <SelectItem value="20" className="hover:bg-gray-100">
+                    20
+                  </SelectItem>
+                  <SelectItem value="50" className="hover:bg-gray-100">
+                    50
+                  </SelectItem>
+                  <SelectItem value="100" className="hover:bg-gray-100">
+                    100
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         </div>
 
         <div className="h-[92vh] overflow-auto">
@@ -295,7 +362,10 @@ const SupervisorManagmentTable = ({
                         : ''
                     }`}
                   >
-                    <td className="p-4" onClick={() => onDetailClick(supervisor)}>
+                    <td
+                      className="p-4"
+                      onClick={() => onDetailClick(supervisor)}
+                    >
                       <Checkbox disabled />
                     </td>
                     <td
@@ -399,6 +469,117 @@ const SupervisorManagmentTable = ({
               )}
             </tbody>
           </Table>
+          <div className="mt-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-1">
+                  <button
+                    onClick={() => setCurrentPage(1)}
+                    disabled={currentPage === 1}
+                    className="rounded-full text-gray-600"
+                  >
+                    <ChevronFirst />
+                  </button>
+                  <button
+                    onClick={goToPreviousPage}
+                    disabled={currentPage === 1}
+                    className="rounded-full text-gray-600"
+                  >
+                    <ChevronLeft />
+                  </button>
+                  {[...Array(totalPages)].map((_, index) => {
+                    const pageNumber = index + 1;
+
+                    if (
+                      pageNumber === 1 ||
+                      pageNumber === totalPages ||
+                      (pageNumber >= currentPage - 1 &&
+                        pageNumber <= currentPage + 1)
+                    ) {
+                      return (
+                        <button
+                          key={pageNumber}
+                          onClick={() => setCurrentPage(pageNumber)}
+                          className={`rounded-full px-4 py-2 ${
+                            currentPage === pageNumber
+                              ? 'bg-pink-100 text-gray-800'
+                              : 'text-gray-600 hover:bg-gray-100'
+                          }`}
+                        >
+                          {pageNumber}
+                        </button>
+                      );
+                    } else if (
+                      (pageNumber === currentPage - 2 && pageNumber > 2) ||
+                      (pageNumber === currentPage + 2 &&
+                        pageNumber < totalPages - 1)
+                    ) {
+                      return (
+                        <span key={pageNumber} className="px-2 text-gray-600">
+                          ...
+                        </span>
+                      );
+                    }
+                    return null;
+                  })}
+                  <button
+                    onClick={goToNextPage}
+                    disabled={currentPage === totalPages}
+                    className="rounded-full text-gray-600"
+                  >
+                    <ChevronRight />
+                  </button>
+                  <button
+                    onClick={goToLastPage}
+                    disabled={currentPage === totalPages}
+                    className="rounded-full text-gray-600"
+                  >
+                    <ChevronLast />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <div className="flex h-8 items-center">
+                  <span className="text-black">
+                    Supervisors {supervisors?.length} out of{' '}
+                    {totalSupervisors || 0}
+                  </span>
+                </div>
+                <p className="flex h-8 items-center text-black">
+                  page {currentPage} of {totalPages}
+                </p>
+                <div className="flex h-8 items-center gap-2">
+                  <span className="text-gray-600">Show</span>
+                  <Select
+                    value={String(pageSize)}
+                    onValueChange={(value) => {
+                      setPageSize(Number(value));
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <SelectTrigger className="h-8 w-[70px] border-gray-200 bg-white text-black">
+                      <SelectValue placeholder="50" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-white text-gray-900">
+                      <SelectItem value="10" className="hover:bg-gray-100">
+                        10
+                      </SelectItem>
+                      <SelectItem value="20" className="hover:bg-gray-100">
+                        20
+                      </SelectItem>
+                      <SelectItem value="50" className="hover:bg-gray-100">
+                        50
+                      </SelectItem>
+                      <SelectItem value="100" className="hover:bg-gray-100">
+                        100
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

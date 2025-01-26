@@ -23,7 +23,10 @@ import { getTextColor } from '@/utils/access-zone-Text-color';
 import { countryPhoneNumberLengths } from '@/utils/CountryphoneNumberLength';
 import TruncatedName from '@/utils/truncatedText';
 import { validateEmail } from '@/utils/validateEmail';
-import { validatePassportNumber } from '@/utils/validatePassportNo';
+import {
+  validateFeiNumber,
+  validatePassportNumber
+} from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import 'react-phone-input-2/lib/style.css';
 import ButtonLoader from '../loaders/ButtonLoader';
@@ -224,6 +227,19 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       }
     }
 
+    // FEI Number validation
+    if (fieldNames.includes('FEI Number') || role === 'Super Admin') {
+      if (formData.feiNumber?.trim()) {
+        if (!validateFeiNumber(formData.feiNumber.trim())) {
+          toast.error(
+            'FEI Number must be alphanumeric and contain only letters and numbers.'
+          );
+          setIsSubmitting(false);
+          return;
+        }
+      }
+    }
+
     // Affiliation validation
     // if (fieldNames.includes('Affiliation')) {
     //   if (!formData.affiliation?.trim()) {
@@ -286,6 +302,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       subRoleCategoryId: subRoleCategory || '',
       perviousSubCategoryId: user.subRoleCategoryId,
       collected: user.collected,
+      fei_number: formData.feiNumber,
       profileImage,
       // accessZones: selectedAccessZones
       accessZones: selectedRoleItems,
@@ -841,6 +858,21 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                   </option>
                 ))}
               </select>
+            </div>
+          )}
+
+          {(role === 'Super Admin' || fieldNames.includes('FEI Number')) && (
+            <div className="mb-2">
+              <Input
+                label="FEI Number"
+                type="text"
+                placeholder="ABCD12345"
+                value={formData.feiNumber || ''}
+                className="w-full rounded-lg border border-gray-300 text-gray-700"
+                onChange={(e) =>
+                  handleInputChange('feiNumber', e.target.value.toUpperCase())
+                }
+              />
             </div>
           )}
 

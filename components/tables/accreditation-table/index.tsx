@@ -5,7 +5,6 @@ import {
   ChevronLeft,
   ChevronRight
 } from 'lucide-react';
-import { useState } from 'react';
 import { Table, TableHeaders } from '@/components/ui/table';
 import { formatDate } from '@/utils/formateDate';
 
@@ -13,16 +12,24 @@ type AccreditationTableProps = {
   onStatusClick: (status: string, id: any) => void;
   tournaments: any;
   activeModal: string | null;
+  pageSize: number;
+  setPageSize: (size: number) => void;
+  currentPage: number;
+  setCurrentPage: (size: number) => void;
+  totaltournaments: number;
 };
 
 const AccreditationTable = ({
   onStatusClick,
   tournaments,
-  activeModal
-}: AccreditationTableProps) => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
-
+  activeModal,
+  pageSize,
+  setPageSize,
+  currentPage,
+  setCurrentPage,
+  totaltournaments
+} 
+: AccreditationTableProps) => {
   const totalPages = Math.ceil(tournaments.length / pageSize);
 
   const handlePrevPage = () => {
@@ -83,9 +90,26 @@ const AccreditationTable = ({
               <ChevronLast className="size-5" />
             </button>
           </div>
-          <p className="text-black">
-            Page {currentPage} of {totalPages}
-          </p>
+
+          <div className="flex gap-4">
+            <p className="text-black">
+              page {currentPage} of {totalPages}
+            </p>
+            <p className="text-black">
+              tournaments {tournaments.length} out of {totaltournaments}
+            </p>
+
+            <select
+              value={pageSize}
+              onChange={(e) => setPageSize(Number(e.target.value))}
+              className="ml-4 rounded border p-2"
+            >
+              <option value={10}>10</option>
+              <option value={20}>20</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </div>
         </div>
 
         {/* Table */}

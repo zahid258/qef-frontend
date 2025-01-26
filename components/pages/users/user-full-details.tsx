@@ -161,7 +161,8 @@ const UserFullDetails = ({ user, onClose, redirect }: UserFullDetailsProps) => {
             {(user.passportNumber ||
               user.nationality ||
               user.gender ||
-              user.qid) && (
+              user.qid ||
+              user.feiNumber) && (
               <div className=" rounded-lg bg-white p-4 shadow-sm">
                 <h3 className="text-xs font-semibold text-gray-600">
                   PERSONAL INFORMATION
@@ -175,6 +176,8 @@ const UserFullDetails = ({ user, onClose, redirect }: UserFullDetailsProps) => {
                   <div>{user.nationality ?? ''}</div>
                   <div>{user.gender && 'Gender'}</div>
                   <div>{user.gender ?? ''}</div>
+                  <div>{user.feiNumber && 'FEI Number'}</div>
+                  <div>{user.feiNumber ?? ''}</div>
                 </div>
               </div>
             )}

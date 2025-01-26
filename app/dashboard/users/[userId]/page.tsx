@@ -59,7 +59,9 @@ const UserFullDetailsPage = ({ params }: { params: { userId: string } }) => {
     badge: {} as any,
     hasProtectedAccess: false,
     createdAt: new Date(),
-    qid: '00123456789'
+    qid: '00123456789',
+    comment: '',
+    feiNumber: 'ABCD12345'
   };
 
   const user = data?.user || dummyUser;

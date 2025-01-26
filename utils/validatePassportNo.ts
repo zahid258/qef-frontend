@@ -8,3 +8,8 @@ export const validateQidNumber = (qid: string) => {
   const qidRegex = /^\d{11}$/; // Matches exactly 11 numeric digits
   return qidRegex.test(qid);
 };
+
+export const validateFeiNumber = (feiNumber: string) => {
+  const feiRegex = /^[a-zA-Z0-9]+$/; // Matches alphanumeric characters (letters and digits)
+  return feiRegex.test(feiNumber);
+};

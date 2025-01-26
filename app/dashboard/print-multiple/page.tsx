@@ -79,7 +79,7 @@ const PrintMultipleBadges = () => {
 
   useEffect(() => {
     if (templates?.templates && templates.templates.length > 0) {
-      setSelectedTemplate(templates.templates[0]);
+      setSelectedTemplate(templates.templates[2]);
     }
   }, [templates]);
 

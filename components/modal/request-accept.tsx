@@ -6,6 +6,7 @@ import { CustomUser } from '@/auth.config';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../ui/dialog';
 import ButtonLoader from '../loaders/ButtonLoader';
+import { Input } from '../ui/input';
 
 type RequestUserProps = {
   title: string;
@@ -32,7 +33,8 @@ const RequestUser = ({
   isPending,
   onReasonChange
 }: RequestUserProps) => {
-  const [isReasons, setReasons] = useState('');
+  const [selectedReason, setSelectedReason] = useState('');
+  const [customReason, setCustomReason] = useState('');
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -45,18 +47,30 @@ const RequestUser = ({
   } = useGetAllRejectionReasons(token);
 
   const handleReasonChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedReason = event.target.value;
-    setReasons(selectedReason);
+    const value = event.target.value;
+    setSelectedReason(value);
 
     if (onReasonChange) {
-      onReasonChange(selectedReason);
+      onReasonChange(value === 'Other' ? customReason : value);
     }
   };
+
+  const handleCustomReasonChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const value = event.target.value;
+    setCustomReason(value);
+
+    if (selectedReason === 'Other' && onReasonChange) {
+      onReasonChange(value);
+    }
+  };
+
   return (
     <Dialog open={isModalOpen} onOpenChange={closeModal}>
       <DialogContent className="bg-white text-black">
         <DialogHeader>
-          <DialogTitle className="text-start  text-2xl font-medium text-black">
+          <DialogTitle className="text-start text-2xl font-medium text-black">
             {title}
           </DialogTitle>
         </DialogHeader>
@@ -66,7 +80,7 @@ const RequestUser = ({
             <>
               {!isLoading && !isError && (
                 <select
-                  value={isReasons}
+                  value={selectedReason}
                   onChange={handleReasonChange}
                   className="rounded-xl border border-gray-300 p-2"
                 >
@@ -79,6 +93,15 @@ const RequestUser = ({
                     </option>
                   ))}
                 </select>
+              )}
+              {selectedReason === 'Other' && (
+                <Input
+                  type="text"
+                  placeholder="Enter custom reason"
+                  value={customReason}
+                  onChange={handleCustomReasonChange}
+                  className="placeholder-left peer mt-2 text-gray-800"
+                />
               )}
             </>
           )}

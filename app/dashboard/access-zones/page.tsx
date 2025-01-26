@@ -57,6 +57,7 @@ export default function AccessZone() {
           <CreateAccessZoneForm onClose={handleModalClose} />
         </div>
       )}
+      
       {activeModal === 'edit' && selectedZone && (
         <div className="col-span-3 lg:col-span-1">
           <div ref={scrollRef} className="lg:hidden" />

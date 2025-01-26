@@ -96,59 +96,62 @@ const SupervisorUserFullDetails = ({ user, onClose }: Props) => {
               </div>
             </div>
           </div>
-        </div>
-        {(user.phoneNumber || user.email) && (
-          <div className="mb-6 mt-4 rounded-lg bg-white p-4 shadow-sm">
-            <h3 className="text-xs font-semibold text-gray-600">
-              CONTACT INFORMATION
-            </h3>
-            <div className="mt-2 text-sm text-gray-700">
-              <p>
-                {user.email && 'Email Address:'} {user.email || ''}
-              </p>
-              <p>
-                {' '}
-                {user.phoneNumber && 'Phone Number:'} {user.phoneNumber || ''}
-              </p>
+          {(user.phoneNumber || user.email) && (
+            <div className="mb-6 mt-4 rounded-lg bg-white p-4 shadow-sm">
+              <h3 className="text-xs font-semibold text-gray-600">
+                CONTACT INFORMATION
+              </h3>
+              <div className="mt-2 text-sm text-gray-700">
+                <p>
+                  {user.email && 'Email Address:'} {user.email || ''}
+                </p>
+                <p>
+                  {' '}
+                  {user.phoneNumber && 'Phone Number:'} {user.phoneNumber || ''}
+                </p>
+              </div>
             </div>
-          </div>
-        )}
-        {(user.passportNumber ||
-          user.nationality ||
-          user.gender ||
-          user.qid) && (
-          <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
-            <h3 className="text-xs font-semibold text-gray-600">
-              PERSONAL INFORMATION
-            </h3>
-            <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-              <div>{user.qid && 'QID'}</div>
-              <div>{user.qid ?? ''}</div>
-              <div>{user.passportNumber && 'Passport No.'}</div>
-              <div>{user.passportNumber ?? ''}</div>
-              <div>{user.nationality && 'Nationality'}</div>
-              <div>{user.nationality ?? ''}</div>
-              <div>{user.gender && 'Gender'}</div>
-              <div>{user.gender ?? ''}</div>
+          )}
+          {(user.passportNumber ||
+            user.nationality ||
+            user.gender ||
+            user.qid ||
+            user.feiNumber) && (
+            <div className="mb-6 rounded-lg bg-white p-4 shadow-sm">
+              <h3 className="text-xs font-semibold text-gray-600">
+                PERSONAL INFORMATION
+              </h3>
+              <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
+                <div>{user.qid && 'QID'}</div>
+                <div>{user.qid ?? ''}</div>
+                <div>{user.passportNumber && 'Passport No.'}</div>
+                <div>{user.passportNumber ?? ''}</div>
+                <div>{user.nationality && 'Nationality'}</div>
+                <div>{user.nationality ?? ''}</div>
+                <div>{user.gender && 'Gender'}</div>
+                <div>{user.gender ?? ''}</div>
+                <div>{user.feiNumber && 'FEI Number'}</div>
+                <div>{user.feiNumber ?? ''}</div>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {(user.supervisor || user.affiliation || user.designation) && (
-          <div className="rounded-lg bg-white p-4 shadow-sm">
-            <h3 className="text-xs font-semibold text-gray-600">
-              PROFESSIONAL INFORMATION
-            </h3>
-            <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
-              <div>{user.supervisor && 'Supervisor'} </div>
-              <div>{user.supervisor || ''}</div>
-              <div>{user.affiliation && 'Affiliation'}</div>
-              <div>{user.affiliation || ''}</div>
-              <div>{user.designation && 'Designation'}</div>
-              <div>{user.designation || ''}</div>
+          {(user.supervisor || user.affiliation || user.designation) && (
+            <div className="rounded-lg bg-white p-4 shadow-sm">
+              <h3 className="text-xs font-semibold text-gray-600">
+                PROFESSIONAL INFORMATION
+              </h3>
+              <div className="mt-2 grid grid-cols-2 gap-y-2 text-sm text-gray-700">
+                <div>{user.supervisor && 'Supervisor'} </div>
+                <div>{user.supervisor || ''}</div>
+                <div>{user.affiliation && 'Affiliation'}</div>
+                <div>{user.affiliation || ''}</div>
+                <div>{user.designation && 'Designation'}</div>
+                <div>{user.designation || ''}</div>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Right Side: Badge Preview */}
