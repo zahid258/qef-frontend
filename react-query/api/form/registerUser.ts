@@ -2,6 +2,7 @@ import fetcher from '@/lib/axios/axiosFetcher';
 import toast from 'react-hot-toast';
 
 interface RegisterUserPayload {
+  token?: string;
   email: string;
   first_name: string;
   last_name: string;
@@ -62,12 +63,15 @@ export const registerUser = async (data: RegisterUserPayload) => {
       });
     }
 
+    const token = data.token || undefined;
+
     const response = await fetcher.post(
       `/api/v1/form/${data.roleCategoryId}/register-user`,
       formData,
       {
         headers: {
-          'Content-Type': 'multipart/form-data'
+          'Content-Type': 'multipart/form-data',
+          Authorization: token ? `Bearer ${token}` : undefined
         }
       }
     );

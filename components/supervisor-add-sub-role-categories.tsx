@@ -23,6 +23,8 @@ import { validateFileSize } from './pages/badge-configuration/utils';
 import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
+import { useSession } from 'next-auth/react';
+import { CustomUser } from '@/auth.config';
 
 interface User {
   qid: string;
@@ -101,6 +103,10 @@ const SupervisorAddSubRoleCategories: React.FC<
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [discardChanges, setIsDiscardChanges] = useState(false);
   const [saveChanges, setIsSaveChanges] = useState(false);
+
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
 
   const { mutateAsync: registerUser, isPending } = useRegisterUser();
 
@@ -511,6 +517,7 @@ const SupervisorAddSubRoleCategories: React.FC<
     try {
       for (const user of userBox) {
         const registrationData = {
+          token,
           first_name: user.first_name?.trim() || '',
           last_name: user.last_name?.trim() || '',
           email: user.email?.trim() || '',
