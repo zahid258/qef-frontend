@@ -26,9 +26,10 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
+  const role = person?.role;
 
-  const { mutate: incrementPrint } = useIncrementPrintCount({
-    token: token || ''
+  const { mutateAsync: incrementPrint } = useIncrementPrintCount({
+    token: token
   });
 
   const doPrint = useReactToPrint({
@@ -39,34 +40,51 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
         return;
       }
 
-
       try {
-        for (const user of approvedUsers) {
-          if (user) {
-            await new Promise((resolve, reject) => {
-              incrementPrint(
-                {
-                  userId: Number(user.userId),
-                  subRoleCategoryId: Number(user.subRoleCategoryId)
-                },
-                {
-                  onSuccess: resolve,
-                  onError: reject
-                }
-              );
-            });
-          }
-        }
-     
+        const usersToIncrement = approvedUsers.map((user: any) => ({
+          userId: Number(user.userId),
+          subRoleCategoryId: Number(user.subRoleCategoryId)
+        }));
+
+        await incrementPrint({ users: usersToIncrement });
+
+        console.log('Print count incremented successfully for all users.');
       } catch (error) {
-        console.error('Error during the printing process:', error);
+        console.error('Error during print count increment:', error);
+        toast.error('Failed to increment print count for some users.');
       }
     }
   });
 
-  const role = person?.role;
+  // const doPrint = useReactToPrint({
+  //   contentRef: badgesRef,
+  //   onBeforePrint: async () => {
+  //     if (approvedUsers.length === 0) {
+  //       toast.error('No approved users to print badges for.');
+  //       return;
+  //     }
+
+  //     try {
+  //       const usersToIncrement = approvedUsers.map((user: any) => ({
+  //         userId: Number(user.userId),
+  //         subRoleCategoryId: Number(user.subRoleCategoryId)
+  //       }));
+
+  //       // Make the API call with the array of users
+  //       await new Promise((resolve, reject) => {
+  //         incrementPrint(usersToIncrement, {
+  //           onSuccess: resolve,
+  //           onError: reject
+  //         });
+  //       });
+  //     } catch (error) {
+  //       console.error('Error during the printing process:', error);
+  //     }
+  //   }
+  // });
 
   //user with status not approved
+
   const unapprovedUsers = users.filter(
     (user: any) => user.status !== 'approved'
   );
