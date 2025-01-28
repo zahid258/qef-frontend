@@ -1,14 +1,13 @@
 import fetcher from '@/lib/axios/axiosFetcher';
 
-export const incrementPrintCount = async (
+export const incrementPrintCountBatch = async (
   token: string,
-  userId: number,
-  subRoleCategoryId: number
-): Promise<{ message: string; printCount: number }> => {
+  users: { userId: number; subRoleCategoryId: number }[]
+): Promise<{ message: string; printCounts: number[] }> => {
   try {
     const response = await fetcher.post(
       '/api/v1/users/increment-print-count',
-      { userId, subRoleCategoryId },
+      { users },
       {
         headers: {
           Authorization: `Bearer ${token}`
@@ -22,7 +21,7 @@ export const incrementPrintCount = async (
 
     return {
       message: response.data.message,
-      printCount: response.data.printCount
+      printCounts: response.data.printCounts  // An array of updated print counts for each user
     };
   } catch (error) {
     console.error('Error incrementing print count:', error);

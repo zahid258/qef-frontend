@@ -3,7 +3,7 @@ import {
   UseMutationResult,
   useQueryClient
 } from '@tanstack/react-query';
-import { incrementPrintCount } from '@/react-query/api/users/incrementPrintCount';
+import { incrementPrintCountBatch } from '@/react-query/api/users/incrementPrintCount';
 
 interface UseIncrementPrintCountOptions {
   token: string;
@@ -12,15 +12,14 @@ interface UseIncrementPrintCountOptions {
 export const useIncrementPrintCount = ({
   token
 }: UseIncrementPrintCountOptions): UseMutationResult<
-  { message: string; printCount: number },
+  { message: string; printCounts: number[] },  // Array of print counts for multiple users
   Error,
-  { userId: number; subRoleCategoryId: number }
+  { users: { userId: number; subRoleCategoryId: number }[] }
 > => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ userId, subRoleCategoryId }) =>
-      incrementPrintCount(token, userId, subRoleCategoryId),
+    mutationFn: ({ users }) => incrementPrintCountBatch(token, users),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['users'] });
       queryClient.invalidateQueries({ queryKey: ['user'] });
