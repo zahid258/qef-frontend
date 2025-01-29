@@ -22,7 +22,8 @@ const ActivityLog = ({ logData }: { logData: any }) => {
         </div>
       </div>
       {/* Bulk Printed User */}
-      {logData.actionMessage === 'Bulk Printed User Badges' && (
+      {(logData.actionMessage === 'Bulk Printed User Badges' ||
+        logData.actionMessage === 'Printed User Badge') && (
         <div className="overflow-hidden rounded-lg border-l-2 border-r-2 border-t-2">
           <table className="w-full   text-left text-sm">
             <thead className=" rounded-lg">
