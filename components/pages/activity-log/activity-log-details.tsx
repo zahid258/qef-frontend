@@ -1,32 +1,34 @@
-interface User {
-  fullName: string;
-  registeredId: string;
-}
+import { formatDateTime } from '@/utils/formateDate';
 
-interface LogData {
-  fullName: string;
-  role: string;
-  activity: string;
-  timestamp: string;
-  oldAbbreviation: string;
-  abbreviation: string;
-  oldAccessZone: string;
-  accessZone: string;
-  status:string;
-  oldZoneColor: string | null;
-  zoneColor: string;
-  oldProtectedZone: boolean | null;
-  protectedZone: string | null;
-  newAbbreviation: string;
-  newAccessZone: string;
-  newZoneColor: string;
-  newProtectedZone: boolean | null;
-  users: User[];
-}
+// interface User {
+//   fullName: string;
+//   registeredId: string;
+// }
 
-const ActivityLog = ({ logData }: { logData: LogData;}) => {
+// interface LogData {
+//   fullName: string;
+//   role: string;
+//   activity: string;
+//   timestamp: string;
+//   oldAbbreviation: string;
+//   abbreviation: string;
+//   oldAccessZone: string;
+//   accessZone: string;
+//   status: string;
+//   oldZoneColor: string | null;
+//   zoneColor: string;
+//   oldProtectedZone: boolean | null;
+//   protectedZone: string | null;
+//   newAbbreviation: string;
+//   newAccessZone: string;
+//   newZoneColor: string;
+//   newProtectedZone: boolean | null;
+//   users: User[];
+// }
+
+const ActivityLog = ({ logData }: { logData: any }) => {
   return (
-    <div className="w-full h-screen rounded-2xl bg-white p-6 shadow-md">
+    <div className="h-screen w-full rounded-2xl bg-white p-6 shadow-md">
       {/* Activity Log Details */}
       <div className="mb-6">
         <h2 className="mb-2 text-sm  text-gray-300">Activity Log Details</h2>
@@ -37,11 +39,11 @@ const ActivityLog = ({ logData }: { logData: LogData;}) => {
             <div>Logged Activity:</div>
             <div>Timestamp:</div>
           </div>
-          <div className="flex flex-col  col-span-2  gap-y-2 text-black">
-            <div>{logData.fullName}</div>
-            <div>{logData.role}</div>
-            <div>{logData.activity}</div>
-            <div>{logData.timestamp}</div>
+          <div className="col-span-2 flex  flex-col  gap-y-2 text-black">
+            <div>{logData.userName}</div>
+            <div>{logData.userDetails.roles}</div>
+            <div>{logData.actionMessage}</div>
+            <div>{formatDateTime(logData.timestamp)}</div>
           </div>
         </div>
       </div>
@@ -59,7 +61,7 @@ const ActivityLog = ({ logData }: { logData: LogData;}) => {
               </tr>
             </thead>
             <tbody className="rounded-lg">
-              {logData.users.map((user, index) => (
+              {logData.users.map((user: any, index: any) => (
                 <tr key={index} className="text-black">
                   <td className="  border-b-2 px-3 py-2">{user.fullName}</td>
                   <td className="  border-b-2 px-3 py-2">
@@ -71,40 +73,39 @@ const ActivityLog = ({ logData }: { logData: LogData;}) => {
           </table>
         </div>
       )}
-        {/* Access zone details TODO */}
+      {/* Access zone details TODO */}
       {['Enabled', 'Disabled', 'Update'].includes(logData.status) && (
-    
         <div className="mb-6 rounded-lg bg-white p-4 shadow">
           <h2 className="mb-2 text-sm uppercase text-gray-400">
-          Access Zone Details
+            Access Zone Details
           </h2>
           <div className="grid grid-cols-2 gap-4 text-sm text-black">
-          <div className="flex flex-col gap-y-2">
-            <div>Abbreviation</div>
-            <div>Access Zone</div>
-            <div>Zone Color</div>
-            <div>Protected Zone</div>
-          </div>
-          <div className="flex flex-col gap-y-2">
-            <div>{logData.abbreviation}</div>
-            <div>{logData.accessZone}</div>
-            <div className="flex items-center gap-x-2">
-              <div className="flex items-center justify-start gap-x-2">
-                <span
-                  className="h-4 w-4 rounded border border-gray-300 "
-                  style={{ backgroundColor: logData.zoneColor }}
-                />
-                <span>{logData.zoneColor}</span>
-              </div>
+            <div className="flex flex-col gap-y-2">
+              <div>Abbreviation</div>
+              <div>Access Zone</div>
+              <div>Zone Color</div>
+              <div>Protected Zone</div>
             </div>
-            <div>{logData.protectedZone ? '✔️' : '❌'}</div>
-          </div>
+            <div className="flex flex-col gap-y-2">
+              <div>{logData.abbreviation}</div>
+              <div>{logData.accessZone}</div>
+              <div className="flex items-center gap-x-2">
+                <div className="flex items-center justify-start gap-x-2">
+                  <span
+                    className="h-4 w-4 rounded border border-gray-300 "
+                    style={{ backgroundColor: logData.zoneColor }}
+                  />
+                  <span>{logData.zoneColor}</span>
+                </div>
+              </div>
+              <div>{logData.protectedZone ? '✔️' : '❌'}</div>
+            </div>
           </div>
         </div>
-          )}
+      )}
 
       {/* Detail Old New  TODO */}
-      {['Edited', 'Created', 'Update',"Deleted"].includes(logData.status) && (
+      {['Edited', 'Created', 'Update', 'Deleted'].includes(logData.status) && (
         <div className="mb-6 rounded-lg bg-white p-4 shadow">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm uppercase text-gray-400">Details</h2>

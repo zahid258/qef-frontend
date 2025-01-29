@@ -1,14 +1,21 @@
 import fetcher from '@/lib/axios/axiosFetcher';
 
 export interface IActivityLog {
-  log_id: number;
-  user_id: number;
-  activity_action_id: number;
-  action_message: string;
-  old_record_data: Record<string, any> | null; // JSON object
-  new_record_data: Record<string, any> | null; // JSON object
-  timestamp?: string;
-  tournament_id?: number | null;
+  logId: number;
+  actionMessage: string;
+  activityActionId: number;
+  timestamp: string;
+  userId: number;
+  userName: string;
+  roles: string;
+  tournamentId: number;
+  oldRecordData: Record<string, any> | null;
+  newRecordData: Record<string, any> | null;
+  userDetails: {
+    firstName: string;
+    lastName: string;
+    roles: string;
+  };
 }
 
 export interface IActivityLogsResponse {

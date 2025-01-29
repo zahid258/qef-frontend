@@ -30,7 +30,7 @@ const ActivityLogs = () => {
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [selectedActivityLog, setSelectedActivityLog] = useState<any>(null);
   const [shouldFetch, setShouldFetch] = useState<any>(false);
 
   const { tournamentId } = useTournament();
@@ -169,7 +169,7 @@ const ActivityLogs = () => {
   //   ]
   // };
 
-  const isRightSideOpen = selectedUser;
+  const isRightSideOpen = selectedActivityLog;
 
   return (
     <div className="grid w-full grid-cols-12 gap-6">
@@ -278,24 +278,24 @@ const ActivityLogs = () => {
           <ActivityLogTable
             searchText={searchText}
             filters={filters}
-            selectedUser={selectedUser}
-            setSelectedUser={setSelectedUser}
+            selectedActivityLog={selectedActivityLog}
+            setSelectedActivityLog={setSelectedActivityLog}
           />
         </div>
       </div>
-      {selectedUser && (
+      {selectedActivityLog && (
         <div className="col-span-12 mb-8 mt-10 flex flex-col items-center justify-start lg:col-span-5 lg:mt-0">
           <div className="mb-8 flex w-full items-center justify-between">
             <h2 className="text-xl text-black">Activity Log Details</h2>
             <button
               className="focus:outline-none"
-              onClick={() => setSelectedUser(null)}
+              onClick={() => setSelectedActivityLog(null)}
             >
               <X className="text-gray-600" />
             </button>
           </div>
           {/* Activity los details */}
-          <ActivityLog logData={selectedUser} />
+          <ActivityLog logData={selectedActivityLog} />
         </div>
       )}
     </div>

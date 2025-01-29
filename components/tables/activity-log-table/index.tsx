@@ -36,17 +36,17 @@ interface Filters {
 
 interface UserTableProps {
   searchText: string;
-  selectedUser: any;
+  selectedActivityLog: any;
   filters: Filters;
-  setSelectedUser: any;
+  setSelectedActivityLog: any;
   activeTabProp?: string;
   onTabChange?: (tab: string) => void;
 }
 
 const ActivityLogTable: React.FC<UserTableProps> = ({
-  setSelectedUser,
+  setSelectedActivityLog,
   activeTabProp,
-  selectedUser
+  selectedActivityLog
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [activeTab, setActiveTab] = useState(activeTabProp || 'All Logs');
@@ -574,9 +574,10 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
             ) : (
               userActivitiesLogs.map((activityLog, index) => (
                 <tr
-                  key={activityLog.log_id}
+                  key={activityLog.logId}
                   className={`border-t border-gray-300  ${
-                    selectedUser && user.id === selectedUser?.id
+                    selectedActivityLog &&
+                    activityLog.logId === selectedActivityLog?.logId
                       ? 'bg-gray-200'
                       : 'bg-none hover:bg-gray-100'
                   }  ${index > 8 ? '' : 'border-b'}`}
@@ -585,18 +586,20 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                   <td className="p-3 text-gray-800">
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-2">
-                        <span>Dummy User</span>
+                        <span>{activityLog.userName}</span>
                       </div>
                     </div>
                   </td>
 
                   {/* Role */}
-                  <td className="p-3 text-gray-800">Dummy Role</td>
+                  <td className="p-3 text-gray-800">
+                    {activityLog.userDetails.roles}
+                  </td>
 
                   {/* Activity */}
                   <td className="p-3 text-gray-800">
                     <div className="flex items-center space-x-2">
-                      <div>{activityLog.action_message}</div>
+                      <div>{activityLog.actionMessage}</div>
                       {/* Find the activity from the activities array */}
                       {/* {activities
                         .filter((activity) => activity.label === user.activity)
@@ -631,7 +634,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                   <td className="p-3  text-center text-black">
                     <span
                       className="cursor-pointer rounded-xl border px-3 py-2 "
-                      onClick={() => setSelectedUser(user)}
+                      onClick={() => setSelectedActivityLog(activityLog)}
                     >
                       View Details
                     </span>
