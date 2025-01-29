@@ -505,7 +505,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                           className="capitalize"
                           style={{ color: activityLog.actionColor }}
                         >
-                          {activityLog.action}
+                          {activityLog.action.toLocaleUpperCase()}
                         </div>
                         <div>{activityLog.actionMessage}</div>
                       </span>
