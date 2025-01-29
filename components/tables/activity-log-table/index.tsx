@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import {
@@ -130,29 +130,34 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
     setSortConfig({ key: direction === null ? null : key, direction });
   };
 
-  // const filteredData = useMemo(() => {
-  //   if (activeTab === 'All Logs') return userActivitiesLogs;
+  const sortedData = useMemo(() => {
+    if (!sortConfig.key || !sortConfig.direction) return userActivitiesLogs;
 
-  //   return userActivitiesLogs.filter((log) => log.activity.includes(activeTab));
-  // }, [activeTab, userActivitiesLogs]);
+    return [...userActivitiesLogs].sort((a, b) => {
+      let aValue: string | Date = '';
+      let bValue: string | Date = '';
 
-  // const sortedData = useMemo(() => {
-  //   if (!sortConfig.key || !sortConfig.direction) return filteredData; // Default, no sorting
+      // Assign the correct value based on the sorting key
+      if (sortConfig.key === 'userName') {
+        aValue = a.userName.toLowerCase();
+        bValue = b.userName.toLowerCase();
+      } else if (sortConfig.key === 'role') {
+        aValue = a.userDetails.roles.toLowerCase();
+        bValue = b.userDetails.roles.toLowerCase();
+      } else if (sortConfig.key === 'activity') {
+        aValue = a.actionMessage.toLowerCase();
+        bValue = b.actionMessage.toLowerCase();
+      } else if (sortConfig.key === 'timestamp') {
+        aValue = new Date(a.timestamp);
+        bValue = new Date(b.timestamp);
+      }
 
-  //   return [...filteredData].sort((a, b) => {
-  //     const aValue = a[sortConfig.key as keyof typeof a] as string;
-  //     const bValue = b[sortConfig.key as keyof typeof b] as string;
-
-  //     return sortConfig.direction === 'asc'
-  //       ? aValue?.localeCompare(bValue)
-  //       : bValue?.localeCompare(aValue);
-  //   });
-  // }, [filteredData, sortConfig]);
-
-  // const paginatedData = sortedData.slice(
-  //   (currentPage - 1) * pageSize,
-  //   currentPage * pageSize
-  // );
+      // Compare values for sorting
+      if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [userActivitiesLogs, sortConfig]);
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
@@ -306,9 +311,9 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
               {
                 title: (
                   <div
-                    onClick={() => handleSort('fullName')}
+                    onClick={() => handleSort('userName')}
                     className={`flex cursor-pointer items-center justify-between gap-2 ${
-                      sortConfig.key === 'name'
+                      sortConfig.key === 'userName'
                         ? 'text-maroon'
                         : 'text-gray-600'
                     }`}
@@ -316,7 +321,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                     Full Name
                     <Image
                       src={
-                        sortConfig.key === 'fullName'
+                        sortConfig.key === 'userName'
                           ? sortConfig.direction === 'asc'
                             ? Filter_Red
                             : sortConfig.direction === 'desc'
@@ -328,7 +333,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                       width={20}
                       height={20}
                       className={
-                        sortConfig.key === 'fullName' && !sortConfig.direction
+                        sortConfig.key === 'userName' && !sortConfig.direction
                           ? 'opacity-50'
                           : 'opacity-100'
                       }
@@ -344,7 +349,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                   <div
                     onClick={() => handleSort('role')}
                     className={`flex cursor-pointer items-center justify-between gap-2 ${
-                      sortConfig.key === 'roleCategory'
+                      sortConfig.key === 'role'
                         ? 'text-maroon'
                         : 'text-gray-600'
                     }`}
@@ -352,7 +357,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                     Role
                     <Image
                       src={
-                        sortConfig.key === 'roleCategory'
+                        sortConfig.key === 'role'
                           ? sortConfig.direction === 'asc'
                             ? Filter_Red
                             : sortConfig.direction === 'desc'
@@ -364,8 +369,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                       width={20}
                       height={20}
                       className={
-                        sortConfig.key === 'roleCategory' &&
-                        !sortConfig.direction
+                        sortConfig.key === 'role' && !sortConfig.direction
                           ? 'opacity-50'
                           : 'opacity-100'
                       }
@@ -379,6 +383,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
               {
                 title: (
                   <div
+                    onClick={() => handleSort('activity')}
                     className={`flex cursor-pointer items-center justify-between gap-2 ${
                       sortConfig.key === 'activity'
                         ? 'text-maroon'
@@ -386,26 +391,9 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                     }`}
                   >
                     Logged Activity
-                  </div>
-                ),
-                className: 'text-left'
-              },
-
-              // Timestamp Column
-              {
-                title: (
-                  <div
-                    onClick={() => handleSort('timestamp')}
-                    className={`flex cursor-pointer items-center justify-between gap-2 ${
-                      sortConfig.key === 'date'
-                        ? 'text-maroon'
-                        : 'text-gray-600'
-                    }`}
-                  >
-                    Timestamp
                     <Image
                       src={
-                        sortConfig.key === 'date'
+                        sortConfig.key === 'activity'
                           ? sortConfig.direction === 'asc'
                             ? Filter_Red
                             : sortConfig.direction === 'desc'
@@ -417,7 +405,43 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                       width={20}
                       height={20}
                       className={
-                        sortConfig.key === 'date' && !sortConfig.direction
+                        sortConfig.key === 'activity' && !sortConfig.direction
+                          ? 'opacity-50'
+                          : 'opacity-100'
+                      }
+                    />
+                  </div>
+                ),
+                className: 'text-left'
+              },
+
+              // Timestamp Column
+              {
+                title: (
+                  <div
+                    onClick={() => handleSort('timestamp')}
+                    className={`flex cursor-pointer items-center justify-between gap-2 ${
+                      sortConfig.key === 'timestamp'
+                        ? 'text-maroon'
+                        : 'text-gray-600'
+                    }`}
+                  >
+                    Timestamp
+                    <Image
+                      src={
+                        sortConfig.key === 'timestamp'
+                          ? sortConfig.direction === 'asc'
+                            ? Filter_Red
+                            : sortConfig.direction === 'desc'
+                            ? Filter
+                            : Filter
+                          : Filter
+                      }
+                      alt="Filter"
+                      width={20}
+                      height={20}
+                      className={
+                        sortConfig.key === 'timestamp' && !sortConfig.direction
                           ? 'opacity-50'
                           : 'opacity-100'
                       }
@@ -436,14 +460,14 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
           />
 
           <tbody className="overflow-hidden">
-            {userActivitiesLogs.length === 0 ? (
+            {sortedData.length === 0 ? (
               <tr className="border-t">
                 <td colSpan={5} className="p-3 text-center text-gray-400">
                   No available activity logs.
                 </td>
               </tr>
             ) : (
-              userActivitiesLogs.map((activityLog, index) => (
+              sortedData.map((activityLog, index) => (
                 <tr
                   key={activityLog.logId}
                   className={`border-t border-gray-300  ${
@@ -516,6 +540,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
           </tbody>
         </Table>
       </div>
+
       <div className="mt-4">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center space-x-1">
