@@ -1,0 +1,158 @@
+interface User {
+  fullName: string;
+  registeredId: string;
+}
+
+interface LogData {
+  fullName: string;
+  role: string;
+  activity: string;
+  timestamp: string;
+  oldAbbreviation: string;
+  abbreviation: string;
+  oldAccessZone: string;
+  accessZone: string;
+  status:string;
+  oldZoneColor: string | null;
+  zoneColor: string;
+  oldProtectedZone: boolean | null;
+  protectedZone: string | null;
+  newAbbreviation: string;
+  newAccessZone: string;
+  newZoneColor: string;
+  newProtectedZone: boolean | null;
+  users: User[];
+}
+
+const ActivityLog = ({ logData }: { logData: LogData;}) => {
+  return (
+    <div className="w-full h-screen rounded-2xl bg-white p-6 shadow-md">
+      {/* Activity Log Details */}
+      <div className="mb-6">
+        <h2 className="mb-2 text-sm  text-gray-300">Activity Log Details</h2>
+        <div className="grid grid-cols-3 gap-4 text-sm text-black">
+          <div className="flex flex-col gap-y-2 ">
+            <div>Full Name:</div>
+            <div>Role:</div>
+            <div>Logged Activity:</div>
+            <div>Timestamp:</div>
+          </div>
+          <div className="flex flex-col  col-span-2  gap-y-2 text-black">
+            <div>{logData.fullName}</div>
+            <div>{logData.role}</div>
+            <div>{logData.activity}</div>
+            <div>{logData.timestamp}</div>
+          </div>
+        </div>
+      </div>
+      {['Printed', 'Imported'].includes(logData.status) && (
+        <div className="overflow-hidden rounded-lg border-l-2 border-r-2 border-t-2">
+          <table className="w-full   text-left text-sm">
+            <thead className=" rounded-lg">
+              <tr>
+                <th className="border-b-2 px-3 py-2 text-gray-300">
+                  User Full Name
+                </th>
+                <th className="border-b-2 px-3 py-2 text-gray-300">
+                  Registered ID
+                </th>
+              </tr>
+            </thead>
+            <tbody className="rounded-lg">
+              {logData.users.map((user, index) => (
+                <tr key={index} className="text-black">
+                  <td className="  border-b-2 px-3 py-2">{user.fullName}</td>
+                  <td className="  border-b-2 px-3 py-2">
+                    {user.registeredId}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+        {/* Access zone details TODO */}
+      {['Enabled', 'Disabled', 'Update'].includes(logData.status) && (
+    
+        <div className="mb-6 rounded-lg bg-white p-4 shadow">
+          <h2 className="mb-2 text-sm uppercase text-gray-400">
+          Access Zone Details
+          </h2>
+          <div className="grid grid-cols-2 gap-4 text-sm text-black">
+          <div className="flex flex-col gap-y-2">
+            <div>Abbreviation</div>
+            <div>Access Zone</div>
+            <div>Zone Color</div>
+            <div>Protected Zone</div>
+          </div>
+          <div className="flex flex-col gap-y-2">
+            <div>{logData.abbreviation}</div>
+            <div>{logData.accessZone}</div>
+            <div className="flex items-center gap-x-2">
+              <div className="flex items-center justify-start gap-x-2">
+                <span
+                  className="h-4 w-4 rounded border border-gray-300 "
+                  style={{ backgroundColor: logData.zoneColor }}
+                />
+                <span>{logData.zoneColor}</span>
+              </div>
+            </div>
+            <div>{logData.protectedZone ? '✔️' : '❌'}</div>
+          </div>
+          </div>
+        </div>
+          )}
+
+      {/* Detail Old New  TODO */}
+      {['Edited', 'Created', 'Update',"Deleted"].includes(logData.status) && (
+        <div className="mb-6 rounded-lg bg-white p-4 shadow">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm uppercase text-gray-400">Details</h2>
+            <h2 className="text-sm uppercase text-gray-400">Old</h2>
+            <h2 className="text-sm uppercase text-gray-400">New</h2>
+          </div>
+          <div className="grid grid-cols-3 gap-4 text-sm text-black">
+            <div className="flex flex-col gap-y-2">
+              <div>Abbreviation</div>
+              <div>Access Zone</div>
+              <div>Zone Color</div>
+              <div>Protected Zone</div>
+            </div>
+            <div className="flex flex-col gap-y-2 text-gray-500">
+              <div>{logData.oldAbbreviation}</div>
+              <div>{logData.oldAccessZone}</div>
+              <div className="flex items-center gap-x-2">
+                {logData.oldZoneColor ? (
+                  <>
+                    <span
+                      className="h-4 w-4 rounded-full border border-gray-300"
+                      style={{ backgroundColor: logData.oldZoneColor }}
+                    />
+                    <span>{logData.oldZoneColor}</span>
+                  </>
+                ) : (
+                  <span>🚫 None</span>
+                )}
+              </div>
+              <div>{logData.oldProtectedZone ? '✔️' : '❌'}</div>
+            </div>
+            <div className="flex flex-col gap-y-2">
+              <div>{logData.newAbbreviation}</div>
+              <div>{logData.newAccessZone}</div>
+              <div className="flex items-center gap-x-2">
+                <span
+                  className="h-4 w-4 rounded-full border border-gray-300"
+                  style={{ backgroundColor: logData.newZoneColor }}
+                />
+                <span>{logData.newZoneColor}</span>
+              </div>
+              <div>{logData.newProtectedZone ? '✔️' : '-'}</div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default ActivityLog;
