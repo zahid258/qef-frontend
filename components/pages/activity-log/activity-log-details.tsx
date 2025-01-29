@@ -1,7 +1,6 @@
 import { formatDateTime } from '@/utils/formateDate';
 
 const ActivityLog = ({ logData }: { logData: any }) => {
-  console.log('>>>>', logData.newRecordData);
   return (
     <div className="h-screen w-full rounded-2xl bg-white p-6 shadow-md">
       {/* Activity Log Details */}
