@@ -1,6 +1,7 @@
 import { formatDateTime } from '@/utils/formateDate';
 
 const ActivityLog = ({ logData }: { logData: any }) => {
+  console.log('>>>>', logData.newRecordData);
   return (
     <div className="h-screen w-full rounded-2xl bg-white p-6 shadow-md">
       {/* Activity Log Details */}
@@ -21,8 +22,8 @@ const ActivityLog = ({ logData }: { logData: any }) => {
           </div>
         </div>
       </div>
-      {(logData.actionMessage === 'Bulk Printed User Badges' ||
-        logData.actionMessage === 'Imported Users') && (
+      {/* Bulk Printed User */}
+      {logData.actionMessage === 'Bulk Printed User Badges' && (
         <div className="overflow-hidden rounded-lg border-l-2 border-r-2 border-t-2">
           <table className="w-full   text-left text-sm">
             <thead className=" rounded-lg">
@@ -39,11 +40,39 @@ const ActivityLog = ({ logData }: { logData: any }) => {
               {logData.newRecordData.map((user: any, index: any) => (
                 <tr key={index} className="text-black">
                   <td className="border-b-2 px-3 py-2">
-                    {`${user.userDetails.first_name} ${user.userDetails.last_name}`}
+                    {`${user?.userDetails?.first_name} ${user?.userDetails?.last_name}`}
                   </td>
                   <td className="border-b-2 px-3 py-2">
-                    {user.userDetails.reg_number}
+                    {user?.userDetails?.reg_number}
                   </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Bulk Printed User */}
+      {logData.actionMessage === 'Imported Users' && (
+        <div className="overflow-hidden rounded-lg border-l-2 border-r-2 border-t-2">
+          <table className="w-full   text-left text-sm">
+            <thead className=" rounded-lg">
+              <tr>
+                <th className="border-b-2 px-3 py-2 text-gray-300">
+                  User Full Name
+                </th>
+                <th className="border-b-2 px-3 py-2 text-gray-300">
+                  Registered ID
+                </th>
+              </tr>
+            </thead>
+            <tbody className="rounded-lg">
+              {logData.newRecordData.map((user: any, index: any) => (
+                <tr key={index} className="text-black">
+                  <td className="border-b-2 px-3 py-2">
+                    {`${user?.first_name} ${user?.last_name}`}
+                  </td>
+                  <td className="border-b-2 px-3 py-2">{user?.reg_number}</td>
                 </tr>
               ))}
             </tbody>
