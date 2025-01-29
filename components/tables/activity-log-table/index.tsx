@@ -498,7 +498,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                         className={`flex items-center justify-center gap-x-2  text-sm font-medium `}
                       >
                         <div
-                          className={`size-4 rounded-full`}
+                          className="size-4 rounded-full"
                           style={{ backgroundColor: activityLog.actionColor }}
                         />
                         <div
