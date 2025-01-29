@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import PhoneInput from 'react-phone-input-2';
+import { useSession } from 'next-auth/react';
 import { COUNTRIES, GENDERS } from '@/constants/country';
 import { SupervisorSubRoleText } from '@/constants/StaticText/supervisor';
 import { useGetFormFieldsForRoleCategory } from '@/react-query/hooks/form/useGetFormByRoleCategoryId';
@@ -15,6 +16,7 @@ import {
   validatePassportNumber
 } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
+import { CustomUser } from '@/auth.config';
 import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import DiscardChangesModal from './modal/discard-changes-modal';
@@ -101,6 +103,10 @@ const SupervisorAddSubRoleCategories: React.FC<
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [discardChanges, setIsDiscardChanges] = useState(false);
   const [saveChanges, setIsSaveChanges] = useState(false);
+
+  const { data: session } = useSession();
+  const person = session?.user as CustomUser;
+  const token = person?.token;
 
   const { mutateAsync: registerUser, isPending } = useRegisterUser();
 
@@ -511,6 +517,7 @@ const SupervisorAddSubRoleCategories: React.FC<
     try {
       for (const user of userBox) {
         const registrationData = {
+          token,
           first_name: user.first_name?.trim() || '',
           last_name: user.last_name?.trim() || '',
           email: user.email?.trim() || '',

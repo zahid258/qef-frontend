@@ -13,10 +13,17 @@ import { Button } from '../ui/button';
 interface InviteSuperAdminFormProps {
   onClose: () => void;
   userId: number | null;
+  editingUser: any;
 }
 
-const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
-  const [fullName, setFullName] = useState('');
+const EditSuperAdminForm = ({
+  onClose,
+  userId,
+  editingUser
+}: InviteSuperAdminFormProps) => {
+  const [fullName, setFullName] = useState(
+    `${editingUser.first_name} ${editingUser.last_name}`
+  );
   const [isInviteModalOpen, setInviteModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
 

@@ -12,22 +12,25 @@ const SuperAdmin = () => {
     'invite' | 'edit' | 'details' | null
   >(null);
   const [editingUserId, setEditingUserId] = useState<number | null>(null);
+  const [editingUser, setEditingUser] = useState<any>();
 
   const handleModalOpen = (
     modalType: 'invite' | 'edit' | 'details',
-    userId?: number
+    user?: any
   ) => {
     scrollToElement();
     setActiveModal(modalType);
 
-    if (modalType === 'edit' && userId) {
-      setEditingUserId(userId);
+    if (modalType === 'edit' && user) {
+      setEditingUserId(user.user_id);
+      setEditingUser(user);
     }
   };
 
   const handleModalClose = () => {
     setActiveModal(null);
     setEditingUserId(null);
+    setEditingUser(null);
   };
 
   const scrollToElement = () => {
@@ -45,13 +48,14 @@ const SuperAdmin = () => {
     <BaseLayout title="Super Admin Management">
       <div className="grid w-full grid-cols-3 gap-x-4">
         <div
-          className={`${isRightSideOpen ? 'col-span-3 lg:col-span-2' : 'col-span-3'
-            }`}
+          className={`${
+            isRightSideOpen ? 'col-span-3 lg:col-span-2' : 'col-span-3'
+          }`}
         >
           <SuperAdminTable
             editingUserId={editingUserId}
             onInviteClick={() => handleModalOpen('invite')}
-            onEditClick={(userId) => handleModalOpen('edit', userId)}
+            onEditClick={(user) => handleModalOpen('edit', user)}
             onSuperAdminClick={() => handleModalOpen('details')}
           />
         </div>
@@ -65,6 +69,7 @@ const SuperAdmin = () => {
             <EditSuperAdminForm
               onClose={handleModalClose}
               userId={editingUserId}
+              editingUser={editingUser}
             />
           )}
           {activeModal === 'details' && (
