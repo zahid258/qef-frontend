@@ -1,31 +1,5 @@
 import { formatDateTime } from '@/utils/formateDate';
 
-// interface User {
-//   fullName: string;
-//   registeredId: string;
-// }
-
-// interface LogData {
-//   fullName: string;
-//   role: string;
-//   activity: string;
-//   timestamp: string;
-//   oldAbbreviation: string;
-//   abbreviation: string;
-//   oldAccessZone: string;
-//   accessZone: string;
-//   status: string;
-//   oldZoneColor: string | null;
-//   zoneColor: string;
-//   oldProtectedZone: boolean | null;
-//   protectedZone: string | null;
-//   newAbbreviation: string;
-//   newAccessZone: string;
-//   newZoneColor: string;
-//   newProtectedZone: boolean | null;
-//   users: User[];
-// }
-
 const ActivityLog = ({ logData }: { logData: any }) => {
   return (
     <div className="h-screen w-full rounded-2xl bg-white p-6 shadow-md">
@@ -77,7 +51,8 @@ const ActivityLog = ({ logData }: { logData: any }) => {
         </div>
       )}
       {/* Access zone details TODO */}
-      {['Enabled', 'Disabled', 'Update'].includes(logData.status) && (
+      {(logData.actionMessage === 'Disabled Access Zone' ||
+        logData.actionMessage === 'Enabled Access Zone') && (
         <div className="mb-6 rounded-lg bg-white p-4 shadow">
           <h2 className="mb-2 text-sm uppercase text-gray-400">
             Access Zone Details
@@ -90,25 +65,29 @@ const ActivityLog = ({ logData }: { logData: any }) => {
               <div>Protected Zone</div>
             </div>
             <div className="flex flex-col gap-y-2">
-              <div>{logData.abbreviation}</div>
-              <div>{logData.accessZone}</div>
+              <div>{logData?.oldRecordData?.abbreviation}</div>
+              <div>{logData?.oldRecordData?.name}</div>
               <div className="flex items-center gap-x-2">
                 <div className="flex items-center justify-start gap-x-2">
                   <span
                     className="h-4 w-4 rounded border border-gray-300 "
-                    style={{ backgroundColor: logData.zoneColor }}
+                    style={{
+                      backgroundColor: logData?.oldRecordData?.access_zone_color
+                    }}
                   />
-                  <span>{logData.zoneColor}</span>
+                  <span>{logData?.oldRecordData?.access_zone_color}</span>
                 </div>
               </div>
-              <div>{logData.protectedZone ? '✔️' : '❌'}</div>
+              <div>{logData?.newRecordData?.is_protected ? '✔️' : '❌'}</div>
             </div>
           </div>
         </div>
       )}
 
       {/* Detail Old New  TODO */}
-      {['Edited', 'Created', 'Update', 'Deleted'].includes(logData.status) && (
+      {(logData.actionMessage === 'Deleted Access Zone' ||
+        logData.actionMessage === 'Edited Access Zone' ||
+        logData.actionMessage === 'Created Access Zone') && (
         <div className="mb-6 rounded-lg bg-white p-4 shadow">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm uppercase text-gray-400">Details</h2>
@@ -123,34 +102,39 @@ const ActivityLog = ({ logData }: { logData: any }) => {
               <div>Protected Zone</div>
             </div>
             <div className="flex flex-col gap-y-2 text-gray-500">
-              <div>{logData.oldAbbreviation}</div>
-              <div>{logData.oldAccessZone}</div>
+              <div>{logData?.oldRecordData?.abbreviation || '-'}</div>
+              <div>{logData?.oldRecordData?.name || '-'}</div>
               <div className="flex items-center gap-x-2">
-                {logData.oldZoneColor ? (
+                {logData?.oldRecordData?.access_zone_color ? (
                   <>
                     <span
                       className="h-4 w-4 rounded-full border border-gray-300"
-                      style={{ backgroundColor: logData.oldZoneColor }}
+                      style={{
+                        backgroundColor:
+                          logData?.oldRecordData?.access_zone_color
+                      }}
                     />
-                    <span>{logData.oldZoneColor}</span>
+                    <span>{logData.oldRecordData.access_zone_color}</span>
                   </>
                 ) : (
                   <span>🚫 None</span>
                 )}
               </div>
-              <div>{logData.oldProtectedZone ? '✔️' : '❌'}</div>
+              <div>{logData?.oldRecordData?.is_protected ? '✔️' : '❌'}</div>
             </div>
             <div className="flex flex-col gap-y-2">
-              <div>{logData.newAbbreviation}</div>
-              <div>{logData.newAccessZone}</div>
+              <div>{logData?.newRecordData?.abbreviation || '-'}</div>
+              <div>{logData?.newRecordData?.name || '-'}</div>
               <div className="flex items-center gap-x-2">
                 <span
                   className="h-4 w-4 rounded-full border border-gray-300"
-                  style={{ backgroundColor: logData.newZoneColor }}
+                  style={{
+                    backgroundColor: logData?.newRecordData?.access_zone_color
+                  }}
                 />
-                <span>{logData.newZoneColor}</span>
+                <span>{logData?.newRecordData?.access_zone_color || '-'}</span>
               </div>
-              <div>{logData.newProtectedZone ? '✔️' : '-'}</div>
+              <div>{logData?.newRecordData?.is_protected ? '✔️' : '❌'}</div>
             </div>
           </div>
         </div>
