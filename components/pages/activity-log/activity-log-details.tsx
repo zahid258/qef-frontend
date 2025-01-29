@@ -47,7 +47,8 @@ const ActivityLog = ({ logData }: { logData: any }) => {
           </div>
         </div>
       </div>
-      {['Printed', 'Imported'].includes(logData.status) && (
+      {(logData.actionMessage === 'Bulk Printed User Badges' ||
+        logData.actionMessage === 'Imported Users') && (
         <div className="overflow-hidden rounded-lg border-l-2 border-r-2 border-t-2">
           <table className="w-full   text-left text-sm">
             <thead className=" rounded-lg">
@@ -61,11 +62,13 @@ const ActivityLog = ({ logData }: { logData: any }) => {
               </tr>
             </thead>
             <tbody className="rounded-lg">
-              {logData.users.map((user: any, index: any) => (
+              {logData.newRecordData.map((user: any, index: any) => (
                 <tr key={index} className="text-black">
-                  <td className="  border-b-2 px-3 py-2">{user.fullName}</td>
-                  <td className="  border-b-2 px-3 py-2">
-                    {user.registeredId}
+                  <td className="border-b-2 px-3 py-2">
+                    {`${user.userDetails.first_name} ${user.userDetails.last_name}`}
+                  </td>
+                  <td className="border-b-2 px-3 py-2">
+                    {user.userDetails.reg_number}
                   </td>
                 </tr>
               ))}
