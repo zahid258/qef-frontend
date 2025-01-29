@@ -8,6 +8,8 @@ export interface IActivityLog {
   userId: number;
   userName: string;
   roles: string;
+  action: string;
+  actionColor: string;
   tournamentId: number;
   oldRecordData: Record<string, any> | null;
   newRecordData: Record<string, any> | null;

@@ -494,31 +494,23 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                   {/* Activity */}
                   <td className="p-3 text-gray-800">
                     <div className="flex items-center space-x-2">
-                      <div>{activityLog.actionMessage}</div>
-                      {/* Find the activity from the activities array */}
-                      {/* {activities
-                        .filter((activity) => activity.label === user.activity)
-                        .map((filteredActivity) => (
-                          <span
-                            key={filteredActivity.label}
-                            className={`flex items-center justify-center gap-x-2  text-sm font-medium `}
-                          >
-                            <div
-                              className={`size-4 rounded-full ${filteredActivity.background}`}
-                            />
-                            <div
-                              className={`${filteredActivity.color} capitalize`}
-                            >
-                              {filteredActivity.type}
-                            </div>
-                            <div>{filteredActivity.label}</div>
-                          </span>
-                        ))} */}
+                      <span
+                        className={`flex items-center justify-center gap-x-2  text-sm font-medium `}
+                      >
+                        <div
+                          className={`size-4 rounded-full`}
+                          style={{ backgroundColor: activityLog.actionColor }}
+                        />
+                        <div
+                          className="capitalize"
+                          style={{ color: activityLog.actionColor }}
+                        >
+                          {activityLog.action}
+                        </div>
+                        <div>{activityLog.actionMessage}</div>
+                      </span>
                     </div>
                   </td>
-                  {/* <td className="p-3 text-gray-800">
-                    {user.activity || 'N/A'}
-                  </td> */}
 
                   {/* Date */}
                   <td className="p-3  text-gray-800">
