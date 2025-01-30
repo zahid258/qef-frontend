@@ -14,9 +14,9 @@ import Disable from '@/public/icons/lock-slash1.svg';
 import PreviewBadges from '@/public/personalcard.svg';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
+import { useTournament } from '@/context/TournamentContext';
 import { Badge } from './ui/badge';
 import DisableUserModal from './modal/disable-user-model';
-import { useTournament } from '@/context/TournamentContext';
 
 interface UserDetailsProps {
   user: any;
