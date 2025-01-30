@@ -9,17 +9,20 @@ interface UseGetActivityLogsOptions {
   page?: number;
   limit?: number;
   actionLabel?: string;
+  tournamentId?: number;
 }
 
 export const useGetActivityLogs = ({
   token,
   page = 1,
   limit = 10,
-  actionLabel
+  actionLabel,
+  tournamentId
 }: UseGetActivityLogsOptions): UseQueryResult<IActivityLogsResponse, Error> => {
   return useQuery({
-    queryKey: ['activityLogs', page, limit, actionLabel],
-    queryFn: () => getActivityLogs(token, page, limit, actionLabel),
+    queryKey: ['activityLogs', page, limit, actionLabel, tournamentId],
+    queryFn: () =>
+      getActivityLogs(token, page, limit, actionLabel, tournamentId),
     enabled: !!token
   });
 };

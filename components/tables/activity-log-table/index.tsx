@@ -25,6 +25,7 @@ import Filter from '@/public/filter.svg';
 import Filter_Red from '@/public/Filter_Red.svg';
 import { useGetActivityLogs } from '@/react-query/hooks/activityLogs/useGetActivityLogs';
 import { formatDateTime } from '@/utils/formateDate';
+import { useTournament } from '@/context/TournamentContext';
 
 interface Filters {
   roleCategory: string;
@@ -67,6 +68,8 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
+  const { tournamentId } = useTournament();
+
   // Mapping active tabs to action labels
   const getActionLabel = (tab: string) => {
     switch (tab) {
@@ -97,7 +100,8 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
     token,
     page: currentPage,
     limit: pageSize,
-    actionLabel: actionLabel || undefined
+    actionLabel: actionLabel || undefined,
+    tournamentId: tournamentId
   });
 
   useEffect(() => {
