@@ -301,7 +301,8 @@ const UserRequestTable: React.FC<UserTableProps> = ({
         status: 'approved',
         rejectedReason: '',
         role: 'User',
-        subRoleCategoryId: +subRoleCategoryId
+        subRoleCategoryId: +subRoleCategoryId,
+        tournamentId: tournamentId
       });
       toast.success('Individual approved successfully.');
     } catch (error: any) {
@@ -314,7 +315,8 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       userId: +userId,
       status: 'rejected',
       rejectedReason: selectedReason,
-      subRoleCategoryId: +subRoleCategoryId
+      subRoleCategoryId: +subRoleCategoryId,
+      tournamentId: tournamentId
     });
     toast.success('Individual rejected successfully.');
   };

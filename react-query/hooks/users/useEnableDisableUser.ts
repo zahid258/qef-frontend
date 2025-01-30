@@ -20,14 +20,29 @@ export const useEnableDisableUser = ({
     rejectedReason?: string;
     role?: string;
     subRoleCategoryId?: number;
+    tournamentId: number | undefined;
   }
 > => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: ['enableDisableUser'],
-    mutationFn: ({ userId, status, rejectedReason, role, subRoleCategoryId }) =>
+    mutationFn: ({
+      userId,
+      status,
+      rejectedReason,
+      role,
+      subRoleCategoryId,
+      tournamentId
+    }) =>
       enableDisableUser(
-        { userId, status, rejectedReason, role, subRoleCategoryId },
+        {
+          userId,
+          status,
+          rejectedReason,
+          role,
+          subRoleCategoryId,
+          tournamentId
+        },
         token
       ),
     onSuccess: () => {

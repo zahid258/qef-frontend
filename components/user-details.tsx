@@ -16,6 +16,7 @@ import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserPro
 import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
 import { Badge } from './ui/badge';
 import DisableUserModal from './modal/disable-user-model';
+import { useTournament } from '@/context/TournamentContext';
 
 interface UserDetailsProps {
   user: any;
@@ -38,6 +39,8 @@ const UserDetails = ({
   const token = currentUser?.token;
   const role = currentUser?.role;
 
+  const { tournamentId } = useTournament();
+
   const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({
     token
   });
@@ -51,7 +54,8 @@ const UserDetails = ({
       await updateUserStatus({
         userId: +userId,
         status: 'disabled',
-        subRoleCategoryId: subRoleCategoryId
+        subRoleCategoryId: subRoleCategoryId,
+        tournamentId: tournamentId
       });
       toast.success('Individual disabled successfully.');
     } catch (error: any) {

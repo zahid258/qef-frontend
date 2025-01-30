@@ -281,7 +281,8 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         status: 'approved',
         rejectedReason: '',
         role: 'User',
-        subRoleCategoryId: +subRoleCategoryId
+        subRoleCategoryId: +subRoleCategoryId,
+        tournamentId: +tournamentId
       });
       toast.success('Individual approved successfully.');
     } catch (error: any) {
@@ -294,7 +295,8 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
       userId: +userId,
       status: 'rejected',
       rejectedReason: selectedReason,
-      subRoleCategoryId: +subRoleCategoryId
+      subRoleCategoryId: +subRoleCategoryId,
+      tournamentId: +tournamentId
     });
     toast.success('Individual rejected successfully.');
   };
@@ -319,7 +321,8 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         userId: +userId,
         status: 'approved',
         role: 'User',
-        subRoleCategoryId: subRoleCategoryId
+        subRoleCategoryId: subRoleCategoryId,
+        tournamentId: +tournamentId
       });
 
       toast.success('Individual Enable successfully.');
@@ -345,7 +348,8 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
       await updateUserStatus({
         userId: +userId,
         status: 'disabled',
-        subRoleCategoryId: subRoleCategoryId
+        subRoleCategoryId: subRoleCategoryId,
+        tournamentId: tournamentId
       });
       toast.success('Individual disabled successfully.');
     } catch (error: any) {
@@ -588,7 +592,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Individual"
         onDelete={handleDeleteUser}
-      />
+      />;
       {isFloatingMenuVisible && (
         <FloatingMenuUserRequest
           userRequest={true}

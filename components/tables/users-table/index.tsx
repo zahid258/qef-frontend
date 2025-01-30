@@ -288,7 +288,8 @@ const UserTable: React.FC<UserTableProps> = ({
       await updateUserStatus({
         userId: +userId,
         status: 'disabled',
-        subRoleCategoryId
+        subRoleCategoryId,
+        tournamentId: tournamentId
       });
       toast.success('Individual disabled successfully.');
     } catch (error: any) {
@@ -308,7 +309,8 @@ const UserTable: React.FC<UserTableProps> = ({
         userId: +userId,
         status: 'approved',
         role: 'User',
-        subRoleCategoryId: subRoleCategoryId
+        subRoleCategoryId: subRoleCategoryId,
+        tournamentId: tournamentId
       });
 
       toast.success('Individual Enable successfully.');
@@ -548,7 +550,8 @@ const UserTable: React.FC<UserTableProps> = ({
         status: 'approved',
         rejectedReason: '',
         role: 'User',
-        subRoleCategoryId: +subRoleCategoryId
+        subRoleCategoryId: +subRoleCategoryId,
+        tournamentId: tournamentId
       });
       toast.success('Individual approved successfully.');
     } catch (error: any) {
@@ -598,7 +601,8 @@ const UserTable: React.FC<UserTableProps> = ({
       userId: +userId,
       status: 'rejected',
       rejectedReason: selectedReason,
-      subRoleCategoryId: +subRoleCategoryId
+      subRoleCategoryId: +subRoleCategoryId,
+      tournamentId: tournamentId
     });
     toast.success('Individual rejected successfully.');
   };
