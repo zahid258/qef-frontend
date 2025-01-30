@@ -29,11 +29,11 @@ const CreateTournamentModal = ({
               Create tournament manually
             </Button>
           </Link>
-          {/* <Link href="/duplicate">
+          <Link href="/duplicate">
             <Button variant="faded" className="w-full">
               Duplicate an existing tournament
             </Button>
-          </Link> */}
+          </Link>
           <Button onClick={closeModal} className="w-full">
             Cancel
           </Button>

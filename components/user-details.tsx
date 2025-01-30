@@ -14,6 +14,7 @@ import Disable from '@/public/icons/lock-slash1.svg';
 import PreviewBadges from '@/public/personalcard.svg';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
+import { useTournament } from '@/context/TournamentContext';
 import { Badge } from './ui/badge';
 import DisableUserModal from './modal/disable-user-model';
 
@@ -38,6 +39,8 @@ const UserDetails = ({
   const token = currentUser?.token;
   const role = currentUser?.role;
 
+  const { tournamentId } = useTournament();
+
   const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({
     token
   });
@@ -51,7 +54,8 @@ const UserDetails = ({
       await updateUserStatus({
         userId: +userId,
         status: 'disabled',
-        subRoleCategoryId: subRoleCategoryId
+        subRoleCategoryId: subRoleCategoryId,
+        tournamentId: tournamentId
       });
       toast.success('Individual disabled successfully.');
     } catch (error: any) {

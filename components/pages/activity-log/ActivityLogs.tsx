@@ -8,13 +8,12 @@ import {
 import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { CustomUser } from '@/auth.config';
 import ActivityLogTable from '@/components/tables/activity-log-table';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import Filter from '@/public/filter.svg';
-import { useGetUserRegistrationReport } from '@/react-query/hooks/reports/useUserRegistrationReport';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import ActivityLog from './activity-log-details';
 
@@ -29,9 +28,10 @@ interface Filters {
 const ActivityLogs = () => {
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
+  // eslint-disable-next-line
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<any>(null);
-  const [shouldFetch, setShouldFetch] = useState<any>(false);
+
+  const [selectedActivityLog, setSelectedActivityLog] = useState<any>(null);
 
   const { tournamentId } = useTournament();
 
@@ -104,72 +104,7 @@ const ActivityLogs = () => {
     // Update sub-role options
   };
 
-  const {
-    data: registrationData,
-    isLoading: isLoadingRegistration,
-    isSuccess: isRegistrationSuccess,
-    error: registrationError
-  } = useGetUserRegistrationReport({
-    tournamentId,
-    token: token || '',
-    format: 'excel',
-    shouldFetch: shouldFetch
-  });
-  useEffect(() => {
-    if (
-      shouldFetch &&
-      registrationData &&
-      !isLoadingRegistration &&
-      isRegistrationSuccess &&
-      !registrationError
-    ) {
-      if (registrationData?.body?.url) {
-        window.open(registrationData?.body?.url, '_blank');
-        setShouldFetch(false);
-        // toast.success('Your report has been downloaded.');
-      } else {
-        setShouldFetch(false);
-      }
-    } else {
-      setShouldFetch(false);
-    }
-  }, [
-    registrationData,
-    isLoadingRegistration,
-    isRegistrationSuccess,
-    registrationError
-  ]);
-
-  // const logData = {
-  //   fullName: 'Hasheem Shera',
-  //   role: 'Admin',
-  //   activity: 'Bulk Printed User Badges',
-  //   timestamp: '1/18/2025 23:12:17',
-  //   oldAbbreviation: 'M',
-  //   abbreviation: 'MPL',
-  //   oldAccessZone: 'Media Lounge',
-  //   accessZone: 'Media and Press Lounge',
-  //   oldZoneColor: null,
-  //   zoneColor: '#1E63DA',
-  //   oldProtectedZone: true,
-  //   protectedZone: '-',
-  //   newAbbreviation: 'MPL',
-  //   newAccessZone: 'Media and Press Lounge',
-  //   newZoneColor: '#96C5B0',
-  //   newProtectedZone: null,
-  //   users: [
-  //     { fullName: 'Neal McClure', registeredId: '069780658' },
-  //     { fullName: 'Rogelio Muller', registeredId: '830080191' },
-  //     { fullName: 'Christy Ankunding', registeredId: '114343541' },
-  //     { fullName: 'Domingo Weimann', registeredId: '287008690' },
-  //     { fullName: 'Casey Smitham', registeredId: '595400744' },
-  //     { fullName: 'Nina Beier', registeredId: '274393557' },
-  //     { fullName: 'Teri Pfeffer', registeredId: '919903014' },
-  //     { fullName: 'Harvey Kertzmann', registeredId: '689382471' }
-  //   ]
-  // };
-
-  const isRightSideOpen = selectedUser;
+  const isRightSideOpen = selectedActivityLog;
 
   return (
     <div className="grid w-full grid-cols-12 gap-6">
@@ -210,7 +145,7 @@ const ActivityLogs = () => {
               </div>
 
               {/* Filter Dropdown */}
-              <DropdownMenu open={isFilterOpen} onOpenChange={setIsFilterOpen}>
+              <DropdownMenu open={false} onOpenChange={setIsFilterOpen}>
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="outline"
@@ -267,9 +202,7 @@ const ActivityLogs = () => {
               {/* export New Button */}
               <Button
                 className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100"
-                onClick={() => {
-                  setShouldFetch(true);
-                }}
+                disabled
               >
                 Export
               </Button>
@@ -278,24 +211,24 @@ const ActivityLogs = () => {
           <ActivityLogTable
             searchText={searchText}
             filters={filters}
-            selectedUser={selectedUser}
-            setSelectedUser={setSelectedUser}
+            selectedActivityLog={selectedActivityLog}
+            setSelectedActivityLog={setSelectedActivityLog}
           />
         </div>
       </div>
-      {selectedUser && (
+      {selectedActivityLog && (
         <div className="col-span-12 mb-8 mt-10 flex flex-col items-center justify-start lg:col-span-5 lg:mt-0">
           <div className="mb-8 flex w-full items-center justify-between">
             <h2 className="text-xl text-black">Activity Log Details</h2>
             <button
               className="focus:outline-none"
-              onClick={() => setSelectedUser(null)}
+              onClick={() => setSelectedActivityLog(null)}
             >
               <X className="text-gray-600" />
             </button>
           </div>
           {/* Activity los details */}
-          <ActivityLog logData={selectedUser} />
+          <ActivityLog logData={selectedActivityLog} />
         </div>
       )}
     </div>

@@ -10,6 +10,7 @@ import {
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import React, { useEffect, useMemo, useState } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import {
   Select,
@@ -20,11 +21,11 @@ import {
 } from '@/components/ui/select';
 import { Table, TableHeaders } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { activities } from '@/constants/activity-logs';
-import { useTournament } from '@/context/TournamentContext';
 import Filter from '@/public/filter.svg';
 import Filter_Red from '@/public/Filter_Red.svg';
-import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
+import { useGetActivityLogs } from '@/react-query/hooks/activityLogs/useGetActivityLogs';
+import { formatDateTime } from '@/utils/formateDate';
+import { useTournament } from '@/context/TournamentContext';
 
 interface Filters {
   roleCategory: string;
@@ -36,24 +37,19 @@ interface Filters {
 
 interface UserTableProps {
   searchText: string;
-  selectedUser: any;
+  selectedActivityLog: any;
   filters: Filters;
-  setSelectedUser: any;
+  setSelectedActivityLog: any;
   activeTabProp?: string;
   onTabChange?: (tab: string) => void;
 }
 
 const ActivityLogTable: React.FC<UserTableProps> = ({
-  searchText,
-  filters,
-  setSelectedUser,
+  setSelectedActivityLog,
   activeTabProp,
-  onTabChange,
-  selectedUser
+  selectedActivityLog
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
-  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
-  const [statusFilter, setStatusFilter] = useState('approved');
   const [activeTab, setActiveTab] = useState(activeTabProp || 'All Logs');
   const tabs = [
     'All Logs',
@@ -66,7 +62,6 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
     'Imported',
     'Exported'
   ];
-  const [filterRole, setFilterRole] = useState(filters.roleCategoryId);
   const [pageSize, setPageSize] = useState(50);
 
   const { data: session } = useSession();
@@ -75,204 +70,50 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
 
   const { tournamentId } = useTournament();
 
-  useEffect(() => {
-    setFilterRole(filters.roleCategoryId);
-  }, [filters]);
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedSearchText(searchText);
-    }, 1000);
-
-    return () => {
-      clearTimeout(handler);
-    };
-  }, [searchText]);
-
-  useEffect(() => {
-    if (activeTab === 'All Logs') {
-      setCurrentPage(1);
-      setStatusFilter('approved');
-    } else if (activeTab === 'Created') {
-      setCurrentPage(1);
-      setStatusFilter('Disabled');
-    } else if (activeTab === 'Edited') {
-      setCurrentPage(1);
-      setStatusFilter('pending');
-    } else if (activeTab === 'Disabled') {
-      setCurrentPage(1);
-      setStatusFilter('rejected');
-    } else if (activeTab === 'Enabled') {
-      setCurrentPage(1);
-      setStatusFilter('');
-    } else if (activeTab === 'Deleted') {
-      setCurrentPage(1);
-      setStatusFilter('rejected');
-    } else if (activeTab === 'Printed') {
-      setCurrentPage(1);
-      setStatusFilter('');
-    } else if (activeTab === 'Imported') {
-      setCurrentPage(1);
-      setStatusFilter('');
-    } else if (activeTab === 'Exported') {
-      setCurrentPage(1);
-      setStatusFilter('');
+  // Mapping active tabs to action labels
+  const getActionLabel = (tab: string) => {
+    switch (tab) {
+      case 'Created':
+        return 'Created';
+      case 'Edited':
+        return 'Edited';
+      case 'Disabled':
+        return 'Disabled';
+      case 'Enabled':
+        return 'Enabled';
+      case 'Deleted':
+        return 'Deleted';
+      case 'Printed':
+        return 'Printed';
+      case 'Imported':
+        return 'Imported';
+      case 'Exported':
+        return 'Exported';
+      default:
+        return '';
     }
-    onTabChange?.(activeTab);
-  }, [activeTab, onTabChange]);
+  };
 
-  // Fetch users using the custom hook
-  const { data } = useGetAllUsers(
-    user?.role == 'Admin'
-      ? {
-          token,
-          page: currentPage,
-          limit: pageSize,
-          search: debouncedSearchText,
-          tournamentId: tournamentId,
-          roleCategoryId: String(filterRole),
-          status: statusFilter || undefined,
-          adminId: user?.user_id
-        }
-      : {
-          token,
-          page: currentPage,
-          limit: pageSize,
-          search: debouncedSearchText,
-          tournamentId: tournamentId,
-          roleCategoryId: String(filterRole),
-          status: statusFilter || undefined
-        }
-  );
-  const userActivitiesLogs = useMemo(
-    () => [
-      {
-        id: 1,
-        fullName: 'Oleg Gorokhov',
-        role: 'Super Admin',
-        activity: 'Enabled Access Zone',
-        status: 'Enabled',
-        timestamp: '2025-01-23 09:15:00',
-        abbreviation: 'SEC',
-        accessZone: 'Security Room',
-        zoneColor: '#1E63DA',
-        ProtectedZone: true
-      },
-      {
-        id: 2,
-        fullName: 'Oleg Gorokhov',
-        role: 'Admin',
-        activity: 'Edited Access Zone',
-        status: 'Edited',
-        timestamp: '2025-01-23 08:42:00',
-        ProtectedZone: true,
-        protectedZone: '-',
-        newAbbreviation: 'MPL',
-        newAccessZone: 'Media and Press Lounge',
-        newZoneColor: '#96C5B0',
-        newProtectedZone: null,
-        oldZoneColor: null,
-        zoneColor: '#1E63DA',
-        oldProtectedZone: true
-      },
-      {
-        id: 3,
-        fullName: 'Oleg Gorokhov',
-        role: 'User',
-        activity: 'Deleted User Account',
-        status: 'Deleted',
-        timestamp: '2025-01-22 16:10:00',
-        oldZoneColor: null,
-        zoneColor: '#1E63DA',
-        oldProtectedZone: true,
-        protectedZone: '-',
-        newAbbreviation: 'MPL',
-        newAccessZone: 'Media and Press Lounge',
-        newZoneColor: '#96C5B0',
-        newProtectedZone: null
-      },
-      {
-        id: 4,
-        fullName: 'Oleg Gorokhov',
-        role: 'Admin',
-        activity: 'Created Badge Configuration',
-        status: 'Created',
-        timestamp: '2025-01-22 14:30:00',
-        oldZoneColor: null,
-        zoneColor: '#1E63DA',
-        oldProtectedZone: true,
-        protectedZone: '-',
-        newAbbreviation: 'MPL',
-        newAccessZone: 'Media and Press Lounge',
-        newZoneColor: '#96C5B0',
-        newProtectedZone: null
-      },
-      {
-        id: 5,
-        fullName: 'Hassan Ameer',
-        role: 'Supervisor',
-        activity: 'Disabled Sub-Role Category',
-        status: 'Disabled',
-        timestamp: '2025-01-21 11:45:00',
-        abbreviation: 'SEC',
-        accessZone: 'Security Room',
-        zoneColor: '#1E63DA',
-        ProtectedZone: false
-      },
-      {
-        id: 6,
-        fullName: 'Oleg Gorokhov',
-        role: 'Super Admin',
-        activity: 'Enabled Admin Account',
-        status: 'Enabled',
-        timestamp: '2025-01-21 10:05:00',
-        abbreviation: 'SEC',
-        accessZone: 'Security Room',
-        zoneColor: '#1E63DA',
-        ProtectedZone: true
-      },
-      {
-        id: 7,
-        fullName: 'Hassan Ameer',
-        role: 'Admin',
-        activity: 'Imported Users',
-        status: 'Imported',
-        timestamp: '2025-01-20 13:20:00',
-        users: [
-          { fullName: 'Neal McClure', registeredId: '069780658' },
-          { fullName: 'Rogelio Muller', registeredId: '830080191' },
-          { fullName: 'Christy Ankunding', registeredId: '114343541' },
-          { fullName: 'Domingo Weimann', registeredId: '287008690' },
-          { fullName: 'Casey Smitham', registeredId: '595400744' },
-          { fullName: 'Nina Beier', registeredId: '274393557' },
-          { fullName: 'Teri Pfeffer', registeredId: '919903014' },
-          { fullName: 'Harvey Kertzmann', registeredId: '689382471' }
-        ]
-      },
-      {
-        id: 8,
-        fullName: 'Hassan Ameer',
-        role: 'User',
-        activity: 'Printed User Badge',
-        status: 'Printed',
-        timestamp: '2025-01-19 15:50:00',
-        users: [
-          { fullName: 'Neal McClure', registeredId: '069780658' },
-          { fullName: 'Rogelio Muller', registeredId: '830080191' },
-          { fullName: 'Christy Ankunding', registeredId: '114343541' },
-          { fullName: 'Domingo Weimann', registeredId: '287008690' },
-          { fullName: 'Casey Smitham', registeredId: '595400744' },
-          { fullName: 'Nina Beier', registeredId: '274393557' },
-          { fullName: 'Teri Pfeffer', registeredId: '919903014' },
-          { fullName: 'Harvey Kertzmann', registeredId: '689382471' }
-        ]
-      }
-    ],
-    []
-  );
+  const actionLabel = getActionLabel(activeTab);
+
+  const { data: activityLogs, error } = useGetActivityLogs({
+    token,
+    page: currentPage,
+    limit: pageSize,
+    actionLabel: actionLabel || undefined,
+    tournamentId: tournamentId
+  });
+
+  useEffect(() => {
+    if (error) {
+      toast.error(error?.message);
+    }
+  }, [error]);
+
   // Handle pagination
-  const totalUser = userActivitiesLogs.length || 0;
-  const totalPages = data?.totalPages || 1;
+  const userActivitiesLogs = activityLogs?.activityLogs || [];
+  const totalActivityLogs = activityLogs?.totalItems || 0;
+  const totalPages = activityLogs?.totalPages || 1;
 
   const [sortConfig, setSortConfig] = useState<{
     key: string | null;
@@ -293,29 +134,34 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
     setSortConfig({ key: direction === null ? null : key, direction });
   };
 
-  const filteredData = useMemo(() => {
-    if (activeTab === 'All Logs') return userActivitiesLogs;
-
-    return userActivitiesLogs.filter((log) => log.activity.includes(activeTab));
-  }, [activeTab, userActivitiesLogs]);
-
   const sortedData = useMemo(() => {
-    if (!sortConfig.key || !sortConfig.direction) return filteredData; // Default, no sorting
+    if (!sortConfig.key || !sortConfig.direction) return userActivitiesLogs;
 
-    return [...filteredData].sort((a, b) => {
-      const aValue = a[sortConfig.key as keyof typeof a] as string;
-      const bValue = b[sortConfig.key as keyof typeof b] as string;
+    return [...userActivitiesLogs].sort((a, b) => {
+      let aValue: string | Date = '';
+      let bValue: string | Date = '';
 
-      return sortConfig.direction === 'asc'
-        ? aValue?.localeCompare(bValue)
-        : bValue?.localeCompare(aValue);
+      // Assign the correct value based on the sorting key
+      if (sortConfig.key === 'userName') {
+        aValue = a.userName.toLowerCase();
+        bValue = b.userName.toLowerCase();
+      } else if (sortConfig.key === 'role') {
+        aValue = a.userDetails.roles.toLowerCase();
+        bValue = b.userDetails.roles.toLowerCase();
+      } else if (sortConfig.key === 'activity') {
+        aValue = a.actionMessage.toLowerCase();
+        bValue = b.actionMessage.toLowerCase();
+      } else if (sortConfig.key === 'timestamp') {
+        aValue = new Date(a.timestamp);
+        bValue = new Date(b.timestamp);
+      }
+
+      // Compare values for sorting
+      if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
     });
-  }, [filteredData, sortConfig]);
-
-  const paginatedData = sortedData.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
+  }, [userActivitiesLogs, sortConfig]);
 
   const handlePrevPage = () => {
     if (currentPage > 1) setCurrentPage((prev) => prev - 1);
@@ -402,7 +248,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
           <div className="flex h-8 items-center gap-2">
             <HistoryIcon size={20} className="text-[#881439]" />
             <span className="text-black">
-              {paginatedData.length} out of {totalUser}
+              {userActivitiesLogs.length} out of {totalActivityLogs}
             </span>
           </div>
           <p className="flex h-8 items-center text-black">
@@ -469,9 +315,9 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
               {
                 title: (
                   <div
-                    onClick={() => handleSort('fullName')}
+                    onClick={() => handleSort('userName')}
                     className={`flex cursor-pointer items-center justify-between gap-2 ${
-                      sortConfig.key === 'name'
+                      sortConfig.key === 'userName'
                         ? 'text-maroon'
                         : 'text-gray-600'
                     }`}
@@ -479,7 +325,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                     Full Name
                     <Image
                       src={
-                        sortConfig.key === 'fullName'
+                        sortConfig.key === 'userName'
                           ? sortConfig.direction === 'asc'
                             ? Filter_Red
                             : sortConfig.direction === 'desc'
@@ -491,7 +337,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                       width={20}
                       height={20}
                       className={
-                        sortConfig.key === 'fullName' && !sortConfig.direction
+                        sortConfig.key === 'userName' && !sortConfig.direction
                           ? 'opacity-50'
                           : 'opacity-100'
                       }
@@ -507,7 +353,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                   <div
                     onClick={() => handleSort('role')}
                     className={`flex cursor-pointer items-center justify-between gap-2 ${
-                      sortConfig.key === 'roleCategory'
+                      sortConfig.key === 'role'
                         ? 'text-maroon'
                         : 'text-gray-600'
                     }`}
@@ -515,7 +361,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                     Role
                     <Image
                       src={
-                        sortConfig.key === 'roleCategory'
+                        sortConfig.key === 'role'
                           ? sortConfig.direction === 'asc'
                             ? Filter_Red
                             : sortConfig.direction === 'desc'
@@ -527,8 +373,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                       width={20}
                       height={20}
                       className={
-                        sortConfig.key === 'roleCategory' &&
-                        !sortConfig.direction
+                        sortConfig.key === 'role' && !sortConfig.direction
                           ? 'opacity-50'
                           : 'opacity-100'
                       }
@@ -542,6 +387,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
               {
                 title: (
                   <div
+                    onClick={() => handleSort('activity')}
                     className={`flex cursor-pointer items-center justify-between gap-2 ${
                       sortConfig.key === 'activity'
                         ? 'text-maroon'
@@ -549,26 +395,9 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                     }`}
                   >
                     Logged Activity
-                  </div>
-                ),
-                className: 'text-left'
-              },
-
-              // Timestamp Column
-              {
-                title: (
-                  <div
-                    onClick={() => handleSort('timestamp')}
-                    className={`flex cursor-pointer items-center justify-between gap-2 ${
-                      sortConfig.key === 'date'
-                        ? 'text-maroon'
-                        : 'text-gray-600'
-                    }`}
-                  >
-                    Timestamp
                     <Image
                       src={
-                        sortConfig.key === 'date'
+                        sortConfig.key === 'activity'
                           ? sortConfig.direction === 'asc'
                             ? Filter_Red
                             : sortConfig.direction === 'desc'
@@ -580,7 +409,43 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                       width={20}
                       height={20}
                       className={
-                        sortConfig.key === 'date' && !sortConfig.direction
+                        sortConfig.key === 'activity' && !sortConfig.direction
+                          ? 'opacity-50'
+                          : 'opacity-100'
+                      }
+                    />
+                  </div>
+                ),
+                className: 'text-left'
+              },
+
+              // Timestamp Column
+              {
+                title: (
+                  <div
+                    onClick={() => handleSort('timestamp')}
+                    className={`flex cursor-pointer items-center justify-between gap-2 ${
+                      sortConfig.key === 'timestamp'
+                        ? 'text-maroon'
+                        : 'text-gray-600'
+                    }`}
+                  >
+                    Timestamp
+                    <Image
+                      src={
+                        sortConfig.key === 'timestamp'
+                          ? sortConfig.direction === 'asc'
+                            ? Filter_Red
+                            : sortConfig.direction === 'desc'
+                            ? Filter
+                            : Filter
+                          : Filter
+                      }
+                      alt="Filter"
+                      width={20}
+                      height={20}
+                      className={
+                        sortConfig.key === 'timestamp' && !sortConfig.direction
                           ? 'opacity-50'
                           : 'opacity-100'
                       }
@@ -606,11 +471,12 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                 </td>
               </tr>
             ) : (
-              sortedData.map((user, index) => (
+              sortedData.map((activityLog, index) => (
                 <tr
-                  key={user.id} // Ensure `key` is unique and placed on the `<tr>`
+                  key={activityLog.logId}
                   className={`border-t border-gray-300  ${
-                    selectedUser && user.id === selectedUser?.id
+                    selectedActivityLog &&
+                    activityLog.logId === selectedActivityLog?.logId
                       ? 'bg-gray-200'
                       : 'bg-none hover:bg-gray-100'
                   }  ${index > 8 ? '' : 'border-b'}`}
@@ -619,50 +485,47 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
                   <td className="p-3 text-gray-800">
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-2">
-                        <span>{user.fullName}</span>
+                        <span>{activityLog.userName}</span>
                       </div>
                     </div>
                   </td>
 
                   {/* Role */}
-                  <td className="p-3 text-gray-800">{user.role || 'N/A'}</td>
+                  <td className="p-3 text-gray-800">
+                    {activityLog.userDetails.roles}
+                  </td>
 
                   {/* Activity */}
                   <td className="p-3 text-gray-800">
                     <div className="flex items-center space-x-2">
-                      {/* Find the activity from the activities array */}
-                      {activities
-                        .filter((activity) => activity.label === user.activity)
-                        .map((filteredActivity) => (
-                          <span
-                            key={filteredActivity.label}
-                            className={`flex items-center justify-center gap-x-2  text-sm font-medium `}
-                          >
-                            <div
-                              className={`size-4 rounded-full ${filteredActivity.background}`}
-                            />
-                            <div
-                              className={`${filteredActivity.color} capitalize`}
-                            >
-                              {filteredActivity.type}
-                            </div>
-                            <div>{filteredActivity.label}</div>
-                          </span>
-                        ))}
+                      <span
+                        className={`flex items-center justify-center gap-x-2  text-sm font-medium `}
+                      >
+                        <div
+                          className="size-4 rounded-full"
+                          style={{ backgroundColor: activityLog.actionColor }}
+                        />
+                        <div
+                          className="capitalize"
+                          style={{ color: activityLog.actionColor }}
+                        >
+                          {activityLog.action.toLocaleUpperCase()}
+                        </div>
+                        <div>{activityLog.actionMessage}</div>
+                      </span>
                     </div>
                   </td>
-                  {/* <td className="p-3 text-gray-800">
-                    {user.activity || 'N/A'}
-                  </td> */}
 
                   {/* Date */}
-                  <td className="p-3  text-gray-800">{user.timestamp}</td>
+                  <td className="p-3  text-gray-800">
+                    {formatDateTime(activityLog.timestamp)}
+                  </td>
 
                   {/* Action */}
                   <td className="p-3  text-center text-black">
                     <span
                       className="cursor-pointer rounded-xl border px-3 py-2 "
-                      onClick={() => setSelectedUser(user)}
+                      onClick={() => setSelectedActivityLog(activityLog)}
                     >
                       View Details
                     </span>
@@ -673,6 +536,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
           </tbody>
         </Table>
       </div>
+
       <div className="mt-4">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center space-x-1">
@@ -743,7 +607,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
             <div className="flex h-8 items-center gap-2">
               <HistoryIcon size={20} className="text-[#881439]" />
 
-              <span className="text-black">{paginatedData.length}</span>
+              <span className="text-black">{userActivitiesLogs.length}</span>
             </div>
             <p className="flex h-8 items-center text-black">
               page {currentPage} of {totalPages}

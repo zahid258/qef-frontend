@@ -1,3 +1,4 @@
+import { Tournament } from '@/constants/dashboard';
 import fetcher from '@/lib/axios/axiosFetcher';
 
 interface IEnableDisableAdminRequest {
@@ -6,6 +7,7 @@ interface IEnableDisableAdminRequest {
   rejectedReason?: string;
   role?: string;
   subRoleCategoryId?: number;
+  tournamentId: number | undefined;
 }
 
 export const enableDisableUser = async (
@@ -14,14 +16,15 @@ export const enableDisableUser = async (
     status,
     rejectedReason,
     role,
-    subRoleCategoryId
+    subRoleCategoryId,
+    tournamentId
   }: IEnableDisableAdminRequest,
   token: string
 ) => {
   try {
     const response = await fetcher.patch(
       '/api/v1/users/enable-disable',
-      { userId, status, rejectedReason, role, subRoleCategoryId },
+      { userId, status, rejectedReason, role, subRoleCategoryId, tournamentId },
       {
         headers: {
           Authorization: `Bearer ${token}`

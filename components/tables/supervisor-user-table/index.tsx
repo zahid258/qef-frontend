@@ -281,7 +281,8 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         status: 'approved',
         rejectedReason: '',
         role: 'User',
-        subRoleCategoryId: +subRoleCategoryId
+        subRoleCategoryId: +subRoleCategoryId,
+        tournamentId: id
       });
       toast.success('Individual approved successfully.');
     } catch (error: any) {
@@ -294,7 +295,8 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
       userId: +userId,
       status: 'rejected',
       rejectedReason: selectedReason,
-      subRoleCategoryId: +subRoleCategoryId
+      subRoleCategoryId: +subRoleCategoryId,
+      tournamentId: id
     });
     toast.success('Individual rejected successfully.');
   };
@@ -319,7 +321,8 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         userId: +userId,
         status: 'approved',
         role: 'User',
-        subRoleCategoryId: subRoleCategoryId
+        subRoleCategoryId: subRoleCategoryId,
+        tournamentId: +tournamentId
       });
 
       toast.success('Individual Enable successfully.');
@@ -345,7 +348,8 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
       await updateUserStatus({
         userId: +userId,
         status: 'disabled',
-        subRoleCategoryId: subRoleCategoryId
+        subRoleCategoryId: subRoleCategoryId,
+        tournamentId: tournamentId
       });
       toast.success('Individual disabled successfully.');
     } catch (error: any) {
@@ -582,13 +586,13 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
           </tbody>
         </table>
       </div>
-
       <VerifyIdentityModal
         isModalOpen={isVerifyModalOpen}
         closeModal={() => setIsVerifyModalOpen(false)}
         entityName="Individual"
         onDelete={handleDeleteUser}
       />
+      ;
       {isFloatingMenuVisible && (
         <FloatingMenuUserRequest
           userRequest={true}
@@ -605,7 +609,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         onClose={() => setIsPrintBadgeModalOpen(false)}
         userId={String(Array.from(selectedUserIds)[0])}
       />
-
       <RequestUser
         title="Reject Individual from the Tournament?"
         desc="Are you sure you want to reject this individual from the tournament? This action will prevent them from participating in the competition."
@@ -620,7 +623,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
           setRejActionModalOpen(true);
         }}
       />
-
       <RequestUser
         title="Accept Individual into the Tournament?"
         desc="Are you sure you want to accept this individual into the tournament? By accepting, they will be included in the competition and can begin participating."
@@ -651,7 +653,6 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
         isPending={isPending}
         onReasonChange={handleReasonChange}
       />
-
       <RequestUser
         denied={true}
         title="Action Denied"
