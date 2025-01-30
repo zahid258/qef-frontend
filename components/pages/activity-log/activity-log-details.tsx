@@ -22,10 +22,9 @@ const ActivityLog = ({ logData }: { logData: any }) => {
         </div>
       </div>
       {/* Bulk Printed User */}
-      {(logData.actionMessage === 'Bulk Printed User Badges' ||
-        logData.actionMessage === 'Printed User Badge') && (
+      {logData.action === 'Printed' && (
         <div className="overflow-hidden rounded-lg border-l-2 border-r-2 border-t-2">
-          <table className="w-full   text-left text-sm">
+          <table className="w-full text-left text-sm">
             <thead className=" rounded-lg">
               <tr>
                 <th className="border-b-2 px-3 py-2 text-gray-300">
@@ -53,7 +52,7 @@ const ActivityLog = ({ logData }: { logData: any }) => {
       )}
 
       {/* Bulk Printed User */}
-      {logData.actionMessage === 'Imported Users' && (
+      {logData.action === 'Imported' && (
         <div className="overflow-hidden rounded-lg border-l-2 border-r-2 border-t-2">
           <table className="w-full   text-left text-sm">
             <thead className=" rounded-lg">
