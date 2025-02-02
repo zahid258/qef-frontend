@@ -3,52 +3,41 @@ import {
   UseMutationResult,
   useQueryClient
 } from '@tanstack/react-query';
-import { enableDisableUser } from '@/react-query/api/users/enbleDisableUser';
+import { enableDisableUsers } from '@/react-query/api/users/enbleDisableUser';
 
-interface UseEnableDisableAdminUserOptions {
+interface UseEnableDisableAdminUsersOptions {
   token: string;
 }
 
-export const useEnableDisableUser = ({
+export const useEnableDisableUsers = ({
   token
-}: UseEnableDisableAdminUserOptions): UseMutationResult<
+}: UseEnableDisableAdminUsersOptions): UseMutationResult<
   any,
   Error,
   {
-    userId: number;
+    userIds: number[]; // Array of user IDs instead of a single user ID
     status: 'rejected' | 'approved' | 'pending' | 'disabled';
     rejectedReason?: string;
     role?: string;
-    subRoleCategoryId?: number;
     tournamentId: number | undefined;
   }
 > => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationKey: ['enableDisableUser'],
-    mutationFn: ({
-      userId,
-      status,
-      rejectedReason,
-      role,
-      subRoleCategoryId,
-      tournamentId
-    }) =>
-      enableDisableUser(
+    mutationKey: ['enableDisableUsers'], // Update the mutation key
+    mutationFn: ({ userIds, status, rejectedReason, role, tournamentId }) =>
+      enableDisableUsers(
         {
-          userId,
+          userIds,
           status,
           rejectedReason,
           role,
-          subRoleCategoryId,
           tournamentId
         },
         token
       ),
     onSuccess: () => {
-      queryClient.refetchQueries({ queryKey: ['adminUsers'] });
       queryClient.refetchQueries({ queryKey: ['users'] });
-      queryClient.refetchQueries({ queryKey: ['superAdminUsers'] });
       queryClient.refetchQueries({ queryKey: ['AllUserRole'] });
     }
   });
