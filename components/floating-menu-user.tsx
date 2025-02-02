@@ -10,6 +10,7 @@ interface FloatingMenuProps {
   onUnselectAll: () => void;
   isAllSelected: boolean;
   activeTab: string;
+  onApprove: () => void
 }
 
 const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
@@ -19,7 +20,8 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
   onSelectAll,
   onUnselectAll,
   isAllSelected,
-  activeTab
+  activeTab,
+  onApprove
 }) => {
   // Create portal container on mount
   useEffect(() => {
@@ -67,12 +69,20 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
       )}
 
       {activeTab === 'Disabled' && (
-        <button
-          onClick={onDelete}
-          className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
-        >
-          Delete User/s
-        </button>
+        <>
+          <button
+            onClick={onApprove}
+            className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
+          >
+            Approved User/s
+          </button>
+          <button
+            onClick={onDelete}
+            className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
+          >
+            Delete User/s
+          </button>
+        </>
       )}
 
       <button

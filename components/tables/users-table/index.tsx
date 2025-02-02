@@ -41,7 +41,7 @@ import Message from '@/public/message.svg';
 import NotPrinted from '@/public/notPrint.svg';
 import RedUser from '@/public/red_user.svg';
 import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
-import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
+import { useEnableDisableUsers } from '@/react-query/hooks/users/useEnableDisableUser';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { useUnassignUsers } from '@/react-query/hooks/users/useUnassignUsers';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
@@ -96,6 +96,7 @@ const UserTable: React.FC<UserTableProps> = ({
   const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+  // eslint-disable-next-line
   const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
@@ -147,7 +148,7 @@ const UserTable: React.FC<UserTableProps> = ({
   const { mutateAsync: unassignUsers, isPending: unassignPending } =
     useUnassignUsers({ token });
 
-  const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({
+  const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUsers({
     token
   });
 
@@ -280,18 +281,16 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   const handleConfirmDisableUser = async () => {
-    if (!userId) {
-      return;
-    }
+    if (!userId) return;
 
     try {
       await updateUserStatus({
-        userId: +userId,
+        userIds: [userId],
         status: 'disabled',
-        subRoleCategoryId,
-        tournamentId: tournamentId
+        tournamentId
       });
-      toast.success('Individual disabled successfully.');
+
+      toast.success('Users disabled successfully.');
     } catch (error: any) {
       toast.error(error?.message);
     } finally {
@@ -299,21 +298,18 @@ const UserTable: React.FC<UserTableProps> = ({
     }
   };
 
-  const handleConfirmDisableAdmin = async () => {
-    if (!userId) {
-      return;
-    }
+  const handleConfirmEnableUser = async () => {
+    if (!userId) return;
 
     try {
       await updateUserStatus({
-        userId: +userId,
+        userIds: [userId],
         status: 'approved',
         role: 'User',
-        subRoleCategoryId: subRoleCategoryId,
-        tournamentId: tournamentId
+        tournamentId
       });
 
-      toast.success('Individual Enable successfully.');
+      toast.success('Users enabled successfully.');
     } catch (error: any) {
       toast.error(error?.message);
     } finally {
@@ -352,15 +348,31 @@ const UserTable: React.FC<UserTableProps> = ({
     if (!handleCheckBadge()) {
       return;
     }
+
     setIsSelectAll(checked);
-    setSelectedUserIds(
-      new Set(checked ? paginatedData.map((user) => user.userId) : [])
-    );
+
+    setSelectedUserIds((prevSelected) => {
+      const newSelected = new Set(prevSelected);
+
+      if (checked) {
+        // ✅ Add only current page users
+        paginatedData.forEach((user) => newSelected.add(user.userId));
+      } else {
+        // ✅ Remove only current page users
+        paginatedData.forEach((user) => newSelected.delete(user.userId));
+      }
+      return newSelected;
+    });
   };
 
   const handleUnselectAll = () => {
-    setSelectedUserIds(new Set());
-    setIsSelectAll(false);
+    setSelectedUserIds((prevSelected) => {
+      const newSelected = new Set(prevSelected);
+      paginatedData.forEach((user) => newSelected.delete(user.userId)); // ✅ Only remove current page users
+      return newSelected;
+    });
+
+    setIsSelectAll(false); // ✅ Unchecking "Select All" for current page
   };
 
   const handleIndividualCheckboxChange = (userId: Key, checked: boolean) => {
@@ -506,106 +518,82 @@ const UserTable: React.FC<UserTableProps> = ({
   };
 
   const onAccept = async () => {
-    if (selectedUserIds.size === 1) {
-      const userId = Array.from(selectedUserIds)[0];
-      const userDetails = paginatedData.find((user) => user.userId === userId);
+    const userIds = Array.from(selectedUserIds).map((id) => Number(id)); // Convert to number[]
+    const usersDetails = userIds.map((userId) =>
+      paginatedData.find((user) => user.userId === userId)
+    );
 
-      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
-        setActionModalOpen(true);
-        return;
-      }
-
-      // Pass the subRoleCategoryId from userDetails
-      await handleAcceptUser(userId, userDetails?.subRoleCategoryId as string);
-      setAcceptModalOpen(false);
-      handleCloseFloatingMenu();
-    } else if (selectedUserIds.size > 1) {
-      for (const userId of Array.from(selectedUserIds)) {
-        const userDetails = paginatedData.find(
-          (user) => user.userId === userId
-        );
-
-        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
-          setActionModalOpen(true);
-          return;
-        }
-
-        // Pass the subRoleCategoryId from userDetails
-
-        await handleAcceptUser(
-          userId,
-          userDetails?.subRoleCategoryId as string
-        );
-      }
-      toast.success('People approved successfully.');
-      setAcceptModalOpen(false);
-      handleCloseFloatingMenu();
+    // Check if any user has protected access
+    if (
+      usersDetails.some(
+        (userDetails) =>
+          userDetails?.hasProtectedAccess && role !== 'Super Admin'
+      )
+    ) {
+      setActionModalOpen(true);
+      return;
     }
+
+    await handleAcceptUser(userIds);
+
+    toast.success('Users approved successfully.');
+    setAcceptModalOpen(false);
+    handleCloseFloatingMenu();
   };
 
-  const handleAcceptUser = async (userId: Key, subRoleCategoryId: string) => {
+  // Updated handleAcceptUser
+  const handleAcceptUser = async (userIds: number[]) => {
     try {
       await updateUserStatus({
-        userId: +userId,
+        userIds,
         status: 'approved',
         rejectedReason: '',
         role: 'User',
-        subRoleCategoryId: +subRoleCategoryId,
         tournamentId: tournamentId
       });
-      toast.success('Individual approved successfully.');
+      toast.success('Individuals approved successfully.');
     } catch (error: any) {
       toast.error(error?.message);
     }
   };
 
   const onReject = async () => {
-    if (selectedUserIds.size === 1) {
-      const userId = Array.from(selectedUserIds)[0];
-      const userDetails = paginatedData.find((user) => user.userId === userId);
+    const userIds = Array.from(selectedUserIds).map((id) => Number(id));
+    const usersDetails = userIds.map((userId) =>
+      paginatedData.find((user) => user.userId === userId)
+    );
 
-      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
-        setActionModalOpen(true);
-        return;
-      }
-
-      await handleRejectUser(userId, userDetails?.subRoleCategoryId as string);
-      setRejActionModalOpen(false);
-      setRejectModalOpen(false);
-      handleCloseFloatingMenu();
-    } else if (selectedUserIds.size > 1) {
-      for (const userId of Array.from(selectedUserIds)) {
-        const userDetails = paginatedData.find(
-          (user) => user.userId === userId
-        );
-
-        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
-          setActionModalOpen(true);
-          return;
-        }
-
-        await handleRejectUser(
-          userId,
-          userDetails?.subRoleCategoryId as string
-        );
-      }
-      toast.success('People rejected successfully.');
-      setRejActionModalOpen(false);
-      setRejectModalOpen(false);
-      handleCloseFloatingMenu();
+    // Check if any user has protected access
+    if (
+      usersDetails.some(
+        (userDetails) =>
+          userDetails?.hasProtectedAccess && role !== 'Super Admin'
+      )
+    ) {
+      setActionModalOpen(true);
+      return;
     }
+
+    await handleRejectUser(userIds);
+
+    toast.success('Users rejected successfully.');
+    setRejActionModalOpen(false);
+    setRejectModalOpen(false);
+    handleCloseFloatingMenu();
   };
 
-  const handleRejectUser = async (userId: Key, subRoleCategoryId: string) => {
+  const handleRejectUser = async (userIds: number[]) => {
     await updateUserStatus({
-      userId: +userId,
+      userIds,
       status: 'rejected',
       rejectedReason: selectedReason,
-      subRoleCategoryId: +subRoleCategoryId,
       tournamentId: tournamentId
     });
-    toast.success('Individual rejected successfully.');
   };
+
+  const isCurrentPageFullySelected =
+    paginatedData.length > 0 &&
+    paginatedData.every((user) => selectedUserIds.has(user.userId));
 
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
@@ -752,11 +740,13 @@ const UserTable: React.FC<UserTableProps> = ({
                 title: (
                   <div onClick={(e) => e.stopPropagation()}>
                     <Checkbox
-                      checked={isSelectAll}
-                      onCheckedChange={handleSelectAllChange}
+                      checked={isCurrentPageFullySelected} // ✅ Updates based on the current page
+                      onCheckedChange={(checked) =>
+                        handleSelectAllChange(checked as boolean)
+                      }
                       aria-label="Select All Users"
-                      className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
-                        isSelectAll ? '!bg-gold' : 'bg-none'
+                      className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                        isCurrentPageFullySelected ? '!bg-gold' : 'bg-none'
                       }`}
                     />
                   </div>
@@ -1062,12 +1052,10 @@ const UserTable: React.FC<UserTableProps> = ({
                         handleDisableUser={() => {
                           setIsModalOpen(true);
                           setUserId(+user.userId);
-                          setSubRoleCategoryId(+user.subRoleCategoryId);
                         }}
                         handleDisableAdmin={() => {
                           setIsEnableModalOpen(true);
                           setUserId(+user.userId);
-                          setSubRoleCategoryId(+user.subRoleCategoryId);
                         }}
                         onUpdate={(updatedUser) => {
                           setUsers((prevUsers) =>
@@ -1210,7 +1198,7 @@ const UserTable: React.FC<UserTableProps> = ({
               onReject={confirmReject}
               onSelectAll={() => handleSelectAllChange(true)}
               onUnselectAll={handleUnselectAll}
-              isAllSelected={isSelectAll}
+              isAllSelected={isCurrentPageFullySelected}
             />
           ) : (
             <FloatingMenuUser
@@ -1221,8 +1209,9 @@ const UserTable: React.FC<UserTableProps> = ({
               }}
               onSelectAll={() => handleSelectAllChange(true)}
               onUnselectAll={handleUnselectAll}
-              isAllSelected={isSelectAll}
+              isAllSelected={isCurrentPageFullySelected}
               activeTab={activeTab}
+              onApprove={onAccept}
             />
           )}
         </>
@@ -1241,7 +1230,7 @@ const UserTable: React.FC<UserTableProps> = ({
       <EnableUserModal
         isModalOpen={isEnableModalOpen}
         closeModal={() => setIsEnableModalOpen(false)}
-        onConfirm={handleConfirmDisableAdmin}
+        onConfirm={handleConfirmEnableUser}
         isPending={isPending}
       />
       <VerifyIdentityModal

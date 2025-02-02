@@ -13,7 +13,7 @@ import Edit from '@/public/icons/edit1.svg';
 import Disable from '@/public/icons/lock-slash1.svg';
 import PreviewBadges from '@/public/personalcard.svg';
 import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
-import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
+import { useEnableDisableUsers } from '@/react-query/hooks/users/useEnableDisableUser';
 import { useTournament } from '@/context/TournamentContext';
 import { Badge } from './ui/badge';
 import DisableUserModal from './modal/disable-user-model';
@@ -41,20 +41,16 @@ const UserDetails = ({
 
   const { tournamentId } = useTournament();
 
-  const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({
+  const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUsers({
     token
   });
   const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
 
-  const handleDisableUser = async (
-    userId: Key | string | number,
-    subRoleCategoryId: any
-  ) => {
+  const handleDisableUser = async (userId: Key | string | number) => {
     try {
       await updateUserStatus({
-        userId: +userId,
+        userIds: [Number(userId)],
         status: 'disabled',
-        subRoleCategoryId: subRoleCategoryId,
         tournamentId: tournamentId
       });
       toast.success('Individual disabled successfully.');
@@ -381,7 +377,7 @@ const UserDetails = ({
 
       <DisableUserModal
         closeModal={() => setIsModalOpen(false)}
-        onConfirm={() => handleDisableUser(user.userId, user.subRoleCategoryId)}
+        onConfirm={() => handleDisableUser(user.userId)}
         isModalOpen={isModalOpen}
         isPending={isPending}
       />
