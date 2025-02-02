@@ -96,6 +96,7 @@ const UserTable: React.FC<UserTableProps> = ({
   const [selectedUserId, setSelectedUserId] = useState<string>('');
   const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+  // eslint-disable-next-line
   const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
@@ -352,26 +353,31 @@ const UserTable: React.FC<UserTableProps> = ({
     if (!handleCheckBadge()) {
       return;
     }
+
     setIsSelectAll(checked);
 
     setSelectedUserIds((prevSelected) => {
       const newSelected = new Set(prevSelected);
 
       if (checked) {
-        // Add all users from the current page
+        // ✅ Add only current page users
         paginatedData.forEach((user) => newSelected.add(user.userId));
       } else {
-        // Remove only the users from the current page
+        // ✅ Remove only current page users
         paginatedData.forEach((user) => newSelected.delete(user.userId));
       }
-
       return newSelected;
     });
   };
 
   const handleUnselectAll = () => {
-    setSelectedUserIds(new Set());
-    setIsSelectAll(false);
+    setSelectedUserIds((prevSelected) => {
+      const newSelected = new Set(prevSelected);
+      paginatedData.forEach((user) => newSelected.delete(user.userId)); // ✅ Only remove current page users
+      return newSelected;
+    });
+
+    setIsSelectAll(false); // ✅ Unchecking "Select All" for current page
   };
 
   const handleIndividualCheckboxChange = (userId: Key, checked: boolean) => {
@@ -620,6 +626,10 @@ const UserTable: React.FC<UserTableProps> = ({
     toast.success('Individual rejected successfully.');
   };
 
+  const isCurrentPageFullySelected = paginatedData.every((user) =>
+    selectedUserIds.has(user.userId)
+  );
+
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       {/* Pagination row */}
@@ -765,11 +775,13 @@ const UserTable: React.FC<UserTableProps> = ({
                 title: (
                   <div onClick={(e) => e.stopPropagation()}>
                     <Checkbox
-                      checked={isSelectAll}
-                      onCheckedChange={handleSelectAllChange}
+                      checked={isCurrentPageFullySelected} // ✅ Updates based on the current page
+                      onCheckedChange={(checked) =>
+                        handleSelectAllChange(checked as boolean)
+                      }
                       aria-label="Select All Users"
-                      className={`h-[24px] w-[24px]  rounded border  border-gray-300 ${
-                        isSelectAll ? '!bg-gold' : 'bg-none'
+                      className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                        isCurrentPageFullySelected ? '!bg-gold' : 'bg-none'
                       }`}
                     />
                   </div>
@@ -1223,7 +1235,7 @@ const UserTable: React.FC<UserTableProps> = ({
               onReject={confirmReject}
               onSelectAll={() => handleSelectAllChange(true)}
               onUnselectAll={handleUnselectAll}
-              isAllSelected={isSelectAll}
+              isAllSelected={isCurrentPageFullySelected}
             />
           ) : (
             <FloatingMenuUser
@@ -1234,7 +1246,7 @@ const UserTable: React.FC<UserTableProps> = ({
               }}
               onSelectAll={() => handleSelectAllChange(true)}
               onUnselectAll={handleUnselectAll}
-              isAllSelected={isSelectAll}
+              isAllSelected={isCurrentPageFullySelected}
               activeTab={activeTab}
             />
           )}
