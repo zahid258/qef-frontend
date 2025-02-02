@@ -353,9 +353,20 @@ const UserTable: React.FC<UserTableProps> = ({
       return;
     }
     setIsSelectAll(checked);
-    setSelectedUserIds(
-      new Set(checked ? paginatedData.map((user) => user.userId) : [])
-    );
+
+    setSelectedUserIds((prevSelected) => {
+      const newSelected = new Set(prevSelected);
+
+      if (checked) {
+        // Add all users from the current page
+        paginatedData.forEach((user) => newSelected.add(user.userId));
+      } else {
+        // Remove only the users from the current page
+        paginatedData.forEach((user) => newSelected.delete(user.userId));
+      }
+
+      return newSelected;
+    });
   };
 
   const handleUnselectAll = () => {
@@ -389,6 +400,8 @@ const UserTable: React.FC<UserTableProps> = ({
     setSelectedUserIds(new Set());
     setIsSelectAll(false);
   };
+
+  console.log('>>>>>', selectedUserIds);
 
   const handleCheckBadge = (): boolean => {
     if (
