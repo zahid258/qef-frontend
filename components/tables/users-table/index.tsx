@@ -407,8 +407,6 @@ const UserTable: React.FC<UserTableProps> = ({
     setIsSelectAll(false);
   };
 
-  console.log('>>>>>', selectedUserIds);
-
   const handleCheckBadge = (): boolean => {
     if (
       templates?.templates &&
@@ -1248,6 +1246,7 @@ const UserTable: React.FC<UserTableProps> = ({
               onUnselectAll={handleUnselectAll}
               isAllSelected={isCurrentPageFullySelected}
               activeTab={activeTab}
+              onApprove={onAccept}
             />
           )}
         </>
