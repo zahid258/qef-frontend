@@ -591,9 +591,9 @@ const UserTable: React.FC<UserTableProps> = ({
     });
   };
 
-  const isCurrentPageFullySelected = paginatedData.every((user) =>
-    selectedUserIds.has(user.userId)
-  );
+  const isCurrentPageFullySelected =
+    paginatedData.length > 0 &&
+    paginatedData.every((user) => selectedUserIds.has(user.userId));
 
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
