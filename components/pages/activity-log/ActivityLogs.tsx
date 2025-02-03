@@ -117,7 +117,7 @@ const ActivityLogs = () => {
         <div>
           <div className="items-center justify-between md:flex">
             <div className="mb-6 flex space-x-6 text-lg text-black">
-              Activiy Logs
+              Activity Logs
             </div>
             <div className="mb-6 flex items-center space-x-4">
               {/* Search Bar */}
