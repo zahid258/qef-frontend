@@ -25,6 +25,7 @@ const BadgePreviewStatic = forwardRef<HTMLDivElement, BadgePreviewStaticProps>(
               printRef={ref}
               bgImage={previewImage}
               paperSize={selectedSize}
+              component= "Badge Static"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center">

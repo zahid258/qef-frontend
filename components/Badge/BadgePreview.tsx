@@ -20,6 +20,7 @@ type Props = {
   paperSize: BadgePaperTypes;
   user?: any;
   tournamentId?: string;
+  component?: string;
 };
 
 type StyledProps = {
@@ -35,7 +36,8 @@ const BadgePreview = ({
   printRef,
   paperSize,
   user,
-  tournamentId
+  tournamentId,
+  component
 }: Props) => {
   const { tournamentId: contextTournamentId } = useTournament();
   const { data: session } = useSession();
@@ -54,7 +56,7 @@ const BadgePreview = ({
   const allAccessZones =
     data?.accessZones.accessZones
       ?.filter((zone) => zone.status === 'active')
-      ?.slice(0, 13) || [];
+      ?.slice(0, 15) || [];
 
   const { width, height } = PaperSizes[paperSize];
   const otherSize = BadgeOtherSizes[paperSize];
@@ -133,6 +135,7 @@ const BadgePreview = ({
             badge={badge}
             allAccessZones={allAccessZones}
             paperSize={paperSize}
+            component={component}
           />
         </ContentWrapper>
       </MainWrapper>
