@@ -7,6 +7,7 @@ import {
 import { registerUser } from '@/react-query/api/form/registerUser';
 
 export interface UseRegisterUserOptions {
+  token?: string;
   email: string;
   first_name: string;
   last_name: string;

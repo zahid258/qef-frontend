@@ -13,10 +13,17 @@ import { Button } from '../ui/button';
 interface InviteSuperAdminFormProps {
   onClose: () => void;
   userId: number | null;
+  editingUser: any;
 }
 
-const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
-  const [fullName, setFullName] = useState('');
+const EditSuperAdminForm = ({
+  onClose,
+  userId,
+  editingUser
+}: InviteSuperAdminFormProps) => {
+  const [fullName, setFullName] = useState(
+    `${editingUser.first_name} ${editingUser.last_name}`
+  );
   const [isInviteModalOpen, setInviteModalOpen] = useState(false);
   const [isDiscardModalOpen, setDiscardModalOpen] = useState(false);
 
@@ -25,7 +32,18 @@ const EditSuperAdminForm = ({ onClose, userId }: InviteSuperAdminFormProps) => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const [firstName, lastName] = fullName.split(' ');
+  const getFirstAndLastName = (
+    fullName: string
+  ): { firstName: string; lastName: string } => {
+    const nameParts = fullName.trim().split(/\s+/);
+    return {
+      firstName: nameParts[0] || '',
+      lastName: nameParts.slice(1).join(' ') || ''
+    };
+  };
+
+  // Extract first and last name
+  const { firstName, lastName } = getFirstAndLastName(fullName);
 
   const {
     mutate: updateAdminUserProfile,

@@ -34,7 +34,7 @@ import Edit from '@/public/edit.svg';
 import Filter from '@/public/filter.svg';
 import Filter_Red from '@/public/Filter_Red.svg';
 import RedUser from '@/public/red_user.svg';
-import { useEnableDisableUser } from '@/react-query/hooks/users/useEnableDisableUser';
+import { useEnableDisableUsers } from '@/react-query/hooks/users/useEnableDisableUser';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { hasPermission } from '@/utils/hasPermission';
 
@@ -71,6 +71,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   const dropdownRefs = useRef<{ [key: number]: HTMLDivElement | null }>({});
   const [isPrintBadgeModalOpen, setIsPrintBadgeModalOpen] = useState(false);
   const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
+  // eslint-disable-next-line
   const [isSelectAll, setIsSelectAll] = useState<boolean>(false);
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
@@ -151,7 +152,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   // Fetch users using the custom hook with memoized params
   const { data } = useGetAllUsers(userQueryParams);
 
-  const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUser({
+  const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUsers({
     token
   });
 
@@ -185,14 +186,29 @@ const UserRequestTable: React.FC<UserTableProps> = ({
 
   const handleSelectAllChange = (checked: boolean) => {
     setIsSelectAll(checked);
-    setSelectedUserIds(
-      new Set(checked ? paginatedData.map((user) => user.userId) : [])
-    );
+
+    setSelectedUserIds((prevSelected) => {
+      const newSelected = new Set(prevSelected);
+
+      if (checked) {
+        // ✅ Add only current page users
+        paginatedData.forEach((user) => newSelected.add(user.userId));
+      } else {
+        // ✅ Remove only current page users
+        paginatedData.forEach((user) => newSelected.delete(user.userId));
+      }
+      return newSelected;
+    });
   };
 
   const handleUnselectAll = () => {
-    setSelectedUserIds(new Set());
-    setIsSelectAll(false);
+    setSelectedUserIds((prevSelected) => {
+      const newSelected = new Set(prevSelected);
+      paginatedData.forEach((user) => newSelected.delete(user.userId)); // ✅ Only remove current page users
+      return newSelected;
+    });
+
+    setIsSelectAll(false); // ✅ Unchecking "Select All" for current page
   };
 
   const handleIndividualCheckboxChange = (userId: Key, checked: boolean) => {
@@ -220,104 +236,78 @@ const UserRequestTable: React.FC<UserTableProps> = ({
   };
 
   const onAccept = async () => {
-    if (selectedUserIds.size === 1) {
-      const userId = Array.from(selectedUserIds)[0];
-      const userDetails = paginatedData.find((user) => user.userId === userId);
+    const userIds = Array.from(selectedUserIds).map((id) => Number(id)); // Convert to number[]
+    const usersDetails = userIds.map((userId) =>
+      paginatedData.find((user) => user.userId === userId)
+    );
 
-      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
-        setActionModalOpen(true);
-        return;
-      }
-
-      // Pass the subRoleCategoryId from userDetails
-      await handleAcceptUser(userId, userDetails?.subRoleCategoryId as string);
-      setAcceptModalOpen(false);
-      handleCloseFloatingMenu();
-    } else if (selectedUserIds.size > 1) {
-      for (const userId of Array.from(selectedUserIds)) {
-        const userDetails = paginatedData.find(
-          (user) => user.userId === userId
-        );
-
-        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
-          setActionModalOpen(true);
-          return;
-        }
-
-        // Pass the subRoleCategoryId from userDetails
-
-        await handleAcceptUser(
-          userId,
-          userDetails?.subRoleCategoryId as string
-        );
-      }
-      toast.success('People approved successfully.');
-      setAcceptModalOpen(false);
-      handleCloseFloatingMenu();
+    // Check if any user has protected access
+    if (
+      usersDetails.some(
+        (userDetails) =>
+          userDetails?.hasProtectedAccess && role !== 'Super Admin'
+      )
+    ) {
+      setActionModalOpen(true);
+      return;
     }
+
+    await handleAcceptUser(userIds);
+
+    toast.success('Users approved successfully.');
+    setAcceptModalOpen(false);
+    handleCloseFloatingMenu();
   };
 
   const onReject = async () => {
-    if (selectedUserIds.size === 1) {
-      const userId = Array.from(selectedUserIds)[0];
-      const userDetails = paginatedData.find((user) => user.userId === userId);
+    const userIds = Array.from(selectedUserIds).map((id) => Number(id));
+    const usersDetails = userIds.map((userId) =>
+      paginatedData.find((user) => user.userId === userId)
+    );
 
-      if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
-        setActionModalOpen(true);
-        return;
-      }
-
-      await handleRejectUser(userId, userDetails?.subRoleCategoryId as string);
-      setRejActionModalOpen(false);
-      setRejectModalOpen(false);
-      handleCloseFloatingMenu();
-    } else if (selectedUserIds.size > 1) {
-      for (const userId of Array.from(selectedUserIds)) {
-        const userDetails = paginatedData.find(
-          (user) => user.userId === userId
-        );
-
-        if (userDetails?.hasProtectedAccess && role !== 'Super Admin') {
-          setActionModalOpen(true);
-          return;
-        }
-
-        await handleRejectUser(
-          userId,
-          userDetails?.subRoleCategoryId as string
-        );
-      }
-      toast.success('People rejected successfully.');
-      setRejActionModalOpen(false);
-      setRejectModalOpen(false);
-      handleCloseFloatingMenu();
+    // Check if any user has protected access
+    if (
+      usersDetails.some(
+        (userDetails) =>
+          userDetails?.hasProtectedAccess && role !== 'Super Admin'
+      )
+    ) {
+      setActionModalOpen(true);
+      return;
     }
+
+    await handleRejectUser(userIds);
+
+    toast.success('Users rejected successfully.');
+    setRejActionModalOpen(false);
+    setRejectModalOpen(false);
+    handleCloseFloatingMenu();
   };
 
-  const handleAcceptUser = async (userId: Key, subRoleCategoryId: string) => {
+  const handleAcceptUser = async (userIds: number[]) => {
     try {
       await updateUserStatus({
-        userId: +userId,
+        userIds,
         status: 'approved',
         rejectedReason: '',
         role: 'User',
-        subRoleCategoryId: +subRoleCategoryId
+        tournamentId: tournamentId
       });
-      toast.success('Individual approved successfully.');
+      toast.success('Individuals approved successfully.');
     } catch (error: any) {
       toast.error(error?.message);
     }
   };
 
-  const handleRejectUser = async (userId: Key, subRoleCategoryId: string) => {
+  const handleRejectUser = async (userIds: number[]) => {
     await updateUserStatus({
-      userId: +userId,
+      userIds,
       status: 'rejected',
       rejectedReason: selectedReason,
-      subRoleCategoryId: +subRoleCategoryId
+      tournamentId: tournamentId
     });
-    toast.success('Individual rejected successfully.');
   };
+
   const [isRejectModalOpen, setRejectModalOpen] = useState(false);
   const [isAcceptModalOpen, setAcceptModalOpen] = useState(false);
   const [isActionModalOpen, setActionModalOpen] = useState(false);
@@ -386,6 +376,10 @@ const UserRequestTable: React.FC<UserTableProps> = ({
       return 0;
     });
   }, [paginatedData, sortConfig]);
+
+  const isCurrentPageFullySelected =
+    paginatedData.length > 0 &&
+    paginatedData.every((user) => selectedUserIds.has(user.userId));
 
   return (
     <div className="flex h-[92vh] flex-col rounded-xl bg-charcoal p-5">
@@ -501,11 +495,13 @@ const UserRequestTable: React.FC<UserTableProps> = ({
               <tr>
                 <th className="w-[50px] p-3">
                   <Checkbox
-                    checked={isSelectAll}
-                    onCheckedChange={handleSelectAllChange}
+                    checked={isCurrentPageFullySelected} // ✅ Updates based on the current page
+                    onCheckedChange={(checked) =>
+                      handleSelectAllChange(checked as boolean)
+                    }
                     aria-label="Select All Users"
-                    className={`h-[24px] w-[24px] rounded   border border-gray-300  text-start ${
-                      isSelectAll ? '!bg-gold' : 'bg-none'
+                    className={`h-[24px] w-[24px] rounded border border-gray-300 ${
+                      isCurrentPageFullySelected ? '!bg-gold' : 'bg-none'
                     }`}
                   />
                 </th>
@@ -884,7 +880,7 @@ const UserRequestTable: React.FC<UserTableProps> = ({
           onReject={confirmReject}
           onSelectAll={() => handleSelectAllChange(true)}
           onUnselectAll={handleUnselectAll}
-          isAllSelected={isSelectAll}
+          isAllSelected={isCurrentPageFullySelected}
         />
       )}
       <PrintBadgeModal

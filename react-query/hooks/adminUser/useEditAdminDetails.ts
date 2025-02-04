@@ -78,6 +78,7 @@ export const useUpdateAdminUserProfile = ({
       ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['adminUsers'] });
+      queryClient.invalidateQueries({ queryKey: ['superAdminUsers'] });
     }
   });
 };

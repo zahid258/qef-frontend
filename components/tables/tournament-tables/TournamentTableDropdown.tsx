@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import ThreeDot from '@/components/ui/ThreeDot';
-// import Duplicate from '@/public/duplicate.svg';
+import Duplicate from '@/public/duplicate.svg';
 import Enable from '@/public/enable-Disable.svg';
 import Disable from '@/public/lock-slash.svg';
 import Trash from '@/public/trash.svg';
@@ -23,7 +23,7 @@ type Props = {
 
 const TournamentTableDropdown = ({
   tournament,
-  // handleDuplicateTournament,
+  handleDuplicateTournament,
   openVerifyIdentityModal,
   handleTournamentStatusUpdate
 }: Props) => {
@@ -57,13 +57,13 @@ const TournamentTableDropdown = ({
         <DropdownMenuContent align="end">
           {tournament?.status === 'active' && (
             <>
-              {/* <DropdownMenuItem
+              <DropdownMenuItem
                 onClick={() => handleDuplicateTournament(tournament)}
                 className="flex items-center gap-2"
               >
                 <Image src={Duplicate} alt="duplicate" width={16} height={16} />
                 <span>Duplicate</span>
-              </DropdownMenuItem> */}
+              </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => setIsDisableModalOpen(true)}
                 disabled={isPending}

@@ -311,6 +311,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
 
     try {
       await registerUser({
+        token,
         email,
         first_name: firstName,
         last_name: lastName,

@@ -20,18 +20,29 @@ const PrintViewSingle = ({ user, selectedTemplate, onClose }: Props) => {
   const person = session?.user as CustomUser;
   const token = person?.token;
 
-  const { mutate: incrementPrint } = useIncrementPrintCount({
-    token: token || ''
+  const { mutateAsync: incrementPrint } = useIncrementPrintCount({
+    token: token
   });
 
-  const doPrint = useReactToPrint({ 
+  const doPrint = useReactToPrint({
     contentRef: badgeRef,
-    onAfterPrint: () => {
+    onAfterPrint: async () => {
       if (user && user?.status === 'approved') {
-        incrementPrint({
-          userId: Number(user.id) || Number(user.userId),
-          subRoleCategoryId: Number(user.subRoleCategoryId)
-        });
+        try {
+          await incrementPrint({
+            users: [
+              {
+                userId: Number(user.id) || Number(user.userId),
+                subRoleCategoryId: Number(user.subRoleCategoryId)
+              }
+            ]
+          });
+
+          console.log('Print count incremented successfully for the user.');
+        } catch (error) {
+          console.error('Error during print count increment for user:', error);
+          toast.error('Failed to increment print count for the user.');
+        }
       }
     }
   });

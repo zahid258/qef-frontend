@@ -42,7 +42,7 @@ import ThreeDotsButton from '../../ui/three-dots-button';
 interface SuperAdminTableProps {
   editingUserId?: any;
   onInviteClick: () => void;
-  onEditClick: (userId: number) => void;
+  onEditClick: (user: any) => void;
   onSuperAdminClick: () => void;
 }
 
@@ -480,7 +480,7 @@ const SuperAdminTable = ({
                             <li className="hover:bg-gray-100">
                               <button
                                 onClick={() => {
-                                  onEditClick(admin.user_id);
+                                  onEditClick(admin);
                                   closeAllDropdowns();
                                 }}
                                 className="flex w-full items-center justify-start space-x-2 p-2 text-left text-gray-600"
