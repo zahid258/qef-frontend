@@ -25,6 +25,7 @@ import { validateFileSize } from './pages/badge-configuration/utils';
 import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
+import { useTournament } from '@/context/TournamentContext';
 
 interface User {
   qid: string;
@@ -107,6 +108,8 @@ const SupervisorAddSubRoleCategories: React.FC<
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
+
+  const { tournamentId } = useTournament();
 
   const { mutateAsync: registerUser, isPending } = useRegisterUser();
 
@@ -539,7 +542,8 @@ const SupervisorAddSubRoleCategories: React.FC<
           designation: user.designation?.trim() || '',
           fei_number: user.fei_number?.trim() || '',
           externalForm: true,
-          profileImage: user.profileImage
+          profileImage: user.profileImage,
+          tournamentId: tournamentId?.toString()
         };
 
         await registerUser(registrationData);
