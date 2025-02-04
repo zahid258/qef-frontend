@@ -32,7 +32,18 @@ const EditSuperAdminForm = ({
   const user = session?.user as CustomUser;
   const token = user?.token;
 
-  const [firstName, lastName] = fullName.split(' ');
+  const getFirstAndLastName = (
+    fullName: string
+  ): { firstName: string; lastName: string } => {
+    const nameParts = fullName.trim().split(/\s+/);
+    return {
+      firstName: nameParts[0] || '',
+      lastName: nameParts.slice(1).join(' ') || ''
+    };
+  };
+
+  // Extract first and last name
+  const { firstName, lastName } = getFirstAndLastName(fullName);
 
   const {
     mutate: updateAdminUserProfile,
