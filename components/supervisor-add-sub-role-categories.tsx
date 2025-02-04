@@ -17,6 +17,7 @@ import {
 } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
 import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import DiscardChangesModal from './modal/discard-changes-modal';
@@ -25,7 +26,6 @@ import { validateFileSize } from './pages/badge-configuration/utils';
 import { Button } from './ui/button';
 import { Checkbox } from './ui/checkbox';
 import { Input } from './ui/input';
-import { useTournament } from '@/context/TournamentContext';
 
 interface User {
   qid: string;
