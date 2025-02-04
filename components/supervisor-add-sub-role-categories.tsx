@@ -17,6 +17,7 @@ import {
 } from '@/utils/validatePassportNo';
 import { validatePhoneNumber } from '@/utils/validatePhoneNumber';
 import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
 import ButtonLoader from './loaders/ButtonLoader';
 import CloseSubRoleCategoryModal from './modal/close-sub-role-category-modal';
 import DiscardChangesModal from './modal/discard-changes-modal';
@@ -107,6 +108,8 @@ const SupervisorAddSubRoleCategories: React.FC<
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
+
+  const { tournamentId } = useTournament();
 
   const { mutateAsync: registerUser, isPending } = useRegisterUser();
 
@@ -539,7 +542,8 @@ const SupervisorAddSubRoleCategories: React.FC<
           designation: user.designation?.trim() || '',
           fei_number: user.fei_number?.trim() || '',
           externalForm: true,
-          profileImage: user.profileImage
+          profileImage: user.profileImage,
+          tournamentId: tournamentId?.toString()
         };
 
         await registerUser(registrationData);
