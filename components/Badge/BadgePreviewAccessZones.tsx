@@ -12,6 +12,7 @@ type Props = {
   badge?: any;
   paperSize: BadgePaperTypes;
   allAccessZones?: any[];
+  component?: string;
 };
 
 type StyledProps = {
@@ -33,7 +34,8 @@ const BadgePreviewAccessZones = ({
   textSize,
   badge,
   paperSize,
-  allAccessZones
+  allAccessZones,
+  component
 }: Props) => {
   const renderAccessZones = (zone: any) => {
     const isAssigned = badge?.accessZoneList?.some(
@@ -43,12 +45,12 @@ const BadgePreviewAccessZones = ({
     // Unassigned Access Zones
     if (!isAssigned) {
       return (
-        <AccessZoneItem
-          key={zone.zone_id}
-          $bg="#FFFFFF"
-          $border_radius={otherSize.access_zone_border_radius}
-          style={{ border: '1px solid #c1c1c1' }}
-        />
+      <AccessZoneItem
+        key={zone.zone_id}
+        $bg="#FFFFFF"
+        $border_radius={otherSize.access_zone_border_radius}
+        style={component === 'Badge Static' ? { border: '1px solid #c1c1c1' } : {}}
+      />
       );
     }
 
@@ -98,7 +100,7 @@ const BadgePreviewAccessZones = ({
       ) : allAccessZones ? (
         allAccessZones.map(renderAccessZones)
       ) : (
-        [...Array(13)].map((_, index) => (
+        [...Array(15)].map((_, index) => (
           <AccessZoneItem
             key={index}
             $fontSize={textSize.access_zones_placeholder}
@@ -139,7 +141,7 @@ const AccessZoneItem = styled.div<StyledProps>`
   text-align: center;
   color: ${(props) => (props?.$color ? props.$color : '#fff')};
   font-size: ${(props) => props.$fontSize};
-  background-color: ${(props) => (props?.$bg ? props.$bg : '#6b7280')};
+  background-color: ${(props) => (props?.$bg ? props.$bg : 'transparent')};
   font-weight: 600;
   border-radius: ${(props) => props?.$border_radius};
   ${(props) =>
