@@ -12,9 +12,9 @@ import { IUser } from '@/interface/role-categories/getRoleCategories';
 import Edit from '@/public/icons/edit1.svg';
 import Disable from '@/public/icons/lock-slash1.svg';
 import PreviewBadges from '@/public/personalcard.svg';
-import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { useEnableDisableUsers } from '@/react-query/hooks/users/useEnableDisableUser';
 import { useTournament } from '@/context/TournamentContext';
+import { useUpdateCollectedStatus } from '@/react-query/hooks/users/useUpdateCollectedStatus';
 import { Badge } from './ui/badge';
 import DisableUserModal from './modal/disable-user-model';
 
@@ -44,7 +44,6 @@ const UserDetails = ({
   const { mutateAsync: updateUserStatus, isPending } = useEnableDisableUsers({
     token
   });
-  const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
 
   const handleDisableUser = async (userId: Key | string | number) => {
     try {
@@ -72,39 +71,25 @@ const UserDetails = ({
     }
   }, [user]);
 
+  const { mutateAsync: updateStatus } = useUpdateCollectedStatus({ token });
+
   const handleCollectionStatusChange = async () => {
-    if (role === 'Super Admin' || role === 'Admin') {
-      try {
-        await updateUserProfile({
-          userId: user.userId,
-          token: token,
-          email: user.email,
-          first_name: user.firstName,
-          last_name: user.lastName,
-          phone_number: user.phoneNumber,
-          designation: user.designation,
-          national_id: user.qid,
-          passport_number: user.passportNumber,
-          arb_first_name: user.arbFirstName,
-          arb_last_name: user.arbLastName,
-          nationality: user.nationality,
-          gender: user.gender,
-          affiliation: user.affiliation,
-          collected: collectionStatus === 'Collected',
-          roleCategoryId: user.roleCategoryId,
-          subRoleCategoryId: user.subRoleCategoryId,
-          perviousSubCategoryId: user.subRoleCategoryId
-        });
-        setHasChanges(false);
-        toast.success('Collection status updated successfully');
-        onUpdate({
-          ...user,
-          collected: collectionStatus === 'Collected'
-        });
-        onClose();
-      } catch (error: any) {
-        toast.error(error?.message);
-      }
+    try {
+      await updateStatus({
+        userId: Number(user.userId),
+        subRoleCategoryId: +user.subRoleCategoryId,
+        collectedStatus: collectionStatus === 'Collected'
+      });
+      setHasChanges(false);
+      toast.success('Collection status updated successfully');
+
+      onUpdate({
+        ...user,
+        collected: collectionStatus === 'Collected'
+      });
+      onClose();
+    } catch (error: any) {
+      toast.error(error?.message);
     }
   };
 

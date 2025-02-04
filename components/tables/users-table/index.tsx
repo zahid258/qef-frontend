@@ -44,7 +44,6 @@ import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeT
 import { useEnableDisableUsers } from '@/react-query/hooks/users/useEnableDisableUser';
 import { useGetAllUsers } from '@/react-query/hooks/users/useGetAllUsers';
 import { useUnassignUsers } from '@/react-query/hooks/users/useUnassignUsers';
-import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
 import { hasPermission } from '@/utils/hasPermission';
 import {
   Tooltip,
@@ -54,6 +53,7 @@ import {
 import FloatingMenuUserRequest from '@/components/floating-menu-user-request';
 import RequestUser from '@/components/modal/request-accept';
 import ProtectedModal from '@/components/modal/protected-modal';
+import { useUpdateCollectedStatus } from '@/react-query/hooks/users/useUpdateCollectedStatus';
 import UsersTableDropdown from './UsersTableDropdown';
 
 interface Filters {
@@ -436,48 +436,25 @@ const UserTable: React.FC<UserTableProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [users, setUsers] = useState<IUser[]>(data?.data || []);
 
-  const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
+  const { mutateAsync: updateStatus } = useUpdateCollectedStatus({ token });
 
   const handleCollectionStatusChange = async (user: IUser) => {
-    if (role === 'Super Admin' || role === 'Admin') {
-      try {
-        const accessZoneIds =
-          user.accessZones?.map((zone) => zone.zone_id) || [];
+    try {
+      await updateStatus({
+        userId: Number(user.userId),
+        subRoleCategoryId: +user.subRoleCategoryId,
+        collectedStatus: !user.collected
+      });
+      toast.success('Collection status updated successfully');
 
-        await updateUserProfile({
-          userId: String(user.userId),
-          token: token,
-          email: user.email,
-          first_name: user.firstName,
-          last_name: user.lastName,
-          phone_number: user.phoneNumber,
-          designation: user.designation,
-          national_id: user.qid,
-          passport_number: user.passportNumber,
-          arb_first_name: user.arbFirstName,
-          arb_last_name: user.arbLastName,
-          nationality: user.nationality,
-          gender: user.gender,
-          affiliation: user.affiliation,
-          collected: !user.collected,
-          roleCategoryId: user.roleCategoryId,
-          subRoleCategoryId: user.subRoleCategoryId,
-          perviousSubCategoryId: user.subRoleCategoryId,
-          accessZones: accessZoneIds
+      if (onUpdate) {
+        onUpdate({
+          ...user,
+          collected: !user.collected
         });
-        toast.success('Collection status updated successfully');
-
-        if (onUpdate) {
-          onUpdate({
-            ...user,
-            collected: !user.collected
-          });
-        }
-      } catch (error: any) {
-        toast.error(error?.message);
       }
-    } else {
-      toast.error('User does not have permission to update collection status');
+    } catch (error: any) {
+      toast.error(error?.message);
     }
   };
 
