@@ -313,15 +313,15 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
       await registerUser({
         token,
         email,
-        first_name: firstName.trim(),
-        last_name: lastName.trim(),
+        first_name: firstName?.trim(),
+        last_name: lastName?.trim(),
         arb_first_name: arabicFirstName,
         arb_last_name: arabicLastName,
         phone_number: phoneNumber,
-        occupation: designation.trim(),
+        occupation: designation?.trim(),
         subRoleCategoryId: subRoleCategory,
-        national_id: qid.trim(),
-        passport_number: passport.trim(),
+        national_id: qid?.trim(),
+        passport_number: passport?.trim(),
         affiliation,
         roleCategoryId: selectedRoleCategory,
         profileImage: profileImage || undefined,
@@ -330,7 +330,7 @@ const CreateUserStepper = ({ onClose }: UserDetailsProps) => {
         nationality: nationality,
         gender: gender,
         accessZones: selectedRoleItems,
-        fei_number: feiNumber.trim()
+        fei_number: feiNumber?.trim()
         // accessZones: selectedAccessZones
       });
       toast.success('Individual created successfully');

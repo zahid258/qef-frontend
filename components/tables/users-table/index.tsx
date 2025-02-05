@@ -131,6 +131,10 @@ const UserTable: React.FC<UserTableProps> = ({
   const router = useRouter();
 
   useEffect(() => {
+    setSelectedUserIds(new Set());
+  }, [activeTab]);
+
+  useEffect(() => {
     if (filters.badgeStatus === 'Printed') {
       setPrinted(true);
     } else if (filters.badgeStatus === 'Not Printed') {
