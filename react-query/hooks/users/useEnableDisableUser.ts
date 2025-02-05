@@ -16,7 +16,7 @@ export const useEnableDisableUsers = ({
   Error,
   {
     userIds: number[]; // Array of user IDs instead of a single user ID
-    status: 'rejected' | 'approved' | 'pending' | 'disabled';
+    status: 'rejected' | 'approved' | 'pending' | 'disabled' | 'enabled';
     rejectedReason?: string;
     role?: string;
     tournamentId: number | undefined;
