@@ -526,12 +526,12 @@ const SupervisorAddSubRoleCategories: React.FC<
           email: user.email?.trim() || '',
           phone_number: user.phone_number || user.phoneNumber || '',
           occupation: user.occupation?.trim() || '',
-          national_id: (user.qid || user.qid || '').trim(),
+          national_id: (user.qid || user.qid || '')?.trim(),
           passport_number: (
             user.passport_number ||
             user.passport_number ||
             ''
-          ).trim(),
+          )?.trim(),
           affiliation: user.affiliation?.trim() || '',
           nationality: user.nationality?.trim() || '',
           gender: user.gender?.trim() || '',
