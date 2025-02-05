@@ -18,7 +18,7 @@ import Edit from '@/public/edit.svg';
 import enableDisable from '@/public/enable-Disable.svg';
 import Disable from '@/public/lock-slash.svg';
 import Message from '@/public/message_modal.svg';
-import { useUpdateUserProfile } from '@/react-query/hooks/users/useUpdateUserProfile';
+import { useUpdateCollectedStatus } from '@/react-query/hooks/users/useUpdateCollectedStatus';
 
 type Props = {
   status: string;
@@ -51,40 +51,24 @@ const UsersTableDropdown = ({
   const [commentsModalMode, setCommentsModalMode] = useState<'add' | 'view'>(
     'add'
   );
-  const { mutateAsync: updateUserProfile } = useUpdateUserProfile(token);
+
+  const { mutateAsync: updateStatus } = useUpdateCollectedStatus({ token });
 
   const handleCollectionStatusChange = async (newCollectionStatus: boolean) => {
-    if (role === 'Super Admin' || role === 'Admin') {
-      try {
-        await updateUserProfile({
-          userId: user.userId,
-          token: token,
-          email: user.email,
-          first_name: user.firstName,
-          last_name: user.lastName,
-          phone_number: user.phoneNumber,
-          designation: user.designation,
-          national_id: user.qid,
-          passport_number: user.passportNumber,
-          arb_first_name: user.arbFirstName,
-          arb_last_name: user.arbLastName,
-          nationality: user.nationality,
-          gender: user.gender,
-          affiliation: user.affiliation,
-          collected: newCollectionStatus,
-          roleCategoryId: user.roleCategoryId,
-          subRoleCategoryId: user.subRoleCategoryId,
-          perviousSubCategoryId: user.subRoleCategoryId
-        });
-        toast.success('Collection status updated successfully');
-        onUpdate({
-          ...user,
-          collected: newCollectionStatus
-        });
-        setIsDropdownOpen(false);
-      } catch (error: any) {
-        toast.error(error?.message);
-      }
+    try {
+      await updateStatus({
+        userId: Number(user.userId),
+        subRoleCategoryId: +user.subRoleCategoryId,
+        collectedStatus: newCollectionStatus
+      });
+      toast.success('Collection status updated successfully');
+      onUpdate({
+        ...user,
+        collected: newCollectionStatus
+      });
+      setIsDropdownOpen(false);
+    } catch (error: any) {
+      toast.error(error?.message);
     }
   };
 
