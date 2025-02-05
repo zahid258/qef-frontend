@@ -10,7 +10,7 @@ interface FloatingMenuProps {
   onUnselectAll: () => void;
   isAllSelected: boolean;
   activeTab: string;
-  onApprove: () => void
+  onApprove: () => void;
 }
 
 const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
@@ -74,7 +74,7 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
             onClick={onApprove}
             className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
           >
-            Approved User/s
+            Enable User/s
           </button>
           <button
             onClick={onDelete}

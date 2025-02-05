@@ -304,7 +304,7 @@ const UserTable: React.FC<UserTableProps> = ({
     try {
       await updateUserStatus({
         userIds: [userId],
-        status: 'approved',
+        status: 'enabled',
         role: 'User',
         tournamentId
       });
@@ -518,12 +518,51 @@ const UserTable: React.FC<UserTableProps> = ({
     handleCloseFloatingMenu();
   };
 
+  const onEnable = async () => {
+    const userIds = Array.from(selectedUserIds).map((id) => Number(id)); // Convert to number[]
+    const usersDetails = userIds.map((userId) =>
+      paginatedData.find((user) => user.userId === userId)
+    );
+
+    // Check if any user has protected access
+    if (
+      usersDetails.some(
+        (userDetails) =>
+          userDetails?.hasProtectedAccess && role !== 'Super Admin'
+      )
+    ) {
+      setActionModalOpen(true);
+      return;
+    }
+
+    await handleEnabledUser(userIds);
+
+    toast.success('Users approved successfully.');
+    setAcceptModalOpen(false);
+    handleCloseFloatingMenu();
+  };
+
   // Updated handleAcceptUser
   const handleAcceptUser = async (userIds: number[]) => {
     try {
       await updateUserStatus({
         userIds,
         status: 'approved',
+        rejectedReason: '',
+        role: 'User',
+        tournamentId: tournamentId
+      });
+      toast.success('Individuals approved successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  };
+
+  const handleEnabledUser = async (userIds: number[]) => {
+    try {
+      await updateUserStatus({
+        userIds,
+        status: 'enabled',
         rejectedReason: '',
         role: 'User',
         tournamentId: tournamentId
@@ -1188,7 +1227,7 @@ const UserTable: React.FC<UserTableProps> = ({
               onUnselectAll={handleUnselectAll}
               isAllSelected={isCurrentPageFullySelected}
               activeTab={activeTab}
-              onApprove={onAccept}
+              onApprove={onEnable}
             />
           )}
         </>
