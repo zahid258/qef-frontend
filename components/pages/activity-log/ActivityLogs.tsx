@@ -9,15 +9,15 @@ import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import React, { useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import ActivityLogTable from '@/components/tables/activity-log-table';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
 import Filter from '@/public/filter.svg';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
-import ActivityLog from './activity-log-details';
 import { useExportActivityLogs } from '@/react-query/hooks/activityLogs/useExportActivityLogs';
-import toast from 'react-hot-toast';
+import ActivityLog from './activity-log-details';
 
 interface Filters {
   roleCategory: string;
