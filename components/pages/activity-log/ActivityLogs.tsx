@@ -16,6 +16,8 @@ import { useTournament } from '@/context/TournamentContext';
 import Filter from '@/public/filter.svg';
 import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
 import ActivityLog from './activity-log-details';
+import { useExportActivityLogs } from '@/react-query/hooks/activityLogs/useExportActivityLogs';
+import toast from 'react-hot-toast';
 
 interface Filters {
   roleCategory: string;
@@ -105,6 +107,18 @@ const ActivityLogs = () => {
   };
 
   const isRightSideOpen = selectedActivityLog;
+
+  const { mutateAsync: exportLogs } = useExportActivityLogs({ token });
+
+  const handleExport = async () => {
+    try {
+      await exportLogs(tournamentId);
+
+      toast.success('Activity logs exported successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  };
 
   return (
     <div className="grid w-full grid-cols-12 gap-6">
@@ -202,6 +216,7 @@ const ActivityLogs = () => {
               {/* export New Button */}
               <Button
                 className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100"
+                onClick={handleExport}
                 disabled
               >
                 Export
