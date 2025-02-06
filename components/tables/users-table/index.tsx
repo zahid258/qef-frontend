@@ -101,7 +101,9 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [printed, setPrinted] = useState<boolean | undefined>(undefined);
-  const [statusFilter, setStatusFilter] = useState('approved');
+  const [statusFilter, setStatusFilter] = useState<string | undefined>(
+    'approved'
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [userId, setUserId] = useState<number>();
@@ -615,6 +617,24 @@ const UserTable: React.FC<UserTableProps> = ({
     paginatedData.length > 0 &&
     paginatedData.every((user) => selectedUserIds.has(user.userId));
 
+  const togglePrintStatusTrue = () => {
+    setPrinted((prevPrinted) => {
+      if (prevPrinted === undefined || prevPrinted === false) {
+        return true;
+      }
+      return undefined;
+    });
+  };
+
+  const togglePrintStatusFalse = () => {
+    setPrinted((prevPrinted) => {
+      if (prevPrinted === undefined || prevPrinted === true) {
+        return false;
+      }
+      return undefined;
+    });
+  };
+
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
       {/* Pagination row */}
@@ -963,22 +983,42 @@ const UserTable: React.FC<UserTableProps> = ({
                         </div>
                       )}
                       {tdIndex === 2 && (
-                        <div onClick={() => setFilterRole(user.roleCategoryId)}>
+                        <div
+                          onClick={() => {
+                            setFilterRole((prevRole) =>
+                              prevRole === user.roleCategoryId
+                                ? undefined
+                                : user.roleCategoryId
+                            );
+                            setFilterSubRole(undefined);
+                          }}
+                        >
                           {user.roleCategoryName || 'N/A'}
                         </div>
                       )}
                       {tdIndex === 3 && (
                         <div
-                          onClick={() =>
-                            setFilterSubRole(user.subRoleCategoryId)
-                          }
+                          onClick={() => {
+                            setFilterSubRole((prevSubRole) =>
+                              prevSubRole === user.subRoleCategoryId
+                                ? undefined
+                                : user.subRoleCategoryId
+                            );
+                            setFilterRole(undefined);
+                          }}
                         >
                           {user.subRoleName || 'N/A'}
                         </div>
                       )}
                       {tdIndex === 4 && (
                         <Badge
-                          onClick={() => setStatusFilter(user.status)}
+                          onClick={() => {
+                            if (statusFilter === undefined) {
+                              setStatusFilter(user.status);
+                            } else {
+                              setStatusFilter(undefined);
+                            }
+                          }}
                           className={`flex min-w-[100px] items-center justify-center border ${
                             user.status === 'approved'
                               ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
@@ -1011,7 +1051,7 @@ const UserTable: React.FC<UserTableProps> = ({
                         <div className="flex items-center justify-center">
                           {user.printStatus ? (
                             <Printer
-                              onClick={() => setPrinted(true)}
+                              onClick={togglePrintStatusTrue}
                               className="text-tealGreen"
                             />
                           ) : (
@@ -1020,7 +1060,7 @@ const UserTable: React.FC<UserTableProps> = ({
                               alt="not printed"
                               width={24}
                               height={24}
-                              onClick={() => setPrinted(false)}
+                              onClick={togglePrintStatusFalse}
                             />
                           )}
                         </div>
