@@ -59,7 +59,7 @@ const FloatingMenuUser: React.FC<FloatingMenuProps> = ({
       >
         {isAllSelected ? 'Unselect All' : 'Select All'}
       </button>
-      {activeTab === 'Active' && (
+      {(activeTab === 'Active' || activeTab === "All Users") && (
         <button
           onClick={onPrint}
           className="text-sm font-medium text-gray-800 transition-colors hover:text-gray-600"
