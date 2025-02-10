@@ -525,7 +525,6 @@ const SupervisorAddSubRoleCategories: React.FC<
           last_name: user.last_name?.trim() || '',
           email: user.email?.trim() || '',
           phone_number: user.phone_number || user.phoneNumber || '',
-          occupation: user.occupation?.trim() || '',
           national_id: (user.qid || user.qid || '')?.trim(),
           passport_number: (
             user.passport_number ||
@@ -539,7 +538,7 @@ const SupervisorAddSubRoleCategories: React.FC<
           subRoleCategoryId: user.subRoleCategoryId || '',
           arb_first_name: user.arb_first_name?.trim() || '',
           arb_last_name: user.arb_last_name?.trim() || '',
-          designation: user.designation?.trim() || '',
+          occupation: user.designation?.trim() || '',
           fei_number: user.fei_number?.trim() || '',
           externalForm: true,
           profileImage: user.profileImage,
