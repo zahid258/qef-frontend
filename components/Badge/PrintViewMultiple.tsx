@@ -55,6 +55,7 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
       if (!isPrinting) {
         return; // If print wasn't started (e.g., user canceled), don't increment count
       }
+
       try {
         const usersToIncrement = approvedUsers.map((user: any) => ({
           userId: Number(user.userId),
