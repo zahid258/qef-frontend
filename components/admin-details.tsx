@@ -6,6 +6,8 @@ import { CustomUser } from '@/auth.config';
 import { IAdminUser } from '@/interface/admin/getAllAdmins';
 import { useDeleteAdminUser } from '@/react-query/hooks/admin/useDeleteAdmin';
 import { formatDate } from '@/utils/formateDate';
+import { useGetRoleCategoriesForAdmin } from '@/react-query/hooks/admin/useGetRoleCategoriesForAdmin';
+import { useTournament } from '@/context/TournamentContext';
 
 interface AdminDetailsProps {
   admin: IAdminUser;
@@ -18,7 +20,17 @@ const AdminDetails = ({ admin, onClose, onEditClick }: AdminDetailsProps) => {
   const user = session?.user as CustomUser;
   const token = user?.token;
 
+  const { tournamentId } = useTournament();
+
   const { mutateAsync: deleteUser } = useDeleteAdminUser();
+
+  const { data } = useGetRoleCategoriesForAdmin({
+    adminId: admin.user_id,
+    tournamentId,
+    token
+  });
+
+  const roleCategories = data?.roleCategoriesInfo || [];
 
   const handleDeleteAdmin = async () => {
     try {
@@ -80,27 +92,29 @@ const AdminDetails = ({ admin, onClose, onEditClick }: AdminDetailsProps) => {
         <div className="rounded-lg bg-gray-100 p-4">
           <h3 className="text-xs text-gray-600">ASSIGNED ROLE CATEGORIES</h3>
           <div className="mt-4">
-            {admin.roleCategories.length > 0 ? (
-              admin.roleCategories.map((role, index) => (
+            {roleCategories.length > 0 ? (
+              roleCategories.map((role, index) => (
                 <div
                   key={index}
                   className="mb-4 rounded-lg border border-gray-300 bg-white p-3"
                 >
                   <div className="mb-2 flex items-center justify-between">
                     <h4 className="text-sm font-semibold text-gray-700">
-                      {role.name}
+                      {role.roleCategoryName}
                     </h4>
                     <p className="text-sm text-gray-500">
-                      Sub-Role Count: {role.subRoleCount || 0}
+                      Sub-Role Count: {role.subRoleCategoryCount || 0}
                     </p>
                   </div>
 
                   <div className="ml-4">
-                    {role.subRoleCount > 0 ? (
+                    {role.subRoleCategoryCount > 0 ? (
                       <ul className="list-disc text-sm text-gray-700">
-                        <li className="mb-1">
-                          <span className="font-semibold">{role.name}</span>
-                        </li>
+                        {role.subRoleCategories.map((subRole, index) => (
+                          <li key={index} className="mb-1 ml-4">
+                            <span>{subRole.subRoleCategoryName}</span>
+                          </li>
+                        ))}
                       </ul>
                     ) : (
                       <p className="text-sm text-gray-500">

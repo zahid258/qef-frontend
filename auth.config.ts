@@ -133,7 +133,7 @@ const authConfig: NextAuthConfig = {
 
   session: {
     strategy: 'jwt',
-    maxAge: 3600
+    maxAge: 2 * 24 * 60 * 60
   },
   trustHost: true
 };
