@@ -217,7 +217,6 @@ const ActivityLogs = () => {
               <Button
                 className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100"
                 onClick={handleExport}
-                disabled
               >
                 Export
               </Button>
