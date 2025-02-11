@@ -9,6 +9,7 @@ import { updateUserProfile } from '@/react-query/api/users/updateUserProfile';
 interface UseUpdateUserProfileOptions {
   userId: string;
   token: string;
+  removeImage: boolean;
   email?: string;
   first_name?: string;
   last_name?: string;
