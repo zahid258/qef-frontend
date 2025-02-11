@@ -50,6 +50,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
   const [selectedAccessZones, setSelectedAccessZones] = useState<number[]>([]);
   const [openAccessZone, setOpenAccessZone] = useState(false);
   const [selectedRoleItems, setSelectedRoleItems] = useState([]);
+  const [removeImage, setRemoveImage] = useState(false);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -307,7 +308,8 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
       // accessZones: selectedAccessZones
       accessZones: selectedRoleItems,
       role: role,
-      tournamentId: String(tournamentId)
+      tournamentId: String(tournamentId),
+      removeImage
     };
 
     try {
@@ -381,6 +383,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
     }
 
     setProfileImage(file);
+    setRemoveImage(false);
   };
 
   const handleRemoveImage = () => {
@@ -881,7 +884,7 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
               <label className="block text-sm font-semibold text-gray-700">
                 Upload Photo
               </label>
-              {user?.profileImage && !profileImage && (
+              {user?.profileImage && !profileImage && !removeImage && (
                 <div className="mb-4 flex items-center gap-4">
                   <Image
                     src={user.profileImage}
@@ -891,6 +894,15 @@ const EditUserForm: React.FC<EditUserFormProps> = ({ user, onClose }) => {
                     className="rounded-lg object-cover"
                   />
                   <p className="text-sm text-gray-600">Current profile image</p>
+
+                  {/* Remove Image Button */}
+                  <button
+                    type="button"
+                    onClick={() => setRemoveImage(true)}
+                    className="text-sm text-red-500 hover:text-red-700"
+                  >
+                    Remove Image
+                  </button>
                 </div>
               )}
               <div
