@@ -1,8 +1,6 @@
-'use client';
-
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useReactToPrint } from 'react-to-print';
 import styled from 'styled-components';
@@ -27,7 +25,6 @@ type StyledProps = {
 const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
   const router = useRouter();
   const badgesRef = useRef<HTMLDivElement>(null);
-  const [isPrinting, setIsPrinting] = useState(false);
 
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -49,13 +46,8 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
         toast.error('No approved users to print badges for.');
         return;
       }
-      setIsPrinting(true);
     },
     onAfterPrint: async () => {
-      if (!isPrinting) {
-        return; // If print wasn't started (e.g., user canceled), don't increment count
-      }
-
       try {
         const usersToIncrement = approvedUsers.map((user: any) => ({
           userId: Number(user.userId),
@@ -68,8 +60,6 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
       } catch (error) {
         console.error('Error during print count increment:', error);
         toast.error('Failed to increment print count for some users.');
-      } finally {
-        setIsPrinting(false);
       }
     }
   });
