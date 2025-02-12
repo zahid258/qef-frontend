@@ -1,8 +1,6 @@
-'use client';
-
 import { useSession } from 'next-auth/react';
 import toast from 'react-hot-toast';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useReactToPrint } from 'react-to-print';
 import { CustomUser } from '@/auth.config';
 import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPrintCount';
@@ -17,8 +15,6 @@ type Props = {
 };
 
 const PrintViewSingle = ({ user, selectedTemplate, onClose }: Props) => {
-  const [isPrinting, setIsPrinting] = useState(false);
-
   const badgeRef = useRef<HTMLDivElement>(null);
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
@@ -30,17 +26,7 @@ const PrintViewSingle = ({ user, selectedTemplate, onClose }: Props) => {
 
   const doPrint = useReactToPrint({
     contentRef: badgeRef,
-    onBeforePrint: () => {
-      return new Promise<void>((resolve) => {
-        setIsPrinting(true);
-        resolve();
-      });
-    },
     onAfterPrint: async () => {
-      if (!isPrinting) {
-        return; // If print wasn't started (e.g., user canceled), don't increment count
-      }
-
       if (user && user?.status === 'approved') {
         try {
           await incrementPrint({
@@ -58,8 +44,6 @@ const PrintViewSingle = ({ user, selectedTemplate, onClose }: Props) => {
           toast.error('Failed to increment print count for the user.');
         }
       }
-
-      setIsPrinting(false); // Reset the printing state after the process is complete
     }
   });
   const role = person?.role;
