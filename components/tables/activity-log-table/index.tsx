@@ -27,18 +27,9 @@ import { useGetActivityLogs } from '@/react-query/hooks/activityLogs/useGetActiv
 import { formatDateTime } from '@/utils/formateDate';
 import { useTournament } from '@/context/TournamentContext';
 
-interface Filters {
-  roleCategory: string;
-  roleCategoryId?: string | number;
-  subRoleCategory: string;
-  subRoleCategoryId?: string | number;
-  badgeStatus: string;
-}
-
 interface UserTableProps {
   searchText: string;
   selectedActivityLog: any;
-  filters: Filters;
   setSelectedActivityLog: any;
   activeTabProp?: string;
   onTabChange?: (tab: string) => void;
