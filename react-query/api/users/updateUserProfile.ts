@@ -3,6 +3,7 @@ import fetcher from '@/lib/axios/axiosFetcher';
 interface UpdateUserPayload {
   userId: string;
   token: string;
+  removeImage: boolean;
   email?: string;
   first_name?: string;
   last_name?: string;
@@ -53,6 +54,7 @@ export const updateUserProfile = async (
     formData.append('perviousSubCategoryId', data.perviousSubCategoryId || '');
     formData.append('tournamentId', data.tournamentId || '');
     formData.append('feiNumber', data.fei_number || '');
+    formData.append('removeImage', data.removeImage ? 'true' : 'false');
 
     if (data.role) {
       formData.append('role', data?.role || '');

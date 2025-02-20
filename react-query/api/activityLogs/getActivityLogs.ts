@@ -32,7 +32,8 @@ export const getActivityLogs = async (
   page: number = 1,
   limit: number = 10,
   actionLabel?: string,
-  tournamentId?: number
+  tournamentId?: number,
+  searchQuery?: string
 ): Promise<IActivityLogsResponse> => {
   try {
     const response = await fetcher.get<IActivityLogsResponse>(
@@ -41,7 +42,7 @@ export const getActivityLogs = async (
         headers: {
           Authorization: `Bearer ${token}`
         },
-        params: { page, limit, actionLabel, tournamentId }
+        params: { page, limit, actionLabel, tournamentId, searchQuery }
       }
     );
 

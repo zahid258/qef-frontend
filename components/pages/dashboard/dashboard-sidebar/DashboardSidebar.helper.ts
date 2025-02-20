@@ -99,6 +99,6 @@ export const dashboardSecondMenuItems: NavItem[] = [
     icon: historyIcon,
     label: 'Activity Logs',
     requiredPermissions: ['View Logs'],
-    disabled: true
+    disabled: false
   }
 ];

@@ -287,9 +287,19 @@ const SuperAdminTable = ({
     };
   }, []);
 
+  const selectedUserIdRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (selectedUserId !== null) {
+      selectedUserIdRef.current = selectedUserId;
+    }
+  }, [selectedUserId]);
+
   const handleDeleteSuperAdmin = async () => {
+    if (!selectedUserIdRef.current) return;
+
     try {
-      await deleteUser({ token, userId: selectedUserId });
+      await deleteUser({ token, userId: selectedUserIdRef.current });
       toast.success('Super Admin deleted successfully');
     } catch (error: any) {
       toast.error(error?.message);

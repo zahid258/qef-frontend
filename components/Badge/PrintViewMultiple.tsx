@@ -8,6 +8,8 @@ import { useIncrementPrintCount } from '@/react-query/hooks/users/useIncrementPr
 import { Button } from '@/components/ui/button';
 import BadgeMultiple from '@/components/Badge/BadgeMultiple';
 import { CustomUser } from '@/auth.config';
+import { useTournament } from '@/context/TournamentContext';
+import { useGetAllBadgeTemplates } from '@/react-query/hooks/badges/useGetBadgeTemplates';
 import { BadgePaperTypes, PaperScaleSize } from './Badge.helper';
 
 type Props = {
@@ -23,10 +25,15 @@ type StyledProps = {
 const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
   const router = useRouter();
   const badgesRef = useRef<HTMLDivElement>(null);
+
   const { data: session } = useSession();
   const person = session?.user as CustomUser;
   const token = person?.token;
   const role = person?.role;
+
+  const { tournamentId } = useTournament();
+
+  const { data: templates } = useGetAllBadgeTemplates(tournamentId, token);
 
   const { mutateAsync: incrementPrint } = useIncrementPrintCount({
     token: token
@@ -39,7 +46,8 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
         toast.error('No approved users to print badges for.');
         return;
       }
-
+    },
+    onAfterPrint: async () => {
       try {
         const usersToIncrement = approvedUsers.map((user: any) => ({
           userId: Number(user.userId),
@@ -93,6 +101,11 @@ const PrintViewMultiple = ({ users, selectedTemplate, subRefs }: Props) => {
   const approvedUsers = users.filter((user: any) => user.status === 'approved');
 
   const handlePrint = () => {
+    if (!templates || templates?.templates?.length === 0) {
+      toast.error('Badge template does not exist for this tournament.');
+      return;
+    }
+
     if (!approvedUsers.length) {
       toast.error(
         'Badges cannot be printed. Not a single user status is approved.'

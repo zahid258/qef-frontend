@@ -27,24 +27,16 @@ import { useGetActivityLogs } from '@/react-query/hooks/activityLogs/useGetActiv
 import { formatDateTime } from '@/utils/formateDate';
 import { useTournament } from '@/context/TournamentContext';
 
-interface Filters {
-  roleCategory: string;
-  roleCategoryId?: string | number;
-  subRoleCategory: string;
-  subRoleCategoryId?: string | number;
-  badgeStatus: string;
-}
-
 interface UserTableProps {
   searchText: string;
   selectedActivityLog: any;
-  filters: Filters;
   setSelectedActivityLog: any;
   activeTabProp?: string;
   onTabChange?: (tab: string) => void;
 }
 
 const ActivityLogTable: React.FC<UserTableProps> = ({
+  searchText,
   setSelectedActivityLog,
   activeTabProp,
   selectedActivityLog
@@ -63,6 +55,7 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
     'Exported'
   ];
   const [pageSize, setPageSize] = useState(50);
+  const [debouncedSearchText, setDebouncedSearchText] = useState(searchText);
 
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
@@ -94,6 +87,17 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
     }
   };
 
+  //debounce the search query
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearchText(searchText);
+    }, 1000);
+
+    return () => {
+      clearTimeout(handler);
+    };
+  }, [searchText]);
+
   const actionLabel = getActionLabel(activeTab);
 
   const { data: activityLogs, error } = useGetActivityLogs({
@@ -101,7 +105,8 @@ const ActivityLogTable: React.FC<UserTableProps> = ({
     page: currentPage,
     limit: pageSize,
     actionLabel: actionLabel || undefined,
-    tournamentId: tournamentId
+    tournamentId: tournamentId,
+    searchQuery: debouncedSearchText
   });
 
   useEffect(() => {

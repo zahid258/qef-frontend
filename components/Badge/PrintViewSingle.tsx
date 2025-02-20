@@ -46,7 +46,6 @@ const PrintViewSingle = ({ user, selectedTemplate, onClose }: Props) => {
       }
     }
   });
-
   const role = person?.role;
 
   const profileRoute =

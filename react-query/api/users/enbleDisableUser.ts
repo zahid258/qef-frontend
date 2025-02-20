@@ -2,7 +2,7 @@ import fetcher from '@/lib/axios/axiosFetcher';
 
 interface IEnableDisableUsersRequest {
   userIds: number[]; // Change from userId to userIds (array of user IDs)
-  status: 'rejected' | 'approved' | 'pending' | 'disabled';
+  status: 'rejected' | 'approved' | 'pending' | 'disabled' | 'enabled';
   rejectedReason?: string;
   role?: string;
   tournamentId: number | undefined;

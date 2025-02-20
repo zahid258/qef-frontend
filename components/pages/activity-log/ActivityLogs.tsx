@@ -1,55 +1,28 @@
 /* eslint-disable max-lines */
 'use client';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger
-} from '@radix-ui/react-dropdown-menu';
 import { Search, X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import Image from 'next/image';
 import React, { useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 import { CustomUser } from '@/auth.config';
 import ActivityLogTable from '@/components/tables/activity-log-table';
 import { Button } from '@/components/ui/button';
 import { useTournament } from '@/context/TournamentContext';
-import Filter from '@/public/filter.svg';
-import { useGetRoleCategories } from '@/react-query/hooks/roleCategories/useAllRoleCategories';
+import { useExportActivityLogs } from '@/react-query/hooks/activityLogs/useExportActivityLogs';
 import ActivityLog from './activity-log-details';
-
-interface Filters {
-  roleCategory: string;
-  roleCategoryId?: string | number;
-  subRoleCategory: string;
-  subRoleCategoryId?: string | number;
-  badgeStatus: string;
-}
 
 const ActivityLogs = () => {
   const [searchActive, setSearchActive] = useState(false);
   const [searchText, setSearchText] = useState('');
-  // eslint-disable-next-line
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-
   const [selectedActivityLog, setSelectedActivityLog] = useState<any>(null);
 
   const { tournamentId } = useTournament();
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const [filters, setFilters] = useState<Filters>({
-    roleCategory: 'All',
-    roleCategoryId: undefined,
-    subRoleCategory: 'All',
-    subRoleCategoryId: undefined,
-    badgeStatus: 'All'
-  });
-
   const { data: session } = useSession();
   const user = session?.user as CustomUser;
   const token = user?.token;
-  const role = user?.role;
-  const adminId = role === 'Admin' ? user?.user_id : undefined;
 
   const toggleSearch = () => {
     setSearchActive((prev) => !prev);
@@ -62,49 +35,19 @@ const ActivityLogs = () => {
     }
   };
 
-  const { data: roleCategories } = useGetRoleCategories({
-    token,
-    tournamentId: String(tournamentId),
-    adminId
-  });
-
-  const handleApplyFilters = () => {
-    setIsFilterOpen(false);
-  };
-
-  const handleResetFilters = () => {
-    setFilters({
-      roleCategory: 'All',
-      subRoleCategory: 'All',
-      badgeStatus: 'All'
-    });
-  };
-
-  const normalizeWhitespace = (str: string) => str.trim().replace(/\s+/g, ' ');
-
-  const handleRoleCategoryChange = (
-    e: React.ChangeEvent<HTMLSelectElement>
-  ) => {
-    const selectedRoleCategory = e.target.value;
-
-    const selectedCategoryData = roleCategories?.data.find(
-      (category) =>
-        normalizeWhitespace(category.eng_name) ===
-        normalizeWhitespace(selectedRoleCategory)
-    );
-
-    setFilters((prevFilters) => ({
-      ...prevFilters,
-      roleCategory: selectedRoleCategory,
-      roleCategoryId: selectedCategoryData?.role_category_id || undefined, // Set ID or undefined for "All"
-      subRoleCategory: 'All', // Reset sub-role on role category change
-      subRoleCategoryId: undefined // Reset sub-role ID
-    }));
-
-    // Update sub-role options
-  };
-
   const isRightSideOpen = selectedActivityLog;
+
+  const { mutateAsync: exportLogs } = useExportActivityLogs({ token });
+
+  const handleExport = async () => {
+    try {
+      await exportLogs(tournamentId);
+
+      toast.success('Activity logs exported successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  };
 
   return (
     <div className="grid w-full grid-cols-12 gap-6">
@@ -144,65 +87,10 @@ const ActivityLogs = () => {
                 </button>
               </div>
 
-              {/* Filter Dropdown */}
-              <DropdownMenu open={false} onOpenChange={setIsFilterOpen}>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="flex items-center space-x-2 rounded-lg border-2 border-gray-800 px-4 py-2 text-gray-800"
-                  >
-                    <Image src={Filter} alt="Filter" />
-                    <span>Filter</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="start"
-                  className="relative z-50 w-64 rounded-lg border border-gray-300 bg-white p-4 shadow-xl"
-                  sideOffset={5}
-                >
-                  <div className="space-y-4">
-                    {/* Role Category Filter */}
-                    <div className="flex flex-col space-y-1">
-                      <label className="text-sm font-medium  text-gray-700">
-                        Role Category
-                      </label>
-                      <select
-                        className="w-full rounded-md border border-gray-300 bg-white p-2 text-sm text-black"
-                        value={filters.roleCategory}
-                        onChange={handleRoleCategoryChange}
-                      >
-                        <option>All</option>
-                        {roleCategories?.data.map((category) => (
-                          <option key={category.role_category_id}>
-                            {category.eng_name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    {/* Filter Actions */}
-                    <div className="flex justify-between space-x-2 text-black">
-                      <Button
-                        variant="outline"
-                        onClick={handleResetFilters}
-                        className="w-full"
-                      >
-                        Reset
-                      </Button>
-                      <Button
-                        onClick={handleApplyFilters}
-                        className="w-full bg-maroon text-xs text-white"
-                      >
-                        Apply Filters
-                      </Button>
-                    </div>
-                  </div>
-                </DropdownMenuContent>
-              </DropdownMenu>
               {/* export New Button */}
               <Button
                 className="w-24 bg-[#CED4DA] text-[#495057] hover:bg-gray-100"
-                disabled
+                onClick={handleExport}
               >
                 Export
               </Button>
@@ -210,7 +98,6 @@ const ActivityLogs = () => {
           </div>
           <ActivityLogTable
             searchText={searchText}
-            filters={filters}
             selectedActivityLog={selectedActivityLog}
             setSelectedActivityLog={setSelectedActivityLog}
           />

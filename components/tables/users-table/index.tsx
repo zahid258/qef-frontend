@@ -101,7 +101,9 @@ const UserTable: React.FC<UserTableProps> = ({
   const [isFloatingMenuVisible, setIsFloatingMenuVisible] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<Set<Key>>(new Set());
   const [printed, setPrinted] = useState<boolean | undefined>(undefined);
-  const [statusFilter, setStatusFilter] = useState('approved');
+  const [statusFilter, setStatusFilter] = useState<string | undefined>(
+    'approved'
+  );
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEnableModalOpen, setIsEnableModalOpen] = useState(false);
   const [userId, setUserId] = useState<number>();
@@ -129,6 +131,10 @@ const UserTable: React.FC<UserTableProps> = ({
   const { tournamentId } = useTournament();
 
   const router = useRouter();
+
+  useEffect(() => {
+    setSelectedUserIds(new Set());
+  }, [activeTab]);
 
   useEffect(() => {
     if (filters.badgeStatus === 'Printed') {
@@ -304,7 +310,7 @@ const UserTable: React.FC<UserTableProps> = ({
     try {
       await updateUserStatus({
         userIds: [userId],
-        status: 'approved',
+        status: 'enabled',
         role: 'User',
         tournamentId
       });
@@ -518,12 +524,51 @@ const UserTable: React.FC<UserTableProps> = ({
     handleCloseFloatingMenu();
   };
 
+  const onEnable = async () => {
+    const userIds = Array.from(selectedUserIds).map((id) => Number(id)); // Convert to number[]
+    const usersDetails = userIds.map((userId) =>
+      paginatedData.find((user) => user.userId === userId)
+    );
+
+    // Check if any user has protected access
+    if (
+      usersDetails.some(
+        (userDetails) =>
+          userDetails?.hasProtectedAccess && role !== 'Super Admin'
+      )
+    ) {
+      setActionModalOpen(true);
+      return;
+    }
+
+    await handleEnabledUser(userIds);
+
+    toast.success('Users approved successfully.');
+    setAcceptModalOpen(false);
+    handleCloseFloatingMenu();
+  };
+
   // Updated handleAcceptUser
   const handleAcceptUser = async (userIds: number[]) => {
     try {
       await updateUserStatus({
         userIds,
         status: 'approved',
+        rejectedReason: '',
+        role: 'User',
+        tournamentId: tournamentId
+      });
+      toast.success('Individuals approved successfully.');
+    } catch (error: any) {
+      toast.error(error?.message);
+    }
+  };
+
+  const handleEnabledUser = async (userIds: number[]) => {
+    try {
+      await updateUserStatus({
+        userIds,
+        status: 'enabled',
         rejectedReason: '',
         role: 'User',
         tournamentId: tournamentId
@@ -571,6 +616,24 @@ const UserTable: React.FC<UserTableProps> = ({
   const isCurrentPageFullySelected =
     paginatedData.length > 0 &&
     paginatedData.every((user) => selectedUserIds.has(user.userId));
+
+  const togglePrintStatusTrue = () => {
+    setPrinted((prevPrinted) => {
+      if (prevPrinted === undefined || prevPrinted === false) {
+        return true;
+      }
+      return undefined;
+    });
+  };
+
+  const togglePrintStatusFalse = () => {
+    setPrinted((prevPrinted) => {
+      if (prevPrinted === undefined || prevPrinted === true) {
+        return false;
+      }
+      return undefined;
+    });
+  };
 
   return (
     <div className="min-h-[92vh] rounded-xl bg-charcoal p-5">
@@ -920,22 +983,42 @@ const UserTable: React.FC<UserTableProps> = ({
                         </div>
                       )}
                       {tdIndex === 2 && (
-                        <div onClick={() => setFilterRole(user.roleCategoryId)}>
+                        <div
+                          onClick={() => {
+                            setFilterRole((prevRole) =>
+                              prevRole === user.roleCategoryId
+                                ? undefined
+                                : user.roleCategoryId
+                            );
+                            setFilterSubRole(undefined);
+                          }}
+                        >
                           {user.roleCategoryName || 'N/A'}
                         </div>
                       )}
                       {tdIndex === 3 && (
                         <div
-                          onClick={() =>
-                            setFilterSubRole(user.subRoleCategoryId)
-                          }
+                          onClick={() => {
+                            setFilterSubRole((prevSubRole) =>
+                              prevSubRole === user.subRoleCategoryId
+                                ? undefined
+                                : user.subRoleCategoryId
+                            );
+                            setFilterRole(undefined);
+                          }}
                         >
                           {user.subRoleName || 'N/A'}
                         </div>
                       )}
                       {tdIndex === 4 && (
                         <Badge
-                          onClick={() => setStatusFilter(user.status)}
+                          onClick={() => {
+                            if (statusFilter === undefined) {
+                              setStatusFilter(user.status);
+                            } else {
+                              setStatusFilter(undefined);
+                            }
+                          }}
                           className={`flex min-w-[100px] items-center justify-center border ${
                             user.status === 'approved'
                               ? 'border-tealGreen bg-[#4DD4C340] text-tealGreen'
@@ -968,7 +1051,7 @@ const UserTable: React.FC<UserTableProps> = ({
                         <div className="flex items-center justify-center">
                           {user.printStatus ? (
                             <Printer
-                              onClick={() => setPrinted(true)}
+                              onClick={togglePrintStatusTrue}
                               className="text-tealGreen"
                             />
                           ) : (
@@ -977,7 +1060,7 @@ const UserTable: React.FC<UserTableProps> = ({
                               alt="not printed"
                               width={24}
                               height={24}
-                              onClick={() => setPrinted(false)}
+                              onClick={togglePrintStatusFalse}
                             />
                           )}
                         </div>
@@ -1188,7 +1271,7 @@ const UserTable: React.FC<UserTableProps> = ({
               onUnselectAll={handleUnselectAll}
               isAllSelected={isCurrentPageFullySelected}
               activeTab={activeTab}
-              onApprove={onAccept}
+              onApprove={onEnable}
             />
           )}
         </>

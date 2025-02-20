@@ -289,7 +289,7 @@ const SupervisorUserTable: React.FC<UserTableProps> = ({
     try {
       await updateUserStatus({
         userIds: [userId],
-        status: 'approved',
+        status: 'enabled',
         role: 'User',
         tournamentId
       });
