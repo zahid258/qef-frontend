@@ -12,6 +12,7 @@ type StyledProps = {
   $info_gap?: string;
   $fontSize?: string;
   $hasMore?: boolean;
+  $isDefault?: boolean;
 };
 
 const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
@@ -21,6 +22,8 @@ const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
     'Role Category',
     'Sub-Role Category'
   ];
+  const defaultSet = new Set(defaultInfo);
+
   const info = infoList || defaultInfo;
 
   const [nameInfo, ...restInfo] = info;
@@ -40,12 +43,20 @@ const BadgePreviewInfos = ({ otherSize, textSize, infoList }: Props) => {
       $hasMore={filteredRestInfo?.length > 2}
     >
       {displayName.map((namePart: string, index: number) => (
-        <InfoText key={index} $fontSize={textSize.info_title}>
+        <InfoText
+          key={index}
+          $isDefault={defaultSet.has(namePart)}
+          $fontSize={textSize.info_title}
+        >
           {namePart.toUpperCase()}
         </InfoText>
       ))}
       {filteredRestInfo.map((field: string, index: number) => (
-        <InfoText key={index} $fontSize={textSize.info}>
+        <InfoText
+          key={index}
+          $fontSize={textSize.info}
+          $isDefault={defaultSet.has(field)}
+        >
           {field || ''}
         </InfoText>
       ))}
@@ -64,7 +75,7 @@ const InfoWrapper = styled.div<StyledProps>`
 `;
 
 const InfoText = styled.p<StyledProps>`
-  color: #881439;
+  color: ${(props) => (props.$isDefault ? 'white' : '#881439')};
   font-weight: bold;
   font-size: ${(props) => props.$fontSize};
   line-height: 1.3;
